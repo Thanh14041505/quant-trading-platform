@@ -1,9 +1,25 @@
 {
   "name": "tplus-lab",
-  "version": "1.73.0",
+  "version": "1.75.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.75.0",
+      "date": "2026-12-03",
+      "changes": [
+        "Kế hoạch phiên tới nối theo dõi nhịp tăng, ticket T+ và Hold thành danh sách ưu tiên ngắn, chuyển thẳng sang Bàn giao dịch.",
+        "So sức mạnh 5/10 phiên với rổ cùng mẫu quét, loại chính mã đang xét, tại Scanner và chart."
+      ]
+    },
+    {
+      "version": "1.74.0",
+      "date": "2026-12-03",
+      "changes": [
+        "Dòng tiền ngành so hai cửa sổ 5 phiên cùng mẫu theo GTGD khớp lệnh, độ rộng CMF20 và mức tập trung.",
+        "Tính lại tỷ trọng khi bỏ hai mã giao dịch lớn nhất, mở chi tiết ngành và đối chiếu số ròng CafeF theo phiên."
+      ]
+    },
     {
       "version": "1.73.0",
       "date": "2026-12-03",
