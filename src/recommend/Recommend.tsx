@@ -10,6 +10,9 @@ import { readRecord, writeRecord } from '../hold/storage.mjs';
 import { demoIndustryMembership } from '../market-map/demo-industry.mjs';
 import {SessionReview,Positions,MarkHeld,usePositions} from './SessionReview';
 import {sectorSpread} from './sector-spread';
+import {sectorRotation} from './sector-rotation';
+import {SectorRotationView} from './SectorRotationView';
+import type {SectorParticipantRow} from './sector-participants';
 import {BuyAudit} from './BuyAudit';
 import type {BuyAuditInput} from './buy-audit';
 import './recommend.css';
@@ -125,9 +128,9 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
 }) {
   const holdings=usePositions(mode);
   const [hydrated,setHydrated]=useState('');
-  const [institution,setInstitution]=useState<{symbol:string;date:string;f:number|null;p:number|null}[]>([]);
+  const [institution,setInstitution]=useState<SectorParticipantRow[]>([]);
   useEffect(()=>{let alive=true;if(active&&mode==='live')readRecord('institutional-cafef-v1').then(r=>{if(alive)setInstitution(r?.rows||[]);});return()=>{alive=false;};},[active,mode]);
-  const [tab, setTab] = useState<Tab>('tplus');
+  const [tab, setTab] = useState<Tab>('sector');
   const [holdView,setHoldView] = useState<'technical'|'combined'>('technical');
   const [catalog, setCatalog] = useState<any[]>([]);
   const [companies, setCompanies] = useState<Record<string, any>>({});
@@ -183,21 +186,27 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   }, [active, scanning, analyses, feeds, settings, industryMap, mode, financials]);
 
   const tplusAudit=useMemo(()=>({...auditInput,recommendation:report?.tplusExecution}),[auditInput,report?.tplusExecution]);
+  const rotation = useMemo(() => scanning ? null : sectorRotation(feeds,industryMap,auditInput.scope),[scanning,feeds,industryMap,auditInput.scope]);
+  const risingSectors = rotation?.sectors.filter(sector => sector.count>=3 && sector.share.changePp>0) ?? [];
   const spread=useMemo(()=>active&&tab==='sector'?sectorSpread(feeds,industryMap,analyses.map(a=>a.row.symbol)):{},[active,tab,feeds,industryMap,analyses]);
+  const flowDay = rotation?.asOf ?? report?.asOf;
   const flows=useMemo(()=>{
     const net:Record<string,{f:number;p:number;nf:number;np:number}>={};
     if(!active||mode==='demo'||tab!=='sector')return net;
     const scope=new Set(analyses.map(a=>a.row.symbol));
     for(const r of institution){
       const sector=industryMap[r.symbol]?.name;
-      if(!scope.has(r.symbol)||!sector||r.date!==report?.asOf)continue;
+      if(!scope.has(r.symbol)||!sector||r.date!==flowDay)continue;
       const g=net[sector]??={f:0,p:0,nf:0,np:0};
       if(r.f!=null){g.f+=r.f;g.nf++;}if(r.p!=null){g.p+=r.p;g.np++;}
     }
     return net;
-  },[active,tab,mode,institution,industryMap,analyses,report?.asOf]);
+  },[active,tab,mode,institution,industryMap,analyses,flowDay]);
   if (scanning) return <section className="panel rc-screen"><p role="status">Đang quét và phân tích. Bảng tổng hợp sẽ cập nhật khi danh sách hoàn tất.</p></section>;
-  if (!analyses.length && auditAvailable) return <section className="rc-screen"><BuyAudit input={tplusAudit} expanded recommend /></section>;
+  if (!analyses.length && auditAvailable) return <section className="rc-screen">
+    {tab==='sector' && rotation && <SectorRotationView report={rotation} analyses={analyses} mode={mode} institution={institution} onOpen={onOpen}/>}
+    <BuyAudit input={tplusAudit} expanded recommend />
+  </section>;
   if (!analyses.length) return <section className="panel rc-screen"><p className="rc-empty">Chưa có dữ liệu phân tích. Hãy bấm <b>Quét</b> hoặc <b>Thử Demo</b> ở màn T+ Scanner để nạp dữ liệu, rồi quay lại đây.</p></section>;
   if (!report) return <section className="panel rc-screen"><p className="rc-empty">Chưa tạo được báo cáo. Kiểm tra trạng thái dữ liệu và quét lại.</p></section>;
 
@@ -213,7 +222,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       {s.strongBear && <p className="rc-warn">⚠ Thị trường STRONG BEAR: danh sách vẫn hiển thị để theo dõi, nhưng ưu tiên nhóm <b>Vùng mua gom</b> / <b>Hold</b> có kỷ luật thay vì lướt T+.</p>}
       <div className="rc-summary-grid">
         <div><span>Tỷ trọng gợi ý</span><p>{s.exposure}</p></div>
-        <div><span>Top ngành dòng tiền</span><p>{s.topSectors.length ? s.topSectors.join(' · ') : report.sectorFlow.length ? 'Chưa có ngành đồng thuận CMF và đà RS.' : 'Thiếu độ phủ ngành.'}</p></div>
+        <div><span>Ngành tăng tỷ trọng trong mẫu</span><p>{risingSectors.length ? risingSectors.slice(0,3).map(sector=>sector.name).join(' · ') :
+          rotation?.sectors.some(sector=>sector.count>=3) ? 'Chưa có ngành tăng trong nhóm đủ 3 mã.' : 'Cần dữ liệu cùng mẫu của ít nhất 3 mã/ngành.'}</p></div>
         <div><span>Top mã mỗi nhóm</span><p>T+: {s.topTplus.join(', ') || '—'}<br />Hold PTKT: {report.technicalHold.slice(0,3).map(p=>p.symbol).join(', ') || '—'}<br />Hold kết hợp: {s.topHold.join(', ') || '—'}<br />Gom: {s.topAccumulate.join(', ') || '—'}<br />Đảo chiều: {s.topReversal.join(', ') || '—'}</p></div>
       </div>
       <p className="rc-disclaimer">CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
@@ -223,11 +233,14 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     <SessionReview report={report} feeds={feeds} settings={settings} mode={mode} hydrated={hydrated===scope&&!syncing} onOpen={onOpen}/>
     {/* ---- Tabs ---- */}
     <div className="rc-tabs">{TABS.map(t => <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>{t.label}
-      <span>{t.id === 'sector' ? report.sectorFlow.filter(x => x.inflow).length : t.id === 'hold' ? new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size : t.id === 'strategy' ? report.byStrategy.length : report[t.id].length}</span>
+      <span>{t.id === 'sector' ? risingSectors.length : t.id === 'hold' ? new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size : t.id === 'strategy' ? report.byStrategy.length : report[t.id].length}</span>
     </button>)}</div>
 
     {tab === 'sector' && mode === 'live' && <div><button className="button ghost" disabled={syncing} onClick={() => sync(true)}>Đồng bộ phân ngành</button> <span role="status">{status}</span></div>}
-    {tab === 'sector' && (report.sectorFlow.length
+    {tab === 'sector' && rotation && <SectorRotationView report={rotation} analyses={analyses} institution={institution} mode={mode} onOpen={onOpen}/>}
+    {tab === 'sector' && <details className="panel sector-rotation-context" open={!rotation?.sectors.length || undefined}>
+      <summary>CMF, sức mạnh tương đối và so hai phiên đầu–cuối</summary>
+      {report.sectorFlow.length
       ? <div className="rc-sectors">{report.sectorFlow.map(sec => <div className={'rc-sector' + (sec.inflow ? ' in' : '')} key={sec.name}>
         <div className="rc-sector-head"><b>{sec.name}</b>{sec.rank && <span className="rc-rank">#{sec.rank}</span>}</div>
         <div className="rc-sector-metrics">
@@ -238,15 +251,16 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         </div>
         {spread[sec.name] && <div className="rc-sector-metrics"><span>GTGD khớp lệnh <b>{fmt(spread[sec.name].share,1)}% mẫu</b> · Δ5 {fmt(spread[sec.name].delta,1)} điểm %</span>
         <span>Mã CMF dương <b>{spread[sec.name].prev} → {spread[sec.name].pos}/{spread[sec.name].n}</b></span>
-        <span>Hai mã lớn nhất <b>{fmt(spread[sec.name].concentration,1)}% GTGD ngành</b> · {spread[sec.name].leaders.map(leader=><button key={leader.symbol} className="rc-chip" onClick={()=>onOpen?.(leader.symbol)}>{leader.symbol} {fmt(leader.share,1)}%</button>)}</span><small>Cùng mẫu {spread[sec.name].old} → {spread[sec.name].day} · {spread[sec.name].totalN} mã toàn mẫu · {spread[sec.name].n<3?'Ít mã':spread[sec.name].delta>0 && spread[sec.name].pos>spread[sec.name].prev?'Tăng tỷ trọng và lan rộng':spread[sec.name].delta>0?'Tăng tỷ trọng, độ rộng chưa tăng':'Tỷ trọng chưa tăng'}</small></div>}
+        <span>Hai mã lớn nhất <b>{fmt(spread[sec.name].concentration,1)}% GTGD ngành</b> · {spread[sec.name].leaders.map(leader=><button key={leader.symbol} className="rc-chip" onClick={()=>onOpen?.(leader.symbol)}>{leader.symbol} {fmt(leader.share,1)}%</button>)}</span><small>So từng phiên {spread[sec.name].old} → {spread[sec.name].day} · {spread[sec.name].totalN} mã toàn mẫu</small></div>}
         {!spread[sec.name] && <small>Thiếu mẫu cùng phiên có GTGD khớp lệnh để so 5 phiên.</small>}
-        {mode==='live'&&<p>CafeF {report.asOf} · ngoại {flows[sec.name]?.nf?fmt(flows[sec.name].f/1e9,2)+' tỷ':'—'} ({flows[sec.name]?.nf||0} mã) · tự doanh {flows[sec.name]?.np?fmt(flows[sec.name].p/1e9,2)+' tỷ':'—'} ({flows[sec.name]?.np||0} mã)</p>}
+        {mode==='live'&&<p>CafeF {flowDay} · ngoại {flows[sec.name]?.nf?fmt(flows[sec.name].f/1e9,2)+' tỷ':'—'} ({flows[sec.name]?.nf||0} mã) · tự doanh {flows[sec.name]?.np?fmt(flows[sec.name].p/1e9,2)+' tỷ':'—'} ({flows[sec.name]?.np||0} mã)</p>}
         <div className="rc-sector-leaders">RS và CMF dương: {sec.leaders.length === 0 && '—'}{sec.leaders.map(l => <button key={l} className="rc-chip" onClick={() => onOpen?.(l)}>{l}</button>)}</div>
         <div className="rc-sector-leaders">Nền nén có CMF dương: {sec.baseSymbols.length === 0 && '—'}{sec.baseSymbols.map(l => <button key={l} className="rc-chip" onClick={() => onOpen?.(l)}>{l}</button>)}</div>
         <small>{sec.members} mã đủ dữ liệu · {fmt(sec.coverage,0)}% ngành trong danh sách quét</small>
         <small className="rc-sector-note">{sec.rotationState ?? ''} · {sec.note}</small>
       </div>)}</div>
-      : <p className="rc-empty">Chưa có ngành đủ độ phủ. Cần phân ngành và tối thiểu 3 mã với lịch giá chung, bao phủ ít nhất 70% mẫu ngành.</p>)}
+      : <p className="rc-empty">Chưa có ngành đủ độ phủ. Cần phân ngành và tối thiểu 3 mã với lịch giá chung, bao phủ ít nhất 70% mẫu ngành.</p>}
+    </details>}
 
     {tab === 'tplus' && <>
       <BuyAudit input={tplusAudit} onOpen={onOpen} expanded={!report.tplus.length?true:undefined} recommend />

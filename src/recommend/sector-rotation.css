@@ -1,0 +1,51 @@
+.sector-rotation { padding: 20px; display: grid; gap: 14px; }
+.sector-rotation-head, .sector-rotation-detail-head {
+  display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.sector-rotation h2, .sector-rotation h3, .sector-rotation h4, .sector-rotation p { margin: 0; }
+.sector-rotation-head p, .sector-rotation-note, .sector-rotation-detail-head span,
+.sector-rotation-evidence p, .sector-rotation-method p { color: #9bb0c2; font-size: .83rem; line-height: 1.55; }
+.sector-rotation-head label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .82rem; }
+.sector-rotation-head select { padding: 6px 8px; color: inherit; background: #0d1925; border: 1px solid var(--line); border-radius: 6px; }
+.sector-rotation-coverage {
+  display: flex; gap: 8px 22px; flex-wrap: wrap; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: #0c1621; font-size: .83rem;
+}
+.sector-rotation-coverage span { overflow-wrap: anywhere; }
+.sector-rotation-empty { padding: 12px 0; color: #bfd0de; }
+.sector-rotation-table { min-width: 0; overflow: auto; max-height: 440px; border: 1px solid var(--line); border-radius: 8px; }
+.sector-rotation-table table { min-width: 700px; width: 100%; }
+.sector-rotation-table th, .sector-rotation-table td { padding: 8px 11px; text-align: left; }
+.sector-rotation-table thead th { position: sticky; top: 0; z-index: 1; background: #132231; }
+.sector-rotation-table th[scope="row"] { color: inherit; background: transparent; text-transform: none; font-size: .87rem; }
+.sector-rotation-table td { font-variant-numeric: tabular-nums; font-size: .83rem; }
+.sector-rotation-table td small, .sector-rotation-table th small { display: block; font-size: .73rem; color: #a0b4c6; font-weight: 400; }
+.sector-rotation-table tr.selected { background: #152b32; }
+.sector-rotation-table caption { text-align: left; padding: 7px 10px; color: #aabecd; }
+.sector-rotation-pick { border: 0; padding: 0; background: transparent; color: #9dd9ff; font: inherit; cursor: pointer; text-align: left; }
+.sector-rotation-pick:hover, .sector-rotation-pick[aria-pressed="true"] { text-decoration: underline; }
+.sector-rotation-detail { display: grid; gap: 12px; }
+.sector-rotation-insight { border-left: 3px solid #dfbd7c; padding-left: 10px; color: #f1d6a0; font-size: .86rem; }
+.sector-rotation-evidence { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+.sector-rotation-evidence > div { border: 1px solid var(--line); background: #0c1621; border-radius: 8px; padding: 12px; min-width: 0; }
+.sector-rotation-evidence h4, .sector-rotation-cafef h4 { margin-bottom: 4px; }
+.sector-rotation-evidence ul { list-style: none; padding: 0; margin: 8px 0; }
+.sector-rotation-daily li { display: grid; grid-template-columns: 3em 1fr 4em; align-items: center; gap: 6px; font-size: .8rem; margin: 4px 0; }
+.sector-rotation-daily li b { text-align: right; }
+.sector-rotation-track { position: relative; height: .52rem; background: #233343; border-radius: 4px; }
+.sector-rotation-track span { display: block; height: 100%; background: #6d9eb4; border-radius: inherit; }
+.sector-rotation-track .above { background: #66cfad; }
+.sector-rotation-track i { position: absolute; top: -2px; bottom: -2px; border-left: 1px solid #efd09c; }
+.sector-rotation-leaders li { display: flex; gap: 9px; align-items: baseline; font-size: .85rem; margin: 4px 0; }
+.sector-rotation-cafef { padding: 10px 0 0; border-top: 1px solid var(--line); }
+.sector-rotation-cafef dl { display: flex; gap: 8px 26px; flex-wrap: wrap; margin: 6px 0 10px; }
+.sector-rotation-cafef dl div { flex-basis: 220px; }
+.sector-rotation-cafef dt { color: #a5b8c8; }
+.sector-rotation-cafef dd { margin: 0; font-size: .85rem; }
+.sector-rotation-method summary { cursor: pointer; font-size: .85rem; color: #bdd0de; }
+.sector-rotation-method p { margin-top: 6px; }
+.sector-rotation > a { justify-self: start; }
+.sector-rotation-context { padding: 12px 16px; }
+.sector-rotation-context > summary { cursor: pointer; font-weight: 600; }
+.sector-rotation-context[open] > summary { margin-bottom: 10px; }
+@media (max-width: 640px) { .sector-rotation { padding: 12px; } }

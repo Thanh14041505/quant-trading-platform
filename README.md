@@ -1,4 +1,10 @@
-# T+ Lab v1.73.0
+# T+ Lab v1.74.0
+
+**Khuyến nghị tổng hợp → Dòng tiền ngành** so hai cửa sổ 5 phiên đã chốt trên cùng danh sách mã có dữ liệu. Bảng cho đọc thay đổi tỷ trọng, GTGD tuyệt đối, số phiên vượt mốc nền, độ rộng CMF20 và kết quả khi bỏ hai mã lớn. Bấm ngành để xem đóng góp từng mã, chiến thuật Scanner và số ròng CafeF cùng ngày.
+
+Nếu chưa có phân ngành trong trình duyệt, chọn **Đồng bộ phân ngành**. Số liệu thể hiện mẫu quét, gồm những mã đủ dữ liệu ở cả hai cửa sổ. [Phương pháp, nguồn và ca đã kiểm tra](docs/RELEASE-v1.74.md).
+
+## T+ Lab v1.73.0
 
 Trong **T+ Scanner → Có thể mua** hoặc **Khuyến nghị tổng hợp → Mua T+**, mở bảng **Điều kiện xét mua**. Bảng lấy toàn bộ danh sách quét, đếm riêng mua và thăm dò, và cho mở từng mã để đọc vùng, R:R và các điều kiện đang vướng. Mua T+ xét thêm Focus và phiên đã chốt.
 
