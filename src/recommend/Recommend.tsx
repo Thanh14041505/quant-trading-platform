@@ -240,7 +240,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       {t.id!=='plan' && <span>{t.id === 'sector' ? risingSectors.length : t.id === 'hold' ? new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size : t.id === 'strategy' ? report.byStrategy.length : report[t.id].length}</span>}
     </button>)}</div>
 
-    {tab==='plan' && <OpportunityBoard analyses={analyses} feeds={feeds} settings={settings} report={report} relative={scanStrength} mode={mode}
+    {tab==='plan' && <OpportunityBoard analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
       onOpen={onOpen} onBacktest={onBacktest} onScanner={onRelativeScanner}
       onHold={kind=>{setHoldView(kind);setTab('hold');}} onSector={()=>setTab('sector')}/>}
 

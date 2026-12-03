@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.75.0",
+  "version": "1.76.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.76.0",
+      "date": "2026-12-03",
+      "changes": [
+        "Lưu shortlist đã bàn giao, mốc giá và lý do theo dõi. Mở lại kế hoạch cũ trong Bàn giao dịch để xem diễn biến sau phiên.",
+        "Tách hậu kiểm giá mở phiên của ticket và quan sát WATCH lên ticket theo độ phủ của nhật ký."
+      ]
+    },
     {
       "version": "1.75.0",
       "date": "2026-12-03",

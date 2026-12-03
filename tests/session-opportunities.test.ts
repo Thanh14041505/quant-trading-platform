@@ -42,6 +42,19 @@ test('radar and scanner buy cannot upgrade an execution wait or fill the list wi
  assert.equal(queue.bySymbol.get('FPT')?.priority,'REVIEW');
 });
 
+test('the original ranks are stable when only one eligible ticket lacks a radar',()=>{
+ const names=['ACB','FPT','HPG'];
+ const subset=Object.fromEntries(names.map((symbol,i)=>[symbol,{...relative.rows[symbol],horizons:{
+   ...relative.rows[symbol].horizons,5:{...relative.rows[symbol].horizons[5],excessPp:i},
+ }}]));
+ const exec=new Map<string,TplusExecution>(names.map(symbol=>[symbol,execution('READY')]));
+ const radars=new Map([['ACB',state('HEATING')],['HPG',state('PREPARING')]]);
+ for (const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]) {
+   const queue=buildSessionOpportunities(order.map(i=>make(names[i])),radars,subset,exec);
+   assert.deepEqual(queue.ranked.map(row=>row.analysis.row.symbol),['ACB','HPG','FPT']);
+ }
+});
+
 test('session entry keeps the tighter cap and omits expired or economically invalid tickets',()=>{
  const ticket = {low:20_000,high:21_000,sl:19_000,tp1:24_000,tp2:null,maxBuyPrice:20_800,state:'IN_ZONE'} as Ticket;
  assert.deepEqual(sessionEntry(ticket),{low:20_000,high:20_800});

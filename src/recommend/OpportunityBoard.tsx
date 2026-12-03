@@ -1,8 +1,11 @@
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {DECISIONS} from '../execution';
 import {price,fmt} from '../model';
 import type {Analysis,Feed,Settings} from '../model';
 import {DESK_SESSION_FOCUS_HASH,saveDeskSessionFocus} from '../desk/session-focus';
+import {captureSessionPlan,loadSessionPlan,saveSessionPlan,sessionPlanId} from '../desk/session-plan';
+import type {FrozenSessionPlan} from '../desk/session-plan';
+import {settingsKey} from '../desk/settings-key';
 import {ScanRelativeCell,ScanRelativeEvidence} from '../workspace/ScanRelativeEvidence';
 import type {ScanRelativeReport} from '../workspace/scan-relative';
 import type {RecommendReport,Pick} from './engine';
@@ -69,10 +72,11 @@ function HoldCard({pick,review,onOpen}: {pick:Pick;review?:string;onOpen?:(s:str
   </article>;
 }
 
-export function OpportunityBoard({analyses,feeds,settings,report,relative,mode,onOpen,onBacktest,onScanner,onHold,onSector}: {
+export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,onOpen,onBacktest,onScanner,onHold,onSector}: {
   analyses: Analysis[];
   feeds: Record<string,Feed>;
   settings:Settings;
+  scope:readonly string[];
   report:RecommendReport;
   relative:ScanRelativeReport;
   mode:'live'|'demo';
@@ -84,7 +88,10 @@ export function OpportunityBoard({analyses,feeds,settings,report,relative,mode,o
 }) {
   const [query,setQuery] = useState('');
   const [holdKind,setHoldKind] = useState<'technical'|'combined'>('technical');
-  const [saved,setSaved] = useState('');
+  const [saveError,setSaveError] = useState('');
+  const [saving,setSaving] = useState(false);
+  const [archive,setArchive] = useState<{id:string;plan:FrozenSessionPlan|null}|null>(null);
+  const [selection,setSelection] = useState<{id:string;omitted:string[]}|null>(null);
   const queue = useMemo(()=>{
     const calendar = relative.calendarSource==='VNINDEX' ? feeds.VNINDEX : undefined;
     const radar = new Map(analyses.map(a=>{
@@ -100,13 +107,43 @@ export function OpportunityBoard({analyses,feeds,settings,report,relative,mode,o
   const symbol = query.trim().toUpperCase();
   const lookup = symbol ? [...queue.bySymbol.values()].filter(row=>row.analysis.row.symbol.includes(symbol)).slice(0,5) : [];
   const held = (holdKind==='technical'?report.technicalHold:report.hold).slice(0,3);
-  function trackFocus() {
+  const day = report.asOf;
+  const identity = useMemo(()=>mode==='live' && /^\d{4}-\d{2}-\d{2}$/.test(day)
+    ? sessionPlanId({day,mode,scope,settings}) : '',[day,mode,scope,settings]);
+  useEffect(()=>{
+    if (!identity) return;
+    let current=true;
+    setSaveError('');
+    loadSessionPlan(identity).then(plan=>{if(current)setArchive({id:identity,plan:plan??null});})
+      .catch(e=>{if(current){setArchive({id:identity,plan:null});setSaveError(e instanceof Error ? e.message : String(e));}});
+    return ()=>{current=false;};
+  },[identity]);
+  const frozen = archive?.id===identity ? archive.plan : null;
+  const focusedSymbols = queue.focus.map(row=>row.analysis.row.symbol);
+  const omitted = selection?.id===identity ? selection.omitted : [];
+  const selectedSymbols = focusedSymbols.filter(s=>!omitted.includes(s));
+  const settingsId = settingsKey(settings);
+  const scanIsCurrent = analyses.every(a=>a.analysisSettingsKey===settingsId &&
+    a.feed.fetchedAt===feeds[a.row.symbol]?.fetchedAt && a.feed.sessionDate===feeds[a.row.symbol]?.sessionDate);
+  const ready = !report.provisional && scanIsCurrent && queue.ranked.every(row=>row.analysis.feed.sessionDate===day);
+
+  function markSelected(symbol:string,checked:boolean) {
+    setSelection({id:identity,omitted:checked ? omitted.filter(s=>s!==symbol) : [...omitted,symbol]});
+  }
+
+  async function trackFocus() {
+    if (!identity || saving || (!frozen && !ready)) return;
+    setSaving(true);
+    setSaveError('');
     try {
-      const day = relative.asOf ?? report.asOf;
-      saveDeskSessionFocus({session:day,symbols:queue.focus.map(row=>row.analysis.row.symbol)});
-      setSaved('');
+      const saved = frozen ?? (await saveSessionPlan(captureSessionPlan({day,mode,scope,settings,
+        ordered:queue.ranked,selectedSymbols,relative,benchmark:feeds.VNINDEX,now:Date.now(),
+      }))).plan;
+      setArchive({id:identity,plan:saved});
+      saveDeskSessionFocus({session:saved.day,planId:saved.id,symbols:saved.rows.filter(row=>row.selected).map(row=>row.symbol)});
       window.location.hash = DESK_SESSION_FOCUS_HASH;
-    } catch(e) {setSaved(e instanceof Error ? e.message : String(e));}
+    } catch(e) {setSaveError(e instanceof Error ? e.message : String(e));}
+    finally {setSaving(false);}
   }
 
   return <section className="panel session-plan" aria-label="Kế hoạch phiên tới">
@@ -129,11 +166,24 @@ export function OpportunityBoard({analyses,feeds,settings,report,relative,mode,o
       <div className="session-plan-section-title">
         <div><h3>T+ · {queue.focus.length}/{SESSION_FOCUS_LIMIT} mã ưu tiên</h3>
           <p>Xếp ticket còn hiệu lực trước, sau đó xem mẫu giá ngắn hạn và sức mạnh so mẫu quét.</p></div>
-        {mode==='live' && queue.focus.length>0 &&
-          <button type="button" className="button primary" onClick={trackFocus}>Theo dõi {queue.focus.length} mã trong phiên</button>}
+        {mode==='live' && <div className="session-plan-actions">
+          <a className="button ghost" href={DESK_SESSION_FOCUS_HASH}>Xem lịch sử bàn giao</a>
+          <button type="button" className="button primary" disabled={saving||archive?.id!==identity||(!frozen&&!ready)} onClick={()=>void trackFocus()}>
+            {saving?'Đang bàn giao…':frozen?'Mở kế hoạch đã bàn giao':selectedSymbols.length?`Bàn giao ${selectedSymbols.length} mã`:'Lưu kế hoạch trống'}
+          </button>
+        </div>}
       </div>
-      {saved && <p role="alert">{saved}</p>}
-      {queue.focus.length>0 ? <div className="session-plan-grid">{queue.focus.map(row=><SessionCard key={row.analysis.row.symbol} row={row} onOpen={onOpen} onBacktest={onBacktest}/>)}</div> :
+      {saveError && <p role="alert">{saveError}</p>}
+      {mode==='live' && frozen && <p role="status">Đã bàn giao phiên {frozen.day} · {frozen.rows.filter(row=>row.selected).map(row=>row.symbol).join(', ') || 'danh sách trống'}. Kết quả tính hiện tại hiển thị bên dưới.</p>}
+      {mode==='live' && !frozen && !ready && <p>Chờ nến chốt và kết quả cùng phiên, cùng cấu hình để bàn giao.</p>}
+      {queue.focus.length>0 ? <div className="session-plan-grid">{queue.focus.map(row=>{
+        const ticker=row.analysis.row.symbol;
+        return <div key={ticker} className="session-plan-choice">
+          {mode==='live' && !frozen && <label><input type="checkbox" checked={!omitted.includes(ticker)} disabled={!ready||saving}
+            onChange={e=>markSelected(ticker,e.target.checked)}/> Bàn giao {ticker}</label>}
+          <SessionCard row={row} onOpen={onOpen} onBacktest={onBacktest}/>
+        </div>;
+      })}</div> :
         <p className="session-plan-muted">Chưa có mã đủ bằng chứng cho danh sách ưu tiên. Có thể xem trạng thái riêng của từng mã bên dưới.</p>}
     </div>
     <div className="session-plan-group">

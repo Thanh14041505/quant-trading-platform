@@ -13,6 +13,8 @@
 .session-plan-group > input,.session-plan-group select { max-width:100%; }
 .session-plan-group label { display:flex; align-items:center; flex-wrap:wrap; gap:5px 7px; }
 .session-plan-grid { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); }
+.session-plan-choice { display:grid; gap:5px; align-content:start; min-width:0; }
+.session-plan-choice > label { color:#bdd2e3; font-size:.84rem; padding:2px 4px; }
 .session-plan-card { min-width:0; display:grid; gap:7px; border:1px solid var(--line); background:#101c29; border-radius:9px; padding:12px; font-size:.87rem; line-height:1.55; }
 .session-plan-card-head > b { color:#bdd2e3; font-size:.81rem; }
 .session-plan-card-head span { color:#a3b8c9; font-size:.8rem; }

@@ -1,4 +1,8 @@
-# T+ Lab v1.75.0
+# T+ Lab v1.76.0
+
+Trong **Khuyến nghị tổng hợp → Kế hoạch phiên tới**, chọn mã và bấm **Bàn giao**. Bản đã bàn giao lưu ngày và rổ quét, hạng gốc, lý do theo dõi, ticket và các mốc giá đã chốt. Mở **Bàn giao dịch → Theo dõi trong phiên** để xem lại theo ngày sau khi đổi rổ hoặc tải lại trang. WATCH đang chờ ticket và ticket đã sẵn có được kiểm tra độc lập. [Phương pháp và ghi chú kiểm chứng](docs/RELEASE-v1.76.md).
+
+## T+ Lab v1.75.0
 
 **Khuyến nghị tổng hợp → Kế hoạch phiên tới** ưu tiên tối đa 5 mã T+ và 3 mã để tra Hold. Bảng phân biệt ticket đủ điều kiện, thăm dò, và setup giá–khối lượng cần theo dõi. Chọn **Theo dõi trong phiên** để đưa danh sách T+ sang Bàn giao dịch mà vẫn giữ watchlist cá nhân.
 
