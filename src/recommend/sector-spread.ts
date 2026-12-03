@@ -6,7 +6,7 @@ export function sectorSpread(feeds:Record<string,Feed>,membership:Record<string,
  if(!bench)return {};
  const days=closedDaily(bench.candles,bench.fetchedAt).slice(-25).map(b=>vnDateFromUnix(b.time));
  if(days.length<25)return {};
- const groups=new Map<string,{now:number;old:number;pos:number;prev:number;values:number[]}>();
+ const groups=new Map<string,{now:number;old:number;pos:number;prev:number;values:{symbol:string;value:number}[]}>();
  let total=0,oldTotal=0,totalN=0;
  for(const s of symbols){
   const f=feeds[s];if(!f?.activity)continue;
@@ -19,7 +19,12 @@ export function sectorSpread(feeds:Record<string,Feed>,membership:Record<string,
   totalN++;total+=now;oldTotal+=old;
   const name=membership[s]?.name;if(!name)continue;
   const g=groups.get(name)??{now:0,old:0,pos:0,prev:0,values:[]};
-  g.now+=now;g.old+=old;g.pos+=Number(flow(5)>0);g.prev+=Number(flow(0)>0);g.values.push(now);groups.set(name,g);
+  g.now+=now;g.old+=old;g.pos+=Number(flow(5)>0);g.prev+=Number(flow(0)>0);g.values.push({symbol:s,value:now});groups.set(name,g);
  }
- return Object.fromEntries([...groups].map(([name,g])=>[name,{totalN,n:g.values.length,share:100*g.now/total,delta:100*(g.now/total-g.old/oldTotal),pos:g.pos,prev:g.prev,concentration:100*g.values.sort((a,b)=>b-a).slice(0,2).reduce((s,x)=>s+x,0)/g.now,day:days[24],old:days[19]}]));
+ return Object.fromEntries([...groups].map(([name,g])=>{
+  const leaders=g.values.sort((a,b)=>b.value-a.value||a.symbol.localeCompare(b.symbol)).slice(0,2)
+   .map(item=>({symbol:item.symbol,share:100*item.value/g.now}));
+  return [name,{totalN,n:g.values.length,share:100*g.now/total,delta:100*(g.now/total-g.old/oldTotal),pos:g.pos,prev:g.prev,
+   concentration:leaders.reduce((sum,item)=>sum+item.share,0),leaders,day:days[24],old:days[19]}];
+ }));
 }

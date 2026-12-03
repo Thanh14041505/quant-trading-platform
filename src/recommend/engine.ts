@@ -6,6 +6,7 @@
 // ===========================================================================
 import type { DecisionRow } from './session';
 import type { Analysis, Feed, Settings } from '../model';
+import type { BuyGate } from '../execution';
 import { buildFocusReport } from '../focus';
 import type { FocusRead } from '../focus';
 import { buildMarketMap } from '../market-map/engine.mjs';
@@ -48,6 +49,8 @@ export interface SectorFlow {
   coverage: number; members: number; baseSymbols: string[]; accumulation: number; leaders: string[]; rank: number | null; inflow: boolean; note: string;
 }
 export interface RecommendReport {
+  tplusExecution: ReadonlyMap<string, TplusExecution>;
+  holdReview: ReadonlyMap<string, string>;
   decisions: DecisionRow[];
   asOf: string;
   provisional: boolean;
@@ -77,6 +80,11 @@ export interface RecommendReport {
   covered: number;
   eligibleCount: number;
   excluded: number;
+}
+export interface TplusExecution {
+  status:'READY'|'PROBE'|'WAIT';
+  gates: BuyGate[];
+  excluded?: boolean;
 }
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -258,6 +266,7 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead): 
 
 export interface HoldEvidence {
   receivedAt?:number;
+  qualityFailures?:string[];
   quality: boolean; ratio: number; metric: string; multiple: number; reference: number;
   basis: string; roe: number; roa: number; day: string; valueCeiling: number;
 }
@@ -411,12 +420,12 @@ function buildReversal(a: Analysis, st: StructRead): Pick {
 // --------------------------------------------------------------------------
 // Lọc mã đủ điều kiện xét (thanh khoản + dữ liệu).
 // --------------------------------------------------------------------------
-function eligible(a: Analysis): string | null {
-  if (a.row.status !== 'OK') return 'Mã lỗi/không đạt trạng thái OK.';
-  if (!(a.row.price > 0)) return 'Giá không hợp lệ.';
-  if (a.feed.candles.length < RECOMMEND_CONFIG.minCandles) return `Thiếu lịch sử (<${RECOMMEND_CONFIG.minCandles} nến).`;
-  if (avgValue20(a) < RECOMMEND_CONFIG.minAvgValue) return `Thanh khoản thấp (<${Math.round(RECOMMEND_CONFIG.minAvgValue / 1e9)} tỷ/phiên).`;
-  if (!a.hasBenchmark) return 'Thiếu benchmark VNINDEX để so sánh.';
+function admissionGate(a: Analysis): BuyGate | null {
+  if (a.row.status !== 'OK') return {id:'data',detail:'Mã lỗi/không đạt trạng thái OK.'};
+  if (!(a.row.price > 0)) return {id:'data',detail:'Giá không hợp lệ.'};
+  if (a.feed.candles.length < RECOMMEND_CONFIG.minCandles) return {id:'data',detail:`Thiếu lịch sử (<${RECOMMEND_CONFIG.minCandles} nến).`};
+  if (avgValue20(a) < RECOMMEND_CONFIG.minAvgValue) return {id:'liquidity',detail:`Thanh khoản thấp (<${Math.round(RECOMMEND_CONFIG.minAvgValue / 1e9)} tỷ/phiên).`};
+  if (!a.hasBenchmark) return {id:'data',detail:'Thiếu benchmark VNINDEX để so sánh.'};
   return null;
 }
 
@@ -432,16 +441,20 @@ export function buildRecommendations(
   const strongBear = regime === 'STRONG_BEAR';
 
   const exclusionReasons:Record<string,number> = {};
+  const tplusExecution = new Map<string,TplusExecution>();
   const pool = analyses.filter(a => {
-    let reason = eligible(a);
-    if (!reason && a.feed.sessionDate !== benchmark?.sessionDate) reason = 'Khác ngày VNINDEX';
-    if (!reason && mode === 'live') {
-      if (regime === 'UNKNOWN') reason = 'VNINDEX cũ hoặc thiếu lịch sử';
-      else if (a.priceBasis?.needsRefresh || a.priceBasis?.benchmarkNeedsRefresh) reason = 'Nến chưa chốt phiên';
-      else if (!(a.feed.candles.at(-1)!.volume > 0) || /DEMO/i.test(a.feed.source)) reason = 'Thiếu giao dịch thật';
+    let gate = admissionGate(a);
+    if (!gate && a.feed.sessionDate !== benchmark?.sessionDate) gate = {id:'data',detail:'Khác ngày VNINDEX'};
+    if (!gate && mode === 'live') {
+      if (regime === 'UNKNOWN') gate = {id:'data',detail:'VNINDEX cũ hoặc thiếu lịch sử'};
+      else if (a.priceBasis?.needsRefresh || a.priceBasis?.benchmarkNeedsRefresh) gate = {id:'data',detail:'Nến chưa chốt phiên'};
+      else if (!(a.feed.candles.at(-1)!.volume > 0) || /DEMO/i.test(a.feed.source)) gate = {id:'data',detail:'Thiếu giao dịch thật'};
     }
-    if (reason) exclusionReasons[reason] = (exclusionReasons[reason] || 0)+1;
-    return !reason;
+    if (gate) {
+      exclusionReasons[gate.detail] = (exclusionReasons[gate.detail] || 0)+1;
+      tplusExecution.set(a.row.symbol,{status:'WAIT',gates:a.scanGates?.length?a.scanGates:[gate],excluded:true});
+    }
+    return !gate;
   });
   const excluded = analyses.length - pool.length;
 
@@ -459,12 +472,19 @@ export function buildRecommendations(
     const f = focusBySymbol.get(a.row.symbol);
     const p = buildTplus(a, f, st(a));
     const incomplete = mode === 'live' && (a.priceBasis?.provisional || benchmarkOpen);
+    const gates:BuyGate[] = [...(f?.gateDetails ?? [])];
+    if (incomplete) gates.unshift({id:'data',detail:'Chờ nến ngày của mã và VNINDEX chốt phiên.'});
+    const status = !incomplete && (f?.buy === 'READY' || f?.buy === 'PROBE') ? f.buy : 'WAIT';
+    if (status==='WAIT' && (a.decision==='BUY_NOW'||a.decision==='PROBE') && !gates.length && !a.scanGates?.length) {
+      gates.push({id:'focus',detail:f?.buyText ?? 'Thiếu đánh giá từ bộ ưu tiên.'});
+    }
+    tplusExecution.set(a.row.symbol,{status,gates});
     if (!incomplete && (f?.buy === 'READY' || f?.buy === 'PROBE')) {
       p.label = f.buy === 'READY' ? 'Đủ điều kiện T+' : 'Thăm dò T+';
       p.rr = num(a.ticket?.netRRNow);
       ready.push(p);
     } else if (p.score >= cfg.minScore.tplus && a.decision !== 'BLOCKED') {
-      p.label = incomplete ? 'Chờ nến chốt phiên' : 'Chờ · ' + (f?.exclusions[0] || f?.trigger || a.reason);
+      p.label = incomplete ? 'Chờ nến chốt phiên' : 'Chờ · ' + (a.scanGates?.[0]?.detail || f?.gateDetails[0]?.detail || a.reason);
       waiting.push(p);
     }
   }
@@ -477,17 +497,32 @@ export function buildRecommendations(
   }
   const technicalHold = ranked([...techBySymbol.values()]);
   const holdPicks: Pick[] = [], nearValue: Pick[] = [];
+  const holdReview = new Map<string,string>();
   for (const a of covered) {
     const e = financials[a.row.symbol];
-    if (!e.quality || !(e.ratio > 0 && e.ratio <= 1+cfg.nearSupportPct/100)) continue;
     const tech = techBySymbol.get(a.row.symbol);
     if (!tech) continue;
+    if (!e.quality) {
+      holdReview.set(a.row.symbol,e.qualityFailures?.join(' · ') || 'Chưa đạt chất lượng cơ bản.');
+      continue;
+    }
+    if (!(e.ratio > 0 && e.ratio <= 1+cfg.nearSupportPct/100)) {
+      holdReview.set(a.row.symbol,'Multiple ngoài khoảng định giá được xét.');
+      continue;
+    }
     const p = combinedHoldPick(tech,e);
-    if (p.score < cfg.minScore.hold) continue;
+    if (p.score < cfg.minScore.hold) {
+      holdReview.set(a.row.symbol,`Điểm kết hợp ${p.score}/100 · cần ≥ ${cfg.minScore.hold}.`);
+      continue;
+    }
     if (e.ratio > 1) {
       p.label = `Chờ định giá · multiple cao hơn median ${((e.ratio-1)*100).toFixed(1)}%`;
+      holdReview.set(a.row.symbol,p.label);
       nearValue.push(p);
-    } else holdPicks.push(p);
+    } else {
+      holdReview.set(a.row.symbol,'Đạt PTKT + cơ bản.');
+      holdPicks.push(p);
+    }
   }
   const hold = ranked(holdPicks), holdWatch = ranked(nearValue);
   const allBase = pool.flatMap(a => {
@@ -498,6 +533,8 @@ export function buildRecommendations(
         p.score < cfg.minScore.accumulate) return [];
     p.label = p.price > z[1] ? `Chờ về vùng · cao hơn biên trên ${((p.price/z[1]-1)*100).toFixed(1)}%` :
       a.cmf != null && a.cmf > 0 ? 'Trong vùng nền · CMF dương' : 'Trong vùng nền · chờ cầu';
+    p.reasons.unshift(p.price>z[1] ? 'Chờ giá về vùng nền rồi kiểm tra khả năng giữ đáy.' :
+      'Theo dõi giá giữ đáy nền và nến khối lượng xác nhận cầu khi test lại.');
     return [p];
   });
   const accumulate=ranked(allBase);
@@ -520,7 +557,7 @@ export function buildRecommendations(
           accumulation: s.accumulation ?? 0, leaders: map.stocks.filter((m: any) => m.industry?.id === s.id && !m.provisional && m.flow > 0 && m.rs > 0).slice(0, 5).map((m: any) => m.symbol), rank: s.rank ?? null, inflow,
           members: s.n, coverage: s.coverage,
           baseSymbols: map.stocks.filter((m: any) => m.industry?.id === s.id && !m.provisional && m.accumulation).slice(0, 8).map((m: any) => m.symbol),
-          note: hasProvisional ? 'Có nến chưa chốt phiên.' : inflow ? 'Dòng tiền & RS đang cải thiện — ưu tiên theo dõi leaders.' : (s.flow ?? 0) < 0 ? 'Dòng tiền rút ra — thận trọng.' : 'Trung tính.',
+          note: hasProvisional ? 'Có nến chưa chốt phiên.' : inflow ? 'CMF và đà RS dương — ưu tiên theo dõi mã dẫn.' : (s.flow ?? 0) < 0 ? 'CMF âm — áp lực bán suy từ giá và khối lượng.' : 'Trung tính.',
         };
       });
     }
@@ -571,7 +608,7 @@ export function buildRecommendations(
   ].join(' ');
 
   return {
-    decisions, asOf: benchmark?.sessionDate ?? analyses[0]?.feed.sessionDate ?? '—',
+    decisions, tplusExecution, holdReview, asOf: benchmark?.sessionDate ?? analyses[0]?.feed.sessionDate ?? '—',
     provisional: benchmarkOpen || pool.some(a => a.priceBasis?.provisional), regime,
     summary: {
       headline, marketText: focus.marketText, exposure, topSectors,

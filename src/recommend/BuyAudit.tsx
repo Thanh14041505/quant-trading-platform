@@ -1,0 +1,84 @@
+import {useId, useMemo, useState} from 'react';
+import {fmt, price} from '../model';
+import {buildBuyAudit, GATE_LABELS} from './buy-audit';
+import type {BuyAuditInput} from './buy-audit';
+import type {BuyGateId} from '../execution';
+import './buy-audit.css';
+
+const PAGE_SIZE = 20;
+type View = 'all'|'ready'|'probe'|'screened'|'setup'|BuyGateId;
+
+export function BuyAudit({input, onOpen, expanded, recommend = false}: {
+  input: BuyAuditInput;
+  onOpen?: (symbol: string) => void;
+  expanded?: boolean;
+  recommend?: boolean;
+}) {
+  const audit = useMemo(() => buildBuyAudit(input), [input]);
+  const aid = useId();
+  const [view, setView] = useState<View>('all');
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const change = (next: View) => { setView(next); setLimit(PAGE_SIZE); };
+  const visible = audit.rows.filter(row => {
+    switch (view) {
+      case 'all': return true;
+      case 'ready': return row.status === 'READY';
+      case 'probe': return row.status === 'PROBE';
+      case 'screened': return row.screened;
+      case 'setup': return row.setup;
+      default: return row.gates.some(gate => gate.id === view);
+    }
+  });
+  const headline = audit.ready ? `${audit.ready} mã có thể mua · Xem điều kiện từng mã` : 'Vì sao “Có thể mua” đang trống?';
+  return <details className="panel buy-audit" open={expanded}>
+    <summary>{headline} <small>{audit.probe} mã thăm dò</small></summary>
+    <div className="buy-audit-body">
+      <p className="buy-audit-context">{recommend ? 'Mua T+ xét thêm bộ lọc Focus và nến chốt phiên.' : 'Theo quyết định mua của Scanner.'}
+        {' '}VNINDEX {audit.benchmark ?? 'chưa tải'}.{audit.benchmarkError && ` ${audit.benchmarkError}`}
+      </p>
+      {input.scanIssue && <p className="buy-audit-context" role="status">{input.scanIssue}</p>}
+      <div className="buy-audit-steps" role="group" aria-label="Tiến độ xét mua">
+        <button type="button" aria-pressed={view==='all'} onClick={() => change('all')}><b>{audit.analyzed}/{audit.rows.length}</b> Đã phân tích</button>
+        <button type="button" aria-pressed={view==='screened'} onClick={() => change('screened')}><b>{audit.screened}</b> Qua điều kiện đầu vào</button>
+        <button type="button" aria-pressed={view==='setup'} onClick={() => change('setup')}><b>{audit.setup}</b> Có setup chủ đạo</button>
+        <button type="button" aria-pressed={view==='ready'} onClick={() => change('ready')}><b>{audit.ready}</b> Có thể mua</button>
+        <button type="button" aria-pressed={view==='probe'} onClick={() => change('probe')}><b>{audit.probe}</b> Thăm dò</button>
+      </div>
+      {!!audit.blockers.length && <>
+        <div className="buy-audit-filters" role="group" aria-label="Điều kiện chặn mua">
+          {audit.blockers.map(({id,count,only}) =>
+            <button type="button" key={id} aria-pressed={view===id} onClick={() => change(view===id?'all':id)}>
+              {GATE_LABELS[id]} <strong>{count}</strong>{only>0 && <small> · chỉ vướng mục này {only}</small>}
+            </button>)}
+        </div>
+        {audit.mostCommon.length>0 && <p className="buy-audit-context">Lý do lặp lại nhiều nhất · {audit.mostCommon.map(({gate,count}) => `${count} mã — ${gate.detail}`).join(' · ')}</p>}
+        <p className="buy-audit-context">Mỗi dòng là một mã và setup chủ đạo của mã, nếu có. Một mã có thể vướng nhiều mục. “Chỉ vướng mục này” tính trên các ticket kiểm tra được đủ điều kiện tại báo giá đang xem.</p>
+      </>}
+      <p id={aid} aria-live="polite" className="buy-audit-context">Hiển thị {Math.min(limit,visible.length)}/{visible.length} mã trong mục đang chọn.</p>
+      <div className="buy-audit-results" aria-describedby={aid}>
+        {visible.slice(0,limit).map(row => <div key={row.symbol} className="buy-audit-result">
+          <details>
+            <summary>
+              <b>{row.symbol}</b> <span>{row.strategy || '—'}</span>
+              <small>{row.status==='READY'?'Có thể mua':row.status==='PROBE'?'Thăm dò':row.gates.map(gate=>GATE_LABELS[gate.id]).filter((name,i,names)=>names.indexOf(name)===i).join(' · ')}</small>
+            </summary>
+            <div className="buy-audit-plan">
+              {row.quote!=null && <p>Giá {price(row.quote)} nghìn VNĐ · {row.date}</p>}
+              {row.ticket && <p>Vùng kỹ thuật {price(row.ticket.low)}–{price(row.ticket.high)} ·
+                {row.ticket.state==='INVALIDATED'||row.ticket.state==='TARGET_PASSED' ? 'Ticket đã vô hiệu' :
+                  row.ticket.maxBuyPrice<row.ticket.low ? 'Chưa có giá đạt trong vùng' :
+                    `Giá mua tối đa ${price(Math.min(row.ticket.high,row.ticket.maxBuyPrice))}`} ·
+                SL {price(row.ticket.sl)} · TP1 {price(row.ticket.tp1)} ·
+                R:R ròng tại giá hiện tại {fmt(row.ticket.netRRNow,2)}</p>}
+              {row.trigger && <p><strong>Tín hiệu cần thấy</strong> · {row.trigger}</p>}
+              {row.reason && <p><strong>Kết quả engine</strong> · {row.reason}</p>}
+              {!!row.gates.length && <ul>{row.gates.map(gate => <li key={gate.id+gate.detail}><b>{GATE_LABELS[gate.id]}</b> · {gate.detail}</li>)}</ul>}
+              {onOpen && row.quote!=null && <button type="button" className="button ghost" onClick={() => onOpen(row.symbol)}>Mở chart {row.symbol}</button>}
+            </div>
+          </details>
+        </div>)}
+      </div>
+      {visible.length>limit && <button type="button" className="button ghost" onClick={() => setLimit(limit+PAGE_SIZE)}>Xem thêm mã</button>}
+    </div>
+  </details>;
+}

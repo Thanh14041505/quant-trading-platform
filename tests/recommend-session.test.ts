@@ -30,4 +30,5 @@ test('sector comparison uses the same observed names at both dates and exact tur
  const mk=(value:number)=>({...feed,activity:{source:'test',fetchedAt:feed.fetchedAt,rows:candles.map((b,i)=>({date:new Date(b.time*1000).toISOString().slice(0,10),matchedValue:i===29?value:10,matchedVolume:1,putThroughValue:null,putThroughVolume:null}))}});
  const g=sectorSpread({VNINDEX:feed,AAA:mk(30),BBB:mk(10),CCC:feed},{AAA:{name:'A'},BBB:{name:'B'},CCC:{name:'A'}},['AAA','BBB','CCC']);
  assert.equal(g.A.n,1);assert.equal(g.A.share,75);assert.equal(g.A.delta,25);assert.equal(g.A.concentration,100);
+ assert.deepEqual(g.A.leaders,[{symbol:'AAA',share:100}]);
 });

@@ -22,4 +22,10 @@ test('Hold uses peer median excluding the stock, validates price basis and requi
   assert.equal(holdEvidence(bad,membership,feeds,day).VCB,undefined);
   const weak=structuredClone(companies); weak.VCB.ratios.roe.value=-.15;
   assert.equal(holdEvidence(weak,membership,feeds,day).VCB.quality,false);
+  assert.deepEqual(holdEvidence(weak,membership,feeds,day).VCB.qualityFailures,['ROE dưới 15%']);
+  const stalePB=structuredClone(companies); stalePB.VCB.ratios.pb.date='2026-11-26';
+  const missing:Record<string,string>={}, applied:Record<string,'pe'|'pb'>={};
+  assert.equal(holdEvidence(stalePB,membership,feeds,day,missing,applied).VCB,undefined);
+  assert.equal(applied.VCB,'pb');
+  assert.match(missing.VCB,/PB ngày 2026-11-26/);
 });

@@ -1,5 +1,3 @@
-import {playbookIsLead} from './strategy-profile';
-import {DECISIONS} from './execution';
 import type { Analysis, Settings, Ticket } from './model';
 import { price, fmt } from './model';
 import { allocatePosition } from './technical';
@@ -25,23 +23,4 @@ function StructureSummary({t}:{t:Ticket}){
 export function TechnicalPanel({a}:{a:Analysis}){
  const {technical:t}=a;
  return <section className="panel technical-panel"><span className="eyebrow">DAO GĂM · KUMO · MA / BOLLINGER</span><h2>Bản đồ hỗ trợ và kháng cự D–W–M</h2><p>DG = (high cao nhất + low thấp nhất) / 2 của 65 hoặc 129 nến trên từng khung. Khung lớn là bối cảnh, chưa tự là mục tiêu chốt lời. Mốc động sát entry được ghi như checkpoint; vùng swing/range có cấu trúc và cản có phản ứng cung vẫn phải được xét trước mục tiêu xa.</p><div className="table-scroll"><table><thead><tr><th>Đường / khung</th><th>Giá</th><th>Khoảng cách</th><th>Vai trò hiện tại</th><th>Trạng thái test</th></tr></thead><tbody>{[...t.levels].sort((a,b)=>b.strength-a.strength||a.value-b.value).map(l=><tr key={l.id}><td>{l.label}</td><td className="mono">{price(l.value)}</td><td>{fmt(l.distancePct,2)}%</td><td className={l.role==='SUPPORT'?'positive':'amber-text'}>{l.role==='SUPPORT'?'Hỗ trợ':'Kháng cự'}</td><td>{l.tested?'Đã test / giữ trên đường':l.broken?'Dưới quá dung sai':l.near?'Trong vùng ±'+t.tolerance+'%':'Chưa ở vùng test'}</td></tr>)}</tbody></table></div><h3>MA ngắn và độ nén BB</h3><div className="band-grid">{(['D','W','M'] as const).map(tf=>{const b=t.bands[tf];return <div key={tf}><b>{tf} · {b.squeeze?'BB NÉN':'Chưa có BB nén'}</b><p>MA9 {price(b.ma9)} · MA20 {price(b.ma20)} · MA50 {price(b.ma50)} · MA200 {price(b.ma200)}</p><p>BB width {b.width==null?'N/A':fmt(b.width*100,2)+'%'} · percentile {fmt(b.percentile,0)} · /median {fmt(b.ratio,2)}</p><small>{b.maBase?'Giá bám MA 4/5 nến':'Chưa có nền MA'} · {b.maLoss?'2 nến mất MA9':'Chưa có tín hiệu 2 nến mất MA9'}{b.provisional?' · W/M đang hình thành, chỉ làm bối cảnh':''}</small></div>;})}</div>{t.missing.length>0&&<details className="history-note"><summary>Thiếu dữ liệu ở {t.missing.length} đường/chỉ báo</summary>{t.missing.map(m=><p key={m}>{m}</p>)}<p>Chọn 3.000 phiên rồi quét lại để có thêm lịch sử. Mã mới niêm yết hoặc nguồn trả thiếu sẽ vẫn N/A; không tự giảm chu kỳ.</p></details>}</section>;
-}
-export function ScanDiagnosis({rows,s,onEnableProbe}:{rows:Analysis[];s:Settings;onEnableProbe:()=>void}){
- if(!rows.length)return null;
- const counts=new Map<string,number>();
- for(const a of rows){const unique=new Set(a.playbooks.filter(p=>p.candidate).flatMap(p=>p.evidence.filter(e=>e.role!=='context'&&!e.ok).map(e=>e.label)));for(const label of unique)counts.set(label,(counts.get(label)??0)+1);}
- const ready=rows.filter(a=>a.decision==='BUY_NOW'||a.decision==='PROBE').length,off=rows.filter(a=>a.decision==='COUNTERTREND_OFF').length,rr=rows.filter(a=>a.decision==='LOW_RR'||a.decision==='LOW_REWARD').length,budget=rows.filter(a=>a.decision==='NO_PLAN'&&a.reason.includes('100')).length;
- const groups = new Map<string,string[]>();
- for (const a of rows) {
-   const hasCandidate = a.playbooks.some(p => p.candidate);
-   const eligible = a.playbooks.some(p => p.candidate && playbookIsLead(p,s));
-   const label = a.decision === 'BLOCKED' ? 'Bị chặn theo điều kiện dữ liệu hoặc kế hoạch'
-     : !hasCandidate ? 'Chưa hình thành setup'
-     : !eligible ? 'Setup nằm ngoài họ chủ đạo'
-     : DECISIONS[a.decision];
-   const symbols = groups.get(label) ?? [];
-   symbols.push(a.row.symbol);
-   groups.set(label,symbols);
- }
- return <details className="panel scan-diagnosis"><summary>{ready?`${ready} mã đã đủ điều kiện; xem chẩn đoán phần còn lại`:'Vì sao chưa có mã “Có thể mua / Thăm dò”?'}<span>R:R {rr} · Thăm dò tắt {off} · Thiếu lô {budget}</span></summary><div><h3>Điều kiện quyết định theo mã</h3><p>Mỗi mã trong mẫu đang phân tích xuất hiện một lần. Mở chi tiết mã để xem điều kiện và mốc giá.</p><ul>{[...groups].sort((a,b)=>b[1].length-a[1].length).map(([label,symbols])=><li key={label}><details><summary>{label} · {symbols.length} mã</summary>{symbols.join(", ")}</details></li>)}</ul><p>Mua đầy đủ và thăm dò hỗ trợ dùng hai ngưỡng R:R riêng; thăm dò giảm 50% ngân sách rủi ro. MA9/20 retest được xét độc lập, không bắt buộc BB nén. Phần dưới chỉ rõ những xác nhận còn thiếu; một mã có thể vướng nhiều điều kiện.</p><p>Trạng thái toàn bộ: {Object.entries(rows.reduce((acc,a)=>{acc[a.decision]=(acc[a.decision]||0)+1;return acc;},{} as Record<string,number>)).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: ${v}`).join(' · ')}. Xuất CSV có checklist từng chiến thuật để kiểm tra chéo.</p>{[...counts].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([label,count])=><p key={label}><b>{count} mã</b> · {label}</p>)}{!s.allowCountertrend&&<button className="button ghost" onClick={onEnableProbe}>Bật đánh giá thăm dò hồi / đảo chiều</button>}<p className="muted">Bật thăm dò chỉ cho phép xét setup ngược xu hướng, không tự tạo tín hiệu mua. Ngân sách rủi ro loại này là 50% mức thông thường.</p></div></details>;
 }

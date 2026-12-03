@@ -1,0 +1,20 @@
+.buy-audit { padding: 14px 16px; }
+.buy-audit > summary { cursor: pointer; font-weight: 700; }
+.buy-audit > summary small { margin-inline-start: .5rem; color: var(--muted, #97abc0); font-weight: 400; }
+.buy-audit-body { display: grid; gap: 10px; margin-top: 12px; }
+.buy-audit-context { margin: 0; color: var(--muted, #97abc0); font-size: .82rem; }
+.buy-audit-steps, .buy-audit-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.buy-audit-steps button, .buy-audit-filters button {
+  padding: 6px 9px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--panel, #0d1824); color: inherit; font: inherit; font-size: .8rem; cursor: pointer;
+}
+.buy-audit [aria-pressed="true"] { border-color: #4dd6a6; color: #b9f5df; }
+.buy-audit-results { border-top: 1px solid var(--line); }
+.buy-audit-result { border-bottom: 1px solid var(--line); }
+.buy-audit-result summary { cursor: pointer; padding: 7px 0; font-size: .86rem; }
+.buy-audit-result summary span { margin-inline: .45rem; }
+.buy-audit-result summary small { color: var(--muted, #97abc0); }
+.buy-audit-plan { padding: 0 0 10px 14px; font-size: .85rem; }
+.buy-audit-plan p { margin: .4rem 0; }
+.buy-audit-plan ul { padding-inline-start: 1.2rem; margin: .4rem 0 .65rem; }
+.buy-audit-body > button { justify-self: start; }

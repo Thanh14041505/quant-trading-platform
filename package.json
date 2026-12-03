@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.72.0",
+  "version": "1.73.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.73.0",
+      "date": "2026-12-03",
+      "changes": [
+        "Giải thích danh sách Có thể mua theo mã, lý do chặn đồng thời, vùng vào và điều kiện xác nhận.",
+        "Thêm mã chi phối GTGD ngành, đối chiếu dữ liệu cơ bản của mã đạt Hold PTKT và quay lại đúng tab từ chart."
+      ]
+    },
     {
       "version": "1.72.0",
       "date": "2026-12-03",
