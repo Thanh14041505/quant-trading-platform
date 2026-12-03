@@ -1,4 +1,8 @@
-# T+ Lab v1.76.0
+# T+ Lab v1.77.0
+
+**Khuyến nghị tổng hợp → Kế hoạch phiên tới** có mục **Ít tin và cầu mới** và bảng **Sự kiện doanh nghiệp và phản ứng giá**. Bản local tự thu CafeF RSS khi server chạy. Lịch sử mới cần đủ độ phủ trước khi xếp hạng ít tin. **Bàn giao dịch → Hậu kiểm radar mới** đọc mẫu toàn rổ đã ghi. [Nguồn, quy tắc và số liệu replay](docs/RELEASE-v1.77.md).
+
+## T+ Lab v1.76.0
 
 Trong **Khuyến nghị tổng hợp → Kế hoạch phiên tới**, chọn mã và bấm **Bàn giao**. Bản đã bàn giao lưu ngày và rổ quét, hạng gốc, lý do theo dõi, ticket và các mốc giá đã chốt. Mở **Bàn giao dịch → Theo dõi trong phiên** để xem lại theo ngày sau khi đổi rổ hoặc tải lại trang. WATCH đang chờ ticket và ticket đã sẵn có được kiểm tra độc lập. [Phương pháp và ghi chú kiểm chứng](docs/RELEASE-v1.76.md).
 

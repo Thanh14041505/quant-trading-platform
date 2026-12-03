@@ -1,0 +1,7 @@
+.attention-panel .session-plan-actions [aria-pressed="true"] { border-color:#67d9bd; color:#a0efd9; }
+.attention-readout { display:grid; gap:5px; }
+.attention-readout details { margin-top:3px; }
+.attention-readout details p { margin-top:5px; }
+.attention-panel a,.attention-readout a { color:#8adfcd; }
+.attention-study .table-scroll { margin-top:12px; }
+.attention-study small { display:block; line-height:1.35; }

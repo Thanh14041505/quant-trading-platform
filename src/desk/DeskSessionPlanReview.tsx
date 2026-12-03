@@ -76,6 +76,13 @@ function PlanEvidence({row}: {row: FrozenSessionPlanRow}) {
     <small>{row.reason}</small>
     {frozenWatchNext(row) !== row.reason && <small>Cần quan sát · {frozenWatchNext(row)}</small>}
     <small>{row.quoteSession} · {row.source} · đóng {price(row.close)}</small>
+    {row.attention&&<small>Radar lúc bàn giao · {row.attention.technical.demand==='FRESH'?'cầu mới xuất hiện':row.attention.technical.reason}
+      {' '}· tin {row.attention.news.covered}/{row.attention.news.needed} phiên.</small>}
+    {row.attention?.eventSource&&/^https:\/\//i.test(row.attention.eventSource.url)&&<small>
+      {row.attention.eventSource.label} · giữ nền ngày {row.attention.eventSource.standingSession} · <a
+        href={row.attention.eventSource.url.split('#')[0]+(row.attention.eventSource.page?`#page=${row.attention.eventSource.page}`:'')}
+        target="_blank" rel="noreferrer">Văn bản gốc</a>.
+    </small>}
     <details className="desk-plan-row-evidence">
       <summary>Dữ kiện lúc lưu</summary>
       <small>Scanner · {DECISIONS[row.scannerDecision] ?? row.scannerDecision} · {row.scannerReason}</small>
