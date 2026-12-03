@@ -1,4 +1,30 @@
-# T+ Lab v1.70.0
+# T+ Lab v1.72.0
+
+Trong **Khuyến nghị tổng hợp → Ưu tiên sau phiên**, mở **Thay đổi** để xem mã mới đủ ticket, mới về vùng test, đổi trạng thái Hold hoặc mất nền. App so phiên gần nhất đã ghi dưới cùng cấu hình, trước giới hạn hiển thị top 12. Phạm vi quan sát thay đổi được ghi riêng. Xem ngày đối chiếu nếu đã bỏ qua một vài buổi quét.
+
+**Tra tất cả mã** cho phép đánh dấu đang giữ, kể cả mã chưa vào shortlist. **Đang giữ** hiển thị luận điểm vị thế, điều kiện mua mới và ticket gia tăng. Các đánh dấu thuộc trình duyệt và chế độ dữ liệu đang dùng.
+
+**Dòng tiền ngành** so sánh tỷ trọng GTGD khớp lệnh, số mã CMF20 dương và tỷ lệ GTGD của hai mã lớn nhất. Chỉ dùng mã có cùng 25 ngày VNINDEX và có GTGD ở cả hai đầu của khoảng 5 phiên. Tỷ trọng tính trên mẫu có dữ liệu. Giá trị ngoại/tự doanh lấy từ CafeF đã đồng bộ trong cùng phiên báo cáo, có số mã đóng góp riêng.
+
+**Hậu kiểm** dùng IndexedDB theo ngày và cấu hình. Chạy app và quét dữ liệu thật sau phiên để tích lũy mẫu, kể cả khi ở màn Scanner. Trong một phiên, lần đầu quan sát mỗi nhóm/mã được giữ để hậu kiểm; bản so trạng thái cập nhật theo lần quan sát mới nhất. Demo và phiên chưa chốt không ghi vào lịch sử thật. Lượt quan sát sau giờ mở cửa phiên kế bị loại khỏi kết quả đầu tư giả lập. Giá, vùng và chi phí được đóng băng. Dữ liệu tương lai lấy từ các chuỗi hiện có khi xem lại. Khi thiếu giá, đổi cơ sở điều chỉnh hoặc nến ngày không xác định thứ tự TP/SL, app báo trạng thái riêng.
+
+T+ xét open phiên sau trong vùng và thời hạn 5/10/20 phiên. Giả lập chỉ ghi thoát từ phiên thứ tư trở đi; chạm sớm được tách khỏi mẫu lợi suất. Gom đo chạm vùng và giữ đáy theo giá đóng trong 5/10/20 phiên. Hold dùng 21/63/126 phiên, đo lợi suất sau phí, chênh lệch với VNINDEX và drawdown theo đóng cửa. Bảng đối chiếu nhóm PTKT và nhóm có thêm cơ bản sử dụng các nhóm phiên/ngành cùng có quan sát. Các mẫu theo ngày có thể chồng lấn; đây là thống kê tín hiệu, chưa mô phỏng phân bổ vốn của cả danh mục.
+
+## T+ Lab v1.71.0
+
+Giải nén, mở terminal trong thư mục có package.json và chạy `npm start -- --port 8081` bằng Node.js 22.9 trở lên. Mở http://localhost:8081. Bản production đã được build sẵn. Để sửa mã nguồn, dùng `npm ci` rồi `npm run dev -- --port 8081`.
+
+**Khuyến nghị tổng hợp** dùng kết quả của danh sách vừa quét. Mỗi nhóm hiển thị tối đa 12 mã, xếp theo mức đáp ứng tiêu chí.
+
+- **Dòng tiền ngành** hiển thị CMF, RS, đà RS, độ rộng, các mã có CMF và RS dương, cùng các mã nén nền có CMF dương. Dùng nút đồng bộ phân ngành ngay trong tab khi cần. Độ phủ tính theo danh sách đã quét.
+- **Mua T+** chỉ đưa vào danh sách chính khi Focus xác nhận READY hoặc PROBE, đủ vùng giá, rủi ro/lợi nhuận sau phí và ngân sách lô giao dịch. Giá chưa chốt phiên nằm ngoài danh sách mua. Danh sách chờ hiển thị lý do hoặc trigger.
+- **Hold dài hạn → Chỉ PTKT** hoạt động cả khi thiếu toàn bộ dữ liệu tài chính. Cần tối thiểu 20 tháng đã đóng. Giá tuần và tháng cùng giữ MA20, giá hiện tại còn giữ hai mốc, điểm tối thiểu 55/100. Trọng số gồm tuần 35%, tháng 30%, RS60 15%, CMF20 10% và mẫu hình tuần 10%. Vùng test từ MA20 W/M gần giá nhất đến cao hơn mốc 2%. Mốc xem lại áp dụng theo giá đóng đúng khung.
+- **Hold dài hạn → PTKT + cơ bản** xét toàn bộ mã đạt điều kiện PTKT trước khi giới hạn số mã trình bày. Để cập nhật, bấm **Đồng bộ cơ bản danh sách đang quét**. Điều kiện chất lượng gồm EPS và BVPS dương, ROE từ 15%, ROA từ 1% cho nhóm tài chính hoặc 5% cho nhóm khác. P/E hoặc P/B dùng theo ngành, ưu tiên median 5 năm rồi 3 năm nếu đã tải đủ lịch sử trong Fundamental & Hold, sau đó đến median ít nhất 3 mã cùng nhóm. Mã được xét khi multiple và giá cùng ngày, cùng cơ sở, với điểm tổng từ 60. Danh sách chính yêu cầu multiple bằng hoặc dưới median. Danh sách chờ định giá dùng khoảng cao hơn median đến 6%. Phần thiếu dữ liệu giải thích từng mã.
+- **Vùng mua gom** yêu cầu nền đang giữ và giá nằm trong vùng hoặc cao hơn biên trên tối đa 6%. Xem nhãn trong vùng, còn chờ cầu hay cần chờ giá điều chỉnh. **Theo chiến thuật** tập hợp các mã đã xếp nhóm cùng trạng thái tương ứng.
+- **Ngoại & tự doanh** tra CafeF trực tiếp qua server bằng mã hoặc danh sách đang quét. Nguồn khối ngoại dùng GDKhoiNgoai, nguồn tự doanh dùng GDTuDoanh. Lấy giá trị mua trừ bán theo mã/ngày, giữ ô thiếu và số 0 riêng. Nút Dừng giữ các mã đã xử lý. Hai nguồn có thể cập nhật khác ngày. Dùng GTGD cùng phạm vi khi đọc ma trận tỷ lệ. Các cửa sổ dài chỉ tính khi đã tích lũy đủ dữ liệu.
+- Cơ sở tham khảo cho việc đọc riêng chất lượng, định giá và động lượng: [MSCI Core Multiple-Factor Indexes Methodology](https://www.msci.com/documents/10199/ecc2cfae-0766-fa4f-8ce5-0fc3028272f3). Công thức, trọng số và ngưỡng trong app là quy tắc sàng lọc của bản này. Chưa kiểm định hiệu suất ngoài mẫu cho hai danh sách Hold mới.
+
+## T+ Lab v1.70.0
 
 **Khuyến nghị tổng hợp (mới)** — màn ưu tiên trả lời "Hôm nay nên làm gì": dòng tiền vào ngành nào, mã nào đánh T+, mã nào hold dài hạn, mã nào về vùng gom, và chiến thuật nào hợp mã nào. Chấm điểm minh bạch 0–100 (trọng số trong `src/recommend/config.ts`). **Hộp · Kênh · Mẫu hình** tách thành module riêng với biểu đồ nến + khối lượng + hộp/kênh/mẫu hình/pivot. Các bộ lọc động lượng sớm (RSI/MFI/CMF/MACD) và tích lũy FVG/Order Block chuyển sang **T+ Scanner**. Chi tiết: [TPlus-Lab-Nang-Cap.md](../TPlus-Lab-Nang-Cap.md).
 

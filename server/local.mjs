@@ -1,3 +1,4 @@
+import {institutionalHandler} from './institutional.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -14,6 +15,7 @@ const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg'
 const server=http.createServer(async(req,res)=>{
  try {
   const pathname=new URL(req.url,'http://localhost').pathname;
+  if(pathname==='/api/institutional') return await institutionalHandler(req,res);
   if(pathname==='/api/finfo') return await finfoHandler(req,res);
   if(pathname==='/api/market') return await marketHandler(req,res);
   if(pathname.startsWith('/api/')) {res.statusCode=404;return res.end('Not found');}

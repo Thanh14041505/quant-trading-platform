@@ -1,7 +1,7 @@
 // ===========================================================================
 // CẤU HÌNH MÔ HÌNH "KHUYẾN NGHỊ TỔNG HỢP"
 // ---------------------------------------------------------------------------
-// Toàn bộ trọng số chấm điểm nằm ở đây để bạn tự tinh chỉnh mà không phải sửa
+// Trọng số chấm điểm nằm ở đây để bạn tự tinh chỉnh mà không phải sửa
 // engine. Mỗi nhóm (Mua T+, Hold dài hạn, Vùng mua gom) có một bộ trọng số
 // cộng lại = 1.0. Điểm tổng mỗi mã = 100 × Σ(trọng số × mức đạt của yếu tố),
 // trong đó mỗi "mức đạt" được chuẩn hoá về khoảng 0–1 trong engine.
@@ -23,7 +23,7 @@ export interface WeightSet { [factor: string]: number }
 // thị trường thật. Trọng số dưới đây là KẾT QUẢ TẠM THỜI, cần kiểm định lại
 // bằng dữ liệu lịch sử thật trước khi tin dùng cho giao dịch thực.
 //   - T+ (Mua T+):  cải thiện Spearman 5.1% (< ngưỡng 10%) → GIỮ NGUYÊN trọng số gốc.
-//   - Hold:         cải thiện 286% (Spearman -0.135 → 0.252) → ĐÃ ĐỔI (xem caveat).
+//   - Hold v1.71 dùng chất lượng và định giá. Trọng số mới là giả thuyết sàng lọc.
 //   - Vùng mua gom: cải thiện 44.6% (Spearman 0.193 → 0.279) → ĐÃ ĐỔI.
 // Chi tiết & cách hoàn tác: docs/backtest-weights-report.md.
 // ===========================================================================
@@ -42,23 +42,13 @@ export const TPLUS_WEIGHTS: WeightSet = {
   pattern: 0.12,    // Mẫu hình giá khung D (structure engine): tăng & vừa xác nhận > đang tạo
 };
 
-// --- Nhóm HOLD DÀI HẠN (đầu tư xu hướng, vài tháng trở lên) ----------------
-// Theo trend template của Minervini + sức mạnh tương đối dài hạn.
-// Trọng số GỐC (lý thuyết Minervini): { trend:0.30, rs:0.25, strength:0.20, flow:0.15, base:0.10 }
-// ⚠️ CAVEAT: dữ liệu demo là chuỗi sóng mang tính HỒI QUY VỀ TRUNG BÌNH, nên
-// factor `trend` bị tương quan ÂM (-0.42) — đây là ARTEFACT của dữ liệu tổng hợp,
-// KHÔNG phủ nhận giá trị thực của trend-following. Với dữ liệu thật rất có thể
-// cần nâng lại `trend`/`rs`. Giữ bộ tối ưu để nhất quán với quy trình backtest,
-// nhưng ĐÂY LÀ MỤC ƯU TIÊN KIỂM ĐỊNH LẠI khi có dữ liệu thị trường thật.
-// v1.70: bổ sung factor `pattern` (điểm mẫu hình khung W/M từ structure engine)
-// cho góc nhìn dài hạn; chuẩn hoá lại để tổng vẫn = 1.0.
+// Hold: quality and relative valuation first, with technical confirmation.
 export const HOLD_WEIGHTS: WeightSet = {
-  trend: 0.07,      // (gốc 0.30) Trend template: giá > MA50 > MA200, MA50 dốc lên
-  rs: 0.06,         // (gốc 0.25) RS20 + RS60 so VNINDEX (leaders dẫn dắt)
-  strength: 0.06,   // (gốc 0.20) Sức mạnh kỹ thuật tổng
-  flow: 0.21,       // (gốc 0.15) Dòng tiền tích cực (CMF) + nền tích lũy
-  base: 0.50,       // (gốc 0.10) Chất lượng nền (đang giữ nền / vừa rời nền)
-  pattern: 0.10,    // Mẫu hình giá khung W/M (structure engine): tăng & vừa xác nhận > đang tạo
+  quality: .25, valuation: .25, technical: .50,
+};
+
+export const TECH_HOLD_WEIGHTS: WeightSet = {
+  week: .35, month: .30, relative: .15, flow: .10, pattern: .10,
 };
 
 // --- Nhóm VÙNG MUA GOM (tích lũy dần quanh vùng giá tốt) -------------------

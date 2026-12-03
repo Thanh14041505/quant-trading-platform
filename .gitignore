@@ -1,45 +1,7 @@
-# Dependencies
 node_modules/
-
-# Build outputs
 dist/
-build/
-.next/
-coverage/
-
-# Environment variables and credentials
-.env
-.env.*
+.env*
 !.env.example
-*.pem
-*.key
-
-# Logs
-*.log
-logs/
-
-# Runtime cache
-.cache/
-cache/
-temp/
-tmp/
-
-# Local database
-*.sqlite
-*.sqlite3
-*.db
-
-# Archives and backups
-*.zip
-*.7z
-*.rar
-backups/
-
-# IDE and OS files
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# Deployment
 .vercel/
+
+.cache/

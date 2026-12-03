@@ -67,3 +67,4 @@
 .rc-strat h4{font-size:14px;color:#eaf2f8;margin:0 0 10px;display:flex;align-items:center;gap:9px}
 .rc-strat h4 span{font-size:11px;color:#8aa0b2;background:#13202c;border-radius:20px;padding:2px 9px}
 @media(max-width:640px){.rc-list,.rc-sectors{grid-template-columns:1fr}.rc-lists{grid-template-columns:1fr}}
+.rc-session{padding:18px}.rc-session .rc-tabs{margin-bottom:12px}.rc-session td{white-space:normal;min-width:120px}.rc-session td small{display:block}.rc-session h2{margin:0 0 12px}.rc-card>.button{margin:0 15px 10px}

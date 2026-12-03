@@ -1,9 +1,24 @@
 {
   "name": "tplus-lab",
-  "version": "1.70.0",
+  "version": "1.72.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.72.0",
+      "date": "2026-12-03",
+      "changes": [
+        "Bảng chuyển trạng thái sau phiên, góc nhìn vị thế, độ lan tỏa GTGD và hậu kiểm theo snapshot."
+      ]
+    },
+    {
+      "version": "1.71.0",
+      "date": "2026-12-03",
+      "changes": [
+        "Tách ticket T+ và danh sách chờ, tách Hold PTKT tuần/tháng và Hold PTKT kết hợp định giá, chất lượng, kiểm tra vùng gom và dòng tiền theo ngành.",
+        "Tra khối ngoại và tự doanh qua CafeF theo mã hoặc danh sách đã quét, có ngày nguồn và xử lý thiếu dữ liệu."
+      ]
+    },
     {
       "version": "1.70.0",
       "date": "2026-11-29",

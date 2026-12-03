@@ -22,13 +22,14 @@ function scenario(symbol='FPT'):{a:Analysis;benchmark:Feed;asOf:string}{
  return {a,benchmark,asOf};
 }
 test('expanded universe is exactly the deduplicated union; every supplied code remains present',()=>{
- assert.equal(FULL_WATCHLIST.length,352);assert.equal(new Set(FULL_WATCHLIST).size,352);assert.equal(LEGACY_FULL_WATCHLIST.length,251);assert.equal(WATCHLIST_ADDED.length,101);
+ const union=new Set([...LEGACY_FULL_WATCHLIST,...SCREENSHOT_WATCHLIST,...TYPED_WATCHLIST]);
+ assert.deepEqual(FULL_WATCHLIST,[...union]);assert.equal(WATCHLIST_ADDED.length,union.size-LEGACY_FULL_WATCHLIST.length);
  for(const s of [...LEGACY_FULL_WATCHLIST,...SCREENSHOT_WATCHLIST,...TYPED_WATCHLIST])assert.ok(FULL_WATCHLIST.includes(s),s);
  assert.deepEqual(FULL_WATCHLIST.slice(0,LEGACY_FULL_WATCHLIST.length),LEGACY_FULL_WATCHLIST);assert.ok(FULL_WATCHLIST.includes('CK8'));assert.ok(FULL_WATCHLIST.includes('HIO'));assert.ok(FULL_WATCHLIST.includes('VDV'));assert.ok(FULL_WATCHLIST.includes('CQN'));assert.ok(!FULL_WATCHLIST.includes('CON'));
- assert.equal(parseWatchlist([...FULL_WATCHLIST,'ZZTEST','FPT'].join(',')).length,353);
+ assert.equal(parseWatchlist([...FULL_WATCHLIST,'ZZTEST','FPT'].join(',')).length,FULL_WATCHLIST.length+1);
 });
 test('watchlist accepts more than300 and caps at1000, with no truncation',()=>{
- assert.equal(parseWatchlist(FULL_WATCHLIST.join(',')).length,352);const many=Array.from({length:1000},(_,i)=>'Z'+i);assert.equal(parseWatchlist(many.join(',')).length,1000);assert.throws(()=>parseWatchlist([...many,'EXTRA'].join(',')));
+ assert.equal(parseWatchlist(FULL_WATCHLIST.join(',')).length,FULL_WATCHLIST.length);const many=Array.from({length:1000},(_,i)=>'Z'+i);assert.equal(parseWatchlist(many.join(',')).length,1000);assert.throws(()=>parseWatchlist([...many,'EXTRA'].join(',')));
 });
 test('focus accepts an executable candidate without changing its original ticket or decision',()=>{
  const {a,benchmark,asOf}=scenario(),before=JSON.stringify(a),r=focusRead(a,benchmark,defaults,asOf);

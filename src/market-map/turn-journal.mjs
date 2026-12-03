@@ -51,7 +51,7 @@ export async function saveScanTurns(feeds,symbols,signal){
  const board=turnBoard(available,symbols,{now:observedAt});
  if(board.reason)return board.reason;
  const events=board.rows.filter(r=>r.event);if(!events.length)return '0 tín hiệu đổi chiều mới trong '+board.rows.length+' mã đủ dữ liệu.';
- const [data,catalog,db]=await Promise.all([readRecord('institutional-v1'),readRecord('industry-catalog'),open()]);
+ const [data,catalog,db]=await Promise.all([readRecord('institutional-cafef-v1'),readRecord('industry-catalog'),open()]);
  signal?.throwIfAborted();
  const money=new Map((data?.rows||[]).filter(r=>r.date===board.day).map(r=>[r.symbol,r]));
  const membership=industryMembership(catalog?.rows||[],'3').map;

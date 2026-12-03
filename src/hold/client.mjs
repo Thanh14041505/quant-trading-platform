@@ -31,6 +31,7 @@ function ratioRead(result,symbol,metric){
 }
 export async function loadUniverse(options){const result=await pages({action:'universe'},options,8);if(result.truncated)throw Error('Danh sách toàn thị trường bị giới hạn trang, chưa đủ để công bố universe đầy đủ.');const symbols=[...new Set(result.rows.map(r=>r.code))].sort(),reported=result.responses.find(r=>r.totalElements!=null)?.totalElements,rejected=result.responses.reduce((s,r)=>s+r.rejected,0);if(symbols.length!==result.rows.length||(reported!=null&&symbols.length!==reported-rejected))throw Error('Universe thiếu mã/trùng trang; không công bố toàn thị trường đã đầy đủ.');return {...result,symbols};}
 export async function loadIndustries(options){const result=await pages({action:'industries'},options,2);if(result.truncated)throw Error('Phân ngành chưa đủ trang.');return result;}
+/** @param {(done:number,total:number,data:Record<string,any>)=>void} [onProgress] */
 export async function syncFundamentals(symbols,existing,options,onProgress=()=>{}){
  const output={...existing};let done=0;
  for(let offset=0;offset<symbols.length;offset+=10){

@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Analysis, Feed, Settings } from '../model';
 import { price as priceFmt, fmt } from '../model';
 import { buildRecommendations } from './engine';
 import type { Pick, RecommendReport } from './engine';
 import { industryMembership } from '../hold/engine.mjs';
-import { readRecord } from '../hold/storage.mjs';
+import { hydrateCompanies, loadIndustries, syncFundamentals } from '../hold/client.mjs';
+import { holdEvidence } from './fundamentals.mjs';
+import { readRecord, writeRecord } from '../hold/storage.mjs';
 import { demoIndustryMembership } from '../market-map/demo-industry.mjs';
+import {SessionReview,Positions,MarkHeld,usePositions} from './SessionReview';
+import {sectorSpread} from './sector-spread';
 import './recommend.css';
 
 type Tab = 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
@@ -36,21 +40,24 @@ function PickCard({ p, onOpen }: { p: Pick; onOpen?: (s: string) => void }) {
     <div className="rc-card-top" onClick={() => setOpen(o => !o)}>
       <div className="rc-sym">
         <button className="rc-ticker" onClick={e => { e.stopPropagation(); onOpen?.(p.symbol); }}>{p.symbol}</button>
-        <small>{p.strategy}</small>
+        <small>{p.strategy}</small><small>{p.sectorContext}</small>
       </div>
       <div className="rc-score">
         <div className={'rc-score-num ' + confClass(p.confidence)}>{p.score}<em>/100</em></div>
-        <span className={'rc-conf ' + confClass(p.confidence)}>{p.confidence}</span>
+        <span className={'rc-conf ' + confClass(p.confidence)}>Khớp tiêu chí · {p.confidence}</span>
       </div>
     </div>
     <div className="rc-meta">
       <span>Giá <b>{priceFmt(p.price)}</b></span>
-      <span>Vùng mua <b>{zoneText(p.buyZone)}</b></span>
-      <span>Stop <b>{p.stop != null ? priceFmt(p.stop) : '—'}</b></span>
+      <span>{p.category === 'hold' ? 'Vùng kỹ thuật' : 'Vùng mua'} <b>{zoneText(p.buyZone)}</b></span>
+      {p.valueCeiling != null && <span>Giá tại median <b>{priceFmt(p.valueCeiling)}</b></span>}
+      <span>{p.category === 'hold' ? 'Mốc xem lại' : 'Stop'} <b>{p.stop != null ? priceFmt(p.stop) : '—'}</b></span>
       {p.targets.length > 0 && <span>Mục tiêu <b>{p.targets.map(t => priceFmt(t)).join(' · ')}</b></span>}
-      {p.rr != null && <span>R:R ròng <b>{fmt(p.rr, 2)}</b></span>}
+      {p.rr != null && <span>{p.category === 'reversal' ? 'R:R gộp' : 'R:R ròng'} <b>{fmt(p.rr, 2)}</b></span>}
       <span className="rc-tf">{p.timeframe}</span>
     </div>
+    {p.label && <p className="rc-thesis"><b>{p.label}</b></p>}
+    <MarkHeld symbol={p.symbol}/>
     {p.thesis && <p className="rc-thesis">💡 {p.thesis}</p>}
     {open && <div className="rc-detail">
       <ScoreBars p={p} />
@@ -68,13 +75,48 @@ function PickList({ picks, empty, onOpen }: { picks: Pick[]; empty: string; onOp
   return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} onOpen={onOpen} />)}</div>;
 }
 
-export function Recommend({ analyses, feeds, settings, mode, onOpen, active = true }: {
+export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, active = true, scanning = false }: {
   analyses: Analysis[]; feeds: Record<string, Feed>; settings: Settings; mode: 'live' | 'demo';
-  onOpen?: (s: string) => void; active?: boolean;
+  apiKey?: string; onOpen?: (s: string) => void; active?: boolean; scanning?: boolean;
 }) {
+  const holdings=usePositions(mode);
+  const [hydrated,setHydrated]=useState('');
+  const [institution,setInstitution]=useState<{symbol:string;date:string;f:number|null;p:number|null}[]>([]);
+  useEffect(()=>{let alive=true;if(active&&mode==='live')readRecord('institutional-cafef-v1').then(r=>{if(alive)setInstitution(r?.rows||[]);});return()=>{alive=false;};},[active,mode]);
   const [tab, setTab] = useState<Tab>('tplus');
+  const [holdView,setHoldView] = useState<'technical'|'combined'>('technical');
   const [catalog, setCatalog] = useState<any[]>([]);
-  useEffect(() => { let alive = true; readRecord('industry-catalog').then((r: any) => { if (alive && r?.rows) setCatalog(r.rows); }).catch(() => {}); return () => { alive = false; }; }, []);
+  const [companies, setCompanies] = useState<Record<string, any>>({});
+  const [status, setStatus] = useState(''), [syncing, setSyncing] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  const scope = analyses.map(a => a.row.symbol).sort().join(',');
+  useEffect(() => {
+    if (scanning || mode !== 'live' || !scope) return;
+    let alive = true;
+    setHydrated(''); setCompanies({}); setStatus('');
+    Promise.all([readRecord('industry-catalog'), hydrateCompanies(scope.split(','))]).then(([catalog, data]) => {
+      if (alive) { setCatalog(catalog?.rows ?? []); setCompanies(data); setHydrated(scope); }
+    });
+    return () => { alive = false; request.current?.abort(); };
+  }, [scanning, mode, scope]);
+
+  async function sync(onlyIndustries = false) {
+    if (request.current || !scope) return;
+    const controller = new AbortController(), options = {signal:controller.signal, apiKey};
+    request.current = controller; setSyncing(true); setStatus('Đang tải phân ngành…');
+    try {
+      if (onlyIndustries || !catalog.length) {
+        try { const data = await loadIndustries(options); await writeRecord('industry-catalog', data); setCatalog(data.rows); setStatus('Đã tải phân ngành.'); }
+        catch (error) { if (onlyIndustries || options.signal.aborted) throw error; }
+      }
+      if (onlyIndustries) return;
+      const data = await syncFundamentals(scope.split(','), companies, options, (n:number,total:number) => {
+        if (!options.signal.aborted) { setStatus(`Đã xử lý ${n}/${total} mã`); }
+      });
+      if (!options.signal.aborted) setCompanies(data);
+    } catch (error) { setStatus(options.signal.aborted ? 'Đã dừng đồng bộ.' : String(error)); }
+    finally { request.current = null; setSyncing(false); }
+  }
 
   const industryMap = useMemo(() => {
     const live = industryMembership(catalog, '2');
@@ -82,39 +124,62 @@ export function Recommend({ analyses, feeds, settings, mode, onOpen, active = tr
     return map as Record<string, { id: string; name: string }>;
   }, [catalog, mode]);
 
+  const {financials, missing} = useMemo(() => {
+    const missing: Record<string,string> = {};
+    const financials = !scanning && mode === 'live'
+      ? holdEvidence(companies,industryMembership(catalog,'3').map,feeds,feeds.VNINDEX?.sessionDate,missing) : {};
+    return {financials,missing};
+  },[scanning,mode,companies,catalog,feeds]);
   // Tính nặng → chỉ chạy khi màn đang mở và có dữ liệu.
   const report = useMemo<RecommendReport | null>(() => {
-    if (!active || !analyses.length) return null;
-    try { return buildRecommendations(analyses, feeds, settings, industryMap, mode); }
+    if ((!active && mode==='demo') || scanning || !analyses.length) return null;
+    try { return buildRecommendations(analyses, feeds, settings, industryMap, mode, financials); }
     catch (e) { console.error(e); return null; }
-  }, [active, analyses, feeds, settings, industryMap, mode]);
+  }, [active, scanning, analyses, feeds, settings, industryMap, mode, financials]);
 
+  const spread=useMemo(()=>active&&tab==='sector'?sectorSpread(feeds,industryMap,analyses.map(a=>a.row.symbol)):{},[active,tab,feeds,industryMap,analyses]);
+  const flows=useMemo(()=>{
+    const net:Record<string,{f:number;p:number;nf:number;np:number}>={};
+    if(!active||mode==='demo'||tab!=='sector')return net;
+    const scope=new Set(analyses.map(a=>a.row.symbol));
+    for(const r of institution){
+      const sector=industryMap[r.symbol]?.name;
+      if(!scope.has(r.symbol)||!sector||r.date!==report?.asOf)continue;
+      const g=net[sector]??={f:0,p:0,nf:0,np:0};
+      if(r.f!=null){g.f+=r.f;g.nf++;}if(r.p!=null){g.p+=r.p;g.np++;}
+    }
+    return net;
+  },[active,tab,mode,institution,industryMap,analyses,report?.asOf]);
+  if (scanning) return <section className="panel rc-screen"><p role="status">Đang quét và phân tích. Bảng tổng hợp sẽ cập nhật khi danh sách hoàn tất.</p></section>;
   if (!analyses.length) return <section className="panel rc-screen"><p className="rc-empty">Chưa có dữ liệu phân tích. Hãy bấm <b>Quét</b> hoặc <b>Thử Demo</b> ở màn T+ Scanner để nạp dữ liệu, rồi quay lại đây.</p></section>;
-  if (!report) return <section className="panel rc-screen"><p className="rc-empty">Đang tổng hợp khuyến nghị…</p></section>;
+  if (!report) return <section className="panel rc-screen"><p className="rc-empty">Chưa tạo được báo cáo. Kiểm tra trạng thái dữ liệu và quét lại.</p></section>;
 
   const s = report.summary;
-  return <section className="rc-screen">
+  return <Positions value={holdings}><section className="rc-screen">
     {/* ---- Tóm tắt: Hôm nay nên làm gì ---- */}
     <div className={'rc-summary' + (s.strongBear ? ' bear' : '')}>
       <div className="rc-summary-head">
         <span className="eyebrow">HÔM NAY NÊN LÀM GÌ</span>
-        <span className={'rc-regime ' + (s.strongBear ? 'neg' : '')}>{report.regime.replaceAll('_', ' ')} · {report.asOf}</span>
+        <span className={'rc-regime ' + (s.strongBear ? 'neg' : '')}>{mode === 'demo' && 'DEMO · '}{report.regime.replaceAll('_', ' ')} · {report.asOf}{report.provisional && ' · có nến ngày chưa chốt'}</span>
       </div>
       <p className="rc-headline">{s.headline}</p>
       {s.strongBear && <p className="rc-warn">⚠ Thị trường STRONG BEAR: danh sách vẫn hiển thị để theo dõi, nhưng ưu tiên nhóm <b>Vùng mua gom</b> / <b>Hold</b> có kỷ luật thay vì lướt T+.</p>}
       <div className="rc-summary-grid">
         <div><span>Tỷ trọng gợi ý</span><p>{s.exposure}</p></div>
-        <div><span>Top ngành dòng tiền</span><p>{s.topSectors.length ? s.topSectors.join(' · ') : 'Chưa đủ dữ liệu ngành (đồng bộ phân ngành hoặc dùng Demo).'}</p></div>
-        <div><span>Top mã mỗi nhóm</span><p>T+: {s.topTplus.join(', ') || '—'}<br />Hold: {s.topHold.join(', ') || '—'}<br />Gom: {s.topAccumulate.join(', ') || '—'}<br />Đảo chiều: {s.topReversal.join(', ') || '—'}</p></div>
+        <div><span>Top ngành dòng tiền</span><p>{s.topSectors.length ? s.topSectors.join(' · ') : report.sectorFlow.length ? 'Chưa có ngành đồng thuận CMF và đà RS.' : 'Thiếu độ phủ ngành.'}</p></div>
+        <div><span>Top mã mỗi nhóm</span><p>T+: {s.topTplus.join(', ') || '—'}<br />Hold PTKT: {report.technicalHold.slice(0,3).map(p=>p.symbol).join(', ') || '—'}<br />Hold kết hợp: {s.topHold.join(', ') || '—'}<br />Gom: {s.topAccumulate.join(', ') || '—'}<br />Đảo chiều: {s.topReversal.join(', ') || '—'}</p></div>
       </div>
-      <p className="rc-disclaimer">Công cụ hỗ trợ ra quyết định dựa trên dữ liệu kỹ thuật & dòng tiền; <b>không phải khuyến nghị đầu tư</b>. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
+      <p className="rc-disclaimer">CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
+      {!!report.excluded && <details><summary>Lý do loại mã khỏi danh sách</summary>{Object.entries(report.exclusionReasons).map(([why,n])=><p key={why}>{why} · {n} mã</p>)}</details>}
     </div>
 
+    <SessionReview report={report} feeds={feeds} settings={settings} mode={mode} hydrated={hydrated===scope&&!syncing} onOpen={onOpen}/>
     {/* ---- Tabs ---- */}
     <div className="rc-tabs">{TABS.map(t => <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>{t.label}
-      <span>{t.id === 'sector' ? report.sectorFlow.filter(x => x.inflow).length : t.id === 'strategy' ? report.byStrategy.length : report[t.id].length}</span>
+      <span>{t.id === 'sector' ? report.sectorFlow.filter(x => x.inflow).length : t.id === 'hold' ? new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size : t.id === 'strategy' ? report.byStrategy.length : report[t.id].length}</span>
     </button>)}</div>
 
+    {tab === 'sector' && mode === 'live' && <div><button className="button ghost" disabled={syncing} onClick={() => sync(true)}>Đồng bộ phân ngành</button> <span role="status">{status}</span></div>}
     {tab === 'sector' && (report.sectorFlow.length
       ? <div className="rc-sectors">{report.sectorFlow.map(sec => <div className={'rc-sector' + (sec.inflow ? ' in' : '')} key={sec.name}>
         <div className="rc-sector-head"><b>{sec.name}</b>{sec.rank && <span className="rc-rank">#{sec.rank}</span>}</div>
@@ -124,13 +189,44 @@ export function Recommend({ analyses, feeds, settings, mode, onOpen, active = tr
           <span>Dòng tiền <b className={(sec.flow ?? 0) >= 0 ? 'pos' : 'neg'}>{sec.flow != null ? fmt(sec.flow, 2) : '—'}</b></span>
           <span>Độ rộng {'>'}MA20 <b>{sec.breadth != null ? fmt(sec.breadth, 0) + '%' : '—'}</b></span>
         </div>
-        <div className="rc-sector-leaders">Leaders: {sec.leaders.map(l => <button key={l} className="rc-chip" onClick={() => onOpen?.(l)}>{l}</button>)}</div>
+        {spread[sec.name] && <div className="rc-sector-metrics"><span>GTGD khớp lệnh <b>{fmt(spread[sec.name].share,1)}% mẫu</b> · Δ5 {fmt(spread[sec.name].delta,1)} điểm %</span>
+        <span>Mã CMF dương <b>{spread[sec.name].prev} → {spread[sec.name].pos}/{spread[sec.name].n}</b></span>
+        <span>Hai mã lớn nhất <b>{fmt(spread[sec.name].concentration,1)}% GTGD ngành</b></span><small>Cùng mẫu {spread[sec.name].old} → {spread[sec.name].day} · {spread[sec.name].totalN} mã toàn mẫu · {spread[sec.name].n<3?'Ít mã':spread[sec.name].delta>0 && spread[sec.name].pos>spread[sec.name].prev?'Tăng tỷ trọng và lan rộng':spread[sec.name].delta>0?'Tăng tỷ trọng, độ rộng chưa tăng':'Tỷ trọng chưa tăng'}</small></div>}
+        {!spread[sec.name] && <small>Thiếu mẫu cùng phiên có GTGD khớp lệnh để so 5 phiên.</small>}
+        {mode==='live'&&<p>CafeF {report.asOf} · ngoại {flows[sec.name]?.nf?fmt(flows[sec.name].f/1e9,2)+' tỷ':'—'} ({flows[sec.name]?.nf||0} mã) · tự doanh {flows[sec.name]?.np?fmt(flows[sec.name].p/1e9,2)+' tỷ':'—'} ({flows[sec.name]?.np||0} mã)</p>}
+        <div className="rc-sector-leaders">RS và CMF dương: {sec.leaders.length === 0 && '—'}{sec.leaders.map(l => <button key={l} className="rc-chip" onClick={() => onOpen?.(l)}>{l}</button>)}</div>
+        <div className="rc-sector-leaders">Nền nén có CMF dương: {sec.baseSymbols.length === 0 && '—'}{sec.baseSymbols.map(l => <button key={l} className="rc-chip" onClick={() => onOpen?.(l)}>{l}</button>)}</div>
+        <small>{sec.members} mã đủ dữ liệu · {fmt(sec.coverage,0)}% ngành trong danh sách quét</small>
         <small className="rc-sector-note">{sec.rotationState ?? ''} · {sec.note}</small>
       </div>)}</div>
-      : <p className="rc-empty">Chưa có dữ liệu phân ngành. Vào <b>T+ Market Map → Đồng bộ phân ngành</b> (chế độ live) hoặc bật <b>Demo</b> để xem dòng tiền ngành.</p>)}
+      : <p className="rc-empty">Chưa có ngành đủ độ phủ. Cần phân ngành và tối thiểu 3 mã với lịch giá chung, bao phủ ít nhất 70% mẫu ngành.</p>)}
 
-    {tab === 'tplus' && <PickList picks={report.tplus} onOpen={onOpen} empty={s.strongBear ? 'Thị trường yếu: không có mã T+ đạt ngưỡng. Ưu tiên Vùng mua gom / Hold.' : 'Chưa có mã nào đạt ngưỡng điểm T+. Thử quét lại hoặc nới bộ lọc.'} />}
-    {tab === 'hold' && <PickList picks={report.hold} onOpen={onOpen} empty="Chưa có mã nào đạt tiêu chí trend template cho hold dài hạn." />}
+    {tab === 'tplus' && <>
+      <PickList picks={report.tplus} onOpen={onOpen} empty="Chưa có ticket đủ điều kiện mua hoặc thăm dò tại giá phiên này." />
+      <details><summary>Chờ tín hiệu hoặc vùng giá · {report.watch.length} mã</summary>
+        <PickList picks={report.watch} onOpen={onOpen} empty="Chưa có ứng viên kỹ thuật đạt ngưỡng theo dõi." />
+      </details>
+    </>}
+    {tab === 'hold' && <>
+      <div className="rc-tabs" aria-label="Cơ sở đánh giá Hold">
+        <button aria-pressed={holdView==='technical'} className={holdView==='technical'?'active':''} onClick={()=>setHoldView('technical')}>Chỉ PTKT <span>{report.technicalHold.length}</span></button>
+        <button aria-pressed={holdView==='combined'} className={holdView==='combined'?'active':''} onClick={()=>setHoldView('combined')}>PTKT + cơ bản <span>{report.hold.length}</span></button>
+      </div>
+      {holdView==='technical' ? <>
+        <p>Hai khung tuần và tháng đã đóng cùng giữ MA20. Xếp hạng theo xu hướng W/M, RS60, CMF20 và mẫu hình tuần. Mỗi mã có vùng test và điều kiện xem lại xu hướng.</p>
+        <PickList picks={report.technicalHold} onOpen={onOpen} empty="Chưa có mã giữ MA20 trên cả hai khung và đạt 55 điểm kỹ thuật. Cần tối thiểu 20 tháng giá." />
+      </> : <>
+        <p>{mode === 'demo' ? 'Demo chỉ có giá và khối lượng. Chuyển sang dữ liệu thật để đánh giá cơ bản.' :
+          `Đủ dữ liệu kiểm tra chất lượng và định giá: ${report.covered}/${report.eligibleCount} mã đủ điều kiện về giá.`}</p>
+        {mode === 'live' && <div><button className="button ghost" onClick={syncing ? () => request.current?.abort() : () => sync()}>
+          {syncing ? 'Dừng đồng bộ' : 'Đồng bộ cơ bản danh sách đang quét'}</button> <span role="status">{status}</span></div>}
+        <PickList picks={report.hold} onOpen={onOpen} empty="Chưa có mã đồng thời đạt Hold PTKT, chất lượng và định giá bằng hoặc dưới median." />
+        <details><summary>Gần vùng định giá · {report.holdWatch.length} mã</summary>
+          <PickList picks={report.holdWatch} onOpen={onOpen} empty="Chưa có mã đạt chất lượng và PTKT với multiple cao hơn median tối đa 6%." />
+        </details>
+        {mode==='live' && !!report.missingFinancials.length && <details><summary>Chưa đủ cơ bản hoặc lệch ngày giá · {report.missingFinancials.length} mã</summary><ul>{report.missingFinancials.map(symbol=><li key={symbol}>{symbol} · {missing[symbol] || 'Chưa đồng bộ cơ bản'}</li>)}</ul></details>}
+      </>}
+    </>}
     {tab === 'accumulate' && <PickList picks={report.accumulate} onOpen={onOpen} empty="Chưa có mã nào ở vùng gom tốt theo tiêu chí nền/khô cung/hỗ trợ." />}
     {tab === 'reversal' && <>
       <p className="rc-warn">⚠ Nhóm <b>rủi ro cao</b>: mã ở vùng giá thấp đang có dấu hiệu lực giảm yếu dần / mẫu hình đảo chiều. Trong xu hướng giảm, đây là <b>ỨNG VIÊN bắt đáy cần xác nhận</b>, KHÔNG phải tín hiệu mua chắc chắn — vào từng phần, tuân thủ cắt lỗ.</p>
@@ -143,7 +239,7 @@ export function Recommend({ analyses, feeds, settings, mode, onOpen, active = tr
         <PickList picks={g.picks} onOpen={onOpen} empty="—" />
       </div>)}</div>
       : <p className="rc-empty">Chưa có mã nào được gán chiến thuật (cần có kết quả ở các nhóm trên).</p>)}
-  </section>;
+  </section></Positions>;
 }
 
 export default Recommend;

@@ -51,7 +51,40 @@ test('mọi pick có điểm 0–100, thanh điểm phân rã và lý do tiếng
 
 test('tất cả pick đạt ngưỡng điểm tối thiểu của nhóm',()=>{
   const rep=buildRecommendations(analyses,feeds,defaults,undefined,'demo');
-  for(const p of rep.tplus)assert.ok(p.score>=55,`tplus ${p.symbol}`);
+  for(const p of rep.watch)assert.ok(p.score>=55,`watch ${p.symbol}`);
   for(const p of rep.hold)assert.ok(p.score>=60,`hold ${p.symbol}`);
   for(const p of rep.accumulate)assert.ok(p.score>=55,`accumulate ${p.symbol}`);
+});
+
+test('Demo never assigns a long-term valuation or upgrades WAIT into a T+ entry',()=>{
+  const candidates = analyses.map(a => ({...a, decision:'WAIT_PRICE' as const, ticket:null}));
+  const rep = buildRecommendations(candidates,feeds,defaults,undefined,'demo');
+  assert.equal(rep.tplus.length,0);
+  assert.equal(rep.hold.length,0);
+  for (const p of rep.accumulate) {
+    const z = p.buyZone!;
+    assert.ok(z && z[0] <= p.price && p.price <= z[1]*1.06);
+  }
+});
+
+test('Strong weekly/monthly trends qualify for technical Hold without financials, while the combined list requires both',t=>{
+  const day='2026-11-27';
+  const end=Date.parse(day+'T09:30:00Z');
+  t.mock.timers.enable({apis:['Date'],now:end});
+  const stream=Array.from({length:1400},(_,i)=>{
+    const close=20000+20*i;
+    return {time:Math.floor(end/1000)-(1399-i)*86400,open:close-5,high:close+40,low:close-50,close,volume:2e6};
+  });
+  const stock={candles:stream,source:'fixture',fetchedAt:end,sessionDate:day,cached:false};
+  const benchmark={...stock,candles:stream.map(b=>({...b,open:1000,high:1001,low:999,close:1000}))};
+  const a=analyze('MBB',stock,benchmark,defaults,false,false,end);
+  const rep=buildRecommendations([a],{MBB:stock,VNINDEX:benchmark},defaults,undefined,'demo');
+  assert.ok(rep.technicalHold.some(p=>p.symbol==='MBB'));
+  assert.deepEqual(rep.hold,[]);
+  assert.equal(rep.technicalHold[0].valueCeiling,undefined);
+  const e={quality:true,day,metric:'pb',basis:'median peers',ratio:.8,multiple:.8,reference:1,valueCeiling:60000,roe:.18,roa:.015};
+  const both=buildRecommendations([a],{MBB:stock,VNINDEX:benchmark},defaults,undefined,'live',{MBB:e});
+  assert.equal(both.hold[0]?.symbol,'MBB');assert.equal(both.technicalHold[0]?.symbol,'MBB');
+  const near=buildRecommendations([a],{MBB:stock,VNINDEX:benchmark},defaults,undefined,'live',{MBB:{...e,ratio:1.04}});
+  assert.equal(near.hold.length,0);assert.equal(near.holdWatch[0]?.symbol,'MBB');
 });
