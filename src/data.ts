@@ -1,0 +1,59 @@
+import type { Feed } from './model';
+import {readRecord} from './hold/storage.mjs';
+import {browserSnapshotAdapter,createSnapshotRepository,snapshotOf,validateLiveFeed} from './snapshots';
+import type {SavedSnapshot} from './snapshots';
+const TTL=90_000;
+const memory=new Map<string,Feed>();
+export function restoreFeeds():Record<string,Feed> {try {const d=JSON.parse(localStorage.getItem('tplus.snapshot')||'null');if(d?.version!==1||typeof d.feeds!=='object'||Array.isArray(d.feeds))return {};return d.feeds;}catch{return {};}}
+const repository=createSnapshotRepository(browserSnapshotAdapter());
+export async function restoreSavedSnapshot():Promise<SavedSnapshot|null> {
+ let failure:unknown;
+ try{const saved=await repository.restore();if(saved)return saved;}catch(e){failure=e;}
+ // Migration does not require the old localStorage pointer. Preserve source
+ // timestamps; loading a snapshot is never a market-data refresh.
+ const old=await readRecord('tplus-scan-snapshot-v2');
+ if(old?.feeds){const snapshot=snapshotOf(old.feeds);snapshot.meta.savedAt=old.savedAt;return snapshot;}
+ const legacy=restoreFeeds();if(Object.keys(legacy).length){const snapshot=snapshotOf(legacy);snapshot.meta.savedAt=Math.max(...Object.values(legacy).map(f=>f.fetchedAt));return snapshot;}
+ if(failure)throw failure;return null;
+}
+export async function restoreLargeFeeds():Promise<Record<string,Feed>> {return (await restoreSavedSnapshot())?.feeds||{};}
+export async function saveFeeds(feeds:Record<string,Feed>,options:Parameters<typeof snapshotOf>[1]={}) {
+ const meta=await repository.save(snapshotOf(feeds,options));
+ try{localStorage.setItem('tplus.snapshot',JSON.stringify({version:3,savedAt:meta.savedAt,count:meta.symbols.length}));}catch{/* IndexedDB commit is authoritative, pointer is optional. */}
+ return meta;
+}
+export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:AbortSignal,onProgress:(done:number,total:number,series:Record<string,Feed>,errors:Record<string,string>)=>void, previous?:{feeds:Record<string,Feed>;errors:Record<string,string>}) {
+ // Discard expired / different-history caches before a new scan. They must not retain old full universes indefinitely.
+ for(const [id,feed] of memory)if(Date.now()-feed.fetchedAt>=TTL||!id.endsWith(':'+bars))memory.delete(id);
+ const scope=[...new Set(['VNINDEX',...symbols])];
+ const series:Record<string,Feed>={},errors:Record<string,string>={};
+ for(const s of scope){
+   if(previous?.feeds[s])series[s]=previous.feeds[s];
+   else if(previous?.errors[s])errors[s]=previous.errors[s];
+ }
+ const uniq=scope.filter(s=>!series[s]);let done=scope.length-uniq.length;
+ // Three symbols + VNINDEX fit a single bounded request. Sequential batches keep pressure predictable.
+ for(let i=0;i<uniq.length;i+=4) {
+  signal.throwIfAborted();
+  const batch=uniq.slice(i,i+4),missing=batch.filter(s=>{const hit=memory.get(`${s}:${bars}`);if(hit&&Date.now()-hit.fetchedAt<TTL){series[s]={...hit,cached:true};return false;}return true;});
+  if(missing.length){try{
+    const timeout=AbortSignal.timeout(27_000),response=await fetch(`/api/market?symbols=${missing.join(',')}&bars=${bars}`,{headers:key?{'x-market-key':key}:{},signal:AbortSignal.any([signal,timeout])});
+    const payload=await response.json();
+    if(!response.ok && !payload.errors) {const error=new Error(payload.error || `HTTP ${response.status}`);if([401,403].includes(response.status))Object.assign(error,{fatal:true});throw error;}
+    for(const s of missing){
+      try{
+        if(payload.errors?.[s])throw Error(String(payload.errors[s]));
+        const f=payload.series?.[s] as Feed;
+        if(!f)throw Error('API thiếu kết quả cho '+s);
+        validateLiveFeed(s,f);
+        series[s]=f;memory.set(s+':'+bars,f);
+        if(memory.size>400)memory.delete(memory.keys().next().value!);
+      }catch(e){errors[s]=e instanceof Error?e.message:String(e);}
+    }
+   }catch(e){if(signal.aborted || (e as {fatal?:boolean}).fatal)throw e;for(const s of missing)errors[s]=e instanceof Error?e.message:String(e);}
+  }
+  for(const s of batch)if(series[s])delete errors[s];
+  done+=batch.length;onProgress(done,scope.length,{...series},{...errors});
+ }
+ return {series,errors};
+}

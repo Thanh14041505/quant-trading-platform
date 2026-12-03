@@ -1,0 +1,15 @@
+{
+  "mode": "synthetic DEMO stress; not live prices or strategy performance",
+  "symbols": 352,
+  "bars": 2000,
+  "completed": 352,
+  "errors": 0,
+  "detailLoaded": true,
+  "maxOutstanding": 1,
+  "maxBatch": 4,
+  "messages": 90,
+  "seconds": 52.75,
+  "mainPeakHeapMB": 160.7,
+  "processPeakRssMB": 526.3,
+  "workerOldSpaceLimitMB": 128
+}

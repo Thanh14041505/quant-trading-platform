@@ -1,0 +1,220 @@
+{
+  "summary": {
+    "symbols": 13,
+    "events": 169,
+    "byOrigin": {
+      "SMART": 80,
+      "ADVANCED": 89
+    },
+    "byStage": {
+      "TRIGGER": 117,
+      "PREPARE": 27,
+      "RISK": 16,
+      "CONTEXT": 9
+    },
+    "sameExecutionAndStockScores": true,
+    "scanChanges": 0,
+    "uniqueIds": 169,
+    "meanSymbolMs": 703.0809498461537,
+    "maxSymbolMs": 1071.1784310000003,
+    "bytes": 336548,
+    "maturedResearchRows": 79
+  },
+  "benchmark": {
+    "iterations": 400,
+    "ms": 127641.89108399999,
+    "description": "400 computations cycling13 frozen real-provider histories; not400 unique stocks, no API, no browser/network time."
+  },
+  "comparisons": [
+    {
+      "rule": "BASE_BB:D",
+      "n": 4,
+      "topMean": 0.9958430088827797,
+      "bottomMean": 3.4408668647156464,
+      "insufficient": false
+    },
+    {
+      "rule": "BB_BREAK:D",
+      "n": 3,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "BB_WATCH:D",
+      "n": 4,
+      "topMean": -1.110123027247334,
+      "bottomMean": 3.4408668647156464,
+      "insufficient": false
+    },
+    {
+      "rule": "DONCHIAN_RS:D",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "ICHI_RIDE:D",
+      "n": 3,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "SQUEEZE_RS:D",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "BASE_MA:D",
+      "n": 3,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "MA_FAST:D",
+      "n": 4,
+      "topMean": -3.5507480076519933,
+      "bottomMean": 5.7550514252518274,
+      "insufficient": false
+    },
+    {
+      "rule": "DG_W:D",
+      "n": 3,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "MA_SLOW:D",
+      "n": 3,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "DG_D:D",
+      "n": 4,
+      "topMean": -4.76013501080258,
+      "bottomMean": -2.316960594108153,
+      "insufficient": false
+    },
+    {
+      "rule": "MA_FLOW:D",
+      "n": 2,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "W_TREND_D_TEST:D",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "BASE_CONFLUENCE:D",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "BASE_ICHIMOKU:D",
+      "n": 4,
+      "topMean": -1.2623575068508086,
+      "bottomMean": -5.752128877481821,
+      "insufficient": false
+    },
+    {
+      "rule": "BASE_SMC:D",
+      "n": 2,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "DIV_WATCH:D",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "DIV_RECLAIM:D",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "BASE_CMF:D",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "BASE_MFI:D",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "BB_BASE:D",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "BASE_ICHIMOKU:W",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "ICHI_PULLBACK:D",
+      "n": 2,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "BASE_MA:W",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "MA_FAST:W",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    },
+    {
+      "rule": "MA_FLOW:W",
+      "n": 1,
+      "topMean": null,
+      "bottomMean": null,
+      "insufficient": true
+    }
+  ],
+  "limits": [
+    "No untouched holdout; selected universe and adjusted history have selection/survivorship bias.",
+    "Historical cohort dates and weights were fixed before this diagnostic, not tuned to returns.",
+    "10-session fixed-horizon event study has costs but not stop fills, portfolio/settlement/capital execution; not backtest win rate.",
+    "Even4 distinct stocks is far too small to validate quality score; many groups have insufficient samples.",
+    "Different event rules have different meaning; score is not globally comparable or a probability.",
+    "Only source/SSR/worker/build checks; no real Chrome visual/cancel interaction QA."
+  ]
+}

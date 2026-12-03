@@ -1,0 +1,72 @@
+{
+  "capturedAt": "2026-10-25T17:36:58.026Z",
+  "scope": "seven same-session captures, not a replay of the full CSV",
+  "settings": {
+    "watchlist": "FPT, VCB, HPG, TCB, MWG, VIC, VHM, VNM, HDB, ACB, SSI, MSN, GAS, VRE, PNJ, CTG, MBB, VPB, STB, DGC",
+    "bars": 3000,
+    "tenkanPeriod": 9,
+    "kijunPeriod": 17,
+    "spanBPeriod": 26,
+    "displacement": 26,
+    "dgTolerance": 2,
+    "minValue": 500,
+    "minVol": 50000,
+    "minPrice": 5000,
+    "minRR": 1.3,
+    "capital": 100000000,
+    "risk": 1,
+    "maxPosition": 20,
+    "buyFee": 0.15,
+    "sellFee": 0.15,
+    "sellTax": 0.1,
+    "slippage": 0.1,
+    "allowCountertrend": true,
+    "allowEarlyProbe": true,
+    "probeMinRR": 1,
+    "minProfitPct": 3
+  },
+  "rows": [
+    {
+      "symbol": "KDH",
+      "session": "2026-10-23",
+      "price": 15100,
+      "decision": "LOW_REWARD",
+      "reason": "Cản chính 15193 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+    },
+    {
+      "symbol": "DXP",
+      "session": "2026-10-23",
+      "price": 15000,
+      "decision": "LOW_REWARD",
+      "reason": "Cản chính 15267 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+    },
+    {
+      "symbol": "MWG",
+      "session": "2026-10-23",
+      "price": 75500,
+      "decision": "LOW_REWARD",
+      "reason": "Cản chính 76230 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+    },
+    {
+      "symbol": "VGT",
+      "session": "2026-10-23",
+      "price": 11900,
+      "decision": "LOW_REWARD",
+      "reason": "Cản chính 12006 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+    },
+    {
+      "symbol": "PVB",
+      "session": "2026-10-23",
+      "price": 21200,
+      "decision": "WAIT_PRICE",
+      "reason": "Chờ giá về vùng 20400–21022 VNĐ rồi đánh giá lại xác nhận."
+    },
+    {
+      "symbol": "MML",
+      "session": "2026-10-23",
+      "price": 25900,
+      "decision": "WAIT_CONFIRMATION",
+      "reason": "Giữ MA có CMF dương hoặc breakout có volume"
+    }
+  ]
+}

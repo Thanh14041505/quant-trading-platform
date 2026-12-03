@@ -1,0 +1,6 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {analyze,defaults} from '../src/model';
+const input=JSON.parse(readFileSync(process.argv[2]||new URL('../tests/fixtures/review-prices-2026-10-23.json',import.meta.url),'utf8'));
+const out:any={capturedAt:input.capturedAt,scope:'seven same-session captures, not a replay of the full CSV',settings:{...defaults,allowCountertrend:true},rows:[]};
+for(const [symbol,feed] of Object.entries(input.feeds) as any){if(symbol==='VNINDEX')continue;const a=analyze(symbol,feed,input.feeds.VNINDEX,{...defaults,allowCountertrend:true},false,false);out.rows.push({symbol,price:a.row.price,session:a.feed.sessionDate,decision:a.decision,reason:a.reason,playbooks:a.playbooks.map(p=>({id:p.id,candidate:p.candidate,decision:p.decision,reason:p.reason,trigger:p.triggerOk,blockers:p.blockers,missing:p.evidence.filter(e=>e.role!=='context'&&!e.ok).map(e=>e.label),ticket:p.ticket}))});}
+const file=process.argv[3]||new URL('../docs/review-candidates-v1.12.json',import.meta.url);writeFileSync(file,JSON.stringify(out,null,2));console.log(out.rows.map((r:any)=>({symbol:r.symbol,price:r.price,decision:r.decision,playbooks:r.playbooks.filter((p:any)=>p.candidate).map((p:any)=>p.id+':'+p.decision)})));

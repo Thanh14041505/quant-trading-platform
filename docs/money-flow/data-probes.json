@@ -1,0 +1,34 @@
+[
+  {
+    "id": "vnd-price",
+    "url": "https://api-finfo.vndirect.com.vn/v4/stock_prices?q=code:TCB&sort=date:desc&size=3",
+    "at": "2026-10-26T05:39:43.720Z",
+    "status": 200,
+    "type": "application/json",
+    "sample": "{\"data\":[{\"code\":\"TCB\",\"date\":\"2026-10-26\",\"time\":\"11:30:19\",\"floor\":\"HOSE\",\"type\":\"STOCK\",\"basicPrice\":34.2,\"ceilingPrice\":36.55,\"floorPrice\":31.85,\"open\":34.2,\"high\":34.2,\"low\":33.8,\"close\":33.95,\"average\":33.9592368540984,\"adOpen\":34.2,\"adHigh\":34.2,\"adLow\":33.8,\"adClose\":33.95,\"adAverage\":33.959"
+  },
+  {
+    "id": "vnd-foreign",
+    "url": "https://api-finfo.vndirect.com.vn/v4/foreigns?q=code:TCB&sort=date:desc&size=3",
+    "at": "2026-10-26T05:39:43.729Z",
+    "status": 500,
+    "type": "application/json",
+    "sample": "{\"code\":\"FFv4-UNKNOWN\",\"message\":\"Elasticsearch exception [type=search_phase_execution_exception, reason=all shards failed]\"}"
+  },
+  {
+    "id": "vps",
+    "url": "https://histdatafeed.vps.com.vn/tradingview/history?symbol=TCB&resolution=D&from=1790000000&to=1793000000",
+    "at": "2026-10-26T05:39:43.730Z",
+    "status": 200,
+    "type": "application/json; charset=utf-8",
+    "sample": "{\"symbol\":\"TCB\",\"s\":\"ok\",\"t\":[1790035200,1790121600,1790208000,1790294400,1790553600,1790640000,1790726400,1790812800,1790899200,1791158400,1791244800,1791331200,1791417600,1791504000,1791763200,1791849600,1791936000,1792022400,1792108800,1792368000,1792454400,1792540800,1792627200,1792713600,179297"
+  },
+  {
+    "id": "hnx",
+    "url": "https://hnx.vn/vi-vn/chi-tiet-tin-60014419-0.html",
+    "at": "2026-10-26T05:39:43.730Z",
+    "status": 503,
+    "type": "text/plain",
+    "sample": "upstream connect error or disconnect/reset before headers. reset reason: remote connection failure"
+  }
+]

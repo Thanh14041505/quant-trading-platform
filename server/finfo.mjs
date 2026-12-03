@@ -1,0 +1,85 @@
+import {readFile,mkdir,writeFile,rename} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {join,resolve} from 'node:path';
+import {METRICS,RATIO_CODES,validSymbols,isIsoDay,today} from '../src/hold/catalog.mjs';
+const BASE='https://api-finfo.vndirect.com.vn/v4/';
+const cache=new Map(),inflight=new Map(),failures=new Map();let active=0,nextStart=0,cooldown=0;const waiters=[];
+const DAY=86400000;
+// Local disk is opt-in from local.mjs; Vercel uses memory + browser IndexedDB.
+const cacheDir=process.env.FINFO_CACHE_DIR?resolve(process.env.FINFO_CACHE_DIR):null;
+export function buildFinfoQuery(input){
+ const action=input.action||'ratios',page=Number(input.page||1);if(!Number.isInteger(page)||page<1||page>8)throw Error('page phải từ 1 đến 8.');
+ const params=new URLSearchParams({page:String(page)});let path,ttl=DAY,size=500,expected={};
+ if(['ratios','quote','profiles','statements','pricehistory'].includes(action)){
+  const symbols=validSymbols(input.symbols||input.symbol||'');expected.symbols=symbols;
+  let q='code:'+symbols.join(',');
+  if(action==='ratios'){
+   path='ratios';const metric=input.metric;if(metric){const code=METRICS[metric]?.[0]||metric;if(!RATIO_CODES.has(code))throw Error('Chỉ tiêu chưa kiểm chứng / không được hỗ trợ.');q+='~ratioCode:'+code;expected.ratioCode=code;ttl=Object.values(METRICS).find(v=>v[0]===code)?.[3]==='daily'?6*3600000:DAY;}
+   else {if(symbols.length!==1||!isIsoDay(input.date))throw Error('Catalog ratios cần một mã và ngày fiscal đã xác minh.');q+='~reportDate:'+input.date;expected.date=input.date;}
+   params.set('sort','reportDate:desc,code:asc');
+  }else if(action==='pricehistory'){if(symbols.length!==1)throw Error('Price history chỉ tải từng mã.');path=['VNINDEX','VN30'].includes(symbols[0])?'vnmarket_prices':'stock_prices';size=400;ttl=6*3600000;params.set('sort','date:desc');}
+  else if(action==='quote'){path='stock_prices';params.set('sort','date:desc,code:asc');ttl=6*3600000;}
+  else if(action==='profiles'){path='company_profiles';ttl=7*DAY;size=100;}
+  else {if(symbols.length!==1)throw Error('BCTC chỉ tải từng mã.');path='financial_statements';const report=input.reportType||'QUARTER';if(!['QUARTER','ANNUAL'].includes(report))throw Error('Chỉ nhận BCTC QUARTER/ANNUAL thực tế.');q+='~reportType:'+report;expected.reportType=report;params.set('sort','fiscalDate:desc,modelType:asc,itemCode:asc');}
+  params.set('q',q);
+ }else if(action==='models'){path='financial_models';ttl=7*DAY;const model=Number(input.modelType);if(!Number.isInteger(model)||model<1||model>1000)throw Error('modelType không hợp lệ.');params.set('q','modelType:'+model);expected.modelType=model;}
+ else if(action==='industries'){path='industry_classification';ttl=7*DAY;size=500;}
+ else if(action==='universe'){path='stocks';ttl=7*DAY;params.set('q','type:STOCK~status:listed');params.set('sort','code:asc');size=1000;}
+ else throw Error('action không hợp lệ.');
+ params.set('size',String(size));return {action,url:BASE+path+'?'+params,ttl,expected,page,size};
+}
+export function validateFinfoPayload(payload,query){
+ if(!payload||!Array.isArray(payload.data))throw Error('Schema Finfo thay đổi: thiếu data[].');
+ const {expected,action}=query;const now=today();let rejected=0;
+ const rows=payload.data.filter(r=>{
+  if(!r||typeof r!=='object'){rejected++;return false;}
+  // A wrong filter is an error, not an apparently successful empty answer.
+  if(expected.symbols&&!expected.symbols.includes(r.code))throw Error('Provider trả sai mã so với query.');
+  if(expected.ratioCode&&r.ratioCode!==expected.ratioCode)throw Error('Provider bỏ qua bộ lọc ratioCode.');
+  if(expected.date&&r.reportDate!==expected.date)throw Error('Provider bỏ qua reportDate.');
+  if(expected.modelType&&Number(r.modelType)!==expected.modelType)throw Error('Provider bỏ qua modelType.');
+  if(action==='universe'&&(r.type!=='STOCK'||r.status!=='listed'||!['HOSE','HNX','UPCOM'].includes(r.floor))){rejected++;return false;}
+  if(expected.reportType&&r.reportType!==expected.reportType)throw Error('Provider trả sai reportType; không dùng ESTIMATION.');
+  if(action==='ratios'&&(!isIsoDay(r.reportDate)||r.reportDate>now||typeof r.value!=='number'||!Number.isFinite(r.value))){rejected++;return false;}
+  if(action==='statements'&&(!isIsoDay(r.fiscalDate)||r.fiscalDate>now||typeof r.numericValue!=='number'||!Number.isFinite(r.numericValue))){rejected++;return false;}
+  if((action==='quote'||action==='pricehistory')&&(!isIsoDay(r.date)||r.date>now||typeof r.close!=='number'||!Number.isFinite(r.close)||r.close<=0)){rejected++;return false;}
+  return true;
+ });
+ const total=payload.totalElements==null?null:Number(payload.totalElements),pages=payload.totalPages==null?null:Number(payload.totalPages),current=Number(payload.currentPage);
+ if((total!=null&&(!Number.isInteger(total)||total<0))||(pages!=null&&(!Number.isInteger(pages)||pages<0))||current!==query.page)throw Error('Pagination Finfo không hợp lệ.');
+ return {data:rows,currentPage:current,totalPages:pages,totalElements:total,size:query.size,rejected,complete:pages!=null?pages<=query.page:payload.data.length<query.size};
+}
+async function permit(fn){if(active>=2)await new Promise(r=>waiters.push(r));else active++;try {return await fn();}finally{const w=waiters.shift();if(w)w();else active--;}}
+const statusError=(message,status=502,retryAfter=0)=>Object.assign(Error(message),{status,retryAfter});
+function retryDelay(value){const n=Number(value);return Math.ceil(Math.max(60,Number.isFinite(n)&&value?n:(Date.parse(value)-Date.now())/1000||60));}
+export async function loadFinfo(input,{fetcher=fetch,now=Date.now}={}){
+ const query=buildFinfoQuery(input),id=createHash('sha256').update(query.url).digest('hex');
+ let hit=cache.get(id);if(!hit&&cacheDir)try{hit=JSON.parse(await readFile(join(cacheDir,id+'.json'),'utf8'));}catch{}
+ if(hit&&hit.schema===1&&hit.sourceUrl===query.url&&now()-hit.fetchedAt<query.ttl&&now()>=hit.fetchedAt)return {...hit,expiresAt:hit.fetchedAt+query.ttl,cached:true};
+ if(failures.get(id)?.until>now())throw failures.get(id).error;
+ if(inflight.has(id))return inflight.get(id);
+ const job=permit(async()=>{
+  if(cooldown>now())throw statusError('Finfo đang cooldown sau rate limit.',429,Math.ceil((cooldown-now())/1000));
+  let payload;
+  for(let attempt=0;attempt<2;attempt++){
+   try{const delay=Math.max(0,nextStart-Date.now());nextStart=Math.max(Date.now(),nextStart)+400;if(delay)await new Promise(r=>setTimeout(r,delay));if(cooldown>now())throw statusError('Finfo cooldown',429,Math.ceil((cooldown-now())/1000));const res=await fetcher(query.url,{headers:{Accept:'application/json','User-Agent':'TPlusLab-Fundamental/1.4'},signal:AbortSignal.timeout(10000)});
+    if(res.status===429){const seconds=retryDelay(res.headers.get('retry-after'));cooldown=now()+seconds*1000;throw statusError(`Finfo rate limit; chờ ${Math.ceil(seconds)} giây.`,429,Math.ceil(seconds));}
+    if(res.status===401||res.status===403)throw statusError(`Finfo HTTP ${res.status}; dừng, không thử vượt cơ chế truy cập.`,res.status);
+    if(!res.ok)throw statusError(`Finfo HTTP ${res.status}`,res.status>=500?502:400);
+    payload=await res.json();break;
+   }catch(e){if(e.status===429||e.status===401||e.status===403||e.status===400||attempt===1)throw e;if(cooldown>now())throw statusError('Finfo cooldown',429);await new Promise(r=>setTimeout(r,600+Math.floor(Math.random()*250)));}
+  }
+  const clean=validateFinfoPayload(payload,query),value={schema:1,...clean,raw:payload,source:'VNDirect Finfo',sourceUrl:query.url,fetchedAt:now(),expiresAt:now()+query.ttl,cached:false,expected:query.expected};cache.set(id,value);
+  if(cache.size>2000)cache.delete(cache.keys().next().value);
+  if(cacheDir)try{await mkdir(cacheDir,{recursive:true});const tmp=join(cacheDir,id+'.tmp');await writeFile(tmp,JSON.stringify(value));await rename(tmp,join(cacheDir,id+'.json'));}catch{}
+  return value;
+ });inflight.set(id,job);try{return await job;}catch(e){if(e.status!==429){failures.set(id,{error:e,until:now()+60000});if(failures.size>200)failures.delete(failures.keys().next().value);}throw e;}finally{inflight.delete(id);}
+}
+export async function finfoHandler(req,res){
+ res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json; charset=utf-8');
+ if(req.method!=='GET'){res.statusCode=405;res.setHeader('Allow','GET');return res.end(JSON.stringify({error:'Method not allowed'}));}
+ if(process.env.MARKET_API_KEY&&req.headers['x-market-key']!==process.env.MARKET_API_KEY){res.statusCode=401;return res.end(JSON.stringify({error:'Unauthorized'}));}
+ try{const url=new URL(req.url,'http://localhost'),input=Object.fromEntries(url.searchParams);let query;try{query=buildFinfoQuery(input);}catch(e){res.statusCode=400;return res.end(JSON.stringify({error:e.message}));}
+  const value=await loadFinfo(input);res.statusCode=200;res.end(JSON.stringify({...value,action:query.action}));
+ }catch(e){res.statusCode=e.status||502;if(e.retryAfter)res.setHeader('Retry-After',String(e.retryAfter));res.end(JSON.stringify({error:e.message,retryAfter:e.retryAfter||0,source:'VNDirect Finfo',unavailable:true}));}
+}

@@ -1,0 +1,19 @@
+{
+  "source": "VNDirect captured2026-10-26 retained through23/10; screenshot10500 differs from feed10600; Tenkan10200 Kijun10100 agree, not identical snapshots",
+  "last": {
+    "time": 1792713600,
+    "open": 10200,
+    "high": 10600,
+    "low": 10200,
+    "close": 10600,
+    "volume": 2388350
+  },
+  "read": {
+    "ready": true,
+    "buy": true,
+    "sell": false,
+    "anchor": 10200,
+    "stop": 9996,
+    "reason": "Bám đường 4/5 nến; cách Tenkan 3.9% · đã giãn, tránh đuổi; Tenkan 10200, Kijun 10100. Chờ retest giữ hoặc vượt đỉnh5 nến; không mua đuổi."
+  }
+}

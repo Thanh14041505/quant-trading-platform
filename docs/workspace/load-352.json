@@ -1,0 +1,10 @@
+{
+  "mode": "SYNTHETIC LOAD:352 symbols tiled from12 frozen real histories, not352 actual distinct stocks.",
+  "ms": 73.975687,
+  "cacheKeyMs": 103.39404300000001,
+  "rows": 352,
+  "from": "2026-10-22",
+  "to": "2026-10-23",
+  "errors": 0,
+  "notes": "Only quick price/MA/CMF comparisons and full-history fingerprints. Not full Scanner reconstruction, rendering or browser IndexedDB test."
+}

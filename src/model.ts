@@ -1,0 +1,118 @@
+import {buildMarketContext,type MarketContext} from './market-context';
+import {methodFit} from './method-fit';
+import {allLeading,profileLabel,referenceOnly} from './strategy-profile';
+import {priceVolumeAt} from './price-volume';
+import type {PvRead} from './price-volume';
+import {DEFAULT_SMC_SWING_PCT,smcSwingPercent} from './quant/smc-config';
+import {strengthScore} from './strength';
+import type {StrengthScore} from './strength';
+import {buildTurns} from './turns';
+import type {TurnPack} from './turns';
+import {confirmedPivots} from './quant/pivots';
+import type {Pivot} from './quant/pivots';
+export {confirmedPivots} from './quant/pivots';
+export type {Pivot} from './quant/pivots';
+import {buildSmartSnapshot} from './strategy-lab/rules';
+import type {SmartSnapshot} from './strategy-lab/rules';
+import {buildFlowPack,closedDaily} from './money-flow/pack';
+import type {FlowPack} from './money-flow/pack';
+import {accumulationRead} from './accumulation';
+import {shortBaseRead, type ShortBaseRead} from './short-base';
+import type {AccumulationRead} from './accumulation';
+import {buildResearch} from './research';
+import type {Research} from './research';
+import type {TargetZone} from './trade-structure';
+import { buildPlaybooks, selectPlaybook, makeLongTicket, netRewardRisk, sanitizeStrategyLong, sanitizeSmcLong, DECISIONS } from './execution';
+import type { DecisionCode, Playbook } from './execution';
+import type { Candle, StockScanRow, TradeSetupType, ScanConfig } from './quant/types';
+import { scanSymbol } from './quant/engine';
+import { buildContext } from './quant/context';
+import { DEFAULT_CONFIG, DEFAULT_WATCHLIST } from './quant/config';
+import {calendarLagDays,vnDateFromUnix} from './quant/dates';
+import { detectRegime } from './quant/regime';
+import { computeIchimoku } from './quant/ichimoku';
+import { buildTechnicalMap } from './technical';
+import type { TechnicalMap } from './technical';
+import { detectVsa } from './quant/smart-money';
+import { demoSeries } from './quant/demo-data';
+export const SETUPS: Record<TradeSetupType,string> = {PULLBACK_UPTREND:'Pullback xu hướng tăng',UPTREND_BREAKOUT_CONTINUATION:'Breakout tiếp diễn',DOWNTREND_RELIEF_RALLY:'Hồi trong xu hướng giảm',MAJOR_REVERSAL:'Đảo chiều khung lớn',NONE:'Chưa có setup'};
+export interface Settings {targetPolicy?:'CONSERVATIVE'|'CONTEXTUAL'; watchlist:string; smcSwingPct:number;strategyLeads:string; bars:400|800|1000|2000|3000;tenkanPeriod:number;kijunPeriod:number;spanBPeriod:number;displacement:number;dgTolerance:number; minValue:number; minVol:number; minPrice:number; minRR:number; capital:number; risk:number; maxPosition:number; buyFee:number; sellFee:number; sellTax:number; slippage:number; allowCountertrend:boolean; allowEarlyProbe:boolean; probeMinRR:number; minProfitPct:number }
+export const defaults:Settings={targetPolicy:'CONTEXTUAL',watchlist:DEFAULT_WATCHLIST.join(', '),smcSwingPct:DEFAULT_SMC_SWING_PCT,strategyLeads:'all',bars:3000,tenkanPeriod:9,kijunPeriod:17,spanBPeriod:26,displacement:26,dgTolerance:2,minValue:500,minVol:50000,minPrice:5000,minRR:1.3,capital:100000000,risk:1,maxPosition:20,buyFee:0.15,sellFee:0.15,sellTax:0.1,slippage:0.1,allowCountertrend:false,allowEarlyProbe:true,probeMinRR:1,minProfitPct:3};
+export interface Feed { candles:Candle[];source:string;fetchedAt:number;sessionDate:string;cached:boolean;fallbackReason?:string|null;frequency?:string;activity?:{source:string;fetchedAt:number;rows:{date:string;time?:string;matchedVolume:number|null;matchedValue:number|null;putThroughVolume:number|null;putThroughValue:number|null}[]} }
+export interface Ticket {planId?:string;planSession?:string;validUntilSession?:string;validForBars?:number;ageBars?:number;projectionSource?:string;low:number;high:number;entry:number;sl:number;tp1:number;tp2:number|null;rr:number;rrWorst:number;rrNow:number|null;netRR:number;targetSource:string;invalidation:string;entrySource:string;shares:number;position:number;loss:number;netRRNow:number|null;maxBuyPrice:number;riskMultiplier:number;requiredRR?:number;blockingResistance?:TargetZone;stopDistancePct?:number;stopAtr?:number|null;tp2Projected?:boolean;tp1Zone?:TargetZone;tp2Zone?:TargetZone;tp2Conditional?:boolean;obstacles?:TargetZone[];minProfitPct?:number;minMove?:number;maxProfitBuyPrice?:number;stopSource?:string;state:'IN_ZONE'|'WAIT_RETEST'|'WAIT_BREAKOUT'|'INVALIDATED'|'TARGET_PASSED'}
+export interface PriceBasis {provisional:boolean;needsRefresh:boolean;lastClosedSession:string|null;benchmarkSession:string|null;benchmarkNeedsRefresh:boolean}
+export interface Analysis {priceBasis?:PriceBasis;marketContext?:MarketContext;analysisSettingsKey?:string;methodFit?:ReturnType<typeof methodFit>;methodVariants?:Playbook[];strategyProfile?:string;priceVolume?:PvRead;strength?:StrengthScore;turns?:TurnPack;smartSnapshot?:SmartSnapshot;moneyFlow:FlowPack;accumulation:AccumulationRead;shortBase?:ShortBaseRead;row:StockScanRow;feed:Feed;pivots:Pivot[];ticket:Ticket|null;trend:string;flow:string;cmf:number|null;rvol:number|null;rsi:number|null;ichi:string;divergence:string;vsa:string;score:number;action:string;warnings:string[];setup:TradeSetupType;hasBenchmark:boolean;weeklyBars:number;monthlyBars:number;decision:DecisionCode;reason:string;playbooks:Playbook[];primaryId:string|null;smcDivergence:boolean;technical:TechnicalMap;research:Research;exitGuide:string[];gateIssues:string[];historicalPlan:string|null;}
+export function parseWatchlist(text:string) { const values=[...new Set(text.toUpperCase().split(/[\s,;]+/).filter(Boolean))]; if(!values.length || values.length>1000 || values.some(x=>!/^[A-Z][A-Z0-9]{1,7}$/.test(x))) throw Error('Nhập 1–1.000 mã hợp lệ, ngăn bằng dấu phẩy hoặc xuống dòng.');const stocks=values.filter(x=>!['VNINDEX','VN30'].includes(x));if(!stocks.length)throw Error('Danh sách cần ít nhất một mã cổ phiếu.');return stocks; }
+export const netRR=netRewardRisk;
+// Public compatibility helper; production entry anchors are supplied by each playbook.
+export function structuralTicket(c:Candle[],p:Pivot[],setup:TradeSetupType,smc:StockScanRow['smc'],atr:number,s:Settings):Ticket|null {
+ const price=c.at(-1)!.close,buffer=Math.max(atr*.25,price*.003);
+ const support=p.filter(x=>x.kind==='L'&&x.price<price&&x.i>=c.length-100).at(-1);
+ let low:number,high:number,sl:number,entrySource:string;
+ if(setup==='NONE')return null;
+ if(setup==='MAJOR_REVERSAL'&&smc?.entryLow&&smc.entryHigh&&smc.swingLow){low=smc.entryLow;high=smc.entryHigh;sl=Math.min(low,smc.swingLow)-buffer;entrySource='SMC OTE / swing lớn';}
+ else if(setup==='UPTREND_BREAKOUT_CONTINUATION'){const anchor=Math.max(...c.slice(-21,-1).map(x=>x.high));low=anchor-buffer*.3;high=anchor+buffer;sl=(support?.price ?? Math.min(...c.slice(-10,-1).map(x=>x.low)))-buffer;entrySource='Đỉnh 20 phiên trước';}
+ else {if(!support)return null;low=support.price;high=low+buffer*2;sl=low-buffer;entrySource='Swing low xác nhận';}
+ return makeLongTicket({low,high,sl,entrySource,targets:p.filter(x=>x.kind==='H'&&x.i>=c.length-250).map(x=>x.price),targetSource:'Swing high đã xác nhận',riskMultiplier:setup==='MAJOR_REVERSAL'||setup==='DOWNTREND_RELIEF_RALLY'?.5:1},price,s);
+}
+export function analyze(symbol:string,feed:Feed,benchmark:Feed|undefined,s:Settings,demo=false,detail=true,clock=Date.now(),researchView=false):Analysis {
+ const cfg:ScanConfig={...DEFAULT_CONFIG,smcSwingPct:smcSwingPercent(s),lookbackBars:s.bars,minPriceVnd:s.minPrice,minAvgValue20d:s.minValue*1e6,minAvgVol20d:s.minVol,hardGate:true,capital:s.capital,riskPerTrade:s.risk/100,maxPositionPct:s.maxPosition/100,minRrSwing:s.minRR,minTpPct:0};
+ const c=feed.candles,availableAt=Math.min(clock,feed.fetchedAt);
+ const benchmarkAt=benchmark?Math.min(clock,benchmark.fetchedAt):availableAt;
+ const daily=closedDaily(c,availableAt),bm=benchmark?closedDaily(benchmark.candles,benchmarkAt):[];
+ const provisional=daily.length<c.length;
+ const priceBasis:PriceBasis={
+  provisional,
+  needsRefresh:provisional&&closedDaily(c,clock)===c,
+  lastClosedSession:daily.length?vnDateFromUnix(daily.at(-1)!.time):null,
+  benchmarkSession:benchmark?.sessionDate??null,
+  benchmarkNeedsRefresh:!!benchmark&&bm.length<benchmark.candles.length&&closedDaily(benchmark.candles,clock)===benchmark.candles,
+ };
+ const regime=detectRegime(benchmark?.candles ?? []);
+ const ctx=buildContext(symbol,c,benchmark?.candles ?? null,regime.regime,regime.score,cfg,daily);
+ ctx.ichi=computeIchimoku(c,s);
+ ctx.vsa=detectVsa(ctx.features,c.length-1,20);
+ const row=scanSymbol(symbol,c,benchmark?.candles ?? null,regime,cfg,demo,ctx);
+ row.sessionLagDays=calendarLagDays(feed.sessionDate,vnDateFromUnix(clock/1000));
+ const pivots=confirmedPivots(c);
+ const dataBlockers:string[]=[];
+ if(row.status!=='OK')dataBlockers.push(row.filterReason ?? 'Lịch sử / giá / thanh khoản chưa đủ.');
+ if((ctx.snap.avgVol20d ?? 0)<s.minVol){dataBlockers.push('Khối lượng trung bình 20D dưới ngưỡng.');row.status='FILTERED';row.filterReason='LOW_AVG_VOLUME';}
+ if(row.sessionLagDays>3 || (benchmark && feed.sessionDate<benchmark.sessionDate))dataBlockers.push('Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.');
+ if(benchmark&&feed.sessionDate>benchmark.sessionDate)dataBlockers.push('VNINDEX cũ hơn phiên giá của mã. Cần tải lại VNINDEX cùng phiên.');
+ if(priceBasis.needsRefresh)dataBlockers.push('Snapshot của mã được tải trước 16:00. Cần quét lại để có nến chốt phiên trước khi xét mua.');
+ if(priceBasis.benchmarkNeedsRefresh)dataBlockers.push('Snapshot VNINDEX được tải trước 16:00. Cần tải lại chỉ số sau khi chốt phiên.');
+ if(!benchmark || regime.regime==='UNKNOWN')dataBlockers.push('Thiếu VNINDEX hoặc lịch sử chỉ số chưa đủ: regime và RS chưa được xác nhận.');
+ const technical=buildTechnicalMap(c,s,s.dgTolerance,availableAt);
+ let smartSnapshot:SmartSnapshot|undefined;
+ const research=buildResearch(c,s,detail,packs=>{smartSnapshot=buildSmartSnapshot(c,benchmark?.candles??[],s,packs,availableAt,benchmarkAt);},availableAt);
+ const methodVariants:Playbook[]|undefined=researchView?[]:undefined;
+ const playbooks=buildPlaybooks(ctx,pivots,s,dataBlockers,technical,smartSnapshot,availableAt,methodVariants),primary=selectPlaybook(playbooks,s);
+ const decision:DecisionCode=dataBlockers.length?'BLOCKED':primary?.decision ?? 'WAIT_SETUP';
+ const reason=dataBlockers.length?dataBlockers.join(' '):primary?.reason ?? (allLeading(s)?`Chưa có điểm vào theo rule hiện tại; không đồng nghĩa xu hướng xấu. Mốc phiên ${feed.sessionDate}: ${playbooks.find(p=>p.id==='BREAKOUT')?.trigger ?? ''} Hoặc chờ test MA9 ${technical.bands.D.ma9?.toFixed(0)??'N/A'} / MA20 ${technical.bands.D.ma20?.toFixed(0)??'N/A'} và nến xác nhận. Mốc các rule động có thể đổi mỗi phiên; Replay có thể ghim kế hoạch để đối chiếu.`:'Chưa có setup của họ chủ đạo '+profileLabel(s)+'; các kế hoạch tham khảo vẫn hiển thị riêng.');
+ const historicalPlan=primary?.decision==='EXTENDED'?'Kế hoạch quanh vùng vào cũ đã hết hiệu lực. Các mức entry/TP cũ bị loại khỏi chart mua mới.':null;
+ const ticket=primary?.decision==='EXTENDED'?null:primary?.ticket ?? null,setup=primary?.setup ?? 'NONE';
+ const strength=strengthScore(c,benchmark?.candles??[],{stockAt:availableAt,benchmarkAt,features:ctx.features});
+ const warnings=[...new Set([...dataBlockers,...(primary?.blockers ?? [])])];
+ if(ctx.ichi.m.cloudTop==null)warnings.push(`Ichimoku M1 chưa đủ ${s.spanBPeriod+s.displacement} tháng (${ctx.ichi.m.bars}); không coi là xác nhận mây tháng.`);
+ if(ctx.divergence.confirmed&&ctx.divergence.kind.startsWith('bear'))warnings.push('Có phân kỳ âm Composite: đối chiếu tuổi tín hiệu, phản ứng giá, CMF và MA9; không dùng một cảnh báo đơn lẻ thay toàn bộ chiến thuật.');
+ if(technical.missing.length)warnings.push(technical.missing.join(' · '));
+ if(feed.candles.length<s.bars)warnings.push(`Nguồn trả ${feed.candles.length}/${s.bars} nến yêu cầu; không bù dữ liệu còn thiếu.`);
+ if(ticket&&ticket.targetSource.includes('DỰ PHÓNG'))warnings.push('TP là measured move dự phóng từ nền; chưa có kháng cự được xác nhận phía trên.');
+ row.smc=sanitizeSmcLong(row.smc);
+ if(row.smc?.tp1!=null&&row.smc.tp1<=row.price){row.smc={...row.smc,entryLow:null,entryHigh:null,sl:null,tp1:null,tp2:null,rr:null,thesis:'SMC: ticket cũ đã qua TP; chỉ dùng bản đồ cấu trúc và chờ setup mới.'};}
+ row.strategies=row.strategies.map(strategy=>sanitizeStrategyLong(strategy,row.price));
+ const gateIssues=playbooks.filter(p=>p.candidate).map(p=>`${p.name}: ${p.decision} · ${p.reason}`);
+ const exitGuide=[...(technical.bands.D.maLoss?[referenceOnly('MA',s)?'Tham khảo MA: hai close mất MA9; đối chiếu luận điểm chủ đạo và SL gốc, không tự thay kế hoạch bằng MA.':'Đã có 2 phiên đóng dưới SMA9: nếu đang nắm giữ, ưu tiên giảm/thoát phần T+ khi có thể bán.']:[]),...(technical.strongResistance?[`Giá đang sát dưới ${technical.strongResistance.label} (${technical.strongResistance.value.toFixed(0)} VNĐ): chốt bớt khi yếu, chỉ giữ tiếp sau vượt và retest.`]:[]),...technical.dgBroken.map(tf=>`Giá đã dưới vùng Dao Găm ${tf} quá dung sai: không mua bắt đáy vào đường đã gãy.`)];
+ const action=(demo?'DEMO · ':'')+(primary?.probeKind==='EARLY_SUPPORT'?'THĂM DÒ · HỖ TRỢ':DECISIONS[decision]);
+ if(row.tradePlan){Object.assign(row.tradePlan,{setupType:setup,summary:`${primary?.name ?? 'Chờ setup'} — ${action}`,decision:decision==='BUY_NOW'?'BUY':decision==='PROBE'?'COUNTERTREND_PROBE':decision==='BLOCKED'?'NO_TRADE':'WATCH',hardVetoes:(primary?.blockers ?? dataBlockers).map(message=>({code:'EXECUTION_GATE',source:'TPLUS_LAB',severity:'HARD_VETO',message})),ticketSource:primary?.id ?? null,entry:ticket?.entry ?? null,sl:ticket?.sl ?? null,tp1:ticket?.tp1 ?? null,tp2:ticket?.tp2 ?? null,rr:ticket?.rr ?? null});}
+ row.entry=ticket?.entry ?? null;row.sl=ticket?.sl ?? null;row.tp1=ticket?.tp1 ?? null;row.tp2=ticket?.tp2 ?? null;row.rr=ticket?.rr ?? null;
+ row.positionSize=ticket?.position ?? null;row.lotShares=ticket?.shares ?? null;
+ const aligned=bm.length>=200 && daily.length>0 && vnDateFromUnix(daily.at(-1)!.time)===vnDateFromUnix(bm.at(-1)!.time);
+ const closedRegime=aligned?(bm===benchmark?.candles?regime.regime:detectRegime(bm).regime):'UNKNOWN';
+ const marketContext=buildMarketContext(daily,availableAt,closedRegime,strength.relative,smcSwingPercent(s)/100);
+ return {priceBasis,marketContext,methodFit:methodFit(playbooks,s,marketContext),...(methodVariants?.length?{methodVariants}:{}),strategyProfile:s.strategyLeads??'all',priceVolume:priceVolumeAt(c,daily.length-1,ctx.features),strength,turns:buildTurns(c,availableAt,s),smartSnapshot,moneyFlow:buildFlowPack(c,benchmark?.candles??[],ctx.features,availableAt,benchmarkAt),accumulation:accumulationRead(daily,daily===c?ctx.smc:undefined,s),shortBase:shortBaseRead(daily),row,feed,pivots:detail?pivots:[],ticket,trend:ctx.snap.trendLong,flow:ctx.snap.cmf20==null?'Chưa có CMF':ctx.snap.cmf20>.05?'CMF dương · proxy':ctx.snap.cmf20<-.05?'CMF âm · proxy':'CMF trung tính',cmf:ctx.snap.cmf20,rvol:ctx.snap.volumeRatio,rsi:ctx.snap.rsi14,ichi:ctx.ichi.label,divergence:ctx.divergence.label,vsa:ctx.vsa,score:strength.score ?? 0,action,warnings,setup,hasBenchmark:!!benchmark,weeklyBars:ctx.ichi.w.bars,monthlyBars:ctx.ichi.m.bars,decision,reason,playbooks,primaryId:primary?.id ?? null,technical,research,exitGuide,gateIssues,historicalPlan,smcDivergence:ctx.smc.fresh==='BUY'&&ctx.divergence.confirmed&&ctx.divergence.kind==='bull_reg'};
+}
+export function demoFeeds(symbols:string[],bars=1000):Record<string,Feed> {return Object.fromEntries(['VNINDEX',...symbols].map(symbol=>{const candles=demoSeries(symbol,bars);return [symbol,{candles,source:'DEMO tổng hợp',cached:false,fetchedAt:Date.now(),sessionDate:new Date(candles.at(-1)!.time*1000).toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'})}]}));}
+export const price=(n:number|null|undefined)=>n==null?'—':(n/1000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+export const fmt=(n:number|null|undefined,d=1)=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});

@@ -1,0 +1,69 @@
+.rc-screen{display:flex;flex-direction:column;gap:16px}
+.rc-summary{border:1px solid var(--line);border-radius:12px;padding:20px;background:linear-gradient(135deg,#0f1d2b,#0c1622)}
+.rc-summary.bear{background:linear-gradient(135deg,#231218,#160d12);border-color:#5a2a33}
+.rc-summary-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.rc-summary-head .eyebrow{font-size:11px;letter-spacing:1px;color:#6fd3b0}
+.rc-regime{font:11px 'IBM Plex Mono',monospace;color:#9fb4c6;border:1px solid #2a3b4c;border-radius:20px;padding:3px 11px}
+.rc-regime.neg{color:#f0a9b2;border-color:#7a3b45}
+.rc-headline{font-size:17px;font-weight:600;color:#eaf2f8;margin:12px 0;line-height:1.5}
+.rc-warn{font-size:12px;color:#f0c674;background:#272013;border:1px solid #79602f;border-radius:8px;padding:10px 12px;margin:0 0 12px;line-height:1.6}
+.rc-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+.rc-summary-grid>div{background:#0b141e;border:1px solid #1e2d3c;border-radius:9px;padding:12px}
+.rc-summary-grid span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#7f93a6;margin-bottom:6px}
+.rc-summary-grid p{font-size:12.5px;color:#cdddea;line-height:1.6;margin:0}
+.rc-disclaimer{font-size:11px;color:#8097aa;line-height:1.7;margin:14px 0 0;border-top:1px solid #1a2634;padding-top:10px}
+.rc-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.rc-tabs button{background:#0d1824;border:1px solid #243547;color:#9fb4c6;border-radius:8px;padding:9px 15px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.15s}
+.rc-tabs button:hover{border-color:#3a5570}
+.rc-tabs button.active{background:#13271f;border-color:#4dd6a6;color:#d7f3e9}
+.rc-tabs button span{background:#1b2a39;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:600}
+.rc-tabs button.active span{background:#1d4a3a;color:#8fe0c2}
+.rc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.rc-card{border:1px solid var(--line);border-radius:10px;background:#0c1622;overflow:hidden}
+.rc-card-top{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;cursor:pointer;gap:10px}
+.rc-card-top:hover{background:#101d29}
+.rc-sym{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rc-ticker{background:none;border:none;color:#6fd3f5;font-size:16px;font-weight:700;cursor:pointer;padding:0;text-align:left}
+.rc-ticker:hover{text-decoration:underline}
+.rc-sym small{font-size:11px;color:#8aa0b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-score{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.rc-score-num{font:700 20px 'IBM Plex Mono',monospace;line-height:1}
+.rc-score-num em{font-size:11px;color:#6b7f90;font-style:normal}
+.rc-conf{font-size:10px;padding:1px 8px;border-radius:12px;border:1px solid}
+.c-high{color:#8fe0c2}.rc-conf.c-high{border-color:#2f6b55;background:#122a22}
+.c-good{color:#9dd9ff}.rc-conf.c-good{border-color:#2f5a6b;background:#122330}
+.c-mid{color:#e6c879}.rc-conf.c-mid{border-color:#79602f;background:#272013}
+.c-low{color:#f0a9b2}.rc-conf.c-low{border-color:#7a3b45;background:#2a1519}
+.rc-meta{display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 15px 13px;font-size:11.5px;color:#90a6b8}
+.rc-meta b{color:#dce8f2;font-family:'IBM Plex Mono',monospace}
+.rc-tf{flex-basis:100%;color:#7f93a6;font-style:italic}
+.rc-thesis{margin:0 15px 13px;padding:8px 10px;font-size:11.5px;line-height:1.55;color:#bcd0e0;background:#0e1b27;border-left:3px solid #3f6b96;border-radius:0 6px 6px 0}
+.rc-detail{border-top:1px solid #1a2634;padding:14px 15px;display:flex;flex-direction:column;gap:14px}
+.rc-bars{display:flex;flex-direction:column;gap:7px}
+.rc-bar-head{display:flex;justify-content:space-between;font-size:11px;color:#9fb4c6;margin-bottom:3px}
+.rc-bar-head b{color:#dce8f2;font-family:'IBM Plex Mono',monospace}
+.rc-bar-head em{color:#6b7f90;font-style:normal}
+.rc-bar-track{height:6px;background:#15222f;border-radius:4px;overflow:hidden}
+.rc-bar-track span{display:block;height:100%;background:linear-gradient(90deg,#2f6b55,#4dd6a6);border-radius:4px}
+.rc-lists{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rc-lists h5{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#7f93a6;margin:0 0 6px}
+.rc-lists ul{margin:0;padding-left:16px;font-size:11.5px;color:#c3d4e2;line-height:1.6}
+.rc-lists ul.risk{color:#e9c08a}
+.rc-empty{font-size:13px;color:#8aa0b2;padding:30px 20px;text-align:center;border:1px dashed #243547;border-radius:10px;line-height:1.7}
+.rc-sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.rc-sector{border:1px solid var(--line);border-radius:10px;background:#0c1622;padding:14px}
+.rc-sector.in{border-color:#2f6b55;background:#0c1c17}
+.rc-sector-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rc-sector-head b{font-size:15px;color:#eaf2f8}
+.rc-rank{font:700 11px 'IBM Plex Mono',monospace;color:#8fe0c2;background:#12271f;border-radius:20px;padding:2px 9px}
+.rc-sector-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:11px;color:#8aa0b2;margin-bottom:10px}
+.rc-sector-metrics b{font-family:'IBM Plex Mono',monospace}
+.rc-sector-metrics .pos{color:#6fd3b0}.rc-sector-metrics .neg{color:#f0a9b2}
+.rc-sector-leaders{font-size:11px;color:#7f93a6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.rc-chip{background:#13232f;border:1px solid #2a4154;color:#9dd9ff;border-radius:6px;padding:2px 9px;font-size:11px;cursor:pointer}
+.rc-chip:hover{border-color:#4a7694}
+.rc-sector-note{font-size:10.5px;color:#7f93a6;line-height:1.5}
+.rc-strategies{display:flex;flex-direction:column;gap:20px}
+.rc-strat h4{font-size:14px;color:#eaf2f8;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+.rc-strat h4 span{font-size:11px;color:#8aa0b2;background:#13202c;border-radius:20px;padding:2px 9px}
+@media(max-width:640px){.rc-list,.rc-sectors{grid-template-columns:1fr}.rc-lists{grid-template-columns:1fr}}

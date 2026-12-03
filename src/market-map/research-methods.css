@@ -1,0 +1,69 @@
+.research-methods {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.research-methods > .panel {
+  min-width: 0;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+.research-methods h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8ab9b3;
+}
+
+.research-methods h3 {
+  margin: 10px 0 5px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.research-methods h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.research-methods p,
+.research-methods details {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.research-methods details,
+.research-methods .research-method-meta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.research-method-read + .research-method-read,
+.research-method-confirm {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.research-history-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 10px 0 0;
+}
+
+.research-history-stats dt {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.research-history-stats dd {
+  margin: 3px 0 0;
+  font: 500 15px 'IBM Plex Mono', monospace;
+}

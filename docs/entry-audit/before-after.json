@@ -1,0 +1,529 @@
+{
+  "version": "1.28.0",
+  "source": "Fresh provider sample, selected symbols only; same downloaded candles and user CSV settings for both engine versions. Not a re-run of all347 CSV symbols and not future-performance validation.",
+  "at": "2026-10-26T09:57:21.780Z",
+  "baselineSha256": "7fa41c038a5339bac4867a689d9d20252ffd4f2de34d8f92f3d7dbf56e58641b",
+  "settings": {
+    "watchlist": "FPT, VCB, HPG, TCB, MWG, VIC, VHM, VNM, HDB, ACB, SSI, MSN, GAS, VRE, PNJ, CTG, MBB, VPB, STB, DGC",
+    "bars": 2000,
+    "tenkanPeriod": 9,
+    "kijunPeriod": 17,
+    "spanBPeriod": 26,
+    "displacement": 26,
+    "dgTolerance": 2,
+    "minValue": 1000,
+    "minVol": 50000,
+    "minPrice": 5000,
+    "minRR": 1.3,
+    "capital": 100000000,
+    "risk": 1,
+    "maxPosition": 20,
+    "buyFee": 0.15,
+    "sellFee": 0.15,
+    "sellTax": 0.1,
+    "slippage": 0.1,
+    "allowCountertrend": true,
+    "allowEarlyProbe": true,
+    "probeMinRR": 1,
+    "minProfitPct": 3
+  },
+  "errors": {
+    "QNS": "Error: The operation was aborted due to timeout; The operation was aborted due to timeout"
+  },
+  "rows": [
+    {
+      "symbol": "MML",
+      "session": "2026-10-26",
+      "source": "VPS",
+      "fetchedAt": 1793003835054,
+      "price": 25400,
+      "before": {
+        "decision": "WAIT_CONFIRMATION",
+        "reason": "Giữ MA có CMF dương hoặc breakout có volume",
+        "playbook": "MA_BB"
+      },
+      "after": {
+        "decision": "WAIT_CONFIRMATION",
+        "reason": "Giữ MA có CMF dương hoặc breakout có volume",
+        "playbook": "MA_BB",
+        "ticket": {
+          "low": 25161.277777777777,
+          "high": 25927.61111111111,
+          "sl": 25025.634665720663,
+          "tp1": 26914,
+          "maxBuy": 25691.969826610795,
+          "rr": 2.5811931687042895
+        },
+        "variants": [
+          {
+            "id": "MA_BB",
+            "decision": "WAIT_CONFIRMATION",
+            "reason": "Giữ MA có CMF dương hoặc breakout có volume"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "NAB",
+      "session": "2026-10-26",
+      "source": "VPS",
+      "fetchedAt": 1793003851279,
+      "price": 12550,
+      "before": {
+        "decision": "WAIT_PRICE",
+        "reason": "Chờ giá về vùng 12188–12371 VNĐ rồi đánh giá lại xác nhận.",
+        "playbook": "DG_RETEST"
+      },
+      "after": {
+        "decision": "WAIT_PRICE",
+        "reason": "Chờ giá về vùng 12188–12371 VNĐ rồi đánh giá lại xác nhận.",
+        "playbook": "DG_RETEST",
+        "ticket": {
+          "low": 12187.755,
+          "high": 12371.49,
+          "sl": 12095.862980809428,
+          "tp1": 13100,
+          "maxBuy": 12457.437145609705,
+          "rr": 0.8956658211143795
+        },
+        "variants": [
+          {
+            "id": "PULLBACK",
+            "decision": "WAIT_PRICE",
+            "reason": "Chờ giá về vùng 12158–12434 VNĐ rồi đánh giá lại xác nhận."
+          },
+          {
+            "id": "DG_RETEST",
+            "decision": "WAIT_PRICE",
+            "reason": "Chờ giá về vùng 12188–12371 VNĐ rồi đánh giá lại xác nhận."
+          },
+          {
+            "id": "RULE_TRIGGER:DIV_WATCH",
+            "rule": "DIV_WATCH",
+            "decision": "EXTENDED",
+            "reason": "Giá đã chạy quá vùng vào của setup. Hủy ticket cũ; chờ nền/retest mới, không vẽ TP cũ dưới giá hiện tại."
+          },
+          {
+            "id": "RULE_TRIGGER:DIV_RECLAIM",
+            "rule": "DIV_RECLAIM",
+            "decision": "EXTENDED",
+            "reason": "Giá đã chạy quá vùng vào của setup. Hủy ticket cũ; chờ nền/retest mới, không vẽ TP cũ dưới giá hiện tại."
+          },
+          {
+            "id": "RULE_TRIGGER:NR7_BREAK",
+            "rule": "NR7_BREAK",
+            "decision": "LOW_RR",
+            "reason": "R:R ròng 0.81 chưa đạt 1.3; chưa đủ điều kiện thăm dò tại hỗ trợ. Giữ nguyên TP/SL."
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "ORS",
+      "session": "2026-10-26",
+      "source": "VNDirect",
+      "fetchedAt": 1793003858007,
+      "price": 15500,
+      "before": {
+        "decision": "WAIT_SETUP",
+        "reason": "Chưa có nền breakout, pullback hoặc bằng chứng hồi/đảo chiều đủ rõ.",
+        "playbook": null
+      },
+      "after": {
+        "decision": "BLOCKED",
+        "reason": "SL của tín hiệu phiên trước đã bị vi phạm; cần trigger mới.",
+        "playbook": "RULE_TRIGGER:DONCHIAN_RS",
+        "ticket": {
+          "low": 15522,
+          "high": 15887.195731558882,
+          "sl": 15288,
+          "tp1": 16187.5,
+          "maxBuy": 15585.24703458745,
+          "rr": 1.9460252483090021
+        },
+        "variants": [
+          {
+            "id": "RULE_TRIGGER:DIV_RECLAIM",
+            "rule": "DIV_RECLAIM",
+            "decision": "EXTENDED",
+            "reason": "Giá đã chạy quá vùng vào của setup. Hủy ticket cũ; chờ nền/retest mới, không vẽ TP cũ dưới giá hiện tại."
+          },
+          {
+            "id": "RULE_TRIGGER:BB_BREAK",
+            "rule": "BB_BREAK",
+            "decision": "EXTENDED",
+            "reason": "Giá đã chạy quá vùng vào của setup. Hủy ticket cũ; chờ nền/retest mới, không vẽ TP cũ dưới giá hiện tại."
+          },
+          {
+            "id": "RULE_TRIGGER:DONCHIAN_RS",
+            "rule": "DONCHIAN_RS",
+            "decision": "BLOCKED",
+            "reason": "SL của tín hiệu phiên trước đã bị vi phạm; cần trigger mới."
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "VSC",
+      "session": "2026-10-26",
+      "source": "VNDirect",
+      "fetchedAt": 1793003858122,
+      "price": 14500,
+      "before": {
+        "decision": "EXTENDED",
+        "reason": "Giá đã chạy quá vùng vào của setup. Hủy ticket cũ; chờ nền/retest mới, không vẽ TP cũ dưới giá hiện tại.",
+        "playbook": "DG_RETEST"
+      },
+      "after": {
+        "decision": "EXTENDED",
+        "reason": "Giá đã chạy quá vùng vào của setup. Hủy ticket cũ; chờ nền/retest mới, không vẽ TP cũ dưới giá hiện tại.",
+        "playbook": "RULE_TRIGGER:BB_BREAK",
+        "ticket": null,
+        "variants": [
+          {
+            "id": "DG_RETEST",
+            "decision": "EXTENDED",
+            "reason": "Giá đã chạy quá vùng vào của setup. Hủy ticket cũ; chờ nền/retest mới, không vẽ TP cũ dưới giá hiện tại."
+          },
+          {
+            "id": "RULE_TRIGGER:BB_BREAK",
+            "rule": "BB_BREAK",
+            "decision": "EXTENDED",
+            "reason": "Giá đã chạy quá vùng vào của setup. Hủy ticket cũ; chờ nền/retest mới, không vẽ TP cũ dưới giá hiện tại."
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "BSR",
+      "session": "2026-10-26",
+      "source": "VNDirect",
+      "fetchedAt": 1793003859808,
+      "price": 29400,
+      "before": {
+        "decision": "WAIT_CONFIRMATION",
+        "reason": "Nến phục hồi và cầu/cạn cung xác nhận",
+        "playbook": "ICHI_RETEST"
+      },
+      "after": {
+        "decision": "WAIT_CONFIRMATION",
+        "reason": "Nến phục hồi và cầu/cạn cung xác nhận",
+        "playbook": "ICHI_RETEST",
+        "ticket": {
+          "low": 29128.625,
+          "high": 29567.75,
+          "sl": 27422.077216934653,
+          "tp1": 32400,
+          "maxBuy": 29409.31581076787,
+          "rr": 1.3100027615463377
+        },
+        "variants": [
+          {
+            "id": "PULLBACK",
+            "decision": "BLOCKED",
+            "reason": "VNINDEX bearish: chỉ xét leader RS20/60 dương, tăng20 phiên, giữ MA20/50, CMF không âm và bật thăm dò."
+          },
+          {
+            "id": "DG_RETEST",
+            "decision": "EXTENDED",
+            "reason": "Giá đã chạy quá vùng vào của setup. Hủy ticket cũ; chờ nền/retest mới, không vẽ TP cũ dưới giá hiện tại."
+          },
+          {
+            "id": "ICHI_RETEST",
+            "decision": "WAIT_CONFIRMATION",
+            "reason": "Nến phục hồi và cầu/cạn cung xác nhận"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "PAN",
+      "session": "2026-10-26",
+      "source": "VNDirect",
+      "fetchedAt": 1793003861226,
+      "price": 18300,
+      "before": {
+        "decision": "WAIT_CONFIRMATION",
+        "reason": "Phân kỳ dương xác nhận + chuyển cấu trúc/retest + nến cầu tại vùng vào.",
+        "playbook": "REVERSAL"
+      },
+      "after": {
+        "decision": "LOW_REWARD",
+        "reason": "Cản chính 18478 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+        "playbook": "REVERSAL",
+        "ticket": {
+          "low": 18317.568181736107,
+          "high": 18477.4815225,
+          "sl": 17668.168181736106,
+          "tp1": 18477.5,
+          "maxBuy": 17912.200898202344,
+          "rr": 0.09071801288421201
+        },
+        "variants": [
+          {
+            "id": "RELIEF",
+            "decision": "LOW_REWARD",
+            "reason": "Cản chính 19500 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+          },
+          {
+            "id": "REVERSAL",
+            "decision": "LOW_REWARD",
+            "reason": "Cản chính 18478 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "TTA",
+      "session": "2026-10-26",
+      "source": "VNDirect",
+      "fetchedAt": 1793005475689,
+      "price": 10750,
+      "before": {
+        "decision": "LOW_REWARD",
+        "reason": "Cản chính 10800 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+        "playbook": "MA_BB"
+      },
+      "after": {
+        "decision": "LOW_REWARD",
+        "reason": "Cản chính 10800 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+        "playbook": "DG_RETEST",
+        "ticket": {
+          "low": 10542.5225,
+          "high": 10701.455,
+          "sl": 10493.616327529482,
+          "tp1": 10800,
+          "maxBuy": 10485.436893203883,
+          "rr": -0.045861334193776526
+        },
+        "variants": [
+          {
+            "id": "DG_RETEST",
+            "decision": "LOW_REWARD",
+            "reason": "Cản chính 10800 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+          },
+          {
+            "id": "MA_BB",
+            "decision": "LOW_REWARD",
+            "reason": "Cản chính 10800 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+          },
+          {
+            "id": "ICHI_RETEST",
+            "decision": "LOW_REWARD",
+            "reason": "Cản chính 10800 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "DPR",
+      "session": "2026-10-26",
+      "source": "VNDirect",
+      "fetchedAt": 1793005476915,
+      "price": 38000,
+      "before": {
+        "decision": "WAIT_CONFIRMATION",
+        "reason": "Nến phục hồi và cầu/cạn cung xác nhận",
+        "playbook": "ICHI_RETEST"
+      },
+      "after": {
+        "decision": "WAIT_PRICE",
+        "reason": "Chờ giá về vùng 36915–37471 VNĐ rồi đánh giá lại xác nhận.",
+        "playbook": "DG_RETEST",
+        "ticket": {
+          "low": 36914.5,
+          "high": 37471,
+          "sl": 36734.420437558,
+          "tp1": 38750,
+          "maxBuy": 37385.65757598808,
+          "rr": 0.3487727818896591
+        },
+        "variants": [
+          {
+            "id": "PULLBACK",
+            "decision": "BLOCKED",
+            "reason": "VNINDEX bearish: chỉ xét leader RS20/60 dương, tăng20 phiên, giữ MA20/50, CMF không âm và bật thăm dò."
+          },
+          {
+            "id": "DG_RETEST",
+            "decision": "WAIT_PRICE",
+            "reason": "Chờ giá về vùng 36915–37471 VNĐ rồi đánh giá lại xác nhận."
+          },
+          {
+            "id": "ICHI_RETEST",
+            "decision": "LOW_RR",
+            "reason": "Không có giá trong entry đạt R:R ròng 1.3. Giữ nguyên SL/TP; chờ giá hoặc setup mới."
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "BAF",
+      "session": "2026-10-26",
+      "source": "VNDirect",
+      "fetchedAt": 1793005478386,
+      "price": 31300,
+      "before": {
+        "decision": "WAIT_PRICE",
+        "reason": "Chờ giá về vùng 30571–31032 VNĐ rồi đánh giá lại xác nhận.",
+        "playbook": "ICHI_RETEST"
+      },
+      "after": {
+        "decision": "WAIT_PRICE",
+        "reason": "Chờ giá về vùng 30571–31032 VNĐ rồi đánh giá lại xác nhận.",
+        "playbook": "DG_RETEST",
+        "ticket": {
+          "low": 30571.375,
+          "high": 31032.25,
+          "sl": 30434.923662517198,
+          "tp1": 31650,
+          "maxBuy": 30728.155339805824,
+          "rr": 0.15333163710815503
+        },
+        "variants": [
+          {
+            "id": "BREAKOUT",
+            "decision": "BLOCKED",
+            "reason": "VNINDEX bearish: chỉ xét leader RS20/60 dương, tăng20 phiên, giữ MA20/50, CMF không âm và bật thăm dò."
+          },
+          {
+            "id": "DG_RETEST",
+            "decision": "WAIT_PRICE",
+            "reason": "Chờ giá về vùng 30571–31032 VNĐ rồi đánh giá lại xác nhận."
+          },
+          {
+            "id": "MA_BB",
+            "decision": "LOW_REWARD",
+            "reason": "Biên lợi nhuận đến cản chính chưa đủ 3% và 1 ATR14. Chỉ xét giá ≤30728 trong vùng entry; không dịch TP xa hơn."
+          },
+          {
+            "id": "ICHI_RETEST",
+            "decision": "WAIT_PRICE",
+            "reason": "Chờ giá về vùng 30571–31032 VNĐ rồi đánh giá lại xác nhận."
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "POW",
+      "session": "2026-10-26",
+      "source": "VNDirect",
+      "fetchedAt": 1793005478904,
+      "price": 12550,
+      "before": {
+        "decision": "WAIT_CONFIRMATION",
+        "reason": "Đường hỗ trợ không giảm rõ so kỳ trước; Nến phục hồi và cầu/cạn cung xác nhận",
+        "playbook": "ICHI_RETEST"
+      },
+      "after": {
+        "decision": "LOW_REWARD",
+        "reason": "Cản chính 12551 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+        "playbook": "DG_RETEST",
+        "ticket": {
+          "low": 12461.8775,
+          "high": 12550.83744915,
+          "sl": 12400.626208097916,
+          "tp1": 12550.85,
+          "maxBuy": 12185.291262135923,
+          "rr": -0.332155468578064
+        },
+        "variants": [
+          {
+            "id": "DG_RETEST",
+            "decision": "LOW_REWARD",
+            "reason": "Cản chính 12551 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+          },
+          {
+            "id": "ICHI_RETEST",
+            "decision": "LOW_REWARD",
+            "reason": "Cản chính 12551 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "ACB",
+      "session": "2026-10-26",
+      "source": "VNDirect",
+      "fetchedAt": 1793006595621,
+      "price": 21300,
+      "before": {
+        "decision": "WAIT_PRICE",
+        "reason": "Chờ giá về vùng 20566–20864 VNĐ rồi đánh giá lại xác nhận.",
+        "playbook": "REVERSAL"
+      },
+      "after": {
+        "decision": "LOW_RR",
+        "reason": "Không có giá trong entry đạt R:R ròng 1.3. Giữ nguyên SL/TP; chờ giá hoặc setup mới.",
+        "playbook": "REVERSAL",
+        "ticket": {
+          "low": 20566.24474980382,
+          "high": 20863.848500392356,
+          "sl": 18597.79874980382,
+          "tp1": 21329,
+          "maxBuy": 19666.861927977174,
+          "rr": -0.03506469529483178
+        },
+        "variants": [
+          {
+            "id": "BREAKOUT",
+            "decision": "BLOCKED",
+            "reason": "VNINDEX bearish: chỉ xét leader RS20/60 dương, tăng20 phiên, giữ MA20/50, CMF không âm và bật thăm dò."
+          },
+          {
+            "id": "RELIEF",
+            "decision": "LOW_REWARD",
+            "reason": "Cản chính 21329 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới."
+          },
+          {
+            "id": "REVERSAL",
+            "decision": "LOW_RR",
+            "reason": "Không có giá trong entry đạt R:R ròng 1.3. Giữ nguyên SL/TP; chờ giá hoặc setup mới."
+          },
+          {
+            "id": "DG_RETEST",
+            "decision": "BLOCKED",
+            "reason": "Giá hiện tại đã dưới SL. Chờ hình thành cấu trúc mới."
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "CEO",
+      "session": "2026-10-26",
+      "source": "VNDirect",
+      "fetchedAt": 1793006923667,
+      "price": 11600,
+      "before": {
+        "decision": "WAIT_CONFIRMATION",
+        "reason": "Phục hồi vượt đỉnh phản ứng 11800 VNĐ; ít nhất hai dấu hiệu phục hồi.",
+        "playbook": "RELIEF"
+      },
+      "after": {
+        "decision": "WAIT_CONFIRMATION",
+        "reason": "Giữ / lấy lại DG trong dung sai, không bắt dao rơi; Dòng tiền / cạn cung xác nhận",
+        "playbook": "DG_RETEST",
+        "ticket": {
+          "low": 11591.75,
+          "high": 11766.5,
+          "sl": 11449.399718769768,
+          "tp1": 12340,
+          "maxBuy": 11765.774635446298,
+          "rr": 3.0400160786691592
+        },
+        "variants": [
+          {
+            "id": "RELIEF",
+            "decision": "LOW_RR",
+            "reason": "Không có giá trong entry đạt R:R ròng 1.3. Giữ nguyên SL/TP; chờ giá hoặc setup mới."
+          },
+          {
+            "id": "DG_RETEST",
+            "decision": "WAIT_CONFIRMATION",
+            "reason": "Giữ / lấy lại DG trong dung sai, không bắt dao rơi; Dòng tiền / cạn cung xác nhận"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> tplus-lab@1.30.0 audit:workspace
+> node --import tsx scripts/audit-workspace.ts
+
+{"state":"INCOMPLETE","raw":"2026-10-26","closed":"2026-10-23","buys":0,"probes":0,"watch":8,"quickRows":12,"quickMs":3.4851200000011886,"workerRows":12,"workerSeconds":13.450481588,"directions":{"POSITIVE":6,"NEGATIVE":2,"NEUTRAL":4},"seconds":23.514104213}

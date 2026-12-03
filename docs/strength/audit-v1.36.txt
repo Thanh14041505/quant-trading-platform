@@ -1,0 +1,41 @@
+{
+  "summary": {
+    "sample": 13,
+    "old100": 4,
+    "new100": 0,
+    "new85": 0,
+    "new70": 1,
+    "missing": 6,
+    "min": 15,
+    "max": 74,
+    "median": 42,
+    "executionChanges": 0,
+    "scoreOnly400Ms": 1270.4169399999992
+  },
+  "historical": [
+    {
+      "date": "2026-08-31",
+      "n": 13,
+      "topThirdMean10NetPct": -2.2125754966101745,
+      "bottomThirdMean10NetPct": -2.2513244913438673
+    },
+    {
+      "date": "2026-09-15",
+      "n": 13,
+      "topThirdMean10NetPct": -1.4114998185824126,
+      "bottomThirdMean10NetPct": -0.5596299228425972
+    },
+    {
+      "date": "2026-09-30",
+      "n": 13,
+      "topThirdMean10NetPct": -2.98682138564563,
+      "bottomThirdMean10NetPct": -2.74550134672657
+    },
+    {
+      "date": "2026-10-09",
+      "n": 13,
+      "topThirdMean10NetPct": 4.268987770863028,
+      "bottomThirdMean10NetPct": 6.479677858728952
+    }
+  ]
+}

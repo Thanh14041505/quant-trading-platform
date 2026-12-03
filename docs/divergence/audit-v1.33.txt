@@ -1,0 +1,39 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> tplus-lab@1.33.0 audit:divergence
+> node --import tsx scripts/audit-divergence.ts
+
+{
+  "before": {
+    "advanced": {
+      "D": 8,
+      "W": 6,
+      "M": 6
+    },
+    "events": {
+      "RSI": 960,
+      "MACD": 934,
+      "MFI": 1337,
+      "CMF": 1635
+    },
+    "fullClosed": 915,
+    "testClosed": 325,
+    "ms": 17114.193829
+  },
+  "after": {
+    "advanced": {
+      "D": 0,
+      "W": 0,
+      "M": 0
+    },
+    "events": {
+      "RSI": 56,
+      "MACD": 136,
+      "MFI": 154,
+      "CMF": 377
+    },
+    "fullClosed": 142,
+    "testClosed": 54,
+    "ms": 10660.046208
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "source": "user supplied tplus-live-2026-10-25.csv",
+  "rows": 346,
+  "sessions": {
+    "2026-10-23": 346
+  },
+  "decisions": {
+    "LOW_REWARD": 66,
+    "EXTENDED": 38,
+    "BLOCKED": 152,
+    "LOW_RR": 6,
+    "WAIT_PRICE": 5,
+    "NO_PLAN": 2,
+    "WAIT_CONFIRMATION": 1,
+    "WAIT_BREAKOUT": 3,
+    "WAIT_SETUP": 73
+  },
+  "note": "Counts are original CSV, not post-upgrade replay. CSV contains no OHLCV, full settings or per-playbook checklist."
+}

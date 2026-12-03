@@ -1,0 +1,31 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> tplus-lab@1.35.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 1751 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                 0.53 kB │ gzip:   0.36 kB
+dist/assets/map.worker-DoTULtIX.js             15.11 kB
+dist/assets/study.worker-BMXiB5N_.js           16.45 kB
+dist/assets/hold-backtest.worker-B5nUrpXq.js   30.40 kB
+dist/assets/backtest.worker-DIi3DWn-.js        30.88 kB
+dist/assets/bulk-backtest.worker-RsuACEcs.js   31.35 kB
+dist/assets/analysis.worker-DSN6ymWf.js        37.11 kB
+dist/assets/worker-g3npi68a.js                 58.27 kB
+dist/assets/worker-D4FOH86D.js                 72.23 kB
+dist/assets/analysis.worker-PqEHg6IG.js       169.85 kB
+dist/assets/worker-DkCB40RQ.js                171.96 kB
+dist/assets/changes.worker-R8AU4vHd.js        174.42 kB
+dist/assets/worker-BQgavYER.js                177.95 kB
+dist/assets/index-C3OFK5rb.css                 62.53 kB │ gzip:  13.50 kB
+dist/assets/index-CfUPnYi7.js                 845.00 kB │ gzip: 282.78 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 9.80s

@@ -1,0 +1,75 @@
+[
+  {
+    "symbol": "FPT",
+    "date": "2026-06-30",
+    "values": {
+      "roe": 0.2408673527274518,
+      "roa": 0.12679982923465996,
+      "roic": 0.16064842542896862,
+      "margin": 0.15697899770584545,
+      "debtEquity": 0.45003588508124137,
+      "ebitdaGrowth": -0.07878176388055576,
+      "revenueGrowth": -0.037692854477617686,
+      "profitGrowth": 0.16064133922518523
+    },
+    "source": "https://api-finfo.vndirect.com.vn/v4/ratios?page=1&sort=reportDate%3Adesc%2Ccode%3Aasc&q=code%3AFPT%7EreportDate%3A2026-06-30&size=500"
+  },
+  {
+    "symbol": "HPG",
+    "date": "2026-06-30",
+    "values": {
+      "roe": 0.17525405756197499,
+      "roa": 0.09037165449778695,
+      "roic": 0.10112400479912761,
+      "margin": 0.1217844091904206,
+      "debtEquity": 0.696246068145196,
+      "ebitdaGrowth": 0.522683634073176,
+      "revenueGrowth": 0.34275536951017466,
+      "profitGrowth": 0.7284689805069976
+    },
+    "source": "https://api-finfo.vndirect.com.vn/v4/ratios?page=1&sort=reportDate%3Adesc%2Ccode%3Aasc&q=code%3AHPG%7EreportDate%3A2026-06-30&size=500"
+  },
+  {
+    "symbol": "MBB",
+    "date": "2026-06-30",
+    "values": {
+      "roe": 0.21198980657697225,
+      "roa": 0.01984518300879567,
+      "nim": 0.036995023676870825,
+      "npl": 0.014498095468230695,
+      "llr": 0.9362640824102575,
+      "margin": 0.5067709853995075,
+      "revenueGrowth": 0.3009323958027065,
+      "profitGrowth": 0.22669625653378891
+    },
+    "source": "https://api-finfo.vndirect.com.vn/v4/ratios?page=1&sort=reportDate%3Adesc%2Ccode%3Aasc&q=code%3AMBB%7EreportDate%3A2026-06-30&size=500"
+  },
+  {
+    "symbol": "VCB",
+    "date": "2026-06-30",
+    "values": {
+      "roe": 0.18208992214774047,
+      "roa": 0.017004194237107157,
+      "nim": 0.022990274346094013,
+      "npl": 0.006106652267057302,
+      "llr": 2.792775704532222,
+      "margin": 0.6150367997452453,
+      "revenueGrowth": 0.2252614669361617,
+      "profitGrowth": 0.20162385614116987
+    },
+    "source": "https://api-finfo.vndirect.com.vn/v4/ratios?page=1&sort=reportDate%3Adesc%2Ccode%3Aasc&q=code%3AVCB%7EreportDate%3A2026-06-30&size=500"
+  },
+  {
+    "symbol": "SSI",
+    "date": "2026-06-30",
+    "values": {
+      "roe": 0.13932328080748888,
+      "roa": 0.050403388877405086,
+      "margin": 0.3363617781513724,
+      "debtEquity": 1.3269404300473522,
+      "revenueGrowth": 0.5183582797329589,
+      "profitGrowth": 0.7162327363315231
+    },
+    "source": "https://api-finfo.vndirect.com.vn/v4/ratios?page=1&sort=reportDate%3Adesc%2Ccode%3Aasc&q=code%3ASSI%7EreportDate%3A2026-06-30&size=500"
+  }
+]

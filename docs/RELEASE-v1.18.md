@@ -1,0 +1,11 @@
+# v1.18.0 — Tenkan/Kijun D/W/M
+
+Tenkan9 and Kijun17 use midpoint highest-high/lowest-low without26-bar displacement. Custom settings remain supported. Chart has historical lines for selected frame plus optional current D/W/M horizontal levels, hover values and test/pivot labels. Historical W/M chart may include provisional candles; recommendation W/M levels use closed periods. Missing history is N/A.
+
+New ICHI_RETEST playbook prioritizes nearby M>W>D support within configured tolerance (default2%). Same-frame lines within1.5% form one cluster to reclaim. Entry is cluster top−0.5% to top+min(1%,tolerance/2); stop below cluster and last5 daily lows with ATR buffer. Trigger requires green close above whole cluster, ≥previous close, upper55% candle, line not declining more0.5% versus previous frame period, and CMF≥0 or dry supply/demand. MA50 unconfirmed/BEAR requires countertrend opt-in and probe sizing. Existing data/distribution/strong-bear/divergence, fees/netRR, profit-room and lot constraints remain. No invented targets.
+
+Both lines enter support/resistance, pullback anchors, research, pivot touches and Hold closed W/M levels. Tenkan is a soft checkpoint unless recent rejection promotes it; Kijun W/M material, Kijun D normally soft (material for relief/reversal). Entry cluster members are excluded from their own targets. Added Test Tenkan/Kijun D/W/M filters. Focus reuses existing15-point playbook category, no extra indicator points. Hold weighted score unchanged.
+
+Independent ICHIMOKU research/backtest rule now accepts Tenkan as well as Kijun/DG retest, reclaim close/non-red candle/nonnegative CMF. Exit: two consecutive closes below respective Kijun values; previously required below Kijun AND Kumo. Exit overrides buy. CONFLUENCE reuses this condition. This family backtest does not claim to replay the full eight-playbook scanner. SL priority and long-only retained. Re-run old Ichimoku backtests after upgrade.
+
+177 tests and TypeScript/Vite build pass: midpoint/warm-up/custom config, closed W/M/pending spike exclusion, independent Tenkan buy/Kijun exit, prefix causality, retest confirmation/probe/veto/cluster stops, target classification and server-rendered chart controls. No new efficacy backtest, live full-universe scan or browser QA. Thresholds are heuristics, not measured win rates.

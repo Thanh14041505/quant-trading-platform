@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-26T05:57:07.499Z",
+  "rootStatus": 200,
+  "apiStatus": 200,
+  "bars": 400,
+  "activity": {
+    "date": "2026-10-26",
+    "time": "11:30:19",
+    "matchedVolume": 9215800,
+    "matchedValue": 312961535000,
+    "putThroughVolume": 395000,
+    "putThroughValue": 13350000000
+  },
+  "errors": {}
+}

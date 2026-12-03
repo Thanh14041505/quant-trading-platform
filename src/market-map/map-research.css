@@ -1,0 +1,35 @@
+.map-research,.stock-study {display:grid;gap:16px;min-width:0}
+.map-research-top,.map-research-path,.map-research-heading,.map-research-source {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.map-research-path,.map-research-source {color:var(--muted);font-size:13px;gap:7px}
+.map-research-path strong {color:#dbe9f7}
+.map-research-heading {justify-content:space-between;align-items:flex-end}
+.map-research-actions,.map-research-actions p {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.stock-study>.map-research-actions {justify-content:space-between}
+.map-research-actions p {margin:0;color:var(--muted);font-size:12px}
+.map-research-heading h1 {margin:0 0 6px;font-size:clamp(25px,4vw,39px);line-height:1.15}
+.map-research-heading h1 small {font-size:.56em;font-weight:600;color:#c2d0e0;white-space:nowrap}
+.map-research-heading h1 span {font-size:.45em;white-space:nowrap}
+.map-research-source span+span {border-left:1px solid var(--line);padding-left:7px}
+.map-research-source b {color:var(--amber)}
+.map-research-origin {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:#131e2a}
+.map-research-origin p {margin:0;color:#becbdd;font-size:13px;line-height:1.55}
+.map-research-origin b {display:block;margin-bottom:3px;color:#e3eaf4}
+.map-research-update {padding:10px 14px;border:1px solid #65543a;border-radius:8px;color:var(--amber);background:#241f18}
+.map-research-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,31%);gap:16px;align-items:start}
+.map-research-grid>* {min-width:0;margin:0}
+.map-research-grid .chart {margin:0}
+.map-research-empty {min-height:195px;padding:20px}
+.map-research-empty h2 {margin:0;font-size:18px}
+.map-research-empty p {color:var(--muted)}
+.map-research :focus-visible,.stock-study :focus-visible {outline:2px solid #8fc8ef;outline-offset:3px}
+.stock-study #map-research-ticket {scroll-margin-top:85px}
+@media(max-width:1000px) {
+  .map-research-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:550px) {
+  .map-research-origin {grid-template-columns:minmax(0,1fr)}
+  .map-research-source span+span {border-left:0;padding-left:0}
+}
+
+.stock-study-diagnostics {padding:14px 16px}
+.stock-study-diagnostics>summary {cursor:pointer;font-weight:650}

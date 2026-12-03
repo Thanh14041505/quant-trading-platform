@@ -1,0 +1,92 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> tplus-lab@1.35.0 audit:quiet
+> node --import tsx scripts/audit-quiet.ts
+
+{
+  "ms": 4272.134870999998,
+  "decisionChanges": [],
+  "current": [
+    {
+      "symbol": "MML",
+      "rvol": 0.8696145124716553,
+      "matches": []
+    },
+    {
+      "symbol": "NAB",
+      "rvol": 1.794891674204247,
+      "matches": []
+    },
+    {
+      "symbol": "ORS",
+      "rvol": 3.9080392200934684,
+      "matches": []
+    },
+    {
+      "symbol": "VSC",
+      "rvol": 3.070190161673713,
+      "matches": []
+    },
+    {
+      "symbol": "BSR",
+      "rvol": 0.6913775783306569,
+      "matches": []
+    },
+    {
+      "symbol": "PAN",
+      "rvol": 1.3639915986909588,
+      "matches": []
+    },
+    {
+      "symbol": "TTA",
+      "rvol": 0.186505389059702,
+      "matches": []
+    },
+    {
+      "symbol": "DPR",
+      "rvol": 0.2541556251505661,
+      "matches": []
+    },
+    {
+      "symbol": "BAF",
+      "rvol": 1.9776725821053436,
+      "matches": []
+    },
+    {
+      "symbol": "POW",
+      "rvol": 0.4599852624914968,
+      "matches": []
+    },
+    {
+      "symbol": "ACB",
+      "rvol": 1.0245177242388939,
+      "matches": []
+    },
+    {
+      "symbol": "CEO",
+      "rvol": 1.2559109429269764,
+      "matches": []
+    },
+    {
+      "symbol": "KDH",
+      "rvol": 1.8545661515159355,
+      "matches": []
+    }
+  ],
+  "summary": [
+    {
+      "id": "QUIET_RANGE",
+      "setups": 16,
+      "triggers": 0,
+      "fullClosed": 0,
+      "testClosed": 0
+    },
+    {
+      "id": "QUIET_FIB",
+      "setups": 7,
+      "triggers": 2,
+      "fullClosed": 2,
+      "testClosed": 1
+    }
+  ]
+}

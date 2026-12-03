@@ -1,0 +1,234 @@
+{
+  "meta": {
+    "generatedAt": "2026-11-29T12:33:23.069Z",
+    "dataSource": "demoFeeds (dữ liệu tổng hợp, không phải thị trường thật)",
+    "symbols": [
+      "FPT",
+      "VCB",
+      "HPG",
+      "TCB",
+      "ACB",
+      "BID",
+      "MWG",
+      "SSI",
+      "VND",
+      "CTD",
+      "VHM",
+      "VIC",
+      "VRE",
+      "PNJ",
+      "MSN",
+      "GAS",
+      "PLX",
+      "SAB",
+      "STB",
+      "SHB"
+    ],
+    "nSymbols": 20,
+    "bars": 560,
+    "windows": 27,
+    "windowRange": [
+      410,
+      540
+    ],
+    "step": 5,
+    "forward": {
+      "tplus": 5,
+      "hold": 60,
+      "accumulate": 20
+    },
+    "winThreshold": {
+      "tplus": 0,
+      "hold": 0.02,
+      "accumulate": 0
+    },
+    "randomTries": 400,
+    "minWeight": 0.05,
+    "improveRelThreshold": 0.1,
+    "seed": 12345,
+    "totalSamples": 1420,
+    "elapsedSec": 14
+  },
+  "groups": {
+    "tplus": {
+      "label": "Mua T+",
+      "forwardBars": 5,
+      "winThreshold": 0,
+      "samples": 540,
+      "factorRho": [
+        {
+          "factor": "focus",
+          "rho": 0.37836317385478363
+        },
+        {
+          "factor": "strength",
+          "rho": 0.37368673605247077
+        },
+        {
+          "factor": "execution",
+          "rho": 0.05792894937650704
+        },
+        {
+          "factor": "flow",
+          "rho": 0.3632649816240816
+        },
+        {
+          "factor": "rs20",
+          "rho": 0.37525618959685403
+        }
+      ],
+      "baseline": {
+        "weights": {
+          "focus": 0.4,
+          "strength": 0.18,
+          "execution": 0.2,
+          "flow": 0.12,
+          "rs20": 0.1
+        },
+        "rho": 0.43094064623603423,
+        "winRateAll": 0.4962962962962963,
+        "winRateTop": 0.6333333333333333,
+        "avgRetAll": -0.000532122769506836,
+        "avgRetTop": 0.01677611411393466,
+        "n": 540
+      },
+      "optimized": {
+        "weights": {
+          "focus": 0.1,
+          "strength": 0.06,
+          "execution": 0.27,
+          "flow": 0.23,
+          "rs20": 0.34
+        },
+        "rho": 0.452811627729028,
+        "winRateAll": 0.4962962962962963,
+        "winRateTop": 0.7333333333333333,
+        "avgRetAll": -0.000532122769506836,
+        "avgRetTop": 0.026405312651370062,
+        "n": 540
+      },
+      "relImprove": 0.05075172575161226,
+      "adopt": false
+    },
+    "hold": {
+      "label": "Hold dài hạn",
+      "forwardBars": 60,
+      "winThreshold": 0.02,
+      "samples": 360,
+      "factorRho": [
+        {
+          "factor": "trend",
+          "rho": -0.42445312462563806
+        },
+        {
+          "factor": "rs",
+          "rho": -0.14600389817014733
+        },
+        {
+          "factor": "strength",
+          "rho": -0.10413829056667667
+        },
+        {
+          "factor": "flow",
+          "rho": 0.3285716404905726
+        },
+        {
+          "factor": "base",
+          "rho": 0.4133584910339237
+        }
+      ],
+      "baseline": {
+        "weights": {
+          "trend": 0.3,
+          "rs": 0.25,
+          "strength": 0.2,
+          "flow": 0.15,
+          "base": 0.1
+        },
+        "rho": -0.1352907293258973,
+        "winRateAll": 0.43333333333333335,
+        "winRateTop": 0.06666666666666667,
+        "avgRetAll": -0.0007184334829029572,
+        "avgRetTop": -0.08667569950289421,
+        "n": 360
+      },
+      "optimized": {
+        "weights": {
+          "trend": 0.08,
+          "rs": 0.07,
+          "strength": 0.07,
+          "flow": 0.23,
+          "base": 0.55
+        },
+        "rho": 0.2519282133558705,
+        "winRateAll": 0.43333333333333335,
+        "winRateTop": 0.9,
+        "avgRetAll": -0.0007184334829029572,
+        "avgRetTop": 0.1974498827787171,
+        "n": 360
+      },
+      "relImprove": 2.862124733979437,
+      "adopt": true
+    },
+    "accumulate": {
+      "label": "Vùng mua gom",
+      "forwardBars": 20,
+      "winThreshold": 0,
+      "samples": 520,
+      "factorRho": [
+        {
+          "factor": "base",
+          "rho": 0.17909083716931806
+        },
+        {
+          "factor": "nearSupport",
+          "rho": 0.04451751067665898
+        },
+        {
+          "factor": "dryUp",
+          "rho": 0
+        },
+        {
+          "factor": "structure",
+          "rho": 0.27884895989501907
+        },
+        {
+          "factor": "flow",
+          "rho": 0.03724125710755324
+        }
+      ],
+      "baseline": {
+        "weights": {
+          "base": 0.3,
+          "nearSupport": 0.25,
+          "dryUp": 0.2,
+          "structure": 0.15,
+          "flow": 0.1
+        },
+        "rho": 0.1932552524331497,
+        "winRateAll": 0.48846153846153845,
+        "winRateTop": 0.5,
+        "avgRetAll": 0.0005633495383320135,
+        "avgRetTop": 0.04525200532969328,
+        "n": 520
+      },
+      "optimized": {
+        "weights": {
+          "base": 0.38,
+          "nearSupport": 0.06,
+          "dryUp": 0.14,
+          "structure": 0.34,
+          "flow": 0.08
+        },
+        "rho": 0.2793731593406241,
+        "winRateAll": 0.48846153846153845,
+        "winRateTop": 0.6333333333333333,
+        "avgRetAll": 0.0005633495383320135,
+        "avgRetTop": 0.08752909587087307,
+        "n": 520
+      },
+      "relImprove": 0.44561741956930295,
+      "adopt": true
+    }
+  }
+}

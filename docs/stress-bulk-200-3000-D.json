@@ -1,0 +1,14 @@
+{
+  "mode": "Synthetic worker stress only, no live API/browser/profitability claims",
+  "count": 200,
+  "bars": 3000,
+  "frame": "D",
+  "strategies": 10,
+  "results": 2000,
+  "maxOutstanding": 1,
+  "maxPayloadBytes": 21961,
+  "seconds": 89.185,
+  "mainPeakHeapMB": 38.40534973144531,
+  "processPeakRssMB": 400.16796875,
+  "workerOldSpaceLimitMB": 256
+}

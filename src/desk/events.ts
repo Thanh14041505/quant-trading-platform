@@ -1,0 +1,6 @@
+export interface RiskEvent {id:string;symbol:string;title:string;eventDate:string;publishedAt:number;recordedAt:number;sourceUrl:string;kind:'DIVIDEND'|'MEETING'|'REPORT'|'OTHER';origin:'USER'}
+export function validateEvent(value:unknown,now=Date.now()):RiskEvent {
+ const e=value as RiskEvent;if(!e||!/^\d{4}-\d{2}-\d{2}$/.test(e.eventDate)||new Date(e.eventDate+'T12:00:00Z').toISOString().slice(0,10)!==e.eventDate||!/^[A-Z][A-Z0-9]{1,7}$/.test(e.symbol)||typeof e.title!=='string'||!e.title.trim()||e.title.length>300||!Number.isFinite(e.publishedAt)||e.publishedAt>now||!Number.isFinite(e.recordedAt)||e.recordedAt>now||e.recordedAt<e.publishedAt||!['DIVIDEND','MEETING','REPORT','OTHER'].includes(e.kind)||e.origin!=='USER')throw Error('Sự kiện cần mã, tên, ngày hợp lệ, thời điểm công bố và ghi nhận không ở tương lai.');
+ let u:URL;try{u=new URL(e.sourceUrl);}catch{throw Error('Cần URL nguồn.');}if(u.protocol!=='https:'||u.username||u.password)throw Error('Nguồn phải là URL HTTPS hợp lệ.');return {...e,sourceUrl:u.href,id:JSON.stringify([e.symbol,e.eventDate,e.kind,u.href])};
+}
+export function eventsAvailable(events:RiskEvent[],asOf=Date.now()){return events.filter(e=>Math.max(e.publishedAt,e.recordedAt)<=asOf).sort((a,b)=>a.eventDate.localeCompare(b.eventDate)||a.symbol.localeCompare(b.symbol));}

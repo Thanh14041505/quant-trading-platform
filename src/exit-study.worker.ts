@@ -1,0 +1,7 @@
+import {pairedExitStudy} from './exit-study';import {frameGroups} from './backtest';import {prepareFrame,ruleAt} from './research';import type {RuleSignal} from './research';import {createRuleContext,smartExecutionAt,historicalEligible,rsAt} from './strategy-lab/rules';import {holdTechnicalSignals} from './hold/technical.mjs';
+self.onmessage=e=>{try{const {daily,benchmark,config,settings,smartId,gate,hold}=e.data;let signals:Map<number,RuleSignal>,frame=config.frame;
+ if(hold){signals=holdTechnicalSignals(daily,config).signals;}
+ else if(smartId){frame=smartId.startsWith('DG_')?'D':frame;const ctx=createRuleContext(daily,benchmark??[],settings);signals=new Map();for(let i=0;i<daily.length;i++){if(frame==='W'&&(ctx.wIndex[i]<0||i>0&&ctx.wIndex[i]===ctx.wIndex[i-1]))continue;const r=smartExecutionAt(ctx,i,smartId,frame),flow=(ctx.d.features.cmf20[i]??-Infinity)>=0,rs=(rsAt(ctx.d,i,ctx.dayBench,20)??-Infinity)>0,pass=!gate||gate==='BASE'||gate==='CMF'&&flow||gate==='RS'&&rs||gate==='CMF_RS'&&flow&&rs;signals.set(i,{...r,buy:r.buy&&historicalEligible(daily,i,settings)&&pass});}}
+ else {const g=frameGroups(daily,frame),p=prepareFrame(g.bars,frame,settings);signals=new Map(g.bars.map((_,i)=>[g.ends[i],ruleAt(p,i,config.family,settings,settings.dgTolerance)]));}
+ const result=pairedExitStudy(daily,signals,{...config,frame},settings,smartId?{smartId,frame}:{family:config.family,frame},(done,total)=>self.postMessage({type:'progress',done,total}));self.postMessage({type:'result',result});
+ }catch(e){self.postMessage({type:'error',message:String(e)});}};

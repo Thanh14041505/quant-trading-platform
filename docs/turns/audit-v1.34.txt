@@ -1,0 +1,105 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> tplus-lab@1.34.0 audit:turns
+> node --import tsx scripts/audit-turns.ts
+
+{
+  "counts": {
+    "MAJOR": {
+      "high": 5,
+      "low": 4,
+      "today": [
+        "BSR"
+      ]
+    },
+    "LOCAL": {
+      "high": 6,
+      "low": 12,
+      "today": [
+        "MML"
+      ]
+    }
+  },
+  "realMs": 28.7904499999986,
+  "stressMs": 133.45962400000099,
+  "decisionChanges": [],
+  "pow": {
+    "symbol": "POW",
+    "source": "VNDirect",
+    "fetchedAt": 1793005478904,
+    "version": "TURN-1",
+    "session": "2026-10-26",
+    "price": 12550,
+    "provisional": false,
+    "reads": {
+      "MAJOR": {
+        "high": {
+          "kind": "H",
+          "scale": "MAJOR",
+          "pivotI": 1981,
+          "confirmedI": 1992,
+          "pivotDate": "2026-09-30",
+          "confirmedDate": "2026-10-15",
+          "price": 13300,
+          "confirmationClose": 12200,
+          "age": 7,
+          "lag": 11,
+          "state": "HELD",
+          "brokenDate": null,
+          "priceChangePct": 2.868852459016402,
+          "distancePct": -5.6390977443609
+        },
+        "low": {
+          "kind": "L",
+          "scale": "MAJOR",
+          "pivotI": 1969,
+          "confirmedI": 1981,
+          "pivotDate": "2026-09-14",
+          "confirmedDate": "2026-09-30",
+          "price": 12050,
+          "confirmationClose": 13000,
+          "age": 18,
+          "lag": 12,
+          "state": "HELD",
+          "brokenDate": null,
+          "priceChangePct": -3.4615384615384603,
+          "distancePct": 4.149377593361003
+        }
+      },
+      "LOCAL": {
+        "high": {
+          "kind": "H",
+          "scale": "LOCAL",
+          "pivotI": 1981,
+          "confirmedI": 1984,
+          "pivotDate": "2026-09-30",
+          "confirmedDate": "2026-10-05",
+          "price": 13300,
+          "confirmationClose": 12650,
+          "age": 15,
+          "lag": 3,
+          "state": "HELD",
+          "brokenDate": null,
+          "priceChangePct": -0.7905138339920903,
+          "distancePct": -5.6390977443609
+        },
+        "low": {
+          "kind": "L",
+          "scale": "LOCAL",
+          "pivotI": 1993,
+          "confirmedI": 1996,
+          "pivotDate": "2026-10-16",
+          "confirmedDate": "2026-10-21",
+          "price": 12100,
+          "confirmationClose": 12650,
+          "age": 3,
+          "lag": 3,
+          "state": "HELD",
+          "brokenDate": null,
+          "priceChangePct": -0.7905138339920903,
+          "distancePct": 3.7190082644628086
+        }
+      }
+    }
+  }
+}

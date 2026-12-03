@@ -1,0 +1,68 @@
+{
+  "name": "tplus-lab",
+  "version": "1.70.0",
+  "private": true,
+  "type": "module",
+  "changelog": [
+    {
+      "version": "1.70.0",
+      "date": "2026-11-29",
+      "changes": [
+        "Thêm module 'Khuyến nghị tổng hợp' (DECISION): tóm tắt 'Hôm nay nên làm gì' + 5 tab (Dòng tiền ngành · Mua T+ · Hold dài hạn · Vùng mua gom · Theo chiến thuật), chấm điểm minh bạch 0–100 với phân rã yếu tố, lý do/rủi ro tiếng Việt, vùng mua, stop, mục tiêu, R:R, độ tin cậy, khung thời gian và disclaimer. Trọng số chỉnh trong src/recommend/config.ts.",
+        "Tách 'Hộp giá · Kênh xu hướng · Mẫu hình' thành module/màn riêng với bộ lọc nhóm Hộp/Kênh/Mẫu hình + khung D/W/M + quy mô hộp; bảng kết quả dễ quét.",
+        "Vẽ lại biểu đồ cấu trúc: nến + khối lượng + hộp tô vùng, kênh 2 biên, mẫu hình có điểm/neckline/mục tiêu-đo-lường/mốc-vô-hiệu, pivot swing; có chú thích, tooltip OHLCV và bật/tắt lớp.",
+        "Chuyển các bộ lọc động lượng sớm (RSI/MFI/CMF/MACD) và tích lũy trong FVG/Order Block sang màn T+ Scanner (SmartFilters).",
+        "Tinh chỉnh Scanner: làm mờ thẻ trạng thái giá trị 0, điều hướng nổi bật cho module Khuyến nghị.",
+        "Thêm bộ test cho engine khuyến nghị (tests/recommend-engine.test.ts)."
+      ]
+    }
+  ],
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local server/local.mjs",
+    "build": "tsc --noEmit && vite build",
+    "start": "node --env-file-if-exists=.env.local server/local.mjs --production",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.tsx",
+    "audit:finfo": "node scripts/audit-finfo.mjs",
+    "audit:prices": "node scripts/audit-hold-prices.mjs",
+    "audit:hold": "node --import tsx scripts/audit-hold-wm.mjs",
+    "audit:analysis": "node --max-old-space-size=384 --import tsx scripts/stress-analysis.mjs",
+    "audit:candidates": "node --import tsx scripts/review-candidates.ts",
+    "audit:money-flow": "node --import tsx scripts/audit-money-flow.ts",
+    "stress:money-flow": "node --import tsx scripts/stress-money-flow.ts",
+    "audit:strategies": "node --import tsx scripts/audit-strategy-lab.ts",
+    "audit:desk": "node --import tsx scripts/audit-desk.ts",
+    "audit:128": "node --import tsx scripts/audit-v128.ts",
+    "audit:wyckoff-dryup": "node --import tsx scripts/audit-wyckoff-dryup.ts",
+    "audit:workspace": "node --import tsx scripts/audit-workspace.ts",
+    "audit:targets": "node --import tsx scripts/audit-targets.ts",
+    "audit:signals": "node --import tsx scripts/audit-signals.ts",
+    "audit:divergence": "node --import tsx scripts/audit-divergence.ts",
+    "audit:turns": "node --import tsx scripts/audit-turns.ts",
+    "audit:signal-events": "node --import tsx scripts/audit-signal-events.ts",
+    "audit:strength": "node --import tsx scripts/audit-strength.ts",
+    "audit:quiet": "node --import tsx scripts/audit-quiet.ts",
+    "audit:cohort": "node --import tsx scripts/audit-cohort.ts",
+    "audit:smc-config": "node --import tsx scripts/audit-smc-config.ts",
+    "audit:resistance": "node --import tsx scripts/audit-resistance.ts",
+    "audit:profile": "node --import tsx scripts/audit-profile.ts",
+    "audit:exits": "node --import tsx scripts/audit-exits.ts",
+    "audit:entry143": "node --import tsx scripts/audit-entry-v143.ts"
+  },
+  "dependencies": {
+    "lucide-react": "^0.510.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.16.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.7.0",
+    "vite": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=22.9"
+  }
+}

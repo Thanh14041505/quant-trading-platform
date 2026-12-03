@@ -1,0 +1,1380 @@
+{
+  "at": "2026-10-26T18:07:36.745Z",
+  "version": "1.34.0",
+  "baselineSHA256": "34f91d04bb2a1db6ed2ea711a8bff42a67f31ad2ba3b9b07905cd534ad914c27",
+  "scope": "13 selected actual provider histories; original fetchedAt retained, no API calls.352 stress repetitions cycle these histories; not352 distinct real symbols.",
+  "rows": [
+    {
+      "symbol": "MML",
+      "source": "VPS",
+      "fetchedAt": 1793003835054,
+      "version": "TURN-1",
+      "session": "2026-10-23",
+      "price": 25900,
+      "provisional": true,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1692,
+            "confirmedI": 1694,
+            "pivotDate": "2026-09-24",
+            "confirmedDate": "2026-09-28",
+            "price": 28600,
+            "confirmationClose": 26100,
+            "age": 19,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.7662835249042099,
+            "distancePct": -9.440559440559436
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1684,
+            "confirmedI": 1692,
+            "pivotDate": "2026-09-14",
+            "confirmedDate": "2026-09-24",
+            "price": 25800,
+            "confirmationClose": 27500,
+            "age": 21,
+            "lag": 8,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-13",
+            "priceChangePct": -5.818181818181822,
+            "distancePct": 0.3875968992248069
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1692,
+            "confirmedI": 1695,
+            "pivotDate": "2026-09-24",
+            "confirmedDate": "2026-09-29",
+            "price": 28600,
+            "confirmationClose": 26300,
+            "age": 18,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -1.520912547528519,
+            "distancePct": -9.440559440559436
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1710,
+            "confirmedI": 1713,
+            "pivotDate": "2026-10-20",
+            "confirmedDate": "2026-10-23",
+            "price": 25200,
+            "confirmationClose": 25900,
+            "age": 0,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 0,
+            "distancePct": 2.777777777777768
+          }
+        }
+      }
+    },
+    {
+      "symbol": "NAB",
+      "source": "VPS",
+      "fetchedAt": 1793003851279,
+      "version": "TURN-1",
+      "session": "2026-10-23",
+      "price": 12600,
+      "provisional": true,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1484,
+            "confirmedI": 1487,
+            "pivotDate": "2026-10-06",
+            "confirmedDate": "2026-10-09",
+            "price": 13100,
+            "confirmationClose": 12150,
+            "age": 10,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.703703703703698,
+            "distancePct": -3.8167938931297662
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1490,
+            "confirmedI": 1491,
+            "pivotDate": "2026-10-14",
+            "confirmedDate": "2026-10-15",
+            "price": 11250,
+            "confirmationClose": 12100,
+            "age": 6,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 4.132231404958686,
+            "distancePct": 12.00000000000001
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1484,
+            "confirmedI": 1487,
+            "pivotDate": "2026-10-06",
+            "confirmedDate": "2026-10-09",
+            "price": 13100,
+            "confirmationClose": 12150,
+            "age": 10,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.703703703703698,
+            "distancePct": -3.8167938931297662
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1490,
+            "confirmedI": 1493,
+            "pivotDate": "2026-10-14",
+            "confirmedDate": "2026-10-19",
+            "price": 11250,
+            "confirmationClose": 12000,
+            "age": 4,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 5.000000000000004,
+            "distancePct": 12.00000000000001
+          }
+        }
+      }
+    },
+    {
+      "symbol": "ORS",
+      "source": "VNDirect",
+      "fetchedAt": 1793003858007,
+      "version": "TURN-1",
+      "session": "2026-10-23",
+      "price": 16000,
+      "provisional": true,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1957,
+            "confirmedI": 1961,
+            "pivotDate": "2026-08-24",
+            "confirmedDate": "2026-08-28",
+            "price": 15000,
+            "confirmationClose": 13850,
+            "age": 37,
+            "lag": 4,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-22",
+            "priceChangePct": 15.523465703971118,
+            "distancePct": 6.666666666666665
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1971,
+            "confirmedI": 1972,
+            "pivotDate": "2026-09-16",
+            "confirmedDate": "2026-09-17",
+            "price": 12750,
+            "confirmationClose": 13400,
+            "age": 26,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 19.402985074626855,
+            "distancePct": 25.49019607843137
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1983,
+            "confirmedI": 1986,
+            "pivotDate": "2026-10-02",
+            "confirmedDate": "2026-10-07",
+            "price": 13500,
+            "confirmationClose": 13350,
+            "age": 12,
+            "lag": 3,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-20",
+            "priceChangePct": 19.850187265917608,
+            "distancePct": 18.518518518518512
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1992,
+            "confirmedI": 1995,
+            "pivotDate": "2026-10-15",
+            "confirmedDate": "2026-10-20",
+            "price": 13250,
+            "confirmationClose": 13700,
+            "age": 3,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 16.788321167883204,
+            "distancePct": 20.75471698113207
+          }
+        }
+      }
+    },
+    {
+      "symbol": "VSC",
+      "source": "VNDirect",
+      "fetchedAt": 1793003858122,
+      "version": "TURN-1",
+      "session": "2026-10-23",
+      "price": 15100,
+      "provisional": true,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1979,
+            "confirmedI": 1983,
+            "pivotDate": "2026-09-28",
+            "confirmedDate": "2026-10-02",
+            "price": 13900,
+            "confirmationClose": 12700,
+            "age": 15,
+            "lag": 4,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-21",
+            "priceChangePct": 18.8976377952756,
+            "distancePct": 8.633093525179847
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1985,
+            "confirmedI": 1986,
+            "pivotDate": "2026-10-06",
+            "confirmedDate": "2026-10-07",
+            "price": 12650,
+            "confirmationClose": 13500,
+            "age": 12,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 11.851851851851848,
+            "distancePct": 19.367588932806324
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1987,
+            "confirmedI": 1990,
+            "pivotDate": "2026-10-08",
+            "confirmedDate": "2026-10-13",
+            "price": 13800,
+            "confirmationClose": 12900,
+            "age": 8,
+            "lag": 3,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-21",
+            "priceChangePct": 17.054263565891482,
+            "distancePct": 9.420289855072461
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1991,
+            "confirmedI": 1994,
+            "pivotDate": "2026-10-14",
+            "confirmedDate": "2026-10-19",
+            "price": 12700,
+            "confirmationClose": 13100,
+            "age": 4,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 15.267175572519086,
+            "distancePct": 18.8976377952756
+          }
+        }
+      }
+    },
+    {
+      "symbol": "BSR",
+      "source": "VNDirect",
+      "fetchedAt": 1793003859808,
+      "version": "TURN-1",
+      "session": "2026-10-23",
+      "price": 29050,
+      "provisional": true,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1988,
+            "confirmedI": 1990,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-13",
+            "price": 32400,
+            "confirmationClose": 30300,
+            "age": 8,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -4.125412541254125,
+            "distancePct": -10.339506172839508
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1996,
+            "confirmedI": 1998,
+            "pivotDate": "2026-10-21",
+            "confirmedDate": "2026-10-23",
+            "price": 27700,
+            "confirmationClose": 29050,
+            "age": 0,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 0,
+            "distancePct": 4.873646209386284
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1988,
+            "confirmedI": 1991,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-14",
+            "price": 32400,
+            "confirmationClose": 30100,
+            "age": 7,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -3.488372093023251,
+            "distancePct": -10.339506172839508
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1985,
+            "confirmedI": 1988,
+            "pivotDate": "2026-10-06",
+            "confirmedDate": "2026-10-09",
+            "price": 29950,
+            "confirmationClose": 31050,
+            "age": 10,
+            "lag": 3,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-15",
+            "priceChangePct": -6.441223832528175,
+            "distancePct": -3.005008347245408
+          }
+        }
+      }
+    },
+    {
+      "symbol": "PAN",
+      "source": "VNDirect",
+      "fetchedAt": 1793003861226,
+      "version": "TURN-1",
+      "session": "2026-10-23",
+      "price": 18100,
+      "provisional": true,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1987,
+            "confirmedI": 1997,
+            "pivotDate": "2026-10-08",
+            "confirmedDate": "2026-10-22",
+            "price": 19500,
+            "confirmationClose": 18300,
+            "age": 1,
+            "lag": 10,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -1.0928961748633892,
+            "distancePct": -7.179487179487176
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1980,
+            "confirmedI": 1987,
+            "pivotDate": "2026-09-29",
+            "confirmedDate": "2026-10-08",
+            "price": 17800,
+            "confirmationClose": 19000,
+            "age": 11,
+            "lag": 7,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -4.736842105263161,
+            "distancePct": 1.6853932584269593
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1987,
+            "confirmedI": 1990,
+            "pivotDate": "2026-10-08",
+            "confirmedDate": "2026-10-13",
+            "price": 19500,
+            "confirmationClose": 18450,
+            "age": 8,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -1.8970189701897011,
+            "distancePct": -7.179487179487176
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1992,
+            "confirmedI": 1995,
+            "pivotDate": "2026-10-15",
+            "confirmedDate": "2026-10-20",
+            "price": 18000,
+            "confirmationClose": 18500,
+            "age": 3,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -2.1621621621621623,
+            "distancePct": 0.5555555555555536
+          }
+        }
+      }
+    },
+    {
+      "symbol": "TTA",
+      "source": "VNDirect",
+      "fetchedAt": 1793005475689,
+      "version": "TURN-1",
+      "session": "2026-10-26",
+      "price": 10750,
+      "provisional": false,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1480,
+            "confirmedI": 1491,
+            "pivotDate": "2026-08-25",
+            "confirmedDate": "2026-09-14",
+            "price": 11850,
+            "confirmationClose": 11050,
+            "age": 30,
+            "lag": 11,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -2.714932126696834,
+            "distancePct": -9.282700421940927
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1466,
+            "confirmedI": 1467,
+            "pivotDate": "2026-08-05",
+            "confirmedDate": "2026-08-06",
+            "price": 10550,
+            "confirmationClose": 11600,
+            "age": 54,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -7.3275862068965525,
+            "distancePct": 1.8957345971563955
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1509,
+            "confirmedI": 1512,
+            "pivotDate": "2026-10-08",
+            "confirmedDate": "2026-10-13",
+            "price": 10800,
+            "confirmationClose": 10700,
+            "age": 9,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 0.4672897196261738,
+            "distancePct": -0.462962962962965
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1516,
+            "confirmedI": 1519,
+            "pivotDate": "2026-10-19",
+            "confirmedDate": "2026-10-22",
+            "price": 10500,
+            "confirmationClose": 10800,
+            "age": 2,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.462962962962965,
+            "distancePct": 2.3809523809523725
+          }
+        }
+      }
+    },
+    {
+      "symbol": "DPR",
+      "source": "VNDirect",
+      "fetchedAt": 1793005476915,
+      "version": "TURN-1",
+      "session": "2026-10-26",
+      "price": 38000,
+      "provisional": false,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1981,
+            "confirmedI": 1993,
+            "pivotDate": "2026-09-30",
+            "confirmedDate": "2026-10-16",
+            "price": 39800,
+            "confirmationClose": 36700,
+            "age": 6,
+            "lag": 12,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.542234332425065,
+            "distancePct": -4.522613065326631
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1938,
+            "confirmedI": 1946,
+            "pivotDate": "2026-07-28",
+            "confirmedDate": "2026-08-07",
+            "price": 34400,
+            "confirmationClose": 36050,
+            "age": 53,
+            "lag": 8,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 5.409153952843271,
+            "distancePct": 10.465116279069765
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1987,
+            "confirmedI": 1990,
+            "pivotDate": "2026-10-08",
+            "confirmedDate": "2026-10-13",
+            "price": 38800,
+            "confirmationClose": 37400,
+            "age": 9,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 1.6042780748663166,
+            "distancePct": -2.0618556701030966
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1993,
+            "confirmedI": 1996,
+            "pivotDate": "2026-10-16",
+            "confirmedDate": "2026-10-21",
+            "price": 36450,
+            "confirmationClose": 38400,
+            "age": 3,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -1.041666666666663,
+            "distancePct": 4.252400548696844
+          }
+        }
+      }
+    },
+    {
+      "symbol": "BAF",
+      "source": "VNDirect",
+      "fetchedAt": 1793005478386,
+      "version": "TURN-1",
+      "session": "2026-10-26",
+      "price": 31300,
+      "provisional": false,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1180,
+            "confirmedI": 1201,
+            "pivotDate": "2026-09-03",
+            "confirmedDate": "2026-10-02",
+            "price": 33000,
+            "confirmationClose": 30800,
+            "age": 16,
+            "lag": 21,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 1.6233766233766156,
+            "distancePct": -5.151515151515151
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1107,
+            "confirmedI": 1124,
+            "pivotDate": "2026-05-20",
+            "confirmedDate": "2026-06-12",
+            "price": 26916,
+            "confirmationClose": 29207,
+            "age": 93,
+            "lag": 17,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 7.166090320813501,
+            "distancePct": 16.287709912319805
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1205,
+            "confirmedI": 1208,
+            "pivotDate": "2026-10-08",
+            "confirmedDate": "2026-10-13",
+            "price": 31650,
+            "confirmationClose": 31100,
+            "age": 9,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 0.6430868167202508,
+            "distancePct": -1.1058451816745696
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1211,
+            "confirmedI": 1214,
+            "pivotDate": "2026-10-16",
+            "confirmedDate": "2026-10-21",
+            "price": 30550,
+            "confirmationClose": 31400,
+            "age": 3,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.31847133757961776,
+            "distancePct": 2.454991816693952
+          }
+        }
+      }
+    },
+    {
+      "symbol": "POW",
+      "source": "VNDirect",
+      "fetchedAt": 1793005478904,
+      "version": "TURN-1",
+      "session": "2026-10-26",
+      "price": 12550,
+      "provisional": false,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1981,
+            "confirmedI": 1992,
+            "pivotDate": "2026-09-30",
+            "confirmedDate": "2026-10-15",
+            "price": 13300,
+            "confirmationClose": 12200,
+            "age": 7,
+            "lag": 11,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 2.868852459016402,
+            "distancePct": -5.6390977443609
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1969,
+            "confirmedI": 1981,
+            "pivotDate": "2026-09-14",
+            "confirmedDate": "2026-09-30",
+            "price": 12050,
+            "confirmationClose": 13000,
+            "age": 18,
+            "lag": 12,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -3.4615384615384603,
+            "distancePct": 4.149377593361003
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1981,
+            "confirmedI": 1984,
+            "pivotDate": "2026-09-30",
+            "confirmedDate": "2026-10-05",
+            "price": 13300,
+            "confirmationClose": 12650,
+            "age": 15,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.7905138339920903,
+            "distancePct": -5.6390977443609
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1993,
+            "confirmedI": 1996,
+            "pivotDate": "2026-10-16",
+            "confirmedDate": "2026-10-21",
+            "price": 12100,
+            "confirmationClose": 12650,
+            "age": 3,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.7905138339920903,
+            "distancePct": 3.7190082644628086
+          }
+        }
+      }
+    },
+    {
+      "symbol": "ACB",
+      "source": "VNDirect",
+      "fetchedAt": 1793006595621,
+      "version": "TURN-1",
+      "session": "2026-10-26",
+      "price": 21300,
+      "provisional": false,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1931,
+            "confirmedI": 1935,
+            "pivotDate": "2026-07-17",
+            "confirmedDate": "2026-07-23",
+            "price": 23850,
+            "confirmationClose": 22500,
+            "age": 64,
+            "lag": 4,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -5.333333333333334,
+            "distancePct": -10.691823899371066
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1840,
+            "confirmedI": 1842,
+            "pivotDate": "2026-03-09",
+            "confirmedDate": "2026-03-11",
+            "price": 18697,
+            "confirmationClose": 19989,
+            "age": 157,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 6.558607233978697,
+            "distancePct": 13.922019575332945
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 1993,
+            "confirmedI": 1996,
+            "pivotDate": "2026-10-16",
+            "confirmedDate": "2026-10-21",
+            "price": 20750,
+            "confirmationClose": 20400,
+            "age": 3,
+            "lag": 3,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-23",
+            "priceChangePct": 4.4117647058823595,
+            "distancePct": 2.650602409638547
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 1989,
+            "confirmedI": 1992,
+            "pivotDate": "2026-10-12",
+            "confirmedDate": "2026-10-15",
+            "price": 20150,
+            "confirmationClose": 20600,
+            "age": 7,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.398058252427183,
+            "distancePct": 5.707196029776673
+          }
+        }
+      }
+    },
+    {
+      "symbol": "CEO",
+      "source": "VNDirect",
+      "fetchedAt": 1793006923667,
+      "version": "TURN-1",
+      "session": "2026-10-26",
+      "price": 11600,
+      "provisional": false,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 760,
+            "confirmedI": 766,
+            "pivotDate": "2026-08-27",
+            "confirmedDate": "2026-09-09",
+            "price": 13700,
+            "confirmationClose": 12600,
+            "age": 33,
+            "lag": 6,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -7.936507936507942,
+            "distancePct": -15.328467153284675
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 788,
+            "confirmedI": 789,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-12",
+            "price": 9600,
+            "confirmationClose": 10400,
+            "age": 10,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 11.538461538461542,
+            "distancePct": 20.833333333333325
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 774,
+            "confirmedI": 777,
+            "pivotDate": "2026-09-21",
+            "confirmedDate": "2026-09-24",
+            "price": 12100,
+            "confirmationClose": 11500,
+            "age": 22,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 0.8695652173912993,
+            "distancePct": -4.1322314049586755
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 788,
+            "confirmedI": 791,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-14",
+            "price": 9600,
+            "confirmationClose": 10700,
+            "age": 8,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 8.411214953271017,
+            "distancePct": 20.833333333333325
+          }
+        }
+      }
+    },
+    {
+      "symbol": "KDH",
+      "source": "VNDirect",
+      "fetchedAt": 1792949843768,
+      "version": "TURN-1",
+      "session": "2026-10-23",
+      "price": 15100,
+      "provisional": false,
+      "reads": {
+        "MAJOR": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 2958,
+            "confirmedI": 2964,
+            "pivotDate": "2026-08-24",
+            "confirmedDate": "2026-09-04",
+            "price": 17091,
+            "confirmationClose": 15727,
+            "age": 35,
+            "lag": 6,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -3.98677433712723,
+            "distancePct": -11.649406120180217
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 2989,
+            "confirmedI": 2994,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-16",
+            "price": 13000,
+            "confirmationClose": 14150,
+            "age": 5,
+            "lag": 5,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 6.7137809187279185,
+            "distancePct": 16.153846153846164
+          }
+        },
+        "LOCAL": {
+          "high": {
+            "kind": "H",
+            "scale": "LOCAL",
+            "pivotI": 2975,
+            "confirmedI": 2978,
+            "pivotDate": "2026-09-21",
+            "confirmedDate": "2026-09-24",
+            "price": 14773,
+            "confirmationClose": 14273,
+            "age": 21,
+            "lag": 3,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-21",
+            "priceChangePct": 5.7941567995515975,
+            "distancePct": 2.213497596967451
+          },
+          "low": {
+            "kind": "L",
+            "scale": "LOCAL",
+            "pivotI": 2989,
+            "confirmedI": 2992,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-14",
+            "price": 13000,
+            "confirmationClose": 13500,
+            "age": 7,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 11.851851851851848,
+            "distancePct": 16.153846153846164
+          }
+        }
+      }
+    }
+  ],
+  "ruleCounts": {
+    "MAJOR": {
+      "high": 5,
+      "low": 4,
+      "today": [
+        "BSR"
+      ]
+    },
+    "LOCAL": {
+      "high": 6,
+      "low": 12,
+      "today": [
+        "MML"
+      ]
+    }
+  },
+  "realMs": 28.7904499999986,
+  "stressMs": 133.45962400000099,
+  "compared": {
+    "before": [
+      {
+        "symbol": "MML",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "MA_BB",
+        "score": 80,
+        "ticket": {
+          "low": 25161.277777777777,
+          "high": 25927.61111111111,
+          "sl": 25025.634665720663,
+          "tp1": 26914,
+          "tp2": 27565
+        }
+      },
+      {
+        "symbol": "NAB",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "RULE_TRIGGER:NR7_BREAK",
+        "score": 100,
+        "ticket": {
+          "low": 12288.25,
+          "high": 12570.540846057373,
+          "sl": 12040.851568307075,
+          "tp1": 13100,
+          "tp2": null
+        }
+      },
+      {
+        "symbol": "ORS",
+        "decision": "BLOCKED",
+        "primary": "RULE_TRIGGER:DONCHIAN_RS",
+        "score": 100,
+        "ticket": {
+          "low": 15522,
+          "high": 15887.195731558882,
+          "sl": 15288,
+          "tp1": 16300,
+          "tp2": null
+        }
+      },
+      {
+        "symbol": "VSC",
+        "decision": "EXTENDED",
+        "primary": "RULE_TRIGGER:BB_BREAK",
+        "score": 83,
+        "ticket": null
+      },
+      {
+        "symbol": "BSR",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "ICHI_RETEST",
+        "score": 70,
+        "ticket": {
+          "low": 29128.625,
+          "high": 29567.75,
+          "sl": 27422.077216934653,
+          "tp1": 32400,
+          "tp2": 39058
+        }
+      },
+      {
+        "symbol": "PAN",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "RELIEF",
+        "score": 20,
+        "ticket": {
+          "low": 19110.450454520833,
+          "high": 19360.930909222232,
+          "sl": 17468.168181736106,
+          "tp1": 19500,
+          "tp2": 20350
+        }
+      },
+      {
+        "symbol": "TTA",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 100,
+        "ticket": {
+          "low": 10542.5225,
+          "high": 10701.455,
+          "sl": 10493.616327529482,
+          "tp1": 10800,
+          "tp2": 11025
+        }
+      },
+      {
+        "symbol": "DPR",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 86,
+        "ticket": {
+          "low": 36914.5,
+          "high": 37471,
+          "sl": 36734.420437558,
+          "tp1": 38750,
+          "tp2": 41031
+        }
+      },
+      {
+        "symbol": "BAF",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "MA_BB",
+        "score": 100,
+        "ticket": {
+          "low": 30726.527777777777,
+          "high": 31649.96835,
+          "sl": 30463.548662517198,
+          "tp1": 31650,
+          "tp2": 32832
+        }
+      },
+      {
+        "symbol": "POW",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 86,
+        "ticket": {
+          "low": 12461.8775,
+          "high": 12649.745,
+          "sl": 12400.626208097916,
+          "tp1": 12950,
+          "tp2": 13249.28
+        }
+      },
+      {
+        "symbol": "ACB",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 57,
+        "ticket": {
+          "low": 21467.125,
+          "high": 21790.75,
+          "sl": 21367.92374980382,
+          "tp1": 22600,
+          "tp2": 23850
+        }
+      },
+      {
+        "symbol": "CEO",
+        "decision": "WAIT_SETUP",
+        "primary": null,
+        "score": 0,
+        "ticket": null
+      },
+      {
+        "symbol": "KDH",
+        "decision": "BLOCKED",
+        "primary": "ICHI_RETEST",
+        "score": 80,
+        "ticket": {
+          "low": 14970.2725,
+          "high": 15195.955,
+          "sl": 13789.8347745609,
+          "tp1": 16434.9,
+          "tp2": 17000
+        }
+      }
+    ],
+    "after": [
+      {
+        "symbol": "MML",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "MA_BB",
+        "score": 80,
+        "ticket": {
+          "low": 25161.277777777777,
+          "high": 25927.61111111111,
+          "sl": 25025.634665720663,
+          "tp1": 26914,
+          "tp2": 27565
+        }
+      },
+      {
+        "symbol": "NAB",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "RULE_TRIGGER:NR7_BREAK",
+        "score": 100,
+        "ticket": {
+          "low": 12288.25,
+          "high": 12570.540846057373,
+          "sl": 12040.851568307075,
+          "tp1": 13100,
+          "tp2": null
+        }
+      },
+      {
+        "symbol": "ORS",
+        "decision": "BLOCKED",
+        "primary": "RULE_TRIGGER:DONCHIAN_RS",
+        "score": 100,
+        "ticket": {
+          "low": 15522,
+          "high": 15887.195731558882,
+          "sl": 15288,
+          "tp1": 16300,
+          "tp2": null
+        }
+      },
+      {
+        "symbol": "VSC",
+        "decision": "EXTENDED",
+        "primary": "RULE_TRIGGER:BB_BREAK",
+        "score": 83,
+        "ticket": null
+      },
+      {
+        "symbol": "BSR",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "ICHI_RETEST",
+        "score": 70,
+        "ticket": {
+          "low": 29128.625,
+          "high": 29567.75,
+          "sl": 27422.077216934653,
+          "tp1": 32400,
+          "tp2": 39058
+        }
+      },
+      {
+        "symbol": "PAN",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "RELIEF",
+        "score": 20,
+        "ticket": {
+          "low": 19110.450454520833,
+          "high": 19360.930909222232,
+          "sl": 17468.168181736106,
+          "tp1": 19500,
+          "tp2": 20350
+        }
+      },
+      {
+        "symbol": "TTA",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 100,
+        "ticket": {
+          "low": 10542.5225,
+          "high": 10701.455,
+          "sl": 10493.616327529482,
+          "tp1": 10800,
+          "tp2": 11025
+        }
+      },
+      {
+        "symbol": "DPR",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 86,
+        "ticket": {
+          "low": 36914.5,
+          "high": 37471,
+          "sl": 36734.420437558,
+          "tp1": 38750,
+          "tp2": 41031
+        }
+      },
+      {
+        "symbol": "BAF",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "MA_BB",
+        "score": 100,
+        "ticket": {
+          "low": 30726.527777777777,
+          "high": 31649.96835,
+          "sl": 30463.548662517198,
+          "tp1": 31650,
+          "tp2": 32832
+        }
+      },
+      {
+        "symbol": "POW",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 86,
+        "ticket": {
+          "low": 12461.8775,
+          "high": 12649.745,
+          "sl": 12400.626208097916,
+          "tp1": 12950,
+          "tp2": 13249.28
+        }
+      },
+      {
+        "symbol": "ACB",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 57,
+        "ticket": {
+          "low": 21467.125,
+          "high": 21790.75,
+          "sl": 21367.92374980382,
+          "tp1": 22600,
+          "tp2": 23850
+        }
+      },
+      {
+        "symbol": "CEO",
+        "decision": "WAIT_SETUP",
+        "primary": null,
+        "score": 0,
+        "ticket": null
+      },
+      {
+        "symbol": "KDH",
+        "decision": "BLOCKED",
+        "primary": "ICHI_RETEST",
+        "score": 80,
+        "ticket": {
+          "low": 14970.2725,
+          "high": 15195.955,
+          "sl": 13789.8347745609,
+          "tp1": 16434.9,
+          "tp2": 17000
+        }
+      }
+    ]
+  },
+  "decisionChanges": [],
+  "limits": [
+    "Counts are awareness rules before Scanner eligibility/data-age UI filters.",
+    "D1 high/low8% confirms a swing under this rule, not a final market turn.",
+    "Same-bar extreme/confirmation is excluded because intraday order is unknown.",
+    "No future return/strategy win-rate claim: this is not a trading system."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": "1.25.0",
+  "baseline": {
+    "tests": 210,
+    "passed": 210
+  },
+  "final": {
+    "tests": 226,
+    "passed": 226,
+    "build": "tsc --noEmit && vite build: passed"
+  },
+  "browser": "Not verified: browser unavailable locally, cloud localhost inaccessible",
+  "http_smoke": "docs/money-flow/http-smoke.json",
+  "research": "docs/money-flow/RESEARCH.md",
+  "architecture": "docs/money-flow/ARCHITECTURE.md",
+  "stress_full": "docs/stress-analysis-3000.json",
+  "stress_engine": "docs/money-flow/stress-400.json",
+  "live_experiment": "docs/money-flow/live-experiment.json"
+}

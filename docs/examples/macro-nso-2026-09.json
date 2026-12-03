@@ -1,0 +1,23 @@
+[
+  {
+    "series": "gdp",
+    "period": "2026-09-30",
+    "availableOn": "2026-10-03",
+    "value": 9.95,
+    "source": "https://www.nso.gov.vn/tin-tuc-thong-ke/2026/10/bao-cao-tinh-hinh-kinh-te-xa-hoi-quy-iii-va-9-thang-nam-2026/"
+  },
+  {
+    "series": "cpi",
+    "period": "2026-09-30",
+    "availableOn": "2026-10-03",
+    "value": 5.08,
+    "source": "https://www.nso.gov.vn/tin-tuc-thong-ke/2026/10/bao-cao-tinh-hinh-kinh-te-xa-hoi-quy-iii-va-9-thang-nam-2026/"
+  },
+  {
+    "series": "fdi",
+    "period": "2026-09-30",
+    "availableOn": "2026-10-03",
+    "value": 12.1,
+    "source": "https://www.nso.gov.vn/tin-tuc-thong-ke/2026/10/bao-cao-tinh-hinh-kinh-te-xa-hoi-quy-iii-va-9-thang-nam-2026/"
+  }
+]

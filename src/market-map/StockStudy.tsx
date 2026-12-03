@@ -1,0 +1,58 @@
+import {useRef, type ComponentProps, type ReactNode} from 'react';
+import {ArrowDown} from 'lucide-react';
+import {Chart} from '../Chart';
+import {AccumulationPanel} from '../AccumulationPanel';
+import {ResistanceWorkspace} from '../ResistanceWorkspace';
+import {ResearchMethods, researchMethodLeaders, researchMethodLevels} from './ResearchMethods';
+import {readTicket, ResearchTicket} from './ResearchTicket';
+
+type TicketProps = ComponentProps<typeof ResearchTicket>;
+type MethodsProps = ComponentProps<typeof ResearchMethods>;
+type ChartEvidence = Pick<ComponentProps<typeof Chart>, 'resistance' | 'resistanceWindow'>;
+
+interface Props extends Pick<TicketProps, 'a' | 'settings' | 'symbol' | 'loading' | 'missing'>,
+  Pick<MethodsProps, 'profile' | 'profileError'> {
+  chartEmpty?: ReactNode;
+  showResistance?: boolean;
+  replay?: boolean;
+}
+
+export function StockStudy({
+  a, settings, symbol, loading, missing, profile, profileError, chartEmpty, showResistance, replay,
+}: Props) {
+  const ticketRef = useRef<HTMLElement>(null);
+  const execution = readTicket(a);
+  const fitPlans = researchMethodLeaders(a).filter(plan => plan.candidate);
+  const showTicket = () => {
+    ticketRef.current?.focus({preventScroll:true});
+    ticketRef.current?.scrollIntoView({block:'start'});
+  };
+
+  const overview = (evidence?: ChartEvidence) => <>
+    <div className="map-research-grid">
+      {a
+        ? <Chart a={a} {...evidence} methodLevels={researchMethodLevels(a)} planTicket={execution.ticket}/>
+        : chartEmpty}
+      <div className="map-research-sidebar">
+        <ResearchMethods a={a} profile={profile} profileError={profileError} loading={loading} missing={missing}/>
+      </div>
+    </div>
+    <ResearchTicket a={a} settings={settings} symbol={symbol} sectionRef={ticketRef}
+      loading={loading} missing={missing} fitPlans={fitPlans} basisLabel={replay ? 'Mốc mô phỏng Replay' : undefined}/>
+    {a&&<AccumulationPanel a={a}/>}
+  </>;
+
+  return <div className="stock-study">
+    <div className="map-research-actions">
+      {a && <p>
+        <span>Giá D1 phiên {a.feed.sessionDate}{a.priceBasis?.provisional ? ' · tạm tính' : ''}</span>
+        <strong className={`badge ${execution.tone}`}>{a.action}</strong>
+        {execution.overCap && <b className="amber-text">Vượt giá mua tối đa</b>}
+      </p>}
+      <button type="button" className="button primary" onClick={showTicket} aria-controls="map-research-ticket">
+        Xem kế hoạch <ArrowDown size={16}/>
+      </button>
+    </div>
+    {a && showResistance ? <ResistanceWorkspace a={a} renderOverview={overview}/> : overview()}
+  </div>;
+}

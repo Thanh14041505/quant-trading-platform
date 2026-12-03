@@ -1,0 +1,3685 @@
+{
+  "version": "1.39.0",
+  "baselineSHA256": "0487aa1a34bfaa3453e100f2633cbe6b61cedc0d97e24c2847cb6b2c565e3b63",
+  "data": "13 frozen real-provider histories. No new API or live27Oct data. 6.5/8/12 are user-configured sensitivity scenarios, not chosen by best backtest return.",
+  "summary": {
+    "symbols": 13,
+    "variants": 39,
+    "changedStrengthScores": [],
+    "nonSmcRuleChanges": [],
+    "changedDecisionsVs138": [
+      {
+        "symbol": "BSR",
+        "before": "COUNTERTREND_OFF",
+        "after": "EXTENDED"
+      },
+      {
+        "symbol": "CEO",
+        "before": "WAIT_SETUP",
+        "after": "COUNTERTREND_OFF"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "symbol": "MML",
+      "source": "VPS",
+      "fetchedAt": 1793003835054,
+      "session": "2026-10-26",
+      "bars": 1715,
+      "before": {
+        "symbol": "MML",
+        "score": 16,
+        "decision": "COUNTERTREND_OFF",
+        "primary": "MA_BB",
+        "smc": [
+          {
+            "i": 1556,
+            "time": 1773100800,
+            "price": 30400,
+            "kind": "L",
+            "confirmedI": 1557
+          },
+          {
+            "i": 1562,
+            "time": 1773792000,
+            "price": 34100,
+            "kind": "H",
+            "confirmedI": 1565
+          },
+          {
+            "i": 1565,
+            "time": 1774224000,
+            "price": 30200,
+            "kind": "L",
+            "confirmedI": 1570
+          },
+          {
+            "i": 1572,
+            "time": 1775001600,
+            "price": 34000,
+            "kind": "H",
+            "confirmedI": 1575
+          },
+          {
+            "i": 1575,
+            "time": 1775433600,
+            "price": 29600,
+            "kind": "L",
+            "confirmedI": 1577
+          },
+          {
+            "i": 1595,
+            "time": 1778112000,
+            "price": 33600,
+            "kind": "H",
+            "confirmedI": 1604
+          },
+          {
+            "i": 1617,
+            "time": 1780876800,
+            "price": 28600,
+            "kind": "L",
+            "confirmedI": 1617
+          },
+          {
+            "i": 1617,
+            "time": 1780876800,
+            "price": 31300,
+            "kind": "H",
+            "confirmedI": 1637
+          },
+          {
+            "i": 1646,
+            "time": 1784246400,
+            "price": 24200,
+            "kind": "L",
+            "confirmedI": 1646
+          },
+          {
+            "i": 1646,
+            "time": 1784246400,
+            "price": 28600,
+            "kind": "H",
+            "confirmedI": 1653
+          },
+          {
+            "i": 1653,
+            "time": 1785196800,
+            "price": 26000,
+            "kind": "L",
+            "confirmedI": 1654
+          },
+          {
+            "i": 1674,
+            "time": 1787702400,
+            "price": 33200,
+            "kind": "H",
+            "confirmedI": 1674
+          },
+          {
+            "i": 1684,
+            "time": 1789344000,
+            "price": 25800,
+            "kind": "L",
+            "confirmedI": 1692
+          },
+          {
+            "i": 1692,
+            "time": 1790208000,
+            "price": 28600,
+            "kind": "H",
+            "confirmedI": 1694
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1692,
+            "confirmedI": 1694,
+            "pivotDate": "2026-09-24",
+            "confirmedDate": "2026-09-28",
+            "price": 28600,
+            "confirmationClose": 26100,
+            "age": 19,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.7662835249042099,
+            "distancePct": -9.440559440559436
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1684,
+            "confirmedI": 1692,
+            "pivotDate": "2026-09-14",
+            "confirmedDate": "2026-09-24",
+            "price": 25800,
+            "confirmationClose": 27500,
+            "age": 21,
+            "lag": 8,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-13",
+            "priceChangePct": -5.818181818181822,
+            "distancePct": 0.3875968992248069
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "MA_BB",
+          "score": 16,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1692,
+            "confirmedI": 1694,
+            "pivotDate": "2026-09-24",
+            "confirmedDate": "2026-09-28",
+            "price": 28600,
+            "confirmationClose": 26100,
+            "age": 19,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.7662835249042099,
+            "distancePct": -9.440559440559436
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1684,
+            "confirmedI": 1691,
+            "pivotDate": "2026-09-14",
+            "confirmedDate": "2026-09-23",
+            "price": 25800,
+            "confirmationClose": 27400,
+            "age": 22,
+            "lag": 7,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-13",
+            "priceChangePct": -5.474452554744524,
+            "distancePct": 0.3875968992248069
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 9,
+            "closedTrades": 9,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "MA_BB",
+          "score": 16,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1692,
+            "confirmedI": 1694,
+            "pivotDate": "2026-09-24",
+            "confirmedDate": "2026-09-28",
+            "price": 28600,
+            "confirmationClose": 26100,
+            "age": 19,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.7662835249042099,
+            "distancePct": -9.440559440559436
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1684,
+            "confirmedI": 1692,
+            "pivotDate": "2026-09-14",
+            "confirmedDate": "2026-09-24",
+            "price": 25800,
+            "confirmationClose": 27500,
+            "age": 21,
+            "lag": 8,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-13",
+            "priceChangePct": -5.818181818181822,
+            "distancePct": 0.3875968992248069
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 9,
+            "closedTrades": 9,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "MA_BB",
+          "score": 16,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1595,
+            "confirmedI": 1614,
+            "pivotDate": "2026-05-07",
+            "confirmedDate": "2026-06-03",
+            "price": 33600,
+            "confirmationClose": 30700,
+            "age": 99,
+            "lag": 19,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -15.635179153094459,
+            "distancePct": -22.916666666666664
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1575,
+            "confirmedI": 1595,
+            "pivotDate": "2026-04-06",
+            "confirmedDate": "2026-05-07",
+            "price": 29600,
+            "confirmationClose": 32299.999999999996,
+            "age": 118,
+            "lag": 20,
+            "state": "BROKEN",
+            "brokenDate": "2026-06-26",
+            "priceChangePct": -19.814241486068106,
+            "distancePct": -12.5
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 5,
+            "closedTrades": 5,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "NAB",
+      "source": "VPS",
+      "fetchedAt": 1793003851279,
+      "session": "2026-10-26",
+      "bars": 1499,
+      "before": {
+        "symbol": "NAB",
+        "score": 42,
+        "decision": "COUNTERTREND_OFF",
+        "primary": "RULE_TRIGGER:NR7_BREAK",
+        "smc": [
+          {
+            "i": 1202,
+            "time": 1755216000,
+            "price": 13874,
+            "kind": "H",
+            "confirmedI": 1206
+          },
+          {
+            "i": 1206,
+            "time": 1755734400,
+            "price": 12707,
+            "kind": "L",
+            "confirmedI": 1207
+          },
+          {
+            "i": 1208,
+            "time": 1756080000,
+            "price": 14416,
+            "kind": "H",
+            "confirmedI": 1209
+          },
+          {
+            "i": 1286,
+            "time": 1765756800,
+            "price": 11582,
+            "kind": "L",
+            "confirmedI": 1304
+          },
+          {
+            "i": 1305,
+            "time": 1768262400,
+            "price": 12749,
+            "kind": "H",
+            "confirmedI": 1319
+          },
+          {
+            "i": 1340,
+            "time": 1773100800,
+            "price": 10291,
+            "kind": "L",
+            "confirmedI": 1341
+          },
+          {
+            "i": 1341,
+            "time": 1773187200,
+            "price": 11166,
+            "kind": "H",
+            "confirmedI": 1348
+          },
+          {
+            "i": 1348,
+            "time": 1773964800,
+            "price": 10082,
+            "kind": "L",
+            "confirmedI": 1353
+          },
+          {
+            "i": 1425,
+            "time": 1783641600,
+            "price": 13500,
+            "kind": "H",
+            "confirmedI": 1432
+          },
+          {
+            "i": 1437,
+            "time": 1785196800,
+            "price": 11400,
+            "kind": "L",
+            "confirmedI": 1439
+          },
+          {
+            "i": 1446,
+            "time": 1786320000,
+            "price": 12600,
+            "kind": "H",
+            "confirmedI": 1451
+          },
+          {
+            "i": 1468,
+            "time": 1789344000,
+            "price": 11000,
+            "kind": "L",
+            "confirmedI": 1471
+          },
+          {
+            "i": 1484,
+            "time": 1791244800,
+            "price": 13100,
+            "kind": "H",
+            "confirmedI": 1489
+          },
+          {
+            "i": 1490,
+            "time": 1791936000,
+            "price": 11250,
+            "kind": "L",
+            "confirmedI": 1492
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1484,
+            "confirmedI": 1487,
+            "pivotDate": "2026-10-06",
+            "confirmedDate": "2026-10-09",
+            "price": 13100,
+            "confirmationClose": 12150,
+            "age": 10,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.703703703703698,
+            "distancePct": -3.8167938931297662
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1490,
+            "confirmedI": 1491,
+            "pivotDate": "2026-10-14",
+            "confirmedDate": "2026-10-15",
+            "price": 11250,
+            "confirmationClose": 12100,
+            "age": 6,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 4.132231404958686,
+            "distancePct": 12.00000000000001
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "RULE_TRIGGER:NR7_BREAK",
+          "score": 42,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1484,
+            "confirmedI": 1487,
+            "pivotDate": "2026-10-06",
+            "confirmedDate": "2026-10-09",
+            "price": 13100,
+            "confirmationClose": 12150,
+            "age": 10,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.703703703703698,
+            "distancePct": -3.8167938931297662
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1468,
+            "confirmedI": 1470,
+            "pivotDate": "2026-09-14",
+            "confirmedDate": "2026-09-16",
+            "price": 11000,
+            "confirmationClose": 11700,
+            "age": 27,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 7.692307692307687,
+            "distancePct": 14.54545454545455
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 10,
+            "closedTrades": 10,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "RULE_TRIGGER:NR7_BREAK",
+          "score": 42,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1484,
+            "confirmedI": 1487,
+            "pivotDate": "2026-10-06",
+            "confirmedDate": "2026-10-09",
+            "price": 13100,
+            "confirmationClose": 12150,
+            "age": 10,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.703703703703698,
+            "distancePct": -3.8167938931297662
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1490,
+            "confirmedI": 1491,
+            "pivotDate": "2026-10-14",
+            "confirmedDate": "2026-10-15",
+            "price": 11250,
+            "confirmationClose": 12100,
+            "age": 6,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 4.132231404958686,
+            "distancePct": 12.00000000000001
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 6,
+            "closedTrades": 6,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "RULE_TRIGGER:NR7_BREAK",
+          "score": 42,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1484,
+            "confirmedI": 1490,
+            "pivotDate": "2026-10-06",
+            "confirmedDate": "2026-10-14",
+            "price": 13100,
+            "confirmationClose": 12050,
+            "age": 7,
+            "lag": 6,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 4.564315352697101,
+            "distancePct": -3.8167938931297662
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1490,
+            "confirmedI": 1497,
+            "pivotDate": "2026-10-14",
+            "confirmedDate": "2026-10-23",
+            "price": 11250,
+            "confirmationClose": 12600,
+            "age": 0,
+            "lag": 7,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 0,
+            "distancePct": 12.00000000000001
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 1,
+            "closedTrades": 1,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "ORS",
+      "source": "VNDirect",
+      "fetchedAt": 1793003858007,
+      "session": "2026-10-26",
+      "bars": 2000,
+      "before": {
+        "symbol": "ORS",
+        "score": 74,
+        "decision": "BLOCKED",
+        "primary": "RULE_TRIGGER:DONCHIAN_RS",
+        "smc": [
+          {
+            "i": 1839,
+            "time": 1772755200,
+            "price": 15100,
+            "kind": "H",
+            "confirmedI": 1840
+          },
+          {
+            "i": 1841,
+            "time": 1773100800,
+            "price": 12650,
+            "kind": "L",
+            "confirmedI": 1841
+          },
+          {
+            "i": 1843,
+            "time": 1773273600,
+            "price": 14350,
+            "kind": "H",
+            "confirmedI": 1844
+          },
+          {
+            "i": 1850,
+            "time": 1774224000,
+            "price": 11900,
+            "kind": "L",
+            "confirmedI": 1851
+          },
+          {
+            "i": 1866,
+            "time": 1776124800,
+            "price": 14200,
+            "kind": "H",
+            "confirmedI": 1873
+          },
+          {
+            "i": 1905,
+            "time": 1781136000,
+            "price": 12500,
+            "kind": "L",
+            "confirmedI": 1913
+          },
+          {
+            "i": 1924,
+            "time": 1783468800,
+            "price": 15000,
+            "kind": "H",
+            "confirmedI": 1926
+          },
+          {
+            "i": 1927,
+            "time": 1783900800,
+            "price": 13000,
+            "kind": "L",
+            "confirmedI": 1930
+          },
+          {
+            "i": 1931,
+            "time": 1784246400,
+            "price": 14350,
+            "kind": "H",
+            "confirmedI": 1932
+          },
+          {
+            "i": 1938,
+            "time": 1785196800,
+            "price": 12550,
+            "kind": "L",
+            "confirmedI": 1939
+          },
+          {
+            "i": 1948,
+            "time": 1786406400,
+            "price": 14750,
+            "kind": "H",
+            "confirmedI": 1954
+          },
+          {
+            "i": 1954,
+            "time": 1787097600,
+            "price": 13350,
+            "kind": "L",
+            "confirmedI": 1956
+          },
+          {
+            "i": 1957,
+            "time": 1787529600,
+            "price": 15000,
+            "kind": "H",
+            "confirmedI": 1961
+          },
+          {
+            "i": 1971,
+            "time": 1789516800,
+            "price": 12750,
+            "kind": "L",
+            "confirmedI": 1972
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1957,
+            "confirmedI": 1961,
+            "pivotDate": "2026-08-24",
+            "confirmedDate": "2026-08-28",
+            "price": 15000,
+            "confirmationClose": 13850,
+            "age": 37,
+            "lag": 4,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-22",
+            "priceChangePct": 15.523465703971118,
+            "distancePct": 6.666666666666665
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1971,
+            "confirmedI": 1972,
+            "pivotDate": "2026-09-16",
+            "confirmedDate": "2026-09-17",
+            "price": 12750,
+            "confirmationClose": 13400,
+            "age": 26,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 19.402985074626855,
+            "distancePct": 25.49019607843137
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "BLOCKED",
+          "primary": "RULE_TRIGGER:DONCHIAN_RS",
+          "score": 74,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1972,
+            "confirmedI": 1979,
+            "pivotDate": "2026-09-17",
+            "confirmedDate": "2026-09-28",
+            "price": 13900,
+            "confirmationClose": 13200,
+            "age": 19,
+            "lag": 7,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-21",
+            "priceChangePct": 21.212121212121215,
+            "distancePct": 15.107913669064743
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1997,
+            "confirmedI": 1998,
+            "pivotDate": "2026-10-22",
+            "confirmedDate": "2026-10-23",
+            "price": 14400,
+            "confirmationClose": 16000,
+            "age": 0,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 0,
+            "distancePct": 11.111111111111116
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 12,
+            "closedTrades": 11,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "BLOCKED",
+          "primary": "RULE_TRIGGER:DONCHIAN_RS",
+          "score": 74,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1957,
+            "confirmedI": 1961,
+            "pivotDate": "2026-08-24",
+            "confirmedDate": "2026-08-28",
+            "price": 15000,
+            "confirmationClose": 13850,
+            "age": 37,
+            "lag": 4,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-22",
+            "priceChangePct": 15.523465703971118,
+            "distancePct": 6.666666666666665
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1971,
+            "confirmedI": 1972,
+            "pivotDate": "2026-09-16",
+            "confirmedDate": "2026-09-17",
+            "price": 12750,
+            "confirmationClose": 13400,
+            "age": 26,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 19.402985074626855,
+            "distancePct": 25.49019607843137
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 2,
+            "closedTrades": 2,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "BLOCKED",
+          "primary": "RULE_TRIGGER:DONCHIAN_RS",
+          "score": 74,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1957,
+            "confirmedI": 1968,
+            "pivotDate": "2026-08-24",
+            "confirmedDate": "2026-09-11",
+            "price": 15000,
+            "confirmationClose": 13000,
+            "age": 30,
+            "lag": 11,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-22",
+            "priceChangePct": 23.076923076923084,
+            "distancePct": 6.666666666666665
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1971,
+            "confirmedI": 1996,
+            "pivotDate": "2026-09-16",
+            "confirmedDate": "2026-10-21",
+            "price": 12750,
+            "confirmationClose": 14650,
+            "age": 2,
+            "lag": 25,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 9.215017064846421,
+            "distancePct": 25.49019607843137
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 23,
+            "closedTrades": 8,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "VSC",
+      "source": "VNDirect",
+      "fetchedAt": 1793003858122,
+      "session": "2026-10-26",
+      "bars": 2000,
+      "before": {
+        "symbol": "VSC",
+        "score": 54,
+        "decision": "EXTENDED",
+        "primary": "RULE_TRIGGER:BB_BREAK",
+        "smc": [
+          {
+            "i": 1812,
+            "time": 1768953600,
+            "price": 24000,
+            "kind": "H",
+            "confirmedI": 1814
+          },
+          {
+            "i": 1817,
+            "time": 1769558400,
+            "price": 19850,
+            "kind": "L",
+            "confirmedI": 1821
+          },
+          {
+            "i": 1836,
+            "time": 1772496000,
+            "price": 27900,
+            "kind": "H",
+            "confirmedI": 1838
+          },
+          {
+            "i": 1841,
+            "time": 1773100800,
+            "price": 21500,
+            "kind": "L",
+            "confirmedI": 1843
+          },
+          {
+            "i": 1849,
+            "time": 1773964800,
+            "price": 26250,
+            "kind": "H",
+            "confirmedI": 1850
+          },
+          {
+            "i": 1851,
+            "time": 1774310400,
+            "price": 22450,
+            "kind": "L",
+            "confirmedI": 1858
+          },
+          {
+            "i": 1864,
+            "time": 1775779200,
+            "price": 25700,
+            "kind": "H",
+            "confirmedI": 1868
+          },
+          {
+            "i": 1905,
+            "time": 1781136000,
+            "price": 18350,
+            "kind": "L",
+            "confirmedI": 1909
+          },
+          {
+            "i": 1910,
+            "time": 1781740800,
+            "price": 20800,
+            "kind": "H",
+            "confirmedI": 1913
+          },
+          {
+            "i": 1935,
+            "time": 1784764800,
+            "price": 13050,
+            "kind": "L",
+            "confirmedI": 1935
+          },
+          {
+            "i": 1935,
+            "time": 1784764800,
+            "price": 14500,
+            "kind": "H",
+            "confirmedI": 1937
+          },
+          {
+            "i": 1938,
+            "time": 1785196800,
+            "price": 12400,
+            "kind": "L",
+            "confirmedI": 1940
+          },
+          {
+            "i": 1957,
+            "time": 1787529600,
+            "price": 15800,
+            "kind": "H",
+            "confirmedI": 1963
+          },
+          {
+            "i": 1969,
+            "time": 1789344000,
+            "price": 12250,
+            "kind": "L",
+            "confirmedI": 1972
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1979,
+            "confirmedI": 1983,
+            "pivotDate": "2026-09-28",
+            "confirmedDate": "2026-10-02",
+            "price": 13900,
+            "confirmationClose": 12700,
+            "age": 15,
+            "lag": 4,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-21",
+            "priceChangePct": 18.8976377952756,
+            "distancePct": 8.633093525179847
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1985,
+            "confirmedI": 1986,
+            "pivotDate": "2026-10-06",
+            "confirmedDate": "2026-10-07",
+            "price": 12650,
+            "confirmationClose": 13500,
+            "age": 12,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 11.851851851851848,
+            "distancePct": 19.367588932806324
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "EXTENDED",
+          "primary": "RULE_TRIGGER:BB_BREAK",
+          "score": 54,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1987,
+            "confirmedI": 1990,
+            "pivotDate": "2026-10-08",
+            "confirmedDate": "2026-10-13",
+            "price": 13800,
+            "confirmationClose": 12900,
+            "age": 8,
+            "lag": 3,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-21",
+            "priceChangePct": 17.054263565891482,
+            "distancePct": 9.420289855072461
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1991,
+            "confirmedI": 1996,
+            "pivotDate": "2026-10-14",
+            "confirmedDate": "2026-10-21",
+            "price": 12700,
+            "confirmationClose": 14300,
+            "age": 2,
+            "lag": 5,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 5.594405594405605,
+            "distancePct": 18.8976377952756
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 2,
+            "closedTrades": 2,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "EXTENDED",
+          "primary": "RULE_TRIGGER:BB_BREAK",
+          "score": 54,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1979,
+            "confirmedI": 1983,
+            "pivotDate": "2026-09-28",
+            "confirmedDate": "2026-10-02",
+            "price": 13900,
+            "confirmationClose": 12700,
+            "age": 15,
+            "lag": 4,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-21",
+            "priceChangePct": 18.8976377952756,
+            "distancePct": 8.633093525179847
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1985,
+            "confirmedI": 1986,
+            "pivotDate": "2026-10-06",
+            "confirmedDate": "2026-10-07",
+            "price": 12650,
+            "confirmationClose": 13500,
+            "age": 12,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 11.851851851851848,
+            "distancePct": 19.367588932806324
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 3,
+            "closedTrades": 3,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "EXTENDED",
+          "primary": "RULE_TRIGGER:BB_BREAK",
+          "score": 54,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1957,
+            "confirmedI": 1963,
+            "pivotDate": "2026-08-24",
+            "confirmedDate": "2026-09-04",
+            "price": 15800,
+            "confirmationClose": 13900,
+            "age": 35,
+            "lag": 6,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 8.633093525179847,
+            "distancePct": -4.430379746835444
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1969,
+            "confirmedI": 1979,
+            "pivotDate": "2026-09-14",
+            "confirmedDate": "2026-09-28",
+            "price": 12250,
+            "confirmationClose": 13600,
+            "age": 19,
+            "lag": 10,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 11.029411764705888,
+            "distancePct": 23.26530612244897
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 3,
+            "closedTrades": 3,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "BSR",
+      "source": "VNDirect",
+      "fetchedAt": 1793003859808,
+      "session": "2026-10-26",
+      "bars": 2000,
+      "before": {
+        "symbol": "BSR",
+        "score": 35,
+        "decision": "COUNTERTREND_OFF",
+        "primary": "ICHI_RETEST",
+        "smc": [
+          {
+            "i": 1847,
+            "time": 1773792000,
+            "price": 28131,
+            "kind": "L",
+            "confirmedI": 1847
+          },
+          {
+            "i": 1847,
+            "time": 1773792000,
+            "price": 32235,
+            "kind": "H",
+            "confirmedI": 1848
+          },
+          {
+            "i": 1849,
+            "time": 1773964800,
+            "price": 26945,
+            "kind": "L",
+            "confirmedI": 1849
+          },
+          {
+            "i": 1849,
+            "time": 1773964800,
+            "price": 29615,
+            "kind": "H",
+            "confirmedI": 1850
+          },
+          {
+            "i": 1851,
+            "time": 1774310400,
+            "price": 24374,
+            "kind": "L",
+            "confirmedI": 1851
+          },
+          {
+            "i": 1856,
+            "time": 1774915200,
+            "price": 29318,
+            "kind": "H",
+            "confirmedI": 1857
+          },
+          {
+            "i": 1861,
+            "time": 1775520000,
+            "price": 24324,
+            "kind": "L",
+            "confirmedI": 1865
+          },
+          {
+            "i": 1866,
+            "time": 1776124800,
+            "price": 27588,
+            "kind": "H",
+            "confirmedI": 1873
+          },
+          {
+            "i": 1876,
+            "time": 1777420800,
+            "price": 22891,
+            "kind": "L",
+            "confirmedI": 1877
+          },
+          {
+            "i": 1887,
+            "time": 1779062400,
+            "price": 33570,
+            "kind": "H",
+            "confirmedI": 1889
+          },
+          {
+            "i": 1923,
+            "time": 1783382400,
+            "price": 23088,
+            "kind": "L",
+            "confirmedI": 1924
+          },
+          {
+            "i": 1928,
+            "time": 1783987200,
+            "price": 27143,
+            "kind": "H",
+            "confirmedI": 1930
+          },
+          {
+            "i": 1934,
+            "time": 1784678400,
+            "price": 22347,
+            "kind": "L",
+            "confirmedI": 1936
+          },
+          {
+            "i": 1980,
+            "time": 1790640000,
+            "price": 33450,
+            "kind": "H",
+            "confirmedI": 1983
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1988,
+            "confirmedI": 1990,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-13",
+            "price": 32400,
+            "confirmationClose": 30300,
+            "age": 8,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -4.125412541254125,
+            "distancePct": -10.339506172839508
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1996,
+            "confirmedI": 1998,
+            "pivotDate": "2026-10-21",
+            "confirmedDate": "2026-10-23",
+            "price": 27700,
+            "confirmationClose": 29050,
+            "age": 0,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 0,
+            "distancePct": 4.873646209386284
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "EXTENDED",
+          "primary": "DG_RETEST",
+          "score": 35,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1992,
+            "confirmedI": 1993,
+            "pivotDate": "2026-10-15",
+            "confirmedDate": "2026-10-16",
+            "price": 30200,
+            "confirmationClose": 28350,
+            "age": 5,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 2.4691358024691468,
+            "distancePct": -3.8079470198675525
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1996,
+            "confirmedI": 1998,
+            "pivotDate": "2026-10-21",
+            "confirmedDate": "2026-10-23",
+            "price": 27700,
+            "confirmationClose": 29050,
+            "age": 0,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 0,
+            "distancePct": 4.873646209386284
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 11,
+            "closedTrades": 11,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "ICHI_RETEST",
+          "score": 35,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1988,
+            "confirmedI": 1990,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-13",
+            "price": 32400,
+            "confirmationClose": 30300,
+            "age": 8,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -4.125412541254125,
+            "distancePct": -10.339506172839508
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1996,
+            "confirmedI": 1998,
+            "pivotDate": "2026-10-21",
+            "confirmedDate": "2026-10-23",
+            "price": 27700,
+            "confirmationClose": 29050,
+            "age": 0,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 0,
+            "distancePct": 4.873646209386284
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 7,
+            "closedTrades": 7,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "ICHI_RETEST",
+          "score": 35,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1980,
+            "confirmedI": 1992,
+            "pivotDate": "2026-09-29",
+            "confirmedDate": "2026-10-15",
+            "price": 33450,
+            "confirmationClose": 28200,
+            "age": 6,
+            "lag": 12,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.014184397163122,
+            "distancePct": -13.153961136023916
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1934,
+            "confirmedI": 1940,
+            "pivotDate": "2026-07-22",
+            "confirmedDate": "2026-07-30",
+            "price": 22347,
+            "confirmationClose": 25412,
+            "age": 58,
+            "lag": 6,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 14.316071147489385,
+            "distancePct": 29.99507763905669
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 1,
+            "closedTrades": 1,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "PAN",
+      "source": "VNDirect",
+      "fetchedAt": 1793003861226,
+      "session": "2026-10-26",
+      "bars": 2000,
+      "before": {
+        "symbol": "PAN",
+        "score": 15,
+        "decision": "COUNTERTREND_OFF",
+        "primary": "RELIEF",
+        "smc": [
+          {
+            "i": 1801,
+            "time": 1767657600,
+            "price": 19728,
+            "kind": "L",
+            "confirmedI": 1807
+          },
+          {
+            "i": 1822,
+            "time": 1770163200,
+            "price": 25256,
+            "kind": "H",
+            "confirmedI": 1823
+          },
+          {
+            "i": 1827,
+            "time": 1770768000,
+            "price": 22000,
+            "kind": "L",
+            "confirmedI": 1827
+          },
+          {
+            "i": 1835,
+            "time": 1772409600,
+            "price": 26619,
+            "kind": "H",
+            "confirmedI": 1835
+          },
+          {
+            "i": 1835,
+            "time": 1772409600,
+            "price": 24271,
+            "kind": "L",
+            "confirmedI": 1836
+          },
+          {
+            "i": 1837,
+            "time": 1772582400,
+            "price": 26506,
+            "kind": "H",
+            "confirmedI": 1840
+          },
+          {
+            "i": 1851,
+            "time": 1774310400,
+            "price": 21204,
+            "kind": "L",
+            "confirmedI": 1854
+          },
+          {
+            "i": 1855,
+            "time": 1774828800,
+            "price": 24423,
+            "kind": "H",
+            "confirmedI": 1855
+          },
+          {
+            "i": 1855,
+            "time": 1774828800,
+            "price": 22454,
+            "kind": "L",
+            "confirmedI": 1856
+          },
+          {
+            "i": 1892,
+            "time": 1779667200,
+            "price": 25710,
+            "kind": "H",
+            "confirmedI": 1898
+          },
+          {
+            "i": 1938,
+            "time": 1785196800,
+            "price": 18750,
+            "kind": "L",
+            "confirmedI": 1939
+          },
+          {
+            "i": 1944,
+            "time": 1785888000,
+            "price": 21500,
+            "kind": "H",
+            "confirmedI": 1953
+          },
+          {
+            "i": 1980,
+            "time": 1790640000,
+            "price": 17800,
+            "kind": "L",
+            "confirmedI": 1987
+          },
+          {
+            "i": 1987,
+            "time": 1791417600,
+            "price": 19500,
+            "kind": "H",
+            "confirmedI": 1997
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1987,
+            "confirmedI": 1997,
+            "pivotDate": "2026-10-08",
+            "confirmedDate": "2026-10-22",
+            "price": 19500,
+            "confirmationClose": 18300,
+            "age": 1,
+            "lag": 10,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -1.0928961748633892,
+            "distancePct": -7.179487179487176
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1980,
+            "confirmedI": 1987,
+            "pivotDate": "2026-09-29",
+            "confirmedDate": "2026-10-08",
+            "price": 17800,
+            "confirmationClose": 19000,
+            "age": 11,
+            "lag": 7,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -4.736842105263161,
+            "distancePct": 1.6853932584269593
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "RELIEF",
+          "score": 15,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1987,
+            "confirmedI": 1991,
+            "pivotDate": "2026-10-08",
+            "confirmedDate": "2026-10-14",
+            "price": 19500,
+            "confirmationClose": 18200,
+            "age": 7,
+            "lag": 4,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.5494505494505475,
+            "distancePct": -7.179487179487176
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1980,
+            "confirmedI": 1983,
+            "pivotDate": "2026-09-29",
+            "confirmedDate": "2026-10-02",
+            "price": 17800,
+            "confirmationClose": 18700,
+            "age": 15,
+            "lag": 3,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -3.208556149732622,
+            "distancePct": 1.6853932584269593
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 2,
+            "closedTrades": 2,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "RELIEF",
+          "score": 15,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1987,
+            "confirmedI": 1997,
+            "pivotDate": "2026-10-08",
+            "confirmedDate": "2026-10-22",
+            "price": 19500,
+            "confirmationClose": 18300,
+            "age": 1,
+            "lag": 10,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -1.0928961748633892,
+            "distancePct": -7.179487179487176
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1980,
+            "confirmedI": 1987,
+            "pivotDate": "2026-09-29",
+            "confirmedDate": "2026-10-08",
+            "price": 17800,
+            "confirmationClose": 19000,
+            "age": 11,
+            "lag": 7,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -4.736842105263161,
+            "distancePct": 1.6853932584269593
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 5,
+            "closedTrades": 5,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "RELIEF",
+          "score": 15,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1944,
+            "confirmedI": 1963,
+            "pivotDate": "2026-08-05",
+            "confirmedDate": "2026-09-04",
+            "price": 21500,
+            "confirmationClose": 19150,
+            "age": 35,
+            "lag": 19,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -5.483028720626637,
+            "distancePct": -15.81395348837209
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1938,
+            "confirmedI": 1940,
+            "pivotDate": "2026-07-28",
+            "confirmedDate": "2026-07-30",
+            "price": 18750,
+            "confirmationClose": 21300,
+            "age": 58,
+            "lag": 2,
+            "state": "BROKEN",
+            "brokenDate": "2026-09-08",
+            "priceChangePct": -15.02347417840375,
+            "distancePct": -3.4666666666666623
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 3,
+            "closedTrades": 3,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "TTA",
+      "source": "VNDirect",
+      "fetchedAt": 1793005475689,
+      "session": "2026-10-26",
+      "bars": 1522,
+      "before": {
+        "symbol": "TTA",
+        "score": 0,
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "smc": [
+          {
+            "i": 1232,
+            "time": 1756166400,
+            "price": 11095,
+            "kind": "L",
+            "confirmedI": 1233
+          },
+          {
+            "i": 1256,
+            "time": 1759276800,
+            "price": 12762,
+            "kind": "H",
+            "confirmedI": 1264
+          },
+          {
+            "i": 1269,
+            "time": 1760918400,
+            "price": 10381,
+            "kind": "L",
+            "confirmedI": 1276
+          },
+          {
+            "i": 1286,
+            "time": 1762905600,
+            "price": 11286,
+            "kind": "H",
+            "confirmedI": 1309
+          },
+          {
+            "i": 1320,
+            "time": 1767052800,
+            "price": 10300,
+            "kind": "L",
+            "confirmedI": 1328
+          },
+          {
+            "i": 1357,
+            "time": 1772409600,
+            "price": 11900,
+            "kind": "H",
+            "confirmedI": 1359
+          },
+          {
+            "i": 1363,
+            "time": 1773100800,
+            "price": 10250,
+            "kind": "L",
+            "confirmedI": 1365
+          },
+          {
+            "i": 1375,
+            "time": 1774483200,
+            "price": 12850,
+            "kind": "H",
+            "confirmedI": 1378
+          },
+          {
+            "i": 1415,
+            "time": 1779753600,
+            "price": 10100,
+            "kind": "L",
+            "confirmedI": 1433
+          },
+          {
+            "i": 1448,
+            "time": 1783641600,
+            "price": 11900,
+            "kind": "H",
+            "confirmedI": 1454
+          },
+          {
+            "i": 1459,
+            "time": 1785110400,
+            "price": 10200,
+            "kind": "L",
+            "confirmedI": 1465
+          },
+          {
+            "i": 1466,
+            "time": 1785888000,
+            "price": 11750,
+            "kind": "H",
+            "confirmedI": 1466
+          },
+          {
+            "i": 1466,
+            "time": 1785888000,
+            "price": 10550,
+            "kind": "L",
+            "confirmedI": 1467
+          },
+          {
+            "i": 1480,
+            "time": 1787616000,
+            "price": 11850,
+            "kind": "H",
+            "confirmedI": 1491
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1480,
+            "confirmedI": 1491,
+            "pivotDate": "2026-08-25",
+            "confirmedDate": "2026-09-14",
+            "price": 11850,
+            "confirmationClose": 11050,
+            "age": 30,
+            "lag": 11,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -2.714932126696834,
+            "distancePct": -9.282700421940927
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1466,
+            "confirmedI": 1467,
+            "pivotDate": "2026-08-05",
+            "confirmedDate": "2026-08-06",
+            "price": 10550,
+            "confirmationClose": 11600,
+            "age": 54,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -7.3275862068965525,
+            "distancePct": 1.8957345971563955
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "MA_BB",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1480,
+            "confirmedI": 1491,
+            "pivotDate": "2026-08-25",
+            "confirmedDate": "2026-09-14",
+            "price": 11850,
+            "confirmationClose": 11050,
+            "age": 30,
+            "lag": 11,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -2.714932126696834,
+            "distancePct": -9.282700421940927
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1473,
+            "confirmedI": 1474,
+            "pivotDate": "2026-08-14",
+            "confirmedDate": "2026-08-17",
+            "price": 10900,
+            "confirmationClose": 11650,
+            "age": 47,
+            "lag": 1,
+            "state": "BROKEN",
+            "brokenDate": "2026-09-29",
+            "priceChangePct": -7.725321888412018,
+            "distancePct": -1.3761467889908285
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 13,
+            "closedTrades": 13,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1480,
+            "confirmedI": 1491,
+            "pivotDate": "2026-08-25",
+            "confirmedDate": "2026-09-14",
+            "price": 11850,
+            "confirmationClose": 11050,
+            "age": 30,
+            "lag": 11,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -2.714932126696834,
+            "distancePct": -9.282700421940927
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1466,
+            "confirmedI": 1467,
+            "pivotDate": "2026-08-05",
+            "confirmedDate": "2026-08-06",
+            "price": 10550,
+            "confirmationClose": 11600,
+            "age": 54,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -7.3275862068965525,
+            "distancePct": 1.8957345971563955
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 8,
+            "closedTrades": 7,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1448,
+            "confirmedI": 1455,
+            "pivotDate": "2026-07-10",
+            "confirmedDate": "2026-07-21",
+            "price": 11900,
+            "confirmationClose": 10450,
+            "age": 66,
+            "lag": 7,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 2.8708133971291794,
+            "distancePct": -9.663865546218487
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1459,
+            "confirmedI": 1466,
+            "pivotDate": "2026-07-27",
+            "confirmedDate": "2026-08-05",
+            "price": 10200,
+            "confirmationClose": 11700,
+            "age": 55,
+            "lag": 7,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -8.119658119658125,
+            "distancePct": 5.392156862745101
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 7,
+            "closedTrades": 7,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "DPR",
+      "source": "VNDirect",
+      "fetchedAt": 1793005476915,
+      "session": "2026-10-26",
+      "bars": 2000,
+      "before": {
+        "symbol": "DPR",
+        "score": 0,
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "smc": [
+          {
+            "i": 1818,
+            "time": 1769644800,
+            "price": 39050,
+            "kind": "L",
+            "confirmedI": 1821
+          },
+          {
+            "i": 1822,
+            "time": 1770163200,
+            "price": 45000,
+            "kind": "H",
+            "confirmedI": 1823
+          },
+          {
+            "i": 1826,
+            "time": 1770681600,
+            "price": 38100,
+            "kind": "L",
+            "confirmedI": 1830
+          },
+          {
+            "i": 1835,
+            "time": 1772409600,
+            "price": 45650,
+            "kind": "H",
+            "confirmedI": 1835
+          },
+          {
+            "i": 1835,
+            "time": 1772409600,
+            "price": 41400,
+            "kind": "L",
+            "confirmedI": 1836
+          },
+          {
+            "i": 1837,
+            "time": 1772582400,
+            "price": 48500,
+            "kind": "H",
+            "confirmedI": 1837
+          },
+          {
+            "i": 1841,
+            "time": 1773100800,
+            "price": 38800,
+            "kind": "L",
+            "confirmedI": 1842
+          },
+          {
+            "i": 1843,
+            "time": 1773273600,
+            "price": 42400,
+            "kind": "H",
+            "confirmedI": 1849
+          },
+          {
+            "i": 1850,
+            "time": 1774224000,
+            "price": 37350,
+            "kind": "L",
+            "confirmedI": 1854
+          },
+          {
+            "i": 1886,
+            "time": 1778803200,
+            "price": 44900,
+            "kind": "H",
+            "confirmedI": 1888
+          },
+          {
+            "i": 1889,
+            "time": 1779235200,
+            "price": 39800,
+            "kind": "L",
+            "confirmedI": 1890
+          },
+          {
+            "i": 1890,
+            "time": 1779321600,
+            "price": 43400,
+            "kind": "H",
+            "confirmedI": 1903
+          },
+          {
+            "i": 1938,
+            "time": 1785196800,
+            "price": 34400,
+            "kind": "L",
+            "confirmedI": 1946
+          },
+          {
+            "i": 1981,
+            "time": 1790726400,
+            "price": 39800,
+            "kind": "H",
+            "confirmedI": 1993
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1981,
+            "confirmedI": 1993,
+            "pivotDate": "2026-09-30",
+            "confirmedDate": "2026-10-16",
+            "price": 39800,
+            "confirmationClose": 36700,
+            "age": 6,
+            "lag": 12,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.542234332425065,
+            "distancePct": -4.522613065326631
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1938,
+            "confirmedI": 1946,
+            "pivotDate": "2026-07-28",
+            "confirmedDate": "2026-08-07",
+            "price": 34400,
+            "confirmationClose": 36050,
+            "age": 53,
+            "lag": 8,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 5.409153952843271,
+            "distancePct": 10.465116279069765
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1981,
+            "confirmedI": 1992,
+            "pivotDate": "2026-09-30",
+            "confirmedDate": "2026-10-15",
+            "price": 39800,
+            "confirmationClose": 36800,
+            "age": 7,
+            "lag": 11,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.2608695652173836,
+            "distancePct": -4.522613065326631
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1938,
+            "confirmedI": 1946,
+            "pivotDate": "2026-07-28",
+            "confirmedDate": "2026-08-07",
+            "price": 34400,
+            "confirmationClose": 36050,
+            "age": 53,
+            "lag": 8,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 5.409153952843271,
+            "distancePct": 10.465116279069765
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 12,
+            "closedTrades": 12,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1981,
+            "confirmedI": 1993,
+            "pivotDate": "2026-09-30",
+            "confirmedDate": "2026-10-16",
+            "price": 39800,
+            "confirmationClose": 36700,
+            "age": 6,
+            "lag": 12,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 3.542234332425065,
+            "distancePct": -4.522613065326631
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1938,
+            "confirmedI": 1946,
+            "pivotDate": "2026-07-28",
+            "confirmedDate": "2026-08-07",
+            "price": 34400,
+            "confirmationClose": 36050,
+            "age": 53,
+            "lag": 8,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 5.409153952843271,
+            "distancePct": 10.465116279069765
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 7,
+            "closedTrades": 7,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1886,
+            "confirmedI": 1913,
+            "pivotDate": "2026-05-15",
+            "confirmedDate": "2026-06-23",
+            "price": 44900,
+            "confirmationClose": 39450,
+            "age": 86,
+            "lag": 27,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -3.675538656527255,
+            "distancePct": -15.367483296213813
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1938,
+            "confirmedI": 1966,
+            "pivotDate": "2026-07-28",
+            "confirmedDate": "2026-09-09",
+            "price": 34400,
+            "confirmationClose": 38400,
+            "age": 33,
+            "lag": 28,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -1.041666666666663,
+            "distancePct": 10.465116279069765
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 2,
+            "closedTrades": 2,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "BAF",
+      "source": "VNDirect",
+      "fetchedAt": 1793005478386,
+      "session": "2026-10-26",
+      "bars": 1218,
+      "before": {
+        "symbol": "BAF",
+        "score": 0,
+        "decision": "COUNTERTREND_OFF",
+        "primary": "MA_BB",
+        "smc": [
+          {
+            "i": 830,
+            "time": 1743724800,
+            "price": 23124,
+            "kind": "L",
+            "confirmedI": 830
+          },
+          {
+            "i": 830,
+            "time": 1743724800,
+            "price": 25041,
+            "kind": "H",
+            "confirmedI": 832
+          },
+          {
+            "i": 832,
+            "time": 1744156800,
+            "price": 21666,
+            "kind": "L",
+            "confirmedI": 833
+          },
+          {
+            "i": 869,
+            "time": 1748995200,
+            "price": 31082,
+            "kind": "H",
+            "confirmedI": 889
+          },
+          {
+            "i": 913,
+            "time": 1754352000,
+            "price": 27666,
+            "kind": "L",
+            "confirmedI": 913
+          },
+          {
+            "i": 924,
+            "time": 1755648000,
+            "price": 32332,
+            "kind": "H",
+            "confirmedI": 926
+          },
+          {
+            "i": 973,
+            "time": 1761782400,
+            "price": 25374,
+            "kind": "L",
+            "confirmedI": 996
+          },
+          {
+            "i": 1031,
+            "time": 1769040000,
+            "price": 32832,
+            "kind": "H",
+            "confirmedI": 1034
+          },
+          {
+            "i": 1038,
+            "time": 1769990400,
+            "price": 29374,
+            "kind": "L",
+            "confirmedI": 1042
+          },
+          {
+            "i": 1049,
+            "time": 1771891200,
+            "price": 32082,
+            "kind": "H",
+            "confirmedI": 1058
+          },
+          {
+            "i": 1069,
+            "time": 1774310400,
+            "price": 27916,
+            "kind": "L",
+            "confirmedI": 1085
+          },
+          {
+            "i": 1092,
+            "time": 1776988800,
+            "price": 30999,
+            "kind": "H",
+            "confirmedI": 1107
+          },
+          {
+            "i": 1107,
+            "time": 1779235200,
+            "price": 26916,
+            "kind": "L",
+            "confirmedI": 1124
+          },
+          {
+            "i": 1180,
+            "time": 1788393600,
+            "price": 33000,
+            "kind": "H",
+            "confirmedI": 1201
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1180,
+            "confirmedI": 1201,
+            "pivotDate": "2026-09-03",
+            "confirmedDate": "2026-10-02",
+            "price": 33000,
+            "confirmationClose": 30800,
+            "age": 16,
+            "lag": 21,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 1.6233766233766156,
+            "distancePct": -5.151515151515151
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1107,
+            "confirmedI": 1124,
+            "pivotDate": "2026-05-20",
+            "confirmedDate": "2026-06-12",
+            "price": 26916,
+            "confirmationClose": 29207,
+            "age": 93,
+            "lag": 17,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 7.166090320813501,
+            "distancePct": 16.287709912319805
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "MA_BB",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1180,
+            "confirmedI": 1199,
+            "pivotDate": "2026-09-03",
+            "confirmedDate": "2026-09-30",
+            "price": 33000,
+            "confirmationClose": 31500,
+            "age": 18,
+            "lag": 19,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.6349206349206327,
+            "distancePct": -5.151515151515151
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1155,
+            "confirmedI": 1160,
+            "pivotDate": "2026-07-27",
+            "confirmedDate": "2026-08-03",
+            "price": 28450,
+            "confirmationClose": 30550,
+            "age": 57,
+            "lag": 5,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 2.454991816693952,
+            "distancePct": 10.017574692442889
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 5,
+            "closedTrades": 5,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "MA_BB",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1180,
+            "confirmedI": 1201,
+            "pivotDate": "2026-09-03",
+            "confirmedDate": "2026-10-02",
+            "price": 33000,
+            "confirmationClose": 30800,
+            "age": 16,
+            "lag": 21,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 1.6233766233766156,
+            "distancePct": -5.151515151515151
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1107,
+            "confirmedI": 1124,
+            "pivotDate": "2026-05-20",
+            "confirmedDate": "2026-06-12",
+            "price": 26916,
+            "confirmationClose": 29207,
+            "age": 93,
+            "lag": 17,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 7.166090320813501,
+            "distancePct": 16.287709912319805
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 0,
+            "closedTrades": 0,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "MA_BB",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1031,
+            "confirmedI": 1058,
+            "pivotDate": "2026-01-22",
+            "confirmedDate": "2026-03-09",
+            "price": 32832,
+            "confirmationClose": 28791,
+            "age": 159,
+            "lag": 27,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 8.714528845819869,
+            "distancePct": -4.666179337231968
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1107,
+            "confirmedI": 1131,
+            "pivotDate": "2026-05-20",
+            "confirmedDate": "2026-06-23",
+            "price": 26916,
+            "confirmationClose": 29950,
+            "age": 86,
+            "lag": 24,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 4.507512520868118,
+            "distancePct": 16.287709912319805
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 2,
+            "closedTrades": 2,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "POW",
+      "source": "VNDirect",
+      "fetchedAt": 1793005478904,
+      "session": "2026-10-26",
+      "bars": 2000,
+      "before": {
+        "symbol": "POW",
+        "score": 0,
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "smc": [
+          {
+            "i": 1818,
+            "time": 1769644800,
+            "price": 13350,
+            "kind": "L",
+            "confirmedI": 1821
+          },
+          {
+            "i": 1822,
+            "time": 1770163200,
+            "price": 14750,
+            "kind": "H",
+            "confirmedI": 1824
+          },
+          {
+            "i": 1826,
+            "time": 1770681600,
+            "price": 12800,
+            "kind": "L",
+            "confirmedI": 1830
+          },
+          {
+            "i": 1837,
+            "time": 1772582400,
+            "price": 16850,
+            "kind": "H",
+            "confirmedI": 1837
+          },
+          {
+            "i": 1841,
+            "time": 1773100800,
+            "price": 12750,
+            "kind": "L",
+            "confirmedI": 1844
+          },
+          {
+            "i": 1844,
+            "time": 1773360000,
+            "price": 13850,
+            "kind": "H",
+            "confirmedI": 1850
+          },
+          {
+            "i": 1850,
+            "time": 1774224000,
+            "price": 12400,
+            "kind": "L",
+            "confirmedI": 1852
+          },
+          {
+            "i": 1887,
+            "time": 1779062400,
+            "price": 14600,
+            "kind": "H",
+            "confirmedI": 1889
+          },
+          {
+            "i": 1889,
+            "time": 1779235200,
+            "price": 13200,
+            "kind": "L",
+            "confirmedI": 1895
+          },
+          {
+            "i": 1922,
+            "time": 1783296000,
+            "price": 15150,
+            "kind": "H",
+            "confirmedI": 1927
+          },
+          {
+            "i": 1938,
+            "time": 1785196800,
+            "price": 12900,
+            "kind": "L",
+            "confirmedI": 1941
+          },
+          {
+            "i": 1941,
+            "time": 1785456000,
+            "price": 14100,
+            "kind": "H",
+            "confirmedI": 1962
+          },
+          {
+            "i": 1969,
+            "time": 1789344000,
+            "price": 12050,
+            "kind": "L",
+            "confirmedI": 1981
+          },
+          {
+            "i": 1981,
+            "time": 1790726400,
+            "price": 13300,
+            "kind": "H",
+            "confirmedI": 1992
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1981,
+            "confirmedI": 1992,
+            "pivotDate": "2026-09-30",
+            "confirmedDate": "2026-10-15",
+            "price": 13300,
+            "confirmationClose": 12200,
+            "age": 7,
+            "lag": 11,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 2.868852459016402,
+            "distancePct": -5.6390977443609
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1969,
+            "confirmedI": 1981,
+            "pivotDate": "2026-09-14",
+            "confirmedDate": "2026-09-30",
+            "price": 12050,
+            "confirmationClose": 13000,
+            "age": 18,
+            "lag": 12,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -3.4615384615384603,
+            "distancePct": 4.149377593361003
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1981,
+            "confirmedI": 1985,
+            "pivotDate": "2026-09-30",
+            "confirmedDate": "2026-10-06",
+            "price": 13300,
+            "confirmationClose": 12650,
+            "age": 14,
+            "lag": 4,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.7905138339920903,
+            "distancePct": -5.6390977443609
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1969,
+            "confirmedI": 1975,
+            "pivotDate": "2026-09-14",
+            "confirmedDate": "2026-09-22",
+            "price": 12050,
+            "confirmationClose": 12800,
+            "age": 24,
+            "lag": 6,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -1.953125,
+            "distancePct": 4.149377593361003
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 11,
+            "closedTrades": 11,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1981,
+            "confirmedI": 1992,
+            "pivotDate": "2026-09-30",
+            "confirmedDate": "2026-10-15",
+            "price": 13300,
+            "confirmationClose": 12200,
+            "age": 7,
+            "lag": 11,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 2.868852459016402,
+            "distancePct": -5.6390977443609
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1969,
+            "confirmedI": 1981,
+            "pivotDate": "2026-09-14",
+            "confirmedDate": "2026-09-30",
+            "price": 12050,
+            "confirmationClose": 13000,
+            "age": 18,
+            "lag": 12,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -3.4615384615384603,
+            "distancePct": 4.149377593361003
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 10,
+            "closedTrades": 10,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1922,
+            "confirmedI": 1932,
+            "pivotDate": "2026-07-06",
+            "confirmedDate": "2026-07-20",
+            "price": 15150,
+            "confirmationClose": 13550,
+            "age": 67,
+            "lag": 10,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -7.380073800738007,
+            "distancePct": -17.161716171617158
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1861,
+            "confirmedI": 1879,
+            "pivotDate": "2026-04-07",
+            "confirmedDate": "2026-05-06",
+            "price": 12350,
+            "confirmationClose": 14350,
+            "age": 120,
+            "lag": 18,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-15",
+            "priceChangePct": -12.543554006968638,
+            "distancePct": 1.6194331983805599
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 9,
+            "closedTrades": 9,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "ACB",
+      "source": "VNDirect",
+      "fetchedAt": 1793006595621,
+      "session": "2026-10-26",
+      "bars": 2000,
+      "before": {
+        "symbol": "ACB",
+        "score": 0,
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "smc": [
+          {
+            "i": 1519,
+            "time": 1731888000,
+            "price": 17349,
+            "kind": "L",
+            "confirmedI": 1573
+          },
+          {
+            "i": 1592,
+            "time": 1741305600,
+            "price": 19292,
+            "kind": "H",
+            "confirmedI": 1611
+          },
+          {
+            "i": 1614,
+            "time": 1744156800,
+            "price": 14937,
+            "kind": "L",
+            "confirmedI": 1614
+          },
+          {
+            "i": 1617,
+            "time": 1744588800,
+            "price": 18249,
+            "kind": "H",
+            "confirmedI": 1623
+          },
+          {
+            "i": 1623,
+            "time": 1745280000,
+            "price": 16305,
+            "kind": "L",
+            "confirmedI": 1624
+          },
+          {
+            "i": 1707,
+            "time": 1755734400,
+            "price": 25417,
+            "kind": "H",
+            "confirmedI": 1709
+          },
+          {
+            "i": 1709,
+            "time": 1756080000,
+            "price": 22359,
+            "kind": "L",
+            "confirmedI": 1711
+          },
+          {
+            "i": 1711,
+            "time": 1756252800,
+            "price": 24642,
+            "kind": "H",
+            "confirmedI": 1720
+          },
+          {
+            "i": 1727,
+            "time": 1758499200,
+            "price": 21583,
+            "kind": "L",
+            "confirmedI": 1741
+          },
+          {
+            "i": 1741,
+            "time": 1760054400,
+            "price": 23436,
+            "kind": "H",
+            "confirmedI": 1747
+          },
+          {
+            "i": 1788,
+            "time": 1765843200,
+            "price": 20205,
+            "kind": "L",
+            "confirmedI": 1805
+          },
+          {
+            "i": 1806,
+            "time": 1768262400,
+            "price": 22229,
+            "kind": "H",
+            "confirmedI": 1820
+          },
+          {
+            "i": 1840,
+            "time": 1773014400,
+            "price": 18697,
+            "kind": "L",
+            "confirmedI": 1842
+          },
+          {
+            "i": 1931,
+            "time": 1784246400,
+            "price": 23850,
+            "kind": "H",
+            "confirmedI": 1935
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1931,
+            "confirmedI": 1935,
+            "pivotDate": "2026-07-17",
+            "confirmedDate": "2026-07-23",
+            "price": 23850,
+            "confirmationClose": 22500,
+            "age": 64,
+            "lag": 4,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -5.333333333333334,
+            "distancePct": -10.691823899371066
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1840,
+            "confirmedI": 1842,
+            "pivotDate": "2026-03-09",
+            "confirmedDate": "2026-03-11",
+            "price": 18697,
+            "confirmationClose": 19989,
+            "age": 157,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 6.558607233978697,
+            "distancePct": 13.922019575332945
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1931,
+            "confirmedI": 1935,
+            "pivotDate": "2026-07-17",
+            "confirmedDate": "2026-07-23",
+            "price": 23850,
+            "confirmationClose": 22500,
+            "age": 64,
+            "lag": 4,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -5.333333333333334,
+            "distancePct": -10.691823899371066
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1884,
+            "confirmedI": 1893,
+            "pivotDate": "2026-05-13",
+            "confirmedDate": "2026-05-26",
+            "price": 19300,
+            "confirmationClose": 21368,
+            "age": 106,
+            "lag": 9,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.3182328715836791,
+            "distancePct": 10.362694300518127
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 6,
+            "closedTrades": 6,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1931,
+            "confirmedI": 1935,
+            "pivotDate": "2026-07-17",
+            "confirmedDate": "2026-07-23",
+            "price": 23850,
+            "confirmationClose": 22500,
+            "age": 64,
+            "lag": 4,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -5.333333333333334,
+            "distancePct": -10.691823899371066
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1840,
+            "confirmedI": 1842,
+            "pivotDate": "2026-03-09",
+            "confirmedDate": "2026-03-11",
+            "price": 18697,
+            "confirmationClose": 19989,
+            "age": 157,
+            "lag": 2,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 6.558607233978697,
+            "distancePct": 13.922019575332945
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 3,
+            "closedTrades": 3,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 1931,
+            "confirmedI": 1984,
+            "pivotDate": "2026-07-17",
+            "confirmedDate": "2026-10-05",
+            "price": 23850,
+            "confirmationClose": 21000,
+            "age": 15,
+            "lag": 53,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 1.4285714285714235,
+            "distancePct": -10.691823899371066
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 1840,
+            "confirmedI": 1893,
+            "pivotDate": "2026-03-09",
+            "confirmedDate": "2026-05-26",
+            "price": 18697,
+            "confirmationClose": 21368,
+            "age": 106,
+            "lag": 53,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -0.3182328715836791,
+            "distancePct": 13.922019575332945
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 0,
+            "closedTrades": 0,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "CEO",
+      "source": "VNDirect",
+      "fetchedAt": 1793006923667,
+      "session": "2026-10-26",
+      "bars": 800,
+      "before": {
+        "symbol": "CEO",
+        "score": 0,
+        "decision": "WAIT_SETUP",
+        "primary": null,
+        "smc": [
+          {
+            "i": 593,
+            "time": 1766448000,
+            "price": 22519,
+            "kind": "H",
+            "confirmedI": 600
+          },
+          {
+            "i": 605,
+            "time": 1768176000,
+            "price": 16794,
+            "kind": "L",
+            "confirmedI": 605
+          },
+          {
+            "i": 614,
+            "time": 1769126400,
+            "price": 20324,
+            "kind": "H",
+            "confirmedI": 615
+          },
+          {
+            "i": 616,
+            "time": 1769472000,
+            "price": 16508,
+            "kind": "L",
+            "confirmedI": 617
+          },
+          {
+            "i": 620,
+            "time": 1769990400,
+            "price": 19561,
+            "kind": "H",
+            "confirmedI": 631
+          },
+          {
+            "i": 641,
+            "time": 1773100800,
+            "price": 12500,
+            "kind": "L",
+            "confirmedI": 641
+          },
+          {
+            "i": 645,
+            "time": 1773619200,
+            "price": 15458,
+            "kind": "H",
+            "confirmedI": 650
+          },
+          {
+            "i": 650,
+            "time": 1774224000,
+            "price": 13359,
+            "kind": "L",
+            "confirmedI": 652
+          },
+          {
+            "i": 677,
+            "time": 1777852800,
+            "price": 17653,
+            "kind": "H",
+            "confirmedI": 689
+          },
+          {
+            "i": 708,
+            "time": 1781568000,
+            "price": 14200,
+            "kind": "L",
+            "confirmedI": 709
+          },
+          {
+            "i": 711,
+            "time": 1781827200,
+            "price": 16100.000000000002,
+            "kind": "H",
+            "confirmedI": 722
+          },
+          {
+            "i": 738,
+            "time": 1785196800,
+            "price": 10000,
+            "kind": "L",
+            "confirmedI": 738
+          },
+          {
+            "i": 760,
+            "time": 1787788800,
+            "price": 13700,
+            "kind": "H",
+            "confirmedI": 768
+          },
+          {
+            "i": 788,
+            "time": 1791504000,
+            "price": 9600,
+            "kind": "L",
+            "confirmedI": 792
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 760,
+            "confirmedI": 766,
+            "pivotDate": "2026-08-27",
+            "confirmedDate": "2026-09-09",
+            "price": 13700,
+            "confirmationClose": 12600,
+            "age": 33,
+            "lag": 6,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -7.936507936507942,
+            "distancePct": -15.328467153284675
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 788,
+            "confirmedI": 789,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-12",
+            "price": 9600,
+            "confirmationClose": 10400,
+            "age": 10,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 11.538461538461542,
+            "distancePct": 20.833333333333325
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 786,
+            "confirmedI": 787,
+            "pivotDate": "2026-10-07",
+            "confirmedDate": "2026-10-08",
+            "price": 10600,
+            "confirmationClose": 9900,
+            "age": 12,
+            "lag": 1,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-14",
+            "priceChangePct": 17.17171717171717,
+            "distancePct": 9.433962264150942
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 790,
+            "confirmedI": 791,
+            "pivotDate": "2026-10-13",
+            "confirmedDate": "2026-10-14",
+            "price": 10000,
+            "confirmationClose": 10700,
+            "age": 8,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 8.411214953271017,
+            "distancePct": 15.999999999999993
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 6,
+            "closedTrades": 6,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "COUNTERTREND_OFF",
+          "primary": "DG_RETEST",
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 760,
+            "confirmedI": 766,
+            "pivotDate": "2026-08-27",
+            "confirmedDate": "2026-09-09",
+            "price": 13700,
+            "confirmationClose": 12600,
+            "age": 33,
+            "lag": 6,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -7.936507936507942,
+            "distancePct": -15.328467153284675
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 788,
+            "confirmedI": 789,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-12",
+            "price": 9600,
+            "confirmationClose": 10400,
+            "age": 10,
+            "lag": 1,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 11.538461538461542,
+            "distancePct": 20.833333333333325
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 1,
+            "closedTrades": 1,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "WAIT_SETUP",
+          "primary": null,
+          "score": 0,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 760,
+            "confirmedI": 768,
+            "pivotDate": "2026-08-27",
+            "confirmedDate": "2026-09-11",
+            "price": 13700,
+            "confirmationClose": 11900,
+            "age": 31,
+            "lag": 8,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -2.5210084033613467,
+            "distancePct": -15.328467153284675
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 788,
+            "confirmedI": 792,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-15",
+            "price": 9600,
+            "confirmationClose": 11000,
+            "age": 7,
+            "lag": 4,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 5.454545454545445,
+            "distancePct": 20.833333333333325
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 0,
+            "closedTrades": 0,
+            "recordedPct": 12
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "KDH",
+      "source": "VNDirect",
+      "fetchedAt": 1792949843768,
+      "session": "2026-10-23",
+      "bars": 3000,
+      "before": {
+        "symbol": "KDH",
+        "score": 44,
+        "decision": "BLOCKED",
+        "primary": "ICHI_RETEST",
+        "smc": [
+          {
+            "i": 2846,
+            "time": 1773619200,
+            "price": 24318,
+            "kind": "H",
+            "confirmedI": 2851
+          },
+          {
+            "i": 2851,
+            "time": 1774224000,
+            "price": 21682,
+            "kind": "L",
+            "confirmedI": 2853
+          },
+          {
+            "i": 2858,
+            "time": 1775001600,
+            "price": 24364,
+            "kind": "H",
+            "confirmedI": 2862
+          },
+          {
+            "i": 2862,
+            "time": 1775520000,
+            "price": 22000,
+            "kind": "L",
+            "confirmedI": 2863
+          },
+          {
+            "i": 2868,
+            "time": 1776211200,
+            "price": 24500,
+            "kind": "H",
+            "confirmedI": 2879
+          },
+          {
+            "i": 2890,
+            "time": 1779235200,
+            "price": 19637,
+            "kind": "L",
+            "confirmedI": 2893
+          },
+          {
+            "i": 2905,
+            "time": 1781049600,
+            "price": 21955,
+            "kind": "H",
+            "confirmedI": 2914
+          },
+          {
+            "i": 2938,
+            "time": 1785110400,
+            "price": 14909,
+            "kind": "L",
+            "confirmedI": 2938
+          },
+          {
+            "i": 2938,
+            "time": 1785110400,
+            "price": 16227,
+            "kind": "H",
+            "confirmedI": 2939
+          },
+          {
+            "i": 2939,
+            "time": 1785196800,
+            "price": 14727,
+            "kind": "L",
+            "confirmedI": 2941
+          },
+          {
+            "i": 2945,
+            "time": 1785888000,
+            "price": 17000,
+            "kind": "H",
+            "confirmedI": 2955
+          },
+          {
+            "i": 2955,
+            "time": 1787097600,
+            "price": 15500,
+            "kind": "L",
+            "confirmedI": 2958
+          },
+          {
+            "i": 2958,
+            "time": 1787529600,
+            "price": 17091,
+            "kind": "H",
+            "confirmedI": 2964
+          },
+          {
+            "i": 2989,
+            "time": 1791504000,
+            "price": 13000,
+            "kind": "L",
+            "confirmedI": 2994
+          }
+        ],
+        "turns": {
+          "high": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 2958,
+            "confirmedI": 2964,
+            "pivotDate": "2026-08-24",
+            "confirmedDate": "2026-09-04",
+            "price": 17091,
+            "confirmationClose": 15727,
+            "age": 35,
+            "lag": 6,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -3.98677433712723,
+            "distancePct": -11.649406120180217
+          },
+          "low": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 2989,
+            "confirmedI": 2994,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-16",
+            "price": 13000,
+            "confirmationClose": 14150,
+            "age": 5,
+            "lag": 5,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 6.7137809187279185,
+            "distancePct": 16.153846153846164
+          }
+        }
+      },
+      "variants": [
+        {
+          "pct": 6.5,
+          "decision": "BLOCKED",
+          "primary": "DG_RETEST",
+          "score": 44,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 2975,
+            "confirmedI": 2980,
+            "pivotDate": "2026-09-21",
+            "confirmedDate": "2026-09-28",
+            "price": 14773,
+            "confirmationClose": 13909,
+            "age": 19,
+            "lag": 5,
+            "state": "BROKEN",
+            "brokenDate": "2026-10-21",
+            "priceChangePct": 8.562801064059244,
+            "distancePct": 2.213497596967451
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 2989,
+            "confirmedI": 2994,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-16",
+            "price": 13000,
+            "confirmationClose": 14150,
+            "age": 5,
+            "lag": 5,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 6.7137809187279185,
+            "distancePct": 16.153846153846164
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 10,
+            "closedTrades": 10,
+            "recordedPct": 6.5
+          }
+        },
+        {
+          "pct": 8,
+          "decision": "BLOCKED",
+          "primary": "ICHI_RETEST",
+          "score": 44,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 2958,
+            "confirmedI": 2964,
+            "pivotDate": "2026-08-24",
+            "confirmedDate": "2026-09-04",
+            "price": 17091,
+            "confirmationClose": 15727,
+            "age": 35,
+            "lag": 6,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": -3.98677433712723,
+            "distancePct": -11.649406120180217
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 2989,
+            "confirmedI": 2994,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-16",
+            "price": 13000,
+            "confirmationClose": 14150,
+            "age": 5,
+            "lag": 5,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 6.7137809187279185,
+            "distancePct": 16.153846153846164
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 8,
+            "closedTrades": 8,
+            "recordedPct": 8
+          }
+        },
+        {
+          "pct": 12,
+          "decision": "BLOCKED",
+          "primary": "ICHI_RETEST",
+          "score": 44,
+          "majorHigh": {
+            "kind": "H",
+            "scale": "MAJOR",
+            "pivotI": 2958,
+            "confirmedI": 2969,
+            "pivotDate": "2026-08-24",
+            "confirmedDate": "2026-09-11",
+            "price": 17091,
+            "confirmationClose": 14818,
+            "age": 30,
+            "lag": 11,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 1.903090835470378,
+            "distancePct": -11.649406120180217
+          },
+          "majorLow": {
+            "kind": "L",
+            "scale": "MAJOR",
+            "pivotI": 2989,
+            "confirmedI": 2997,
+            "pivotDate": "2026-10-09",
+            "confirmedDate": "2026-10-21",
+            "price": 13000,
+            "confirmationClose": 14850,
+            "age": 2,
+            "lag": 8,
+            "state": "HELD",
+            "brokenDate": null,
+            "priceChangePct": 1.683501683501687,
+            "distancePct": 16.153846153846164
+          },
+          "smcPivots": 14,
+          "independentSMC": {
+            "signalCount": 1,
+            "closedTrades": 1,
+            "recordedPct": 12
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Counts are not proof of profitability or optimum threshold.",
+    "Baseline Quorum used ATR-adaptive8–14%; explicit8 now means exactly8, not the old adaptive algorithm.",
+    "Earlier confirmation can leave the recent10-session filter; no monotonic guarantee for recent counts.",
+    "Stored histories and current universe have adjustment/selection/survivorship bias; no untouched holdout.",
+    "Unit/SSR/pipeline/build tests; no interactive Chrome QA."
+  ]
+}

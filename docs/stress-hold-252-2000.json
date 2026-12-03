@@ -1,0 +1,12 @@
+{
+  "mode": "Synthetic worker stress, no live/API/profitability or browser claims",
+  "count": 252,
+  "bars": 2000,
+  "messages": 64,
+  "maxOutstanding": 1,
+  "maxBatch": 4,
+  "seconds": 3.63,
+  "mainPeakHeapMB": 108.39405059814453,
+  "processPeakRssMB": 436.375,
+  "workerOldSpaceLimitMB": 256
+}

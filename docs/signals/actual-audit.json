@@ -1,0 +1,1158 @@
+{
+  "at": "2026-10-26T17:05:01.948Z",
+  "app": "1.32.0",
+  "data": "Actual provider OHLCV, existing 12-symbol selected snapshot plus newly fetched BSR/VNINDEX; no full-market reload.",
+  "settings": {
+    "watchlist": "FPT, VCB, HPG, TCB, MWG, VIC, VHM, VNM, HDB, ACB, SSI, MSN, GAS, VRE, PNJ, CTG, MBB, VPB, STB, DGC",
+    "bars": 3000,
+    "tenkanPeriod": 9,
+    "kijunPeriod": 17,
+    "spanBPeriod": 26,
+    "displacement": 26,
+    "dgTolerance": 2,
+    "minValue": 500,
+    "minVol": 50000,
+    "minPrice": 5000,
+    "minRR": 1.3,
+    "capital": 100000000,
+    "risk": 1,
+    "maxPosition": 20,
+    "buyFee": 0.15,
+    "sellFee": 0.15,
+    "sellTax": 0.1,
+    "slippage": 0.1,
+    "allowCountertrend": false,
+    "allowEarlyProbe": true,
+    "probeMinRR": 1,
+    "minProfitPct": 3
+  },
+  "registry": 33,
+  "baseFamilies": {
+    "BASE_MA": "MA",
+    "BASE_BB": "BB",
+    "BASE_ICHIMOKU": "ICHIMOKU",
+    "BASE_RSI": "RSI",
+    "BASE_MACD": "MACD",
+    "BASE_MFI": "MFI",
+    "BASE_CMF": "CMF",
+    "BASE_WYCKOFF": "WYCKOFF",
+    "BASE_SMC": "SMC",
+    "BASE_CONFLUENCE": "CONFLUENCE"
+  },
+  "sample": [
+    {
+      "symbol": "MML",
+      "source": "VPS",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793003835054,
+      "closedSession": "2026-10-23",
+      "ms": 427.154826,
+      "active": []
+    },
+    {
+      "symbol": "NAB",
+      "source": "VPS",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793003851279,
+      "closedSession": "2026-10-23",
+      "ms": 227.42366100000004,
+      "active": [
+        {
+          "id": "DIV_WATCH",
+          "signalDate": "2026-10-23",
+          "signalClose": 12600,
+          "signalAge": 0,
+          "episodeDate": "2026-10-23",
+          "episodeClose": 12600,
+          "episodeAge": 0,
+          "episodeTruncated": false,
+          "newSignal": true,
+          "changePct": -0.3968253968253954,
+          "episodeChangePct": -0.3968253968253954
+        },
+        {
+          "id": "DIV_RECLAIM",
+          "signalDate": "2026-10-23",
+          "signalClose": 12600,
+          "signalAge": 0,
+          "episodeDate": "2026-10-23",
+          "episodeClose": 12600,
+          "episodeAge": 0,
+          "episodeTruncated": false,
+          "newSignal": true,
+          "changePct": -0.3968253968253954,
+          "episodeChangePct": -0.3968253968253954
+        },
+        {
+          "id": "NR7_BREAK",
+          "signalDate": "2026-10-23",
+          "signalClose": 12600,
+          "signalAge": 0,
+          "episodeDate": "2026-10-23",
+          "episodeClose": 12600,
+          "episodeAge": 0,
+          "episodeTruncated": false,
+          "newSignal": true,
+          "changePct": -0.3968253968253954,
+          "episodeChangePct": -0.3968253968253954
+        }
+      ]
+    },
+    {
+      "symbol": "ORS",
+      "source": "VNDirect",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793003858007,
+      "closedSession": "2026-10-23",
+      "ms": 318.341326,
+      "active": [
+        {
+          "id": "DIV_RECLAIM",
+          "signalDate": "2026-10-23",
+          "signalClose": 16000,
+          "signalAge": 0,
+          "episodeDate": "2026-10-21",
+          "episodeClose": 14650,
+          "episodeAge": 2,
+          "episodeTruncated": false,
+          "newSignal": false,
+          "changePct": -3.125,
+          "episodeChangePct": 5.802047781569963
+        },
+        {
+          "id": "BB_BREAK",
+          "signalDate": "2026-10-23",
+          "signalClose": 16000,
+          "signalAge": 0,
+          "episodeDate": "2026-10-20",
+          "episodeClose": 13700,
+          "episodeAge": 3,
+          "episodeTruncated": false,
+          "newSignal": false,
+          "changePct": -3.125,
+          "episodeChangePct": 13.138686131386867
+        },
+        {
+          "id": "DONCHIAN_RS",
+          "signalDate": "2026-10-23",
+          "signalClose": 16000,
+          "signalAge": 0,
+          "episodeDate": "2026-10-23",
+          "episodeClose": 16000,
+          "episodeAge": 0,
+          "episodeTruncated": false,
+          "newSignal": true,
+          "changePct": -3.125,
+          "episodeChangePct": -3.125
+        }
+      ]
+    },
+    {
+      "symbol": "VSC",
+      "source": "VNDirect",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793003858122,
+      "closedSession": "2026-10-23",
+      "ms": 280.211826,
+      "active": [
+        {
+          "id": "BB_BREAK",
+          "signalDate": "2026-10-23",
+          "signalClose": 15100,
+          "signalAge": 0,
+          "episodeDate": "2026-10-23",
+          "episodeClose": 15100,
+          "episodeAge": 0,
+          "episodeTruncated": false,
+          "newSignal": true,
+          "changePct": -3.9735099337748325,
+          "episodeChangePct": -3.9735099337748325
+        }
+      ]
+    },
+    {
+      "symbol": "BSR",
+      "source": "VPS",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793033978845,
+      "closedSession": "2026-10-26",
+      "ms": 68.30036500000006,
+      "active": [
+        {
+          "id": "BASE_MA",
+          "signalDate": "2026-10-26",
+          "signalClose": 29400,
+          "signalAge": 0,
+          "episodeDate": "2026-10-26",
+          "episodeClose": 29400,
+          "episodeAge": 0,
+          "episodeTruncated": false,
+          "newSignal": true,
+          "changePct": 0,
+          "episodeChangePct": 0
+        },
+        {
+          "id": "MA_SLOW",
+          "signalDate": "2026-10-26",
+          "signalClose": 29400,
+          "signalAge": 0,
+          "episodeDate": "2026-10-26",
+          "episodeClose": 29400,
+          "episodeAge": 0,
+          "episodeTruncated": false,
+          "newSignal": true,
+          "changePct": 0,
+          "episodeChangePct": 0
+        }
+      ]
+    },
+    {
+      "symbol": "PAN",
+      "source": "VNDirect",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793003861226,
+      "closedSession": "2026-10-23",
+      "ms": 264.47575699999993,
+      "active": []
+    },
+    {
+      "symbol": "TTA",
+      "source": "VNDirect",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793005475689,
+      "closedSession": "2026-10-26",
+      "ms": 160.19594899999993,
+      "active": [
+        {
+          "id": "BASE_ICHIMOKU",
+          "signalDate": "2026-10-26",
+          "signalClose": 10750,
+          "signalAge": 0,
+          "episodeDate": "2026-10-26",
+          "episodeClose": 10750,
+          "episodeAge": 0,
+          "episodeTruncated": false,
+          "newSignal": true,
+          "changePct": 0,
+          "episodeChangePct": 0
+        },
+        {
+          "id": "BASE_SMC",
+          "signalDate": "2026-10-26",
+          "signalClose": 10750,
+          "signalAge": 0,
+          "episodeDate": "2026-10-26",
+          "episodeClose": 10750,
+          "episodeAge": 0,
+          "episodeTruncated": false,
+          "newSignal": true,
+          "changePct": 0,
+          "episodeChangePct": 0
+        },
+        {
+          "id": "DG_W",
+          "signalDate": "2026-10-26",
+          "signalClose": 10750,
+          "signalAge": 0,
+          "episodeDate": "2026-10-26",
+          "episodeClose": 10750,
+          "episodeAge": 0,
+          "episodeTruncated": false,
+          "newSignal": true,
+          "changePct": 0,
+          "episodeChangePct": 0
+        }
+      ]
+    },
+    {
+      "symbol": "DPR",
+      "source": "VNDirect",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793005476915,
+      "closedSession": "2026-10-26",
+      "ms": 140.56002200000012,
+      "active": []
+    },
+    {
+      "symbol": "BAF",
+      "source": "VNDirect",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793005478386,
+      "closedSession": "2026-10-26",
+      "ms": 76.5536189999998,
+      "active": [
+        {
+          "id": "BASE_ICHIMOKU",
+          "signalDate": "2026-10-26",
+          "signalClose": 31300,
+          "signalAge": 0,
+          "episodeDate": "2026-10-21",
+          "episodeClose": 31400,
+          "episodeAge": 3,
+          "episodeTruncated": false,
+          "newSignal": false,
+          "changePct": 0,
+          "episodeChangePct": -0.31847133757961776
+        }
+      ]
+    },
+    {
+      "symbol": "POW",
+      "source": "VNDirect",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793005478904,
+      "closedSession": "2026-10-26",
+      "ms": 174.3018350000002,
+      "active": []
+    },
+    {
+      "symbol": "ACB",
+      "source": "VNDirect",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793006595621,
+      "closedSession": "2026-10-26",
+      "ms": 138.24791800000003,
+      "active": []
+    },
+    {
+      "symbol": "CEO",
+      "source": "VNDirect",
+      "rawSession": "2026-10-26",
+      "fetchedAt": 1793006923667,
+      "closedSession": "2026-10-26",
+      "ms": 48.468893999999636,
+      "active": []
+    }
+  ],
+  "bsrRuleDates": [
+    {
+      "date": "2026-10-13",
+      "close": 30300,
+      "buy": false
+    },
+    {
+      "date": "2026-10-14",
+      "close": 30100,
+      "buy": false
+    },
+    {
+      "date": "2026-10-15",
+      "close": 28200,
+      "buy": false
+    },
+    {
+      "date": "2026-10-16",
+      "close": 28350,
+      "buy": false
+    },
+    {
+      "date": "2026-10-19",
+      "close": 28850,
+      "buy": true
+    },
+    {
+      "date": "2026-10-20",
+      "close": 28700,
+      "buy": false
+    },
+    {
+      "date": "2026-10-21",
+      "close": 28100,
+      "buy": false
+    },
+    {
+      "date": "2026-10-22",
+      "close": 29200,
+      "buy": false
+    },
+    {
+      "date": "2026-10-23",
+      "close": 29050,
+      "buy": false
+    },
+    {
+      "date": "2026-10-26",
+      "close": 29400,
+      "buy": true
+    }
+  ],
+  "bsrLast": {
+    "id": "MA_SLOW",
+    "signalDate": "2026-10-26",
+    "signalClose": 29400,
+    "signalAge": 0,
+    "episodeDate": "2026-10-26",
+    "episodeClose": 29400,
+    "episodeAge": 0,
+    "episodeTruncated": false,
+    "newSignal": true,
+    "changePct": 0,
+    "episodeChangePct": 0
+  },
+  "strategies": [
+    {
+      "id": "BASE_MA",
+      "setups": 59,
+      "triggers": 35,
+      "fullClosed": 13,
+      "testClosed": 5,
+      "lastSignals": [
+        {
+          "signalTime": 1770940800,
+          "close": 24225,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1771804800,
+          "exitTime": 1773705600
+        },
+        {
+          "signalTime": 1780531200,
+          "close": 28576,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1780617600,
+          "exitTime": 1781136000
+        },
+        {
+          "signalTime": 1780876800,
+          "close": 28279,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1787702400,
+          "close": 26850,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1787788800,
+          "exitTime": 1788480000
+        },
+        {
+          "signalTime": 1787875200,
+          "close": 26600,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1788825600,
+          "close": 27000,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1788912000,
+          "exitTime": 1790553600
+        },
+        {
+          "signalTime": 1791158400,
+          "close": 30400,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1791244800,
+          "exitTime": 1791504000
+        },
+        {
+          "signalTime": 1791331200,
+          "close": 31750,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1791417600,
+          "close": 32000,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1792972800,
+          "close": 29400,
+          "status": "WAIT_NEXT_SESSION"
+        }
+      ],
+      "currentTrigger": true,
+      "openPosition": null
+    },
+    {
+      "id": "BASE_BB",
+      "setups": 10,
+      "triggers": 7,
+      "fullClosed": 6,
+      "testClosed": 2,
+      "lastSignals": [
+        {
+          "signalTime": 1783987200,
+          "close": 26895,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1784073600,
+          "exitTime": 1784505600
+        },
+        {
+          "signalTime": 1789344000,
+          "close": 28500,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1789430400,
+          "exitTime": 1790553600
+        },
+        {
+          "signalTime": 1789430400,
+          "close": 30450,
+          "status": "POSITION_OPEN"
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BASE_ICHIMOKU",
+      "setups": 60,
+      "triggers": 17,
+      "fullClosed": 7,
+      "testClosed": 2,
+      "lastSignals": [
+        {
+          "signalTime": 1766707200,
+          "close": 16068.000000000002,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1766966400,
+          "exitTime": 1769558400
+        },
+        {
+          "signalTime": 1787184000,
+          "close": 27000,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1787270400,
+          "exitTime": 1790121600
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BASE_RSI",
+      "setups": 6,
+      "triggers": 5,
+      "fullClosed": 4,
+      "testClosed": 1,
+      "lastSignals": [
+        {
+          "signalTime": 1774569600,
+          "close": 27290,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1774828800,
+          "exitTime": 1776643200
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BASE_MACD",
+      "setups": 9,
+      "triggers": 7,
+      "fullClosed": 7,
+      "testClosed": 1,
+      "lastSignals": [
+        {
+          "signalTime": 1774569600,
+          "close": 27290,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1774828800,
+          "exitTime": 1777334400
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BASE_MFI",
+      "setups": 11,
+      "triggers": 8,
+      "fullClosed": 6,
+      "testClosed": 3,
+      "lastSignals": [
+        {
+          "signalTime": 1771804800,
+          "close": 25906,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1771891200,
+          "exitTime": 1774310400
+        },
+        {
+          "signalTime": 1774569600,
+          "close": 27290,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1774828800,
+          "exitTime": 1776643200
+        },
+        {
+          "signalTime": 1775779200,
+          "close": 26450,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1786320000,
+          "close": 26598,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1786406400,
+          "exitTime": 1786924800
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BASE_CMF",
+      "setups": 8,
+      "triggers": 7,
+      "fullClosed": 7,
+      "testClosed": 2,
+      "lastSignals": [
+        {
+          "signalTime": 1771804800,
+          "close": 25906,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1771891200,
+          "exitTime": 1774310400
+        },
+        {
+          "signalTime": 1787184000,
+          "close": 27000,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1787270400,
+          "exitTime": 1790121600
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BASE_WYCKOFF",
+      "setups": 1,
+      "triggers": 0,
+      "fullClosed": 0,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BASE_SMC",
+      "setups": 6,
+      "triggers": 6,
+      "fullClosed": 4,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BASE_CONFLUENCE",
+      "setups": 31,
+      "triggers": 12,
+      "fullClosed": 4,
+      "testClosed": 1,
+      "lastSignals": [
+        {
+          "signalTime": 1787184000,
+          "close": 27000,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1787270400,
+          "exitTime": 1788393600
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "RISING_BASE",
+      "setups": 5,
+      "triggers": 0,
+      "fullClosed": 0,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "WYCKOFF_DRYUP",
+      "setups": 0,
+      "triggers": 0,
+      "fullClosed": 0,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "DG_D",
+      "setups": 20,
+      "triggers": 10,
+      "fullClosed": 10,
+      "testClosed": 4,
+      "lastSignals": [
+        {
+          "signalTime": 1764806400,
+          "close": 15276,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1764892800,
+          "exitTime": 1765324800
+        },
+        {
+          "signalTime": 1766707200,
+          "close": 16068.000000000002,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1766966400,
+          "exitTime": 1769558400
+        },
+        {
+          "signalTime": 1774569600,
+          "close": 27290,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1774828800,
+          "exitTime": 1775088000
+        },
+        {
+          "signalTime": 1781568000,
+          "close": 26499,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1781654400,
+          "exitTime": 1782172800
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "DG_W",
+      "setups": 3,
+      "triggers": 3,
+      "fullClosed": 2,
+      "testClosed": 1,
+      "lastSignals": [
+        {
+          "signalTime": 1785283200,
+          "close": 24522,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1785369600,
+          "exitTime": 1787788800
+        },
+        {
+          "signalTime": 1785888000,
+          "close": 24868,
+          "status": "POSITION_OPEN"
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "DG_M",
+      "setups": 0,
+      "triggers": 0,
+      "fullClosed": 0,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "ICHI_RIDE",
+      "setups": 64,
+      "triggers": 6,
+      "fullClosed": 3,
+      "testClosed": 1,
+      "lastSignals": [
+        {
+          "signalTime": 1789344000,
+          "close": 28500,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1789430400,
+          "exitTime": 1791849600
+        },
+        {
+          "signalTime": 1789430400,
+          "close": 30450,
+          "status": "POSITION_OPEN"
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "DIV_WATCH",
+      "setups": 54,
+      "triggers": 11,
+      "fullClosed": 6,
+      "testClosed": 3,
+      "lastSignals": [
+        {
+          "signalTime": 1766102400,
+          "close": 15771,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1766361600,
+          "exitTime": 1768953600
+        },
+        {
+          "signalTime": 1766361600,
+          "close": 16265,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1766707200,
+          "close": 16068.000000000002,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1766966400,
+          "close": 16512,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1767657600,
+          "close": 16611,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1783987200,
+          "close": 26895,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1784073600,
+          "exitTime": 1784678400
+        },
+        {
+          "signalTime": 1786060800,
+          "close": 25906,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1786320000,
+          "exitTime": 1788998400
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "DIV_RECLAIM",
+      "setups": 5,
+      "triggers": 5,
+      "fullClosed": 3,
+      "testClosed": 1,
+      "lastSignals": [
+        {
+          "signalTime": 1766102400,
+          "close": 15771,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1766361600,
+          "exitTime": 1768953600
+        },
+        {
+          "signalTime": 1766361600,
+          "close": 16265,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1766966400,
+          "close": 16512,
+          "status": "POSITION_OPEN"
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "LEADER_REST",
+      "setups": 7,
+      "triggers": 0,
+      "fullClosed": 0,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BB_BASE",
+      "setups": 12,
+      "triggers": 1,
+      "fullClosed": 1,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "MA_FLOW",
+      "setups": 12,
+      "triggers": 6,
+      "fullClosed": 4,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "MA_FAST",
+      "setups": 24,
+      "triggers": 13,
+      "fullClosed": 7,
+      "testClosed": 4,
+      "lastSignals": [
+        {
+          "signalTime": 1770940800,
+          "close": 24225,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1771804800,
+          "exitTime": 1773705600
+        },
+        {
+          "signalTime": 1787702400,
+          "close": 26850,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1787788800,
+          "exitTime": 1788480000
+        },
+        {
+          "signalTime": 1788825600,
+          "close": 27000,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1788912000,
+          "exitTime": 1790553600
+        },
+        {
+          "signalTime": 1791331200,
+          "close": 31750,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1791417600,
+          "exitTime": 1791849600
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "MA_SLOW",
+      "setups": 7,
+      "triggers": 7,
+      "fullClosed": 3,
+      "testClosed": 1,
+      "lastSignals": [
+        {
+          "signalTime": 1792368000,
+          "close": 28850,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1792454400,
+          "exitTime": 1792713600
+        },
+        {
+          "signalTime": 1792972800,
+          "close": 29400,
+          "status": "WAIT_NEXT_SESSION"
+        }
+      ],
+      "currentTrigger": true,
+      "openPosition": null
+    },
+    {
+      "id": "BB_WATCH",
+      "setups": 63,
+      "triggers": 7,
+      "fullClosed": 5,
+      "testClosed": 2,
+      "lastSignals": [
+        {
+          "signalTime": 1783987200,
+          "close": 26895,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1784073600,
+          "exitTime": 1784592000
+        },
+        {
+          "signalTime": 1789344000,
+          "close": 28500,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1789430400,
+          "exitTime": 1791849600
+        },
+        {
+          "signalTime": 1789430400,
+          "close": 30450,
+          "status": "POSITION_OPEN"
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BB_BREAK",
+      "setups": 9,
+      "triggers": 8,
+      "fullClosed": 5,
+      "testClosed": 2,
+      "lastSignals": [
+        {
+          "signalTime": 1783987200,
+          "close": 26895,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1784073600,
+          "exitTime": 1784505600
+        },
+        {
+          "signalTime": 1789344000,
+          "close": 28500,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1789430400,
+          "exitTime": 1791849600
+        },
+        {
+          "signalTime": 1789430400,
+          "close": 30450,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1789603200,
+          "close": 30700,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1789948800,
+          "close": 31550,
+          "status": "POSITION_OPEN"
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "ICHI_PULLBACK",
+      "setups": 13,
+      "triggers": 9,
+      "fullClosed": 8,
+      "testClosed": 1,
+      "lastSignals": [
+        {
+          "signalTime": 1791331200,
+          "close": 31750,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1791417600,
+          "exitTime": 1791849600
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "DONCHIAN_RS",
+      "setups": 10,
+      "triggers": 9,
+      "fullClosed": 3,
+      "testClosed": 2,
+      "lastSignals": [
+        {
+          "signalTime": 1767916800,
+          "close": 19479,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1768176000,
+          "exitTime": 1770595200
+        },
+        {
+          "signalTime": 1768262400,
+          "close": 20715,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1768953600,
+          "close": 21951,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1789344000,
+          "close": 28500,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1789430400,
+          "exitTime": 1791849600
+        },
+        {
+          "signalTime": 1789430400,
+          "close": 30450,
+          "status": "POSITION_OPEN"
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "RSI_PULLBACK",
+      "setups": 0,
+      "triggers": 0,
+      "fullClosed": 0,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "BREAK_RETEST",
+      "setups": 0,
+      "triggers": 0,
+      "fullClosed": 0,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "MACD_TREND",
+      "setups": 4,
+      "triggers": 2,
+      "fullClosed": 2,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "NR7_BREAK",
+      "setups": 2,
+      "triggers": 2,
+      "fullClosed": 2,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "SQUEEZE_RS",
+      "setups": 7,
+      "triggers": 6,
+      "fullClosed": 4,
+      "testClosed": 1,
+      "lastSignals": [
+        {
+          "signalTime": 1789344000,
+          "close": 28500,
+          "status": "FILLED_CLOSED",
+          "entryTime": 1789430400,
+          "exitTime": 1791849600
+        },
+        {
+          "signalTime": 1789430400,
+          "close": 30450,
+          "status": "POSITION_OPEN"
+        },
+        {
+          "signalTime": 1789603200,
+          "close": 30700,
+          "status": "POSITION_OPEN"
+        }
+      ],
+      "currentTrigger": false,
+      "openPosition": null
+    },
+    {
+      "id": "W_TREND_D_TEST",
+      "setups": 4,
+      "triggers": 4,
+      "fullClosed": 2,
+      "testClosed": 0,
+      "lastSignals": [],
+      "currentTrigger": false,
+      "openPosition": null
+    }
+  ],
+  "labMs": 2775.8404719999994,
+  "totalMs": 5172.991147000001,
+  "limits": [
+    "Selected symbols, not an unbiased evaluation universe.",
+    "No rule or parameter selection performed based on these results.",
+    "This audit checks dates, engine coverage and signal/order visibility, not proof of profitable trading.",
+    "Snapshot timings are local Node calculations, not browser rendering or a 352-symbol scan.",
+    "Old feeds retain their original fetchedAt; no early candle is retroactively promoted to closed."
+  ]
+}

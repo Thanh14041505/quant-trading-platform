@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import {prepareFrame} from '../src/research';
+import {SMART_PRESETS,smartRule} from '../src/smart-filters';
+import {simulate,backtestDefaults} from '../src/backtest';
+import {defaults} from '../src/model';
+const source=JSON.parse(fs.readFileSync('tests/fixtures/review-prices-2026-10-23.json','utf8'));
+const rows=[];
+for(const [symbol,feed] of Object.entries(source.feeds) as [string,any][]){if(symbol==='VNINDEX')continue;const c=feed.candles.slice(-1320),pack=prepareFrame(c,'D',defaults),split=c.length-Math.floor((c.length-320)*.3),date=(i:number)=>new Date(c[i].time*1000).toISOString().slice(0,10);
+ for(const preset of SMART_PRESETS){if(!['MA_FAST','MA_SLOW','BB_BREAK','ICHI_PULLBACK'].includes(preset.id))continue;const signals=new Map(c.map((_:any,i:number)=>[i,smartRule(pack,i,preset.id)]));for(const [segment,start,end] of [['train',320,split-1],['holdout',split,c.length-1]] as const){const cfg={...backtestDefaults(defaults),start:date(start),end:date(end),maxHold:20,takeProfitPct:0,trailingPct:0};const r=simulate(c,signals,cfg);rows.push({symbol,preset:preset.id,segment,start:cfg.start,end:cfg.end,signals:r.signalCount,metrics:r.metrics,openPosition:r.openPosition!=null});}}
+}
+const report={scope:'Six convenience-captured stocks KDH DXP MWG VGT PVB MML; not random universe or portfolio. Latest1320 bars:320 warm-up, chronological70/30 split of up to1000 traded observations; no parameter tuning.',costs:backtestDefaults(defaults),overrides:{maxHold:20,takeProfitPct:0,trailingPct:0},limitations:'Uses existing causal next-open simulator with lot100, T+ sell/cash delays, costs/slippage and5%volume participation. Benchmark metric inside simulator is same-stock buy-and-hold, NOT VNINDEX. No delisting survivorship correction, limit-lock simulation, or dividend total return. Open positions marked, not counted wins. BB_WATCH excluded: it is not an entry strategy. Sparse results cannot establish profitability.',rows};fs.writeFileSync('docs/smart-audit-v1.19.json',JSON.stringify(report,null,2));
+for(const id of SMART_PRESETS.filter(x=>['MA_FAST','MA_SLOW','BB_BREAK','ICHI_PULLBACK'].includes(x.id)).map(x=>x.id)){const r=rows.filter(x=>x.preset===id&&x.segment==='holdout');console.log(id,'holdout closed',r.reduce((s,x)=>s+x.metrics.trades,0),'wins',r.reduce((s,x)=>s+x.metrics.wins,0),'net per stock',r.map(x=>x.symbol+':'+x.metrics.netReturnPct.toFixed(2)+'%').join(' '));}

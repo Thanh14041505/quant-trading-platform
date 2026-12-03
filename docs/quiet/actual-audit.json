@@ -1,0 +1,1286 @@
+{
+  "at": "2026-10-26T18:37:15.773Z",
+  "version": "1.35.0",
+  "data": "13 selected frozen actual-provider histories; original fetchedAt and closed-bar policy. No new API calls, no synthetic market observations.",
+  "baselineSHA256": "6d6505f64075eded0edf0ed3f54da7d43ddbade8a836a142260130044b850a06",
+  "ms": 4272.134870999998,
+  "rows": [
+    {
+      "symbol": "MML",
+      "source": "VPS",
+      "session": "2026-10-23",
+      "fetchedAt": 1793003835054,
+      "rvol": 0.8696145124716553,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 0.87×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 0.87×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 8,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 0.87×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 0.87×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "NAB",
+      "source": "VPS",
+      "session": "2026-10-23",
+      "fetchedAt": 1793003851279,
+      "rvol": 1.794891674204247,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.79×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.79×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.79×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.79×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "ORS",
+      "source": "VNDirect",
+      "session": "2026-10-23",
+      "fetchedAt": 1793003858007,
+      "rvol": 3.9080392200934684,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 3.91×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 3.91×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 3.91×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 3.91×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "VSC",
+      "source": "VNDirect",
+      "session": "2026-10-23",
+      "fetchedAt": 1793003858122,
+      "rvol": 3.070190161673713,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 3.07×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 3.07×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 3.07×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 3.07×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "BSR",
+      "source": "VNDirect",
+      "session": "2026-10-23",
+      "fetchedAt": 1793003859808,
+      "rvol": 0.6913775783306569,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": true,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 0.69×, 1 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": true,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 0.69×, 1 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 0.69×, 1 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 0.69×, 1 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "PAN",
+      "source": "VNDirect",
+      "session": "2026-10-23",
+      "fetchedAt": 1793003861226,
+      "rvol": 1.3639915986909588,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": true,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.36×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": true,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.36×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.36×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.36×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "TTA",
+      "source": "VNDirect",
+      "session": "2026-10-26",
+      "fetchedAt": 1793005475689,
+      "rvol": 0.186505389059702,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 0.19×, 2 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 0.19×, 2 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 7,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 0.19×, 2 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 4,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 0.19×, 2 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "DPR",
+      "source": "VNDirect",
+      "session": "2026-10-26",
+      "fetchedAt": 1793005476915,
+      "rvol": 0.2541556251505661,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 0.25×, 3 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 0.25×, 3 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 0.25×, 3 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 2,
+          "triggerBars": 1,
+          "fullClosed": 1,
+          "testClosed": 1,
+          "testWin": 100,
+          "testMean": 18.618882503931783,
+          "testReturn": 1.3879634300000054,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 0.25×, 3 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "BAF",
+      "source": "VNDirect",
+      "session": "2026-10-26",
+      "fetchedAt": 1793005478386,
+      "rvol": 1.9776725821053436,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.98×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.98×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.98×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.98×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "POW",
+      "source": "VNDirect",
+      "session": "2026-10-26",
+      "fetchedAt": 1793005478904,
+      "rvol": 0.4599852624914968,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": true,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 0.46×, 3 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": true,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 0.46×, 3 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 1,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 0.46×, 3 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 0.46×, 3 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "ACB",
+      "source": "VNDirect",
+      "session": "2026-10-26",
+      "fetchedAt": 1793006595621,
+      "rvol": 1.0245177242388939,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.02×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.02×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.02×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.02×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "CEO",
+      "source": "VNDirect",
+      "session": "2026-10-26",
+      "fetchedAt": 1793006923667,
+      "rvol": 1.2559109429269764,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.26×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.26×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.26×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.26×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "KDH",
+      "source": "VNDirect",
+      "session": "2026-10-23",
+      "fetchedAt": 1792949843768,
+      "rvol": 1.8545661515159355,
+      "current": [
+        {
+          "id": "QUIET_RANGE",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.85×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        },
+        {
+          "id": "QUIET_FIB",
+          "prepare": {
+            "ready": true,
+            "buy": false,
+            "sell": false,
+            "anchor": null,
+            "stop": null,
+            "reason": "QB-1: RVOL 1.85×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom."
+          },
+          "trigger": false
+        }
+      ],
+      "historical": [
+        {
+          "id": "QUIET_RANGE",
+          "setupBars": 0,
+          "triggerBars": 0,
+          "fullClosed": 0,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.85×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_RANGE, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        },
+        {
+          "id": "QUIET_FIB",
+          "setupBars": 1,
+          "triggerBars": 1,
+          "fullClosed": 1,
+          "testClosed": 0,
+          "testWin": null,
+          "testMean": null,
+          "testReturn": 0,
+          "notes": [
+            "Quan sát cuối cửa sổ: QB-1: RVOL 1.85×, 0 phiên liên tiếp≤0.8. Cần≥5 phiên và nền giữ giá, chưa coi là tổ chức mua gom.",
+            "Entry/exit: QUIET_FIB, D, SMART-2.5; QB-1: chuỗi RVOL thấp + nền giữ vùng → vượt đỉnh chính nền đó/RVOL≥1.3 trong10 phiên; giữ SL gốc, thoát2 nến mấtMA20/maxHold; Scanner ticket là lớp riêng.",
+            "Tín hiệu sau close → open phiên kế; SL gốc/rule exit/maxHold, phí/thuế/slippage/settlement/lô100 theo cấu hình. Stop SIGNAL dùng mốc tín hiệu, thiếu thì fixed%; gap dưới stop không mua.",
+            "Các giai đoạn test là fixed-rule chronological slices, không tối ưu tham số; không gọi đây là walk-forward optimization. Mỗi đoạn khởi tạo vốn/vị thế riêng.",
+            "Vị thế đang mở cuối đoạn được mark-to-close và không ép bán. Win rate chỉ tính lệnh đóng; return có unrealized PnL; luôn xem số lệnh và trạng thái vị thế.",
+            "Danh sách hiện tại được chọn trước backtest: có selection/survivorship bias; xếp hạng nhiều mã/chiến thuật trên cùng test không phải holdout độc lập.",
+            "Giá điều chỉnh có thể được sửa hồi tố. Chưa mô hình đầy đủ trần/sàn, queue khớp lệnh, tác động thị trường; đây là từng tài khoản riêng, không phải portfolio."
+          ]
+        }
+      ]
+    }
+  ],
+  "compared": {
+    "before": [
+      {
+        "symbol": "MML",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "MA_BB",
+        "score": 80,
+        "ticket": {
+          "low": 25161.277777777777,
+          "high": 25927.61111111111,
+          "sl": 25025.634665720663,
+          "tp1": 26914,
+          "tp2": 27565
+        }
+      },
+      {
+        "symbol": "NAB",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "RULE_TRIGGER:NR7_BREAK",
+        "score": 100,
+        "ticket": {
+          "low": 12288.25,
+          "high": 12570.540846057373,
+          "sl": 12040.851568307075,
+          "tp1": 13100,
+          "tp2": null
+        }
+      },
+      {
+        "symbol": "ORS",
+        "decision": "BLOCKED",
+        "primary": "RULE_TRIGGER:DONCHIAN_RS",
+        "score": 100,
+        "ticket": {
+          "low": 15522,
+          "high": 15887.195731558882,
+          "sl": 15288,
+          "tp1": 16300,
+          "tp2": null
+        }
+      },
+      {
+        "symbol": "VSC",
+        "decision": "EXTENDED",
+        "primary": "RULE_TRIGGER:BB_BREAK",
+        "score": 83,
+        "ticket": null
+      },
+      {
+        "symbol": "BSR",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "ICHI_RETEST",
+        "score": 70,
+        "ticket": {
+          "low": 29128.625,
+          "high": 29567.75,
+          "sl": 27422.077216934653,
+          "tp1": 32400,
+          "tp2": 39058
+        }
+      },
+      {
+        "symbol": "PAN",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "RELIEF",
+        "score": 20,
+        "ticket": {
+          "low": 19110.450454520833,
+          "high": 19360.930909222232,
+          "sl": 17468.168181736106,
+          "tp1": 19500,
+          "tp2": 20350
+        }
+      },
+      {
+        "symbol": "TTA",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 100,
+        "ticket": {
+          "low": 10542.5225,
+          "high": 10701.455,
+          "sl": 10493.616327529482,
+          "tp1": 10800,
+          "tp2": 11025
+        }
+      },
+      {
+        "symbol": "DPR",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 86,
+        "ticket": {
+          "low": 36914.5,
+          "high": 37471,
+          "sl": 36734.420437558,
+          "tp1": 38750,
+          "tp2": 41031
+        }
+      },
+      {
+        "symbol": "BAF",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "MA_BB",
+        "score": 100,
+        "ticket": {
+          "low": 30726.527777777777,
+          "high": 31649.96835,
+          "sl": 30463.548662517198,
+          "tp1": 31650,
+          "tp2": 32832
+        }
+      },
+      {
+        "symbol": "POW",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 86,
+        "ticket": {
+          "low": 12461.8775,
+          "high": 12649.745,
+          "sl": 12400.626208097916,
+          "tp1": 12950,
+          "tp2": 13249.28
+        }
+      },
+      {
+        "symbol": "ACB",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 57,
+        "ticket": {
+          "low": 21467.125,
+          "high": 21790.75,
+          "sl": 21367.92374980382,
+          "tp1": 22600,
+          "tp2": 23850
+        }
+      },
+      {
+        "symbol": "CEO",
+        "decision": "WAIT_SETUP",
+        "primary": null,
+        "score": 0,
+        "ticket": null
+      },
+      {
+        "symbol": "KDH",
+        "decision": "BLOCKED",
+        "primary": "ICHI_RETEST",
+        "score": 80,
+        "ticket": {
+          "low": 14970.2725,
+          "high": 15195.955,
+          "sl": 13789.8347745609,
+          "tp1": 16434.9,
+          "tp2": 17000
+        }
+      }
+    ],
+    "after": [
+      {
+        "symbol": "MML",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "MA_BB",
+        "score": 80,
+        "ticket": {
+          "low": 25161.277777777777,
+          "high": 25927.61111111111,
+          "sl": 25025.634665720663,
+          "tp1": 26914,
+          "tp2": 27565
+        }
+      },
+      {
+        "symbol": "NAB",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "RULE_TRIGGER:NR7_BREAK",
+        "score": 100,
+        "ticket": {
+          "low": 12288.25,
+          "high": 12570.540846057373,
+          "sl": 12040.851568307075,
+          "tp1": 13100,
+          "tp2": null
+        }
+      },
+      {
+        "symbol": "ORS",
+        "decision": "BLOCKED",
+        "primary": "RULE_TRIGGER:DONCHIAN_RS",
+        "score": 100,
+        "ticket": {
+          "low": 15522,
+          "high": 15887.195731558882,
+          "sl": 15288,
+          "tp1": 16300,
+          "tp2": null
+        }
+      },
+      {
+        "symbol": "VSC",
+        "decision": "EXTENDED",
+        "primary": "RULE_TRIGGER:BB_BREAK",
+        "score": 83,
+        "ticket": null
+      },
+      {
+        "symbol": "BSR",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "ICHI_RETEST",
+        "score": 70,
+        "ticket": {
+          "low": 29128.625,
+          "high": 29567.75,
+          "sl": 27422.077216934653,
+          "tp1": 32400,
+          "tp2": 39058
+        }
+      },
+      {
+        "symbol": "PAN",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "RELIEF",
+        "score": 20,
+        "ticket": {
+          "low": 19110.450454520833,
+          "high": 19360.930909222232,
+          "sl": 17468.168181736106,
+          "tp1": 19500,
+          "tp2": 20350
+        }
+      },
+      {
+        "symbol": "TTA",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 100,
+        "ticket": {
+          "low": 10542.5225,
+          "high": 10701.455,
+          "sl": 10493.616327529482,
+          "tp1": 10800,
+          "tp2": 11025
+        }
+      },
+      {
+        "symbol": "DPR",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 86,
+        "ticket": {
+          "low": 36914.5,
+          "high": 37471,
+          "sl": 36734.420437558,
+          "tp1": 38750,
+          "tp2": 41031
+        }
+      },
+      {
+        "symbol": "BAF",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "MA_BB",
+        "score": 100,
+        "ticket": {
+          "low": 30726.527777777777,
+          "high": 31649.96835,
+          "sl": 30463.548662517198,
+          "tp1": 31650,
+          "tp2": 32832
+        }
+      },
+      {
+        "symbol": "POW",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 86,
+        "ticket": {
+          "low": 12461.8775,
+          "high": 12649.745,
+          "sl": 12400.626208097916,
+          "tp1": 12950,
+          "tp2": 13249.28
+        }
+      },
+      {
+        "symbol": "ACB",
+        "decision": "COUNTERTREND_OFF",
+        "primary": "DG_RETEST",
+        "score": 57,
+        "ticket": {
+          "low": 21467.125,
+          "high": 21790.75,
+          "sl": 21367.92374980382,
+          "tp1": 22600,
+          "tp2": 23850
+        }
+      },
+      {
+        "symbol": "CEO",
+        "decision": "WAIT_SETUP",
+        "primary": null,
+        "score": 0,
+        "ticket": null
+      },
+      {
+        "symbol": "KDH",
+        "decision": "BLOCKED",
+        "primary": "ICHI_RETEST",
+        "score": 80,
+        "ticket": {
+          "low": 14970.2725,
+          "high": 15195.955,
+          "sl": 13789.8347745609,
+          "tp1": 16434.9,
+          "tp2": 17000
+        }
+      }
+    ]
+  },
+  "decisionChanges": [],
+  "limits": [
+    "This previously reviewed selected universe is not an unseen holdout.",
+    "Setup bars overlap and are not independent samples.",
+    "Quiet volume does not identify investor type or demonstrate accumulation.",
+    "Thresholds were predeclared; no retuning from these results.",
+    "Base/preparation alone never creates an entry; paper entry needs later breakout, current Scanner ticket is separate."
+  ]
+}

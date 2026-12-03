@@ -1,0 +1,32 @@
+{
+  "version": "1.38.0",
+  "at": "2026-10-27T10:08:47.725Z",
+  "baselineSHA256": "18153fad6c275d5586a594ac8257dc4ec2a58f3441bbc8edc2a0679b777b9cda",
+  "regression": {
+    "data": "13 frozen real-provider histories, not live prices on27Oct. No API.",
+    "symbols": 13,
+    "changed": 0,
+    "changes": []
+  },
+  "performance": {
+    "data": "SYNTHETIC352 symbols ×60 daily observations; complexity only, no investment evidence or network/browser time.",
+    "observations": 21120,
+    "iterations": 5,
+    "ms": [
+      65.6794119999995,
+      60.84811400000035,
+      44.70387200000005,
+      42.5891730000003,
+      45.66265199999907
+    ],
+    "visible": 50,
+    "candidates": 352,
+    "heapMiB": 42.64515686035156
+  },
+  "limits": [
+    "No actual user ledger supplied; past Focus membership was not reconstructed.",
+    "SSR/pipeline checks do not prove Chrome background/freeze interaction.",
+    "No browser executable available; cloud browser cannot access workspace localhost.",
+    "Hidden mounted workspaces retain memory after first visit; Chrome/OS can still freeze or discard."
+  ]
+}

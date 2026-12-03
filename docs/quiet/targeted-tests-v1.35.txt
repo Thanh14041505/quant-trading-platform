@@ -1,0 +1,20 @@
+✔ RVOL denominator is exactly20 previous bars and excludes current volume (31.024437ms)
+✔ both quiet preparations count contiguous low RVOL and freeze pre-base structure, with canonical Fib orientation (18.68555ms)
+✔ flat low raw volume can have rising rolling RVOL: range variant permits it but declining-Fib variant refuses (8.90141ms)
+✔ volume zero or a high-RVOL interruption resets the contiguous streak instead of counting dry nontrading sessions (29.298216ms)
+✔ falling prices, broken floor and price above Fib fail even with tiny declining volume (24.155341ms)
+✔ paper entry needs later demand breakout, preserves original stop and skips chase/weak volume/broken floor (54.010864ms)
+✔ preparation expires after10 bars without inventing a new setup from high-volume holding bars (8.164134ms)
+✔ positive preparation/trigger are prefix-causal and future mutations cannot alter known evidence (82.491943ms)
+✔ weekly input stays explicitly unavailable rather than interpreting20 weeks as20 sessions (42.756013ms)
+✔ snapshot, exact-rule Lab and portfolio share trigger/stop, while Scanner does not automatically add quiet-rule tickets (341.792047ms)
+✔ preparation is filterable without pretending it has an entry date, and partial current candle cannot trigger (31.841534ms)
+✔ quiet sorting uses duration then proximity then liquidity, without changing evidence scores (1.834614ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1305.09575

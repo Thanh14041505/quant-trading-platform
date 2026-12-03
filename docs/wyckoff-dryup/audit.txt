@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> tplus-lab@1.29.0 audit:wyckoff-dryup
+> node --import tsx scripts/audit-wyckoff-dryup.ts
+
+MML D: setup5/trigger0/testClosed0 · W: setup0/trigger0/testClosed0
+NAB D: setup1/trigger0/testClosed0 · W: setup0/trigger0/testClosed0
+ORS D: setup6/trigger0/testClosed0 · W: setup0/trigger0/testClosed0
+VSC D: setup3/trigger0/testClosed0 · W: setup0/trigger0/testClosed0
+BSR D: setup4/trigger1/testClosed0 · W: setup0/trigger0/testClosed0
+PAN D: setup0/trigger0/testClosed0 · W: setup0/trigger0/testClosed0
+TTA D: setup8/trigger0/testClosed0 · W: setup1/trigger0/testClosed0
+DPR D: setup2/trigger0/testClosed0 · W: setup1/trigger0/testClosed0
+BAF D: setup1/trigger0/testClosed0 · W: setup0/trigger0/testClosed0
+POW D: setup1/trigger0/testClosed0 · W: setup0/trigger0/testClosed0
+ACB D: setup0/trigger0/testClosed0 · W: setup0/trigger0/testClosed0
+CEO D: setup1/trigger0/testClosed0 · W: setup0/trigger0/testClosed0
+Saved actual-audit.json 2.21s 0 errors

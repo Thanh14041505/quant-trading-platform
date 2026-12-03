@@ -1,0 +1,2420 @@
+{
+  "at": "2026-10-26T17:29:22.779Z",
+  "baselineSHA256": "055c20ab81bae6430e91ca6aefe98337fcc7d8cb0e236a1f54e51fdf38694c79",
+  "scope": "13 deliberately selected actual-provider symbols. Identical closed OHLCV prefixes, source availability, fees, signal stops, exits, universe and chronological split. No extra API requests. Not352 stocks or an unseen holdout.",
+  "before": {
+    "version": "1.32.0",
+    "settings": {
+      "watchlist": "FPT, VCB, HPG, TCB, MWG, VIC, VHM, VNM, HDB, ACB, SSI, MSN, GAS, VRE, PNJ, CTG, MBB, VPB, STB, DGC",
+      "bars": 3000,
+      "tenkanPeriod": 9,
+      "kijunPeriod": 17,
+      "spanBPeriod": 26,
+      "displacement": 26,
+      "dgTolerance": 2,
+      "minValue": 1000,
+      "minVol": 50000,
+      "minPrice": 5000,
+      "minRR": 1.3,
+      "capital": 100000000,
+      "risk": 1,
+      "maxPosition": 20,
+      "buyFee": 0.15,
+      "sellFee": 0.15,
+      "sellTax": 0.1,
+      "slippage": 0.1,
+      "allowCountertrend": true,
+      "allowEarlyProbe": true,
+      "probeMinRR": 1,
+      "minProfitPct": 3
+    },
+    "rows": [
+      {
+        "symbol": "MML",
+        "source": "VPS",
+        "session": "2026-10-23",
+        "fetchedAt": 1793003835054,
+        "bars": 1714,
+        "advanced": {
+          "D": true,
+          "W": false,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": "MA_BB",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 95,
+          "MACD": 103,
+          "MFI": 133,
+          "CMF": 147
+        },
+        "strict": {
+          "RSI": 95,
+          "MACD": 103,
+          "MFI": 133,
+          "CMF": 147
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 10,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -7.548279414408481,
+            "testReturn": -0.8467653646171858
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 16,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 28,
+            "triggers": 3,
+            "fullClosed": 3,
+            "testClosed": 3,
+            "testWinRate": 33.33333333333333,
+            "testMean": -5.834881644114797,
+            "testReturn": -1.3407170396171786
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 32,
+            "triggers": 4,
+            "fullClosed": 4,
+            "testClosed": 3,
+            "testWinRate": 0,
+            "testMean": -8.740818865995115,
+            "testReturn": -2.4494134629438835
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 340,
+            "triggers": 5,
+            "fullClosed": 2,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": -5.1988075795340025,
+            "testReturn": -0.8704764599999915
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 32,
+            "triggers": 4,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 100,
+            "testMean": 10.230262490001392,
+            "testReturn": 0.3671595549999962
+          }
+        ]
+      },
+      {
+        "symbol": "NAB",
+        "source": "VPS",
+        "session": "2026-10-23",
+        "fetchedAt": 1793003851279,
+        "bars": 1498,
+        "advanced": {
+          "D": true,
+          "W": true,
+          "M": true
+        },
+        "decision": "BLOCKED",
+        "primary": "DG_RETEST",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 48,
+          "MACD": 45,
+          "MFI": 67,
+          "CMF": 72
+        },
+        "strict": {
+          "RSI": 48,
+          "MACD": 45,
+          "MFI": 67,
+          "CMF": 72
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 14,
+            "triggers": 9,
+            "fullClosed": 9,
+            "testClosed": 3,
+            "testWinRate": 33.33333333333333,
+            "testMean": 0.5630049654946513,
+            "testReturn": 0.49872512199999885
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 12,
+            "triggers": 9,
+            "fullClosed": 9,
+            "testClosed": 3,
+            "testWinRate": 0,
+            "testMean": -3.680935300849994,
+            "testReturn": -1.7222436361064353
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 19,
+            "triggers": 12,
+            "fullClosed": 12,
+            "testClosed": 5,
+            "testWinRate": 40,
+            "testMean": 1.2835465552390124,
+            "testReturn": 1.6116587003435434
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 14,
+            "triggers": 8,
+            "fullClosed": 8,
+            "testClosed": 2,
+            "testWinRate": 0,
+            "testMean": -4.871843308106079,
+            "testReturn": -1.4739391657064393
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 127,
+            "triggers": 18,
+            "fullClosed": 8,
+            "testClosed": 4,
+            "testWinRate": 75,
+            "testMean": 6.016282096016619,
+            "testReturn": 3.1272166121000033
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 24,
+            "triggers": 21,
+            "fullClosed": 7,
+            "testClosed": 4,
+            "testWinRate": 50,
+            "testMean": -0.6997009456821363,
+            "testReturn": -0.08384612694498639
+          }
+        ]
+      },
+      {
+        "symbol": "ORS",
+        "source": "VNDirect",
+        "session": "2026-10-23",
+        "fetchedAt": 1793003858007,
+        "bars": 1999,
+        "advanced": {
+          "D": true,
+          "W": true,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": "RULE_TRIGGER:BB_BREAK",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 95,
+          "MACD": 107,
+          "MFI": 124,
+          "CMF": 149
+        },
+        "strict": {
+          "RSI": 95,
+          "MACD": 107,
+          "MFI": 124,
+          "CMF": 149
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 16,
+            "triggers": 14,
+            "fullClosed": 12,
+            "testClosed": 5,
+            "testWinRate": 20,
+            "testMean": -1.7568261309929476,
+            "testReturn": 1.6323761756509736
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 18,
+            "triggers": 11,
+            "fullClosed": 9,
+            "testClosed": 3,
+            "testWinRate": 33.33333333333333,
+            "testMean": -0.14129487306750899,
+            "testReturn": 3.1952345424999917
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 31,
+            "triggers": 26,
+            "fullClosed": 22,
+            "testClosed": 9,
+            "testWinRate": 33.33333333333333,
+            "testMean": 0.9346876510137405,
+            "testReturn": 4.857372140651228
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 35,
+            "triggers": 23,
+            "fullClosed": 19,
+            "testClosed": 8,
+            "testWinRate": 25,
+            "testMean": 0.8547933205776673,
+            "testReturn": 5.5203624700000065
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 234,
+            "triggers": 25,
+            "fullClosed": 10,
+            "testClosed": 6,
+            "testWinRate": 50,
+            "testMean": -0.5214811706366683,
+            "testReturn": 1.5300473375000179
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 33,
+            "triggers": 29,
+            "fullClosed": 10,
+            "testClosed": 5,
+            "testWinRate": 20,
+            "testMean": -4.848199483707963,
+            "testReturn": 0.6484072120000128
+          }
+        ]
+      },
+      {
+        "symbol": "VSC",
+        "source": "VNDirect",
+        "session": "2026-10-23",
+        "fetchedAt": 1793003858122,
+        "bars": 1999,
+        "advanced": {
+          "D": true,
+          "W": true,
+          "M": true
+        },
+        "decision": "BLOCKED",
+        "primary": "RULE_TRIGGER:BB_BREAK",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 85,
+          "MACD": 79,
+          "MFI": 119,
+          "CMF": 142
+        },
+        "strict": {
+          "RSI": 85,
+          "MACD": 79,
+          "MFI": 119,
+          "CMF": 142
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 17,
+            "triggers": 14,
+            "fullClosed": 12,
+            "testClosed": 4,
+            "testWinRate": 0,
+            "testMean": -7.227176041568473,
+            "testReturn": -1.0589000508242963
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 16,
+            "triggers": 16,
+            "fullClosed": 14,
+            "testClosed": 6,
+            "testWinRate": 0,
+            "testMean": -4.014736878309199,
+            "testReturn": -3.6815957864156035
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 24,
+            "triggers": 20,
+            "fullClosed": 17,
+            "testClosed": 7,
+            "testWinRate": 28.57142857142857,
+            "testMean": -1.809298591790233,
+            "testReturn": 1.641514389378007
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 26,
+            "triggers": 23,
+            "fullClosed": 21,
+            "testClosed": 5,
+            "testWinRate": 20,
+            "testMean": -2.0145660356361357,
+            "testReturn": -0.9125139065522814
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 304,
+            "triggers": 28,
+            "fullClosed": 14,
+            "testClosed": 4,
+            "testWinRate": 25,
+            "testMean": -8.404383655972946,
+            "testReturn": -1.9213551349449909
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 35,
+            "triggers": 28,
+            "fullClosed": 13,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": -4.393283423428836,
+            "testReturn": -0.9495092099499947
+          }
+        ]
+      },
+      {
+        "symbol": "BSR",
+        "source": "VPS",
+        "session": "2026-10-26",
+        "fetchedAt": 1793033978845,
+        "bars": 800,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "PROBE",
+        "primary": "RULE_TRIGGER:MA_SLOW",
+        "reason": "MA · bật MA50/200 · trigger đã chốt: các điều kiện dẫn dắt và xác nhận đã đạt; R:R ròng tại giá D1 1.53 ≥ 1.3.",
+        "raw": {
+          "RSI": 30,
+          "MACD": 27,
+          "MFI": 48,
+          "CMF": 44
+        },
+        "strict": {
+          "RSI": 30,
+          "MACD": 27,
+          "MFI": 48,
+          "CMF": 44
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 6,
+            "triggers": 5,
+            "fullClosed": 4,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -6.538258926228095,
+            "testReturn": -0.368775714300007
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 9,
+            "triggers": 7,
+            "fullClosed": 7,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -13.350895477843682,
+            "testReturn": -0.7530270782999948
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 11,
+            "triggers": 8,
+            "fullClosed": 6,
+            "testClosed": 3,
+            "testWinRate": 0,
+            "testMean": -5.192822012605983,
+            "testReturn": -1.3183974468137905
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 8,
+            "triggers": 7,
+            "fullClosed": 7,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": 6.52520586259468,
+            "testReturn": 1.4517585204500083
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 54,
+            "triggers": 11,
+            "fullClosed": 6,
+            "testClosed": 3,
+            "testWinRate": 66.66666666666666,
+            "testMean": 5.49260271912766,
+            "testReturn": 0.6956539489199942
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 5,
+            "triggers": 5,
+            "fullClosed": 3,
+            "testClosed": 1,
+            "testWinRate": 100,
+            "testMean": 28.247848993491647,
+            "testReturn": 1.3314231126000164
+          }
+        ]
+      },
+      {
+        "symbol": "PAN",
+        "source": "VNDirect",
+        "session": "2026-10-23",
+        "fetchedAt": 1793003861226,
+        "bars": 1999,
+        "advanced": {
+          "D": true,
+          "W": false,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": "REVERSAL",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 74,
+          "MACD": 79,
+          "MFI": 116,
+          "CMF": 151
+        },
+        "strict": {
+          "RSI": 74,
+          "MACD": 79,
+          "MFI": 116,
+          "CMF": 151
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 15,
+            "triggers": 12,
+            "fullClosed": 11,
+            "testClosed": 4,
+            "testWinRate": 25,
+            "testMean": -2.413918993568392,
+            "testReturn": -1.6305651388641595
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 19,
+            "triggers": 14,
+            "fullClosed": 12,
+            "testClosed": 5,
+            "testWinRate": 20,
+            "testMean": -1.1121992367869236,
+            "testReturn": -1.311218035461037
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 26,
+            "triggers": 20,
+            "fullClosed": 19,
+            "testClosed": 4,
+            "testWinRate": 50,
+            "testMean": 4.046480822315043,
+            "testReturn": 2.9640883917358307
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 38,
+            "triggers": 29,
+            "fullClosed": 27,
+            "testClosed": 9,
+            "testWinRate": 33.33333333333333,
+            "testMean": -0.42640982046386516,
+            "testReturn": -0.5104073828381628
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 239,
+            "triggers": 23,
+            "fullClosed": 13,
+            "testClosed": 3,
+            "testWinRate": 66.66666666666666,
+            "testMean": -1.0681444116891512,
+            "testReturn": -0.6770479719730327
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 28,
+            "triggers": 21,
+            "fullClosed": 8,
+            "testClosed": 1,
+            "testWinRate": 100,
+            "testMean": 4.116392233176476,
+            "testReturn": 0.4774703422999904
+          }
+        ]
+      },
+      {
+        "symbol": "TTA",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793005475689,
+        "bars": 1522,
+        "advanced": {
+          "D": true,
+          "W": false,
+          "M": true
+        },
+        "decision": "LOW_REWARD",
+        "primary": "DG_RETEST",
+        "reason": "Cản chính 10800 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+        "raw": {
+          "RSI": 55,
+          "MACD": 62,
+          "MFI": 65,
+          "CMF": 118
+        },
+        "strict": {
+          "RSI": 55,
+          "MACD": 62,
+          "MFI": 65,
+          "CMF": 118
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 9,
+            "triggers": 9,
+            "fullClosed": 8,
+            "testClosed": 3,
+            "testWinRate": 66.66666666666666,
+            "testMean": 3.466388505012251,
+            "testReturn": 1.970034505626117
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 11,
+            "triggers": 11,
+            "fullClosed": 9,
+            "testClosed": 1,
+            "testWinRate": 100,
+            "testMean": 6.112922161576463,
+            "testReturn": 1.1757713246999923
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 10,
+            "triggers": 10,
+            "fullClosed": 9,
+            "testClosed": 3,
+            "testWinRate": 100,
+            "testMean": 5.6353104108015595,
+            "testReturn": 3.2390451946999965
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 22,
+            "triggers": 21,
+            "fullClosed": 18,
+            "testClosed": 4,
+            "testWinRate": 100,
+            "testMean": 2.8958283346258473,
+            "testReturn": 2.1963777010000296
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 204,
+            "triggers": 18,
+            "fullClosed": 15,
+            "testClosed": 4,
+            "testWinRate": 50,
+            "testMean": 0.6767762395779653,
+            "testReturn": 0.46707447149998416
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 29,
+            "triggers": 23,
+            "fullClosed": 10,
+            "testClosed": 4,
+            "testWinRate": 25,
+            "testMean": -2.9853200945921397,
+            "testReturn": -1.1055659488999892
+          }
+        ]
+      },
+      {
+        "symbol": "DPR",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793005476915,
+        "bars": 2000,
+        "advanced": {
+          "D": false,
+          "W": true,
+          "M": true
+        },
+        "decision": "WAIT_PRICE",
+        "primary": "DG_RETEST",
+        "reason": "Chờ giá về vùng 36915–37471 VNĐ rồi đánh giá lại xác nhận.",
+        "raw": {
+          "RSI": 82,
+          "MACD": 84,
+          "MFI": 132,
+          "CMF": 159
+        },
+        "strict": {
+          "RSI": 82,
+          "MACD": 84,
+          "MFI": 132,
+          "CMF": 159
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 20,
+            "triggers": 14,
+            "fullClosed": 13,
+            "testClosed": 4,
+            "testWinRate": 0,
+            "testMean": -4.176196841790813,
+            "testReturn": -2.8297075636186775
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 20,
+            "triggers": 11,
+            "fullClosed": 11,
+            "testClosed": 4,
+            "testWinRate": 50,
+            "testMean": -0.873381991774824,
+            "testReturn": -0.61546283607532
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 29,
+            "triggers": 18,
+            "fullClosed": 18,
+            "testClosed": 8,
+            "testWinRate": 12.5,
+            "testMean": -3.256724800009438,
+            "testReturn": -4.619928057931666
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 32,
+            "triggers": 19,
+            "fullClosed": 17,
+            "testClosed": 8,
+            "testWinRate": 25,
+            "testMean": -3.609517437829184,
+            "testReturn": -4.741977548158916
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 213,
+            "triggers": 13,
+            "fullClosed": 7,
+            "testClosed": 5,
+            "testWinRate": 20,
+            "testMean": -5.998424263900285,
+            "testReturn": -2.210654643900034
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 27,
+            "triggers": 18,
+            "fullClosed": 9,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -15.466673067322079,
+            "testReturn": -0.6977413327499904
+          }
+        ]
+      },
+      {
+        "symbol": "BAF",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793005478386,
+        "bars": 1218,
+        "advanced": {
+          "D": true,
+          "W": true,
+          "M": true
+        },
+        "decision": "WAIT_PRICE",
+        "primary": "DG_RETEST",
+        "reason": "Chờ giá về vùng 30571–31032 VNĐ rồi đánh giá lại xác nhận.",
+        "raw": {
+          "RSI": 56,
+          "MACD": 46,
+          "MFI": 63,
+          "CMF": 84
+        },
+        "strict": {
+          "RSI": 56,
+          "MACD": 46,
+          "MFI": 63,
+          "CMF": 84
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 13,
+            "triggers": 11,
+            "fullClosed": 10,
+            "testClosed": 5,
+            "testWinRate": 20,
+            "testMean": -2.0253451859670406,
+            "testReturn": -1.809142118390572
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 10,
+            "triggers": 8,
+            "fullClosed": 7,
+            "testClosed": 4,
+            "testWinRate": 50,
+            "testMean": 1.860485363563698,
+            "testReturn": 1.4729602985726231
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 6,
+            "triggers": 5,
+            "fullClosed": 5,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": 0.8552344464805671,
+            "testReturn": 0.34213793705000217
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 18,
+            "triggers": 17,
+            "fullClosed": 17,
+            "testClosed": 10,
+            "testWinRate": 20,
+            "testMean": -2.066649891771618,
+            "testReturn": -3.745060700540559
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 92,
+            "triggers": 15,
+            "fullClosed": 6,
+            "testClosed": 3,
+            "testWinRate": 33.33333333333333,
+            "testMean": -0.0773248355124428,
+            "testReturn": -0.2935984301249972
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 43,
+            "triggers": 42,
+            "fullClosed": 14,
+            "testClosed": 6,
+            "testWinRate": 50,
+            "testMean": 1.1544616292706151,
+            "testReturn": 0.7874261470250055
+          }
+        ]
+      },
+      {
+        "symbol": "POW",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793005478904,
+        "bars": 2000,
+        "advanced": {
+          "D": false,
+          "W": true,
+          "M": false
+        },
+        "decision": "PROBE",
+        "primary": "DG_RETEST",
+        "reason": "Test DG129 W · D/W/M: các điều kiện dẫn dắt và xác nhận đã đạt; R:R ròng tại giá D1 1.44 ≥ 1.3.",
+        "raw": {
+          "RSI": 82,
+          "MACD": 71,
+          "MFI": 114,
+          "CMF": 130
+        },
+        "strict": {
+          "RSI": 82,
+          "MACD": 71,
+          "MFI": 114,
+          "CMF": 130
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 17,
+            "triggers": 13,
+            "fullClosed": 13,
+            "testClosed": 5,
+            "testWinRate": 40,
+            "testMean": -0.7294887082700505,
+            "testReturn": -0.9977906886988852
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 13,
+            "triggers": 10,
+            "fullClosed": 10,
+            "testClosed": 3,
+            "testWinRate": 0,
+            "testMean": -3.5098449329524275,
+            "testReturn": -2.010174858348901
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 21,
+            "triggers": 17,
+            "fullClosed": 16,
+            "testClosed": 4,
+            "testWinRate": 25,
+            "testMean": -1.3874382353724892,
+            "testReturn": -1.0529629943488938
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 25,
+            "triggers": 21,
+            "fullClosed": 19,
+            "testClosed": 6,
+            "testWinRate": 16.666666666666664,
+            "testMean": -3.2090732222757796,
+            "testReturn": -3.5573919676254118
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 205,
+            "triggers": 36,
+            "fullClosed": 16,
+            "testClosed": 5,
+            "testWinRate": 80,
+            "testMean": 5.197737034148927,
+            "testReturn": 2.723012230400035
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 16,
+            "triggers": 11,
+            "fullClosed": 6,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": -2.6456558338797915,
+            "testReturn": -0.33348858200000775
+          }
+        ]
+      },
+      {
+        "symbol": "ACB",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793006595621,
+        "bars": 2000,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": true
+        },
+        "decision": "LOW_RR",
+        "primary": "REVERSAL",
+        "reason": "Không có giá trong entry đạt R:R ròng 1.3. Giữ nguyên SL/TP; chờ giá hoặc setup mới.",
+        "raw": {
+          "RSI": 96,
+          "MACD": 80,
+          "MFI": 124,
+          "CMF": 150
+        },
+        "strict": {
+          "RSI": 96,
+          "MACD": 80,
+          "MFI": 124,
+          "CMF": 150
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 15,
+            "triggers": 12,
+            "fullClosed": 12,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": -1.855495356131645,
+            "testReturn": -0.678479501791418
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 16,
+            "triggers": 13,
+            "fullClosed": 13,
+            "testClosed": 4,
+            "testWinRate": 25,
+            "testMean": -1.8678588026385254,
+            "testReturn": -1.4046524505999858
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 27,
+            "triggers": 23,
+            "fullClosed": 23,
+            "testClosed": 8,
+            "testWinRate": 25,
+            "testMean": -1.9943636895838361,
+            "testReturn": -2.9148659012413813
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 33,
+            "triggers": 28,
+            "fullClosed": 26,
+            "testClosed": 5,
+            "testWinRate": 60,
+            "testMean": 0.5067566984845979,
+            "testReturn": 0.5702670857154368
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 241,
+            "triggers": 31,
+            "fullClosed": 21,
+            "testClosed": 7,
+            "testWinRate": 28.57142857142857,
+            "testMean": -2.566393123459368,
+            "testReturn": -2.213215729099993
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 28,
+            "triggers": 26,
+            "fullClosed": 11,
+            "testClosed": 3,
+            "testWinRate": 66.66666666666666,
+            "testMean": 0.888076922529239,
+            "testReturn": 0.3788979414500071
+          }
+        ]
+      },
+      {
+        "symbol": "CEO",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793006923667,
+        "bars": 800,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "LOW_REWARD",
+        "primary": "RELIEF",
+        "reason": "Cản chính 12100 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+        "raw": {
+          "RSI": 39,
+          "MACD": 37,
+          "MFI": 46,
+          "CMF": 59
+        },
+        "strict": {
+          "RSI": 39,
+          "MACD": 37,
+          "MFI": 46,
+          "CMF": 59
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 8,
+            "triggers": 5,
+            "fullClosed": 5,
+            "testClosed": 4,
+            "testWinRate": 0,
+            "testMean": -6.7726355489125325,
+            "testReturn": -3.145345495287921
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 6,
+            "triggers": 4,
+            "fullClosed": 4,
+            "testClosed": 3,
+            "testWinRate": 0,
+            "testMean": -6.517013530210072,
+            "testReturn": -2.1725843485796648
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 10,
+            "triggers": 6,
+            "fullClosed": 6,
+            "testClosed": 3,
+            "testWinRate": 0,
+            "testMean": -7.602180044555564,
+            "testReturn": -2.1196985832912962
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 7,
+            "triggers": 4,
+            "fullClosed": 4,
+            "testClosed": 2,
+            "testWinRate": 0,
+            "testMean": -7.736634543081953,
+            "testReturn": -1.970457047611729
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 137,
+            "triggers": 6,
+            "fullClosed": 4,
+            "testClosed": 2,
+            "testWinRate": 0,
+            "testMean": -9.281156355332557,
+            "testReturn": -0.7175047726000083
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 5,
+            "triggers": 4,
+            "fullClosed": 3,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -19.060787931636074,
+            "testReturn": -0.7796255145000042
+          }
+        ]
+      },
+      {
+        "symbol": "KDH",
+        "source": "VNDirect",
+        "session": "2026-10-23",
+        "fetchedAt": 1792949843768,
+        "bars": 3000,
+        "advanced": {
+          "D": true,
+          "W": false,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": "DG_RETEST",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 123,
+          "MACD": 114,
+          "MFI": 186,
+          "CMF": 230
+        },
+        "strict": {
+          "RSI": 123,
+          "MACD": 114,
+          "MFI": 186,
+          "CMF": 230
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 30,
+            "triggers": 20,
+            "fullClosed": 20,
+            "testClosed": 8,
+            "testWinRate": 50,
+            "testMean": 0.8390260408928922,
+            "testReturn": 1.2737203730994517
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 25,
+            "triggers": 16,
+            "fullClosed": 16,
+            "testClosed": 4,
+            "testWinRate": 0,
+            "testMean": -3.1510434405157874,
+            "testReturn": -2.3385215294000172
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 39,
+            "triggers": 29,
+            "fullClosed": 28,
+            "testClosed": 10,
+            "testWinRate": 30,
+            "testMean": -0.37294444693339057,
+            "testReturn": -0.6866020431985587
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 49,
+            "triggers": 34,
+            "fullClosed": 34,
+            "testClosed": 10,
+            "testWinRate": 50,
+            "testMean": -0.07232409806000276,
+            "testReturn": 0.03197831322114819
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 385,
+            "triggers": 46,
+            "fullClosed": 20,
+            "testClosed": 6,
+            "testWinRate": 66.66666666666666,
+            "testMean": -1.2575250453849858,
+            "testReturn": 0.9484472275188782
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 58,
+            "triggers": 49,
+            "fullClosed": 22,
+            "testClosed": 7,
+            "testWinRate": 57.14285714285714,
+            "testMean": 2.843899415935548,
+            "testReturn": 2.9709950685200326
+          }
+        ]
+      }
+    ],
+    "ms": 17114.193829
+  },
+  "after": {
+    "version": "1.33.0",
+    "settings": {
+      "watchlist": "FPT, VCB, HPG, TCB, MWG, VIC, VHM, VNM, HDB, ACB, SSI, MSN, GAS, VRE, PNJ, CTG, MBB, VPB, STB, DGC",
+      "bars": 3000,
+      "tenkanPeriod": 9,
+      "kijunPeriod": 17,
+      "spanBPeriod": 26,
+      "displacement": 26,
+      "dgTolerance": 2,
+      "minValue": 1000,
+      "minVol": 50000,
+      "minPrice": 5000,
+      "minRR": 1.3,
+      "capital": 100000000,
+      "risk": 1,
+      "maxPosition": 20,
+      "buyFee": 0.15,
+      "sellFee": 0.15,
+      "sellTax": 0.1,
+      "slippage": 0.1,
+      "allowCountertrend": true,
+      "allowEarlyProbe": true,
+      "probeMinRR": 1,
+      "minProfitPct": 3
+    },
+    "rows": [
+      {
+        "symbol": "MML",
+        "source": "VPS",
+        "session": "2026-10-23",
+        "fetchedAt": 1793003835054,
+        "bars": 1714,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": "MA_BB",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 95,
+          "MACD": 103,
+          "MFI": 133,
+          "CMF": 147
+        },
+        "strict": {
+          "RSI": 6,
+          "MACD": 9,
+          "MFI": 13,
+          "CMF": 42
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 5,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 3,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 5,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -6.715591585450599,
+            "testReturn": -0.7634530983266941
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 84,
+            "triggers": 2,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -11.442213666150492,
+            "testReturn": -0.9084902399999928
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 1,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          }
+        ]
+      },
+      {
+        "symbol": "NAB",
+        "source": "VPS",
+        "session": "2026-10-23",
+        "fetchedAt": 1793003851279,
+        "bars": 1498,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": "DG_RETEST",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 48,
+          "MACD": 45,
+          "MFI": 67,
+          "CMF": 72
+        },
+        "strict": {
+          "RSI": 3,
+          "MACD": 4,
+          "MFI": 12,
+          "CMF": 18
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 2,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -2.6105811696656085,
+            "testReturn": -0.4848199124999897
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 3,
+            "triggers": 2,
+            "fullClosed": 2,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -2.6105811696656085,
+            "testReturn": -0.4848199124999897
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 39,
+            "triggers": 3,
+            "fullClosed": 1,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0.08449070000000614
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 6,
+            "triggers": 4,
+            "fullClosed": 2,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -3.01301678466699,
+            "testReturn": -0.22382303999999298
+          }
+        ]
+      },
+      {
+        "symbol": "ORS",
+        "source": "VNDirect",
+        "session": "2026-10-23",
+        "fetchedAt": 1793003858007,
+        "bars": 1999,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": "RULE_TRIGGER:BB_BREAK",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 95,
+          "MACD": 107,
+          "MFI": 124,
+          "CMF": 149
+        },
+        "strict": {
+          "RSI": 4,
+          "MACD": 14,
+          "MFI": 9,
+          "CMF": 37
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -3.987093898249875,
+            "testReturn": -0.5803742175000015
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -3.987093898249875,
+            "testReturn": -0.5803742175000015
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 6,
+            "triggers": 3,
+            "fullClosed": 3,
+            "testClosed": 2,
+            "testWinRate": 0,
+            "testMean": -3.8581279752785567,
+            "testReturn": -1.1501201774999914
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 65,
+            "triggers": 14,
+            "fullClosed": 6,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": -0.7349706861570366,
+            "testReturn": -0.16846537749998225
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 9,
+            "triggers": 7,
+            "fullClosed": 5,
+            "testClosed": 2,
+            "testWinRate": 0,
+            "testMean": -6.59119753275762,
+            "testReturn": -1.1997487949999996
+          }
+        ]
+      },
+      {
+        "symbol": "VSC",
+        "source": "VNDirect",
+        "session": "2026-10-23",
+        "fetchedAt": 1793003858122,
+        "bars": 1999,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": "RULE_TRIGGER:BB_BREAK",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 85,
+          "MACD": 79,
+          "MFI": 119,
+          "CMF": 142
+        },
+        "strict": {
+          "RSI": 6,
+          "MACD": 16,
+          "MFI": 14,
+          "CMF": 30
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 2,
+            "triggers": 2,
+            "fullClosed": 2,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -4.596039362348304,
+            "testReturn": -0.8715846145582518
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 1,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 5,
+            "triggers": 3,
+            "fullClosed": 3,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -3.488815530634884,
+            "testReturn": -0.651732125852289
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 64,
+            "triggers": 7,
+            "fullClosed": 4,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -9.465022644195772,
+            "testReturn": -0.8034554604450017
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 8,
+            "triggers": 5,
+            "fullClosed": 3,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          }
+        ]
+      },
+      {
+        "symbol": "BSR",
+        "source": "VPS",
+        "session": "2026-10-26",
+        "fetchedAt": 1793033978845,
+        "bars": 800,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "PROBE",
+        "primary": "RULE_TRIGGER:MA_SLOW",
+        "reason": "MA · bật MA50/200 · trigger đã chốt: các điều kiện dẫn dắt và xác nhận đã đạt; R:R ròng tại giá D1 1.53 ≥ 1.3.",
+        "raw": {
+          "RSI": 30,
+          "MACD": 27,
+          "MFI": 48,
+          "CMF": 44
+        },
+        "strict": {
+          "RSI": 2,
+          "MACD": 4,
+          "MFI": 7,
+          "CMF": 11
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -13.350895477843682,
+            "testReturn": -0.7530270782999948
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 2,
+            "triggers": 2,
+            "fullClosed": 2,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -0.9690670779962466,
+            "testReturn": -0.07737635954999655
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 12,
+            "triggers": 2,
+            "fullClosed": 2,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": -5.885020418054334,
+            "testReturn": -0.63576916368
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          }
+        ]
+      },
+      {
+        "symbol": "PAN",
+        "source": "VNDirect",
+        "session": "2026-10-23",
+        "fetchedAt": 1793003861226,
+        "bars": 1999,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": null,
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 74,
+          "MACD": 79,
+          "MFI": 116,
+          "CMF": 151
+        },
+        "strict": {
+          "RSI": 1,
+          "MACD": 11,
+          "MFI": 18,
+          "CMF": 36
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 2,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -3.9587927387530537,
+            "testReturn": -0.7401617403641536
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 2,
+            "triggers": 2,
+            "fullClosed": 2,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -3.9587927387530537,
+            "testReturn": -0.7401617403641536
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 7,
+            "triggers": 5,
+            "fullClosed": 5,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -3.9587927387530537,
+            "testReturn": -0.7401617403641536
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 76,
+            "triggers": 11,
+            "fullClosed": 7,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": -2.8207960809918813,
+            "testReturn": -0.2513259003730117
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 2,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          }
+        ]
+      },
+      {
+        "symbol": "TTA",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793005475689,
+        "bars": 1522,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "LOW_REWARD",
+        "primary": "DG_RETEST",
+        "reason": "Cản chính 10800 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+        "raw": {
+          "RSI": 55,
+          "MACD": 62,
+          "MFI": 65,
+          "CMF": 118
+        },
+        "strict": {
+          "RSI": 3,
+          "MACD": 10,
+          "MFI": 6,
+          "CMF": 30
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 100,
+            "testMean": 2.9516539376749176,
+            "testReturn": 0.5634007399999863
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 4,
+            "triggers": 4,
+            "fullClosed": 4,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 26,
+            "triggers": 5,
+            "fullClosed": 5,
+            "testClosed": 3,
+            "testWinRate": 0,
+            "testMean": -4.050364380411828,
+            "testReturn": -0.7358606331999917
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 100,
+            "testMean": 2.951653937674904,
+            "testReturn": 0.26512976000001576
+          }
+        ]
+      },
+      {
+        "symbol": "DPR",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793005476915,
+        "bars": 2000,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "WAIT_PRICE",
+        "primary": "DG_RETEST",
+        "reason": "Chờ giá về vùng 36915–37471 VNĐ rồi đánh giá lại xác nhận.",
+        "raw": {
+          "RSI": 82,
+          "MACD": 84,
+          "MFI": 132,
+          "CMF": 159
+        },
+        "strict": {
+          "RSI": 4,
+          "MACD": 9,
+          "MFI": 18,
+          "CMF": 34
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 1,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 1,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 8,
+            "triggers": 5,
+            "fullClosed": 5,
+            "testClosed": 4,
+            "testWinRate": 50,
+            "testMean": 0.30132034485127723,
+            "testReturn": -0.13301247512207404
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 43,
+            "triggers": 3,
+            "fullClosed": 3,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": 0.7600979873043396,
+            "testReturn": 0.13294786469999487
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 2,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          }
+        ]
+      },
+      {
+        "symbol": "BAF",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793005478386,
+        "bars": 1218,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "WAIT_PRICE",
+        "primary": "DG_RETEST",
+        "reason": "Chờ giá về vùng 30571–31032 VNĐ rồi đánh giá lại xác nhận.",
+        "raw": {
+          "RSI": 56,
+          "MACD": 46,
+          "MFI": 63,
+          "CMF": 84
+        },
+        "strict": {
+          "RSI": 3,
+          "MACD": 6,
+          "MFI": 6,
+          "CMF": 22
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 8,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          }
+        ]
+      },
+      {
+        "symbol": "POW",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793005478904,
+        "bars": 2000,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "PROBE",
+        "primary": "DG_RETEST",
+        "reason": "Test DG129 W · D/W/M: các điều kiện dẫn dắt và xác nhận đã đạt; R:R ròng tại giá D1 1.44 ≥ 1.3.",
+        "raw": {
+          "RSI": 82,
+          "MACD": 71,
+          "MFI": 114,
+          "CMF": 130
+        },
+        "strict": {
+          "RSI": 4,
+          "MACD": 18,
+          "MFI": 12,
+          "CMF": 24
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 2,
+            "triggers": 2,
+            "fullClosed": 2,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -1.4067866061372554,
+            "testReturn": -0.27018213180001194
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 2,
+            "triggers": 2,
+            "fullClosed": 2,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": 1.7864976256150351,
+            "testReturn": 0.6870297322000063
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 8,
+            "triggers": 8,
+            "fullClosed": 8,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -1.2487012378874374,
+            "testReturn": -0.17470092254999736
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 41,
+            "triggers": 14,
+            "fullClosed": 6,
+            "testClosed": 2,
+            "testWinRate": 50,
+            "testMean": -0.9854902977918475,
+            "testReturn": -0.1200930486000007
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 4,
+            "triggers": 4,
+            "fullClosed": 2,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          }
+        ]
+      },
+      {
+        "symbol": "ACB",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793006595621,
+        "bars": 2000,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": "DG_RETEST",
+        "reason": "Giá hiện tại đã dưới SL. Chờ hình thành cấu trúc mới.",
+        "raw": {
+          "RSI": 96,
+          "MACD": 80,
+          "MFI": 124,
+          "CMF": 150
+        },
+        "strict": {
+          "RSI": 7,
+          "MACD": 17,
+          "MFI": 17,
+          "CMF": 28
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 1,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 2,
+            "triggers": 2,
+            "fullClosed": 2,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 2,
+            "triggers": 2,
+            "fullClosed": 2,
+            "testClosed": 1,
+            "testWinRate": 100,
+            "testMean": 3.5453330757835246,
+            "testReturn": 0.6614440497000107
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 8,
+            "triggers": 7,
+            "fullClosed": 7,
+            "testClosed": 1,
+            "testWinRate": 100,
+            "testMean": 3.5453330757835246,
+            "testReturn": 0.6614440497000107
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 38,
+            "triggers": 10,
+            "fullClosed": 8,
+            "testClosed": 3,
+            "testWinRate": 0,
+            "testMean": -5.949962425994525,
+            "testReturn": -2.4713103873499898
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 6,
+            "triggers": 6,
+            "fullClosed": 4,
+            "testClosed": 1,
+            "testWinRate": 100,
+            "testMean": 1.1025815257640375,
+            "testReturn": 0.111423761750018
+          }
+        ]
+      },
+      {
+        "symbol": "CEO",
+        "source": "VNDirect",
+        "session": "2026-10-26",
+        "fetchedAt": 1793006923667,
+        "bars": 800,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "WAIT_SETUP",
+        "primary": null,
+        "reason": "Chưa có nền breakout, pullback hoặc bằng chứng hồi/đảo chiều đủ rõ.",
+        "raw": {
+          "RSI": 39,
+          "MACD": 37,
+          "MFI": 46,
+          "CMF": 59
+        },
+        "strict": {
+          "RSI": 1,
+          "MACD": 2,
+          "MFI": 2,
+          "CMF": 10
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -8.063075322380028,
+            "testReturn": -0.9893892008885907
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 0,
+            "triggers": 0,
+            "fullClosed": 0,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 2,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -7.4101937637838775,
+            "testReturn": -0.9810678467231382
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 17,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 2,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -19.060787931636074,
+            "testReturn": -0.7796255145000042
+          }
+        ]
+      },
+      {
+        "symbol": "KDH",
+        "source": "VNDirect",
+        "session": "2026-10-23",
+        "fetchedAt": 1792949843768,
+        "bars": 3000,
+        "advanced": {
+          "D": false,
+          "W": false,
+          "M": false
+        },
+        "decision": "BLOCKED",
+        "primary": "ICHI_RETEST",
+        "reason": "Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.",
+        "raw": {
+          "RSI": 123,
+          "MACD": 114,
+          "MFI": 186,
+          "CMF": 230
+        },
+        "strict": {
+          "RSI": 12,
+          "MACD": 16,
+          "MFI": 20,
+          "CMF": 55
+        },
+        "results": [
+          {
+            "id": "BASE_RSI",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MACD",
+            "setups": 1,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_MFI",
+            "setups": 2,
+            "triggers": 1,
+            "fullClosed": 1,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0
+          },
+          {
+            "id": "BASE_CMF",
+            "setups": 7,
+            "triggers": 5,
+            "fullClosed": 5,
+            "testClosed": 2,
+            "testWinRate": 0,
+            "testMean": -4.9835197077600775,
+            "testReturn": -1.5835284661000038
+          },
+          {
+            "id": "DIV_WATCH",
+            "setups": 64,
+            "triggers": 13,
+            "fullClosed": 6,
+            "testClosed": 1,
+            "testWinRate": 0,
+            "testMean": -16.321103873337613,
+            "testReturn": -0.9375657590499964
+          },
+          {
+            "id": "DIV_RECLAIM",
+            "setups": 4,
+            "triggers": 4,
+            "fullClosed": 2,
+            "testClosed": 0,
+            "testWinRate": null,
+            "testMean": null,
+            "testReturn": 0.33198919999999355
+          }
+        ]
+      }
+    ],
+    "ms": 10660.046208
+  },
+  "summary": {
+    "before": {
+      "advanced": {
+        "D": 8,
+        "W": 6,
+        "M": 6
+      },
+      "events": {
+        "RSI": 960,
+        "MACD": 934,
+        "MFI": 1337,
+        "CMF": 1635
+      },
+      "fullClosed": 915,
+      "testClosed": 325,
+      "ms": 17114.193829
+    },
+    "after": {
+      "advanced": {
+        "D": 0,
+        "W": 0,
+        "M": 0
+      },
+      "events": {
+        "RSI": 56,
+        "MACD": 136,
+        "MFI": 154,
+        "CMF": 377
+      },
+      "fullClosed": 142,
+      "testClosed": 54,
+      "ms": 10660.046208
+    }
+  },
+  "limitations": [
+    "Reduced event count is not evidence of improved win rate.",
+    "Signals across indicators/symbols can overlap; aggregate counts are not independent samples.",
+    "Historical current-universe and previously reviewed dates imply selection/survivorship bias.",
+    "Thresholds were predeclared, not retuned from this audit.",
+    "Old baseline lacks strict=false; raw/strict fields there both describe original detector."
+  ]
+}

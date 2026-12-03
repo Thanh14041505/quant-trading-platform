@@ -1,0 +1,100 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> tplus-lab@1.32.0 audit:signals
+> node --import tsx scripts/audit-signals.ts
+
+{
+  "registry": 33,
+  "symbols": 12,
+  "bsr": {
+    "id": "MA_SLOW",
+    "signalDate": "2026-10-26",
+    "signalClose": 29400,
+    "signalAge": 0,
+    "episodeDate": "2026-10-26",
+    "episodeClose": 29400,
+    "episodeAge": 0,
+    "episodeTruncated": false,
+    "newSignal": true,
+    "changePct": 0,
+    "episodeChangePct": 0
+  },
+  "dates": [
+    {
+      "date": "2026-10-13",
+      "close": 30300,
+      "buy": false
+    },
+    {
+      "date": "2026-10-14",
+      "close": 30100,
+      "buy": false
+    },
+    {
+      "date": "2026-10-15",
+      "close": 28200,
+      "buy": false
+    },
+    {
+      "date": "2026-10-16",
+      "close": 28350,
+      "buy": false
+    },
+    {
+      "date": "2026-10-19",
+      "close": 28850,
+      "buy": true
+    },
+    {
+      "date": "2026-10-20",
+      "close": 28700,
+      "buy": false
+    },
+    {
+      "date": "2026-10-21",
+      "close": 28100,
+      "buy": false
+    },
+    {
+      "date": "2026-10-22",
+      "close": 29200,
+      "buy": false
+    },
+    {
+      "date": "2026-10-23",
+      "close": 29050,
+      "buy": false
+    },
+    {
+      "date": "2026-10-26",
+      "close": 29400,
+      "buy": true
+    }
+  ],
+  "lastMA": {
+    "id": "MA_SLOW",
+    "setups": 7,
+    "triggers": 7,
+    "fullClosed": 3,
+    "testClosed": 1,
+    "lastSignals": [
+      {
+        "signalTime": 1792368000,
+        "close": 28850,
+        "status": "FILLED_CLOSED",
+        "entryTime": 1792454400,
+        "exitTime": 1792713600
+      },
+      {
+        "signalTime": 1792972800,
+        "close": 29400,
+        "status": "WAIT_NEXT_SESSION"
+      }
+    ],
+    "currentTrigger": true,
+    "openPosition": null
+  },
+  "snapshotMs": 2324.2359979999997,
+  "labMs": 2775.8404719999994,
+  "totalMs": 5172.991147000001
+}

@@ -1,0 +1,1674 @@
+{
+  "capturedAt": "2026-10-25T17:36:58.026Z",
+  "scope": "seven same-session captures, not a replay of the full CSV",
+  "settings": {
+    "watchlist": "FPT, VCB, HPG, TCB, MWG, VIC, VHM, VNM, HDB, ACB, SSI, MSN, GAS, VRE, PNJ, CTG, MBB, VPB, STB, DGC",
+    "bars": 3000,
+    "tenkanPeriod": 9,
+    "kijunPeriod": 17,
+    "spanBPeriod": 26,
+    "displacement": 26,
+    "dgTolerance": 2,
+    "minValue": 500,
+    "minVol": 50000,
+    "minPrice": 5000,
+    "minRR": 1.3,
+    "capital": 100000000,
+    "risk": 1,
+    "maxPosition": 20,
+    "buyFee": 0.15,
+    "sellFee": 0.15,
+    "sellTax": 0.1,
+    "slippage": 0.1,
+    "allowCountertrend": true,
+    "allowEarlyProbe": true,
+    "probeMinRR": 1,
+    "minProfitPct": 3
+  },
+  "rows": [
+    {
+      "symbol": "KDH",
+      "price": 15100,
+      "session": "2026-10-23",
+      "decision": "LOW_REWARD",
+      "reason": "Cản chính 15193 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+      "playbooks": [
+        {
+          "id": "BREAKOUT",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Giá trên MA50 và MA50 đang tăng",
+            "RVOL ≥1.3 và đóng gần đỉnh nến"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "PULLBACK",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [
+            "Xu hướng MA50 còn tăng"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "RELIEF",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [],
+          "ticket": null
+        },
+        {
+          "id": "REVERSAL",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [
+            "SMC chuyển cấu trúc lên hoặc retest giữ đáy"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "DG_RETEST",
+          "candidate": true,
+          "decision": "LOW_REWARD",
+          "reason": "Cản chính 15193 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [],
+          "ticket": {
+            "low": 14970.2725,
+            "high": 15193.234806749999,
+            "entry": 15081.753653374999,
+            "sl": 14935.3347745609,
+            "tp1": 15193.25,
+            "tp2": 16434.9,
+            "rr": 0.7614888703427594,
+            "rrWorst": 0.000058911392419041264,
+            "rrNow": 0.5663005030439056,
+            "netRR": -0.26179086878307495,
+            "netRRNow": 0.009123385534281207,
+            "maxBuyPrice": 14750.728155339806,
+            "targetSource": "Kumo D · mép vào vùng 15193–15455",
+            "entrySource": "Reclaim / retest cụm DG65 D (15046–15046)",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 1300,
+            "position": 19751205.248774998,
+            "loss": 452603.8281920135,
+            "state": "IN_ZONE",
+            "riskMultiplier": 0.5,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 15193.25,
+              "high": 15454.5,
+              "labels": [
+                "Kumo D · mép vào vùng 15193–15455"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 16434.9,
+              "high": 16545.5,
+              "labels": [
+                "MA20 W",
+                "Kijun W"
+              ],
+              "major": true
+            },
+            "obstacles": [],
+            "tp2Conditional": false,
+            "minProfitPct": 3,
+            "minMove": 440.66090175639937,
+            "maxProfitBuyPrice": 14750.728155339806,
+            "stopSource": "Dưới cụm DG65 D (15046–15046) trừ đệm max(0.25 ATR14, 0.3% đáy cụm)"
+          }
+        },
+        {
+          "id": "MA_BB",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [
+            "Giá bám MA9 ≥4 trong 5 phiên",
+            "BB D1 nén tương đối hoặc width ≤4% / không nở thêm"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "MA_RETEST",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Test MA9 hoặc MA20 gần giá",
+            "Nến giữ lại MA và dòng tiền / cạn cung xác nhận"
+          ],
+          "ticket": null
+        }
+      ]
+    },
+    {
+      "symbol": "DXP",
+      "price": 15000,
+      "session": "2026-10-23",
+      "decision": "WAIT_PRICE",
+      "reason": "Chờ giá về vùng 14527–14746 VNĐ rồi đánh giá lại xác nhận.",
+      "playbooks": [
+        {
+          "id": "BREAKOUT",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Đóng cửa vượt đỉnh 20 phiên trước",
+            "RVOL ≥1.3 và đóng gần đỉnh nến"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "PULLBACK",
+          "candidate": true,
+          "decision": "WAIT_CONFIRMATION",
+          "reason": "Có nến phục hồi được xác nhận",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Có nến phục hồi được xác nhận"
+          ],
+          "ticket": {
+            "low": 14803.885120003015,
+            "high": 15242.22975999397,
+            "entry": 15023.057439998493,
+            "sl": 14253.885120003015,
+            "tp1": 15266.666666666666,
+            "tp2": 16500,
+            "rr": 0.31671606002359237,
+            "rrWorst": 0.024725086456602294,
+            "rrNow": 0.3574069809031869,
+            "netRR": -0.06234282392599935,
+            "netRRNow": 0.21083695268135905,
+            "maxBuyPrice": 14606.279437077412,
+            "targetSource": "VAH · mốc giá trị + Swing high D · 2026-08-07 + SMC major high + Swing high D · 2026-08-21",
+            "entrySource": "Kijun D1 · hỗ trợ pullback",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 900,
+            "position": 13718006.783994574,
+            "loss": 968704.931079854,
+            "state": "IN_ZONE",
+            "riskMultiplier": 1,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 15266.666666666666,
+              "high": 15500,
+              "labels": [
+                "VAH · mốc giá trị",
+                "Swing high D · 2026-08-07",
+                "SMC major high",
+                "Swing high D · 2026-08-21"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 16500,
+              "high": 16500,
+              "labels": [
+                "Swing high D · 2026-10-12"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 16000,
+                "high": 16000,
+                "labels": [
+                  "Swing high D · 2026-05-07"
+                ],
+                "major": true
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 584.4595199879416,
+            "maxProfitBuyPrice": 14682.207146678724,
+            "stopSource": "Dưới hỗ trợ pullback / swing low liên quan, có đệm ATR"
+          }
+        },
+        {
+          "id": "RELIEF",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Phân kỳ dương / VSA spring / cầu: ít nhất 2 dấu hiệu",
+            "Đã vượt đỉnh phản ứng, nến đóng khỏe"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "REVERSAL",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Phân kỳ RSI Composite dương đã xác nhận",
+            "Có nến phục hồi và cầu / spring / CMF dương"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "DG_RETEST",
+          "candidate": true,
+          "decision": "WAIT_PRICE",
+          "reason": "Chờ giá về vùng 14527–14746 VNĐ rồi đánh giá lại xác nhận.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Giữ / lấy lại DG trong dung sai, không bắt dao rơi",
+            "Dòng tiền / cạn cung xác nhận"
+          ],
+          "ticket": {
+            "low": 14527,
+            "high": 14746,
+            "entry": 14636.5,
+            "sl": 14303.885120003015,
+            "tp1": 15266.666666666666,
+            "tp2": 16500,
+            "rr": 1.8945835095302352,
+            "rrWorst": 1.177672795519157,
+            "rrNow": 0.383078532479899,
+            "netRR": 0.8134838653107007,
+            "netRRNow": 0.2242416224067169,
+            "maxBuyPrice": 14634.371164281145,
+            "targetSource": "VAH · mốc giá trị + Swing high D · 2026-08-07 + SMC major high + Swing high D · 2026-08-21",
+            "entrySource": "Reclaim / retest cụm DG65 D + DG129 D (14450–14600)",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 1300,
+            "position": 19169800,
+            "loss": 687756.5212920941,
+            "state": "WAIT_RETEST",
+            "riskMultiplier": 1,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 15266.666666666666,
+              "high": 15500,
+              "labels": [
+                "VAH · mốc giá trị",
+                "Swing high D · 2026-08-07",
+                "SMC major high",
+                "Swing high D · 2026-08-21"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 16500,
+              "high": 16500,
+              "labels": [
+                "Swing high D · 2026-10-12"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 16000,
+                "high": 16000,
+                "labels": [
+                  "Swing high D · 2026-05-07"
+                ],
+                "major": true
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 584.4595199879416,
+            "maxProfitBuyPrice": 14682.207146678724,
+            "stopSource": "Dưới cụm DG65 D + DG129 D (14450–14600) trừ đệm max(0.25 ATR14, 0.3% đáy cụm)"
+          }
+        },
+        {
+          "id": "MA_BB",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "BB D1 nén tương đối hoặc width ≤4% / không nở thêm",
+            "Giữ MA có CMF dương hoặc breakout có volume"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "MA_RETEST",
+          "candidate": true,
+          "decision": "WAIT_CONFIRMATION",
+          "reason": "Nến giữ lại MA và dòng tiền / cạn cung xác nhận",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Nến giữ lại MA và dòng tiền / cạn cung xác nhận"
+          ],
+          "ticket": {
+            "low": 14858.666666666668,
+            "high": 15157.333333333332,
+            "entry": 15008,
+            "sl": 14453.885120003015,
+            "tp1": 15266.666666666666,
+            "tp2": 16500,
+            "rr": 0.46681054056529475,
+            "rrWorst": 0.15542485041751672,
+            "rrNow": 0.4882977491258583,
+            "netRR": 0.0227376957296336,
+            "netRRNow": 0.27709298269779215,
+            "maxBuyPrice": 14682.207146678724,
+            "targetSource": "VAH · mốc giá trị + Swing high D · 2026-08-07 + SMC major high + Swing high D · 2026-08-21",
+            "entrySource": "Retest MA9/20 · hỗ trợ gần nhất",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 1200,
+            "position": 18188800,
+            "loss": 950316.173500393,
+            "state": "IN_ZONE",
+            "riskMultiplier": 1,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 15266.666666666666,
+              "high": 15500,
+              "labels": [
+                "VAH · mốc giá trị",
+                "Swing high D · 2026-08-07",
+                "SMC major high",
+                "Swing high D · 2026-08-21"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 16500,
+              "high": 16500,
+              "labels": [
+                "Swing high D · 2026-10-12"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 16000,
+                "high": 16000,
+                "labels": [
+                  "Swing high D · 2026-05-07"
+                ],
+                "major": true
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 584.4595199879416,
+            "maxProfitBuyPrice": 14682.207146678724,
+            "stopSource": "Dưới đáy test 5 phiên và MA hỗ trợ, có đệm ATR"
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "MWG",
+      "price": 75500,
+      "session": "2026-10-23",
+      "decision": "WAIT_BREAKOUT",
+      "reason": "Đóng cửa vượt 77300 VNĐ, RVOL ≥1.3 và đóng ở ≥65% biên nến.",
+      "playbooks": [
+        {
+          "id": "BREAKOUT",
+          "candidate": true,
+          "decision": "WAIT_BREAKOUT",
+          "reason": "Đóng cửa vượt 77300 VNĐ, RVOL ≥1.3 và đóng ở ≥65% biên nến.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Đóng cửa vượt đỉnh 20 phiên trước",
+            "RVOL ≥1.3 và đóng gần đỉnh nến"
+          ],
+          "ticket": {
+            "low": 77192.83427592347,
+            "high": 77541.922458,
+            "entry": 77367.37836696173,
+            "sl": 72442.78091974488,
+            "tp1": 77542,
+            "tp2": 81890,
+            "rr": 0.03545906744864234,
+            "rrWorst": 0.000015206873434938751,
+            "rrNow": 0.6679272719407465,
+            "netRR": -0.08386737577499152,
+            "netRRNow": 0.452020144572272,
+            "maxBuyPrice": 74212.99080233484,
+            "targetSource": "Swing high D · 2026-06-17 + MA200 D + MA50 W",
+            "entrySource": "Đỉnh 20 phiên TRƯỚC phiên hiện tại",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 100,
+            "position": 7754192.2458,
+            "loss": 554654.607761922,
+            "state": "WAIT_BREAKOUT",
+            "riskMultiplier": 1,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 77542,
+              "high": 77923.8,
+              "labels": [
+                "Swing high D · 2026-06-17",
+                "MA200 D",
+                "MA50 W"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 81890,
+              "high": 82206,
+              "labels": [
+                "Kumo W · mép vào vùng 81890–81915",
+                "Swing high D · 2026-05-15"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 78708,
+                "high": 79097,
+                "labels": [
+                  "Swing high D · 2026-05-22",
+                  "Swing high D · 2026-07-02"
+                ],
+                "major": true
+              },
+              {
+                "low": 80846,
+                "high": 81526,
+                "labels": [
+                  "Swing high D · 2025-11-19 · đã vượt, mốc theo dõi",
+                  "Swing high D · 2026-04-01 · đã vượt, mốc theo dõi"
+                ],
+                "major": false
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 1428.876321020469,
+            "maxProfitBuyPrice": 75283.49514563107,
+            "stopSource": "Dưới đáy nền 5 phiên trước, có đệm ATR"
+          }
+        },
+        {
+          "id": "PULLBACK",
+          "candidate": true,
+          "decision": "LOW_REWARD",
+          "reason": "Cản chính 76230 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [],
+          "ticket": {
+            "low": 74541.28091974488,
+            "high": 75612.93816051024,
+            "entry": 75077.10954012757,
+            "sl": 72142.78091974488,
+            "tp1": 76230,
+            "tp2": 78708,
+            "rr": 0.39289752751758134,
+            "rrWorst": 0.1778195616731377,
+            "rrNow": 0.21744187154581712,
+            "netRR": 0.04121607850845817,
+            "netRRNow": 0.07225148170928107,
+            "maxBuyPrice": 73477.41973001564,
+            "targetSource": "DG65 W + VAH · mốc giá trị + MA9 M",
+            "entrySource": "POC · hỗ trợ pullback",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 200,
+            "position": 15122587.632102048,
+            "loss": 782337.863877145,
+            "state": "IN_ZONE",
+            "riskMultiplier": 1,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 76230,
+              "high": 76230,
+              "labels": [
+                "DG65 W",
+                "VAH · mốc giá trị",
+                "MA9 M"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 78708,
+              "high": 79097,
+              "labels": [
+                "Swing high D · 2026-05-22",
+                "Swing high D · 2026-07-02"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 76339.4,
+                "high": 76837.22222222222,
+                "labels": [
+                  "VAH · mốc giá trị",
+                  "MA9 M"
+                ],
+                "major": false
+              },
+              {
+                "low": 77300,
+                "high": 77923.8,
+                "labels": [
+                  "Swing high D · 2026-10-08",
+                  "Swing high D · 2026-06-17",
+                  "MA200 D",
+                  "MA50 W"
+                ],
+                "major": true
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 1428.876321020469,
+            "maxProfitBuyPrice": 74009.70873786407,
+            "stopSource": "Dưới hỗ trợ pullback / swing low liên quan, có đệm ATR"
+          }
+        },
+        {
+          "id": "RELIEF",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Phân kỳ dương / VSA spring / cầu: ít nhất 2 dấu hiệu",
+            "Đã vượt đỉnh phản ứng, nến đóng khỏe"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "REVERSAL",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [
+            "Phân kỳ RSI Composite dương đã xác nhận"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "DG_RETEST",
+          "candidate": true,
+          "decision": "NO_PLAN",
+          "reason": "Chưa tìm được đồng thời vùng vào, điểm hủy và kháng cự hợp lệ cho lệnh mua.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Giữ / lấy lại DG trong dung sai, không bắt dao rơi"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "MA_BB",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [
+            "BB D1 nén tương đối hoặc width ≤4% / không nở thêm"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "MA_RETEST",
+          "candidate": true,
+          "decision": "LOW_REWARD",
+          "reason": "Cản chính 76230 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [],
+          "ticket": {
+            "low": 74149.61111111111,
+            "high": 75640.05555555555,
+            "entry": 74894.83333333333,
+            "sl": 73047.16980863377,
+            "tp1": 76230,
+            "tp2": 78708,
+            "rr": 0.7226243570965004,
+            "rrWorst": 0.22752427296298078,
+            "rrNow": 0.2976153842893581,
+            "netRR": 0.04412597313907342,
+            "netRRNow": 0.09472618744257828,
+            "maxBuyPrice": 73985.53664907067,
+            "targetSource": "DG65 W + VAH · mốc giá trị + MA9 M",
+            "entrySource": "Retest MA9/20 · hỗ trợ gần nhất",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 200,
+            "position": 15128011.11111111,
+            "loss": 607530.1960281737,
+            "state": "IN_ZONE",
+            "riskMultiplier": 1,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 76230,
+              "high": 76230,
+              "labels": [
+                "DG65 W",
+                "VAH · mốc giá trị",
+                "MA9 M"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 78708,
+              "high": 79097,
+              "labels": [
+                "Swing high D · 2026-05-22",
+                "Swing high D · 2026-07-02"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 76339.4,
+                "high": 76837.22222222222,
+                "labels": [
+                  "VAH · mốc giá trị",
+                  "MA9 M"
+                ],
+                "major": false
+              },
+              {
+                "low": 77300,
+                "high": 77923.8,
+                "labels": [
+                  "Swing high D · 2026-10-08",
+                  "Swing high D · 2026-06-17",
+                  "MA200 D",
+                  "MA50 W"
+                ],
+                "major": true
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 1428.876321020469,
+            "maxProfitBuyPrice": 74009.70873786407,
+            "stopSource": "Dưới đáy test 5 phiên và MA hỗ trợ, có đệm ATR"
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "VGT",
+      "price": 11900,
+      "session": "2026-10-23",
+      "decision": "WAIT_PRICE",
+      "reason": "Chờ giá về vùng 11642–11875 VNĐ rồi đánh giá lại xác nhận.",
+      "playbooks": [
+        {
+          "id": "BREAKOUT",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Đóng cửa vượt đỉnh 20 phiên trước",
+            "RVOL ≥1.3 và đóng gần đỉnh nến"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "PULLBACK",
+          "candidate": true,
+          "decision": "WAIT_CONFIRMATION",
+          "reason": "Có nến phục hồi được xác nhận",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Có nến phục hồi được xác nhận"
+          ],
+          "ticket": {
+            "low": 11833.295667716755,
+            "high": 12133.408664566492,
+            "entry": 11983.352166141623,
+            "sl": 11099.962334383421,
+            "tp1": 12185,
+            "tp2": 13160,
+            "rr": 0.2282659666311064,
+            "rrWorst": 0.04992163978594688,
+            "rrNow": 0.3562332278197853,
+            "netRR": -0.019398793484016928,
+            "netRRNow": 0.24475398740040255,
+            "maxBuyPrice": 11502.460677036543,
+            "targetSource": "Swing high D · 2025-12-01 · đã vượt, mốc theo dõi + Swing high D · 2025-12-05 · đã vượt, mốc theo dõi + VAH · mốc giá trị + Swing high D · 2026-05-04 + Swing high D · 2026-03-26",
+            "entrySource": "POC · hỗ trợ pullback",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 900,
+            "position": 10920067.798109842,
+            "loss": 992366.7480133463,
+            "state": "IN_ZONE",
+            "riskMultiplier": 1,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 12185,
+              "high": 12185,
+              "labels": [
+                "Swing high D · 2025-12-01 · đã vượt, mốc theo dõi",
+                "Swing high D · 2025-12-05 · đã vượt, mốc theo dõi",
+                "VAH · mốc giá trị",
+                "Swing high D · 2026-05-04",
+                "Swing high D · 2026-03-26"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 13160,
+              "high": 13696,
+              "labels": [
+                "DG65 W",
+                "Kumo W · mép vào vùng 13256–13696",
+                "Kumo M · mép thoát vùng 11392–13359"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 12006,
+                "high": 12088,
+                "labels": [
+                  "Swing high D · 2025-12-01 · đã vượt, mốc theo dõi",
+                  "Swing high D · 2025-12-05 · đã vượt, mốc theo dõi",
+                  "VAH · mốc giá trị",
+                  "Swing high D · 2026-05-04"
+                ],
+                "major": false
+              },
+              {
+                "low": 12282,
+                "high": 12380,
+                "labels": [
+                  "Swing high D · 2026-04-01",
+                  "Swing high D · 2026-04-15",
+                  "SMC major high",
+                  "Swing high D · 2026-08-14"
+                ],
+                "major": true
+              },
+              {
+                "low": 12282,
+                "high": 12282,
+                "labels": [
+                  "Swing high D · 2026-04-15"
+                ],
+                "major": false
+              },
+              {
+                "low": 12500,
+                "high": 12500,
+                "labels": [
+                  "Swing high D · 2026-10-08",
+                  "Swing high D · 2025-11-19 · đã vượt, mốc theo dõi"
+                ],
+                "major": true
+              },
+              {
+                "low": 12564,
+                "high": 12564,
+                "labels": [
+                  "Swing high D · 2025-11-19 · đã vượt, mốc theo dõi"
+                ],
+                "major": false
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 400.15066246631693,
+            "maxProfitBuyPrice": 11784.849337533684,
+            "stopSource": "Dưới hỗ trợ pullback / swing low liên quan, có đệm ATR"
+          }
+        },
+        {
+          "id": "RELIEF",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Phân kỳ dương / VSA spring / cầu: ít nhất 2 dấu hiệu",
+            "Đã vượt đỉnh phản ứng, nến đóng khỏe"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "REVERSAL",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Phân kỳ RSI Composite dương đã xác nhận",
+            "SMC chuyển cấu trúc lên hoặc retest giữ đáy",
+            "Có nến phục hồi và cầu / spring / CMF dương"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "DG_RETEST",
+          "candidate": true,
+          "decision": "LOW_REWARD",
+          "reason": "Cản chính 12185 quá gần vùng entry: cần dư địa tối thiểu 3% và 1 ATR14. Không bỏ qua cản để nâng TP; chờ điểm vào / cấu trúc mới.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [],
+          "ticket": {
+            "low": 11806.67,
+            "high": 11984.66,
+            "entry": 11895.665,
+            "sl": 11765.962334383421,
+            "tp1": 12185,
+            "tp2": 13160,
+            "rr": 2.230756003545184,
+            "rrWorst": 0.9160591606461707,
+            "rrNow": 2.1262680060040418,
+            "netRR": 0.440694069162975,
+            "netRRNow": 1.0372445763846727,
+            "maxBuyPrice": 11784.849337533684,
+            "targetSource": "Swing high D · 2025-12-01 · đã vượt, mốc theo dõi + Swing high D · 2025-12-05 · đã vượt, mốc theo dõi + VAH · mốc giá trị + Swing high D · 2026-05-04 + Swing high D · 2026-03-26",
+            "entrySource": "Reclaim / retest cụm DG129 W (11866–11866)",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 1600,
+            "position": 19175456,
+            "loss": 463744.29405906994,
+            "state": "IN_ZONE",
+            "riskMultiplier": 1,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 12185,
+              "high": 12185,
+              "labels": [
+                "Swing high D · 2025-12-01 · đã vượt, mốc theo dõi",
+                "Swing high D · 2025-12-05 · đã vượt, mốc theo dõi",
+                "VAH · mốc giá trị",
+                "Swing high D · 2026-05-04",
+                "Swing high D · 2026-03-26"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 13160,
+              "high": 13696,
+              "labels": [
+                "DG65 W",
+                "Kumo W · mép vào vùng 13256–13696",
+                "Kumo M · mép thoát vùng 11392–13359"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 12006,
+                "high": 12088,
+                "labels": [
+                  "Swing high D · 2025-12-01 · đã vượt, mốc theo dõi",
+                  "Swing high D · 2025-12-05 · đã vượt, mốc theo dõi",
+                  "VAH · mốc giá trị",
+                  "Swing high D · 2026-05-04"
+                ],
+                "major": false
+              },
+              {
+                "low": 12282,
+                "high": 12380,
+                "labels": [
+                  "Swing high D · 2026-04-01",
+                  "Swing high D · 2026-04-15",
+                  "SMC major high",
+                  "Swing high D · 2026-08-14"
+                ],
+                "major": true
+              },
+              {
+                "low": 12282,
+                "high": 12282,
+                "labels": [
+                  "Swing high D · 2026-04-15"
+                ],
+                "major": false
+              },
+              {
+                "low": 12500,
+                "high": 12500,
+                "labels": [
+                  "Swing high D · 2026-10-08",
+                  "Swing high D · 2025-11-19 · đã vượt, mốc theo dõi"
+                ],
+                "major": true
+              },
+              {
+                "low": 12564,
+                "high": 12564,
+                "labels": [
+                  "Swing high D · 2025-11-19 · đã vượt, mốc theo dõi"
+                ],
+                "major": false
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 400.15066246631693,
+            "maxProfitBuyPrice": 11784.849337533684,
+            "stopSource": "Dưới cụm DG129 W (11866–11866) trừ đệm max(0.25 ATR14, 0.3% đáy cụm)"
+          }
+        },
+        {
+          "id": "MA_BB",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [
+            "BB D1 nén tương đối hoặc width ≤4% / không nở thêm"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "MA_RETEST",
+          "candidate": true,
+          "decision": "WAIT_PRICE",
+          "reason": "Chờ giá về vùng 11642–11875 VNĐ rồi đánh giá lại xác nhận.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [],
+          "ticket": {
+            "low": 11641.5,
+            "high": 11875.499999999998,
+            "entry": 11758.5,
+            "sl": 11299.962334383421,
+            "tp1": 12185,
+            "tp2": 13160,
+            "rr": 0.9301307874599589,
+            "rrWorst": 0.5377580278233093,
+            "rrNow": 0.47497018325865153,
+            "netRR": 0.36782331478925795,
+            "netRRNow": 0.31763122381193354,
+            "maxBuyPrice": 11614.827585851463,
+            "targetSource": "Swing high D · 2025-12-01 · đã vượt, mốc theo dõi + Swing high D · 2025-12-05 · đã vượt, mốc theo dõi + VAH · mốc giá trị + Swing high D · 2026-05-04 + Swing high D · 2026-03-26",
+            "entrySource": "Retest MA9/20 · hỗ trợ gần nhất",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 1500,
+            "position": 17813249.999999996,
+            "loss": 967164.4256803766,
+            "state": "WAIT_RETEST",
+            "riskMultiplier": 1,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 12185,
+              "high": 12185,
+              "labels": [
+                "Swing high D · 2025-12-01 · đã vượt, mốc theo dõi",
+                "Swing high D · 2025-12-05 · đã vượt, mốc theo dõi",
+                "VAH · mốc giá trị",
+                "Swing high D · 2026-05-04",
+                "Swing high D · 2026-03-26"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 13160,
+              "high": 13696,
+              "labels": [
+                "DG65 W",
+                "Kumo W · mép vào vùng 13256–13696",
+                "Kumo M · mép thoát vùng 11392–13359"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 12006,
+                "high": 12088,
+                "labels": [
+                  "Swing high D · 2025-12-01 · đã vượt, mốc theo dõi",
+                  "Swing high D · 2025-12-05 · đã vượt, mốc theo dõi",
+                  "VAH · mốc giá trị",
+                  "Swing high D · 2026-05-04"
+                ],
+                "major": false
+              },
+              {
+                "low": 12282,
+                "high": 12380,
+                "labels": [
+                  "Swing high D · 2026-04-01",
+                  "Swing high D · 2026-04-15",
+                  "SMC major high",
+                  "Swing high D · 2026-08-14"
+                ],
+                "major": true
+              },
+              {
+                "low": 12282,
+                "high": 12282,
+                "labels": [
+                  "Swing high D · 2026-04-15"
+                ],
+                "major": false
+              },
+              {
+                "low": 12500,
+                "high": 12500,
+                "labels": [
+                  "Swing high D · 2026-10-08",
+                  "Swing high D · 2025-11-19 · đã vượt, mốc theo dõi"
+                ],
+                "major": true
+              },
+              {
+                "low": 12564,
+                "high": 12564,
+                "labels": [
+                  "Swing high D · 2025-11-19 · đã vượt, mốc theo dõi"
+                ],
+                "major": false
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 400.15066246631693,
+            "maxProfitBuyPrice": 11784.849337533684,
+            "stopSource": "Dưới đáy test 5 phiên và MA hỗ trợ, có đệm ATR"
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "PVB",
+      "price": 21200,
+      "session": "2026-10-23",
+      "decision": "WAIT_PRICE",
+      "reason": "Chờ giá về vùng 20400–21022 VNĐ rồi đánh giá lại xác nhận.",
+      "playbooks": [
+        {
+          "id": "BREAKOUT",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Giá trên MA50 và MA50 đang tăng",
+            "Đóng cửa vượt đỉnh 20 phiên trước",
+            "RVOL ≥1.3 và đóng gần đỉnh nến"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "PULLBACK",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Xu hướng MA50 còn tăng",
+            "Có nến phục hồi được xác nhận"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "RELIEF",
+          "candidate": true,
+          "decision": "WAIT_CONFIRMATION",
+          "reason": "Phân kỳ dương / VSA spring / cầu: ít nhất 2 dấu hiệu; Đã vượt đỉnh phản ứng, nến đóng khỏe",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Phân kỳ dương / VSA spring / cầu: ít nhất 2 dấu hiệu",
+            "Đã vượt đỉnh phản ứng, nến đóng khỏe"
+          ],
+          "ticket": {
+            "low": 21053.03121180775,
+            "high": 21299.9787,
+            "entry": 21176.504955903874,
+            "sl": 20043.437372692493,
+            "tp1": 21300,
+            "tp2": 22700,
+            "rr": 0.10899177235846032,
+            "rrWorst": 0.000016951292836487004,
+            "rrNow": 0.08646310855885196,
+            "netRR": -0.09259702648637604,
+            "netRRNow": -0.02152823664663346,
+            "maxBuyPrice": 20466.53841242741,
+            "targetSource": "DG65 D + MA9 W + Swing high D · 2026-07-30 · đã vượt, mốc theo dõi + MA50 D + Swing high D · 2026-10-08",
+            "entrySource": "Đỉnh phản ứng 3 phiên · xác nhận nhịp hồi",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 300,
+            "position": 6389993.61,
+            "loss": 413982.99145857856,
+            "state": "IN_ZONE",
+            "riskMultiplier": 0.5,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 21300,
+              "high": 21600,
+              "labels": [
+                "DG65 D",
+                "MA9 W",
+                "Swing high D · 2026-07-30 · đã vượt, mốc theo dõi",
+                "MA50 D",
+                "Swing high D · 2026-10-08"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 22700,
+              "high": 22900,
+              "labels": [
+                "Swing high D · 2026-09-03",
+                "Swing high D · 2026-08-24"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 21400,
+                "high": 21400,
+                "labels": [
+                  "MA9 W",
+                  "Swing high D · 2026-07-30 · đã vượt, mốc theo dõi"
+                ],
+                "major": false
+              },
+              {
+                "low": 21950,
+                "high": 21950,
+                "labels": [
+                  "VAH · mốc giá trị"
+                ],
+                "major": false
+              },
+              {
+                "low": 22000,
+                "high": 22215,
+                "labels": [
+                  "VAH · mốc giá trị",
+                  "Kijun W",
+                  "Kumo D · mép vào vùng 22200–22200",
+                  "MA20 W"
+                ],
+                "major": true
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 626.250509230034,
+            "maxProfitBuyPrice": 20673.749490769966,
+            "stopSource": "Dưới đáy nhịp hồi 8 phiên, có đệm ATR"
+          }
+        },
+        {
+          "id": "REVERSAL",
+          "candidate": true,
+          "decision": "WAIT_CONFIRMATION",
+          "reason": "Phân kỳ dương xác nhận + chuyển cấu trúc/retest + nến cầu tại vùng vào.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Có nến phục hồi và cầu / spring / CMF dương"
+          ],
+          "ticket": {
+            "low": 21689.437372692493,
+            "high": 21999.978,
+            "entry": 21844.707686346246,
+            "sl": 20543.437372692493,
+            "tp1": 22000,
+            "tp2": 23500,
+            "rr": 0.11933901205946867,
+            "rrWorst": 0.000015104281740161413,
+            "rrNow": 1.2184671602170147,
+            "netRR": -0.08334873947475163,
+            "netRRNow": 0.8573644285062918,
+            "maxBuyPrice": 21049.981977427953,
+            "targetSource": "VAH · mốc giá trị + Kijun W + Kumo D · mép vào vùng 22200–22200 + MA20 W",
+            "entrySource": "SMC / đáy lớn + xác nhận phân kỳ dương",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 300,
+            "position": 6599993.399999999,
+            "loss": 475032.78093357873,
+            "state": "WAIT_BREAKOUT",
+            "riskMultiplier": 0.5,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 22000,
+              "high": 22215,
+              "labels": [
+                "VAH · mốc giá trị",
+                "Kijun W",
+                "Kumo D · mép vào vùng 22200–22200",
+                "MA20 W"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 23500,
+              "high": 23700,
+              "labels": [
+                "Swing high D · 2026-08-13",
+                "SMC major high",
+                "Swing high D · 2026-09-16"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 21950,
+                "high": 21950,
+                "labels": [
+                  "VAH · mốc giá trị"
+                ],
+                "major": false
+              },
+              {
+                "low": 22700,
+                "high": 22900,
+                "labels": [
+                  "Swing high D · 2026-09-03",
+                  "Swing high D · 2026-08-24"
+                ],
+                "major": true
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 626.250509230034,
+            "maxProfitBuyPrice": 21359.223300970873,
+            "stopSource": "Dưới swing low SMC / đáy đảo chiều, có đệm ATR"
+          }
+        },
+        {
+          "id": "DG_RETEST",
+          "candidate": true,
+          "decision": "WAIT_CONFIRMATION",
+          "reason": "Giữ / lấy lại DG trong dung sai, không bắt dao rơi",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Giữ / lấy lại DG trong dung sai, không bắt dao rơi"
+          ],
+          "ticket": {
+            "low": 21193.5,
+            "high": 21483.978516,
+            "entry": 21338.739258,
+            "sl": 21143.437372692493,
+            "tp1": 21484,
+            "tp2": 22700,
+            "rr": 0.7437754211705716,
+            "rrWorst": 0.00006308782484289323,
+            "rrNow": 5.020983174208187,
+            "netRR": -0.2752410110569513,
+            "netRRNow": 0.848779942732753,
+            "maxBuyPrice": 20857.749490769966,
+            "targetSource": "MA9 W + Swing high D · 2026-07-30 · đã vượt, mốc theo dõi + MA50 D + Swing high D · 2026-10-08",
+            "entrySource": "Reclaim / retest cụm DG65 D (21300–21300)",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 900,
+            "position": 19335580.6644,
+            "loss": 421427.8083617359,
+            "state": "IN_ZONE",
+            "riskMultiplier": 0.5,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 21484,
+              "high": 21600,
+              "labels": [
+                "MA9 W",
+                "Swing high D · 2026-07-30 · đã vượt, mốc theo dõi",
+                "MA50 D",
+                "Swing high D · 2026-10-08"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 22700,
+              "high": 22900,
+              "labels": [
+                "Swing high D · 2026-09-03",
+                "Swing high D · 2026-08-24"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 21400,
+                "high": 21400,
+                "labels": [
+                  "MA9 W",
+                  "Swing high D · 2026-07-30 · đã vượt, mốc theo dõi"
+                ],
+                "major": false
+              },
+              {
+                "low": 21950,
+                "high": 21950,
+                "labels": [
+                  "VAH · mốc giá trị"
+                ],
+                "major": false
+              },
+              {
+                "low": 22000,
+                "high": 22215,
+                "labels": [
+                  "VAH · mốc giá trị",
+                  "Kijun W",
+                  "Kumo D · mép vào vùng 22200–22200",
+                  "MA20 W"
+                ],
+                "major": true
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 626.250509230034,
+            "maxProfitBuyPrice": 20857.749490769966,
+            "stopSource": "Dưới cụm DG65 D (21300–21300) trừ đệm max(0.25 ATR14, 0.3% đáy cụm)"
+          }
+        },
+        {
+          "id": "MA_BB",
+          "candidate": true,
+          "decision": "WAIT_PRICE",
+          "reason": "Chờ giá về vùng 20400–21022 VNĐ rồi đánh giá lại xác nhận.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [],
+          "ticket": {
+            "low": 20400.44444444444,
+            "high": 21021.777777777774,
+            "entry": 20711.11111111111,
+            "sl": 20043.437372692493,
+            "tp1": 21300,
+            "tp2": 22700,
+            "rr": 0.8820009759312573,
+            "rrWorst": 0.2843818171835334,
+            "rrNow": 0.08646310855885196,
+            "netRR": 0.13724917664897562,
+            "netRRNow": -0.02152823664663346,
+            "maxBuyPrice": 20466.53841242741,
+            "targetSource": "DG65 D + MA9 W + Swing high D · 2026-07-30 · đã vượt, mốc theo dõi + MA50 D + Swing high D · 2026-10-08",
+            "entrySource": "Cụm SMA9 ±1.5%",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 400,
+            "position": 8408711.11111111,
+            "loss": 440418.75213365856,
+            "state": "WAIT_RETEST",
+            "riskMultiplier": 0.5,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 21300,
+              "high": 21600,
+              "labels": [
+                "DG65 D",
+                "MA9 W",
+                "Swing high D · 2026-07-30 · đã vượt, mốc theo dõi",
+                "MA50 D",
+                "Swing high D · 2026-10-08"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 22700,
+              "high": 22900,
+              "labels": [
+                "Swing high D · 2026-09-03",
+                "Swing high D · 2026-08-24"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 21400,
+                "high": 21400,
+                "labels": [
+                  "MA9 W",
+                  "Swing high D · 2026-07-30 · đã vượt, mốc theo dõi"
+                ],
+                "major": false
+              },
+              {
+                "low": 21950,
+                "high": 21950,
+                "labels": [
+                  "VAH · mốc giá trị"
+                ],
+                "major": false
+              },
+              {
+                "low": 22000,
+                "high": 22215,
+                "labels": [
+                  "VAH · mốc giá trị",
+                  "Kijun W",
+                  "Kumo D · mép vào vùng 22200–22200",
+                  "MA20 W"
+                ],
+                "major": true
+              }
+            ],
+            "tp2Conditional": true,
+            "minProfitPct": 3,
+            "minMove": 626.250509230034,
+            "maxProfitBuyPrice": 20673.749490769966,
+            "stopSource": "Dưới đáy nền MA9 6 phiên và vùng vào, có đệm ATR"
+          }
+        },
+        {
+          "id": "MA_RETEST",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "MA20 không giảm và MA9 ≥MA20",
+            "Nến giữ lại MA và dòng tiền / cạn cung xác nhận"
+          ],
+          "ticket": null
+        }
+      ]
+    },
+    {
+      "symbol": "MML",
+      "price": 25900,
+      "session": "2026-10-23",
+      "decision": "WAIT_CONFIRMATION",
+      "reason": "Giữ MA có CMF dương hoặc breakout có volume",
+      "playbooks": [
+        {
+          "id": "BREAKOUT",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Giá trên MA50 và MA50 đang tăng",
+            "Đóng cửa vượt đỉnh 20 phiên trước",
+            "RVOL ≥1.3 và đóng gần đỉnh nến",
+            "CMF >0 hoặc RS60 vượt VNINDEX"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "PULLBACK",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [
+            "Xu hướng MA50 còn tăng"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "RELIEF",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Phân kỳ dương / VSA spring / cầu: ít nhất 2 dấu hiệu",
+            "Đã vượt đỉnh phản ứng, nến đóng khỏe",
+            "Dòng tiền chưa phân phối mạnh: CMF >−0.1"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "REVERSAL",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Phân kỳ RSI Composite dương đã xác nhận",
+            "SMC chuyển cấu trúc lên hoặc retest giữ đáy",
+            "Có nến phục hồi và cầu / spring / CMF dương"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "DG_RETEST",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Giữ / lấy lại DG trong dung sai, không bắt dao rơi",
+            "Dòng tiền / cạn cung xác nhận"
+          ],
+          "ticket": null
+        },
+        {
+          "id": "MA_BB",
+          "candidate": true,
+          "decision": "WAIT_CONFIRMATION",
+          "reason": "Giữ MA có CMF dương hoặc breakout có volume",
+          "trigger": false,
+          "blockers": [],
+          "missing": [
+            "Giữ MA có CMF dương hoặc breakout có volume"
+          ],
+          "ticket": {
+            "low": 25183.166666666668,
+            "high": 25950.166666666664,
+            "entry": 25566.666666666664,
+            "sl": 25046.704853682084,
+            "tp1": 26968,
+            "tp2": 27775,
+            "rr": 2.6950697115422453,
+            "rrWorst": 1.126592534078369,
+            "rrNow": 1.2516185104398687,
+            "netRR": 0.8130391574543337,
+            "netRRNow": 0.9037031084108307,
+            "maxBuyPrice": 25727.14552865769,
+            "targetSource": "MA9 W + MA50 D + VAH · mốc giá trị",
+            "entrySource": "Cụm SMA9 ±1.5%",
+            "invalidation": "Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.",
+            "shares": 400,
+            "position": 10380066.666666666,
+            "loss": 422400.2786556535,
+            "state": "IN_ZONE",
+            "riskMultiplier": 0.5,
+            "requiredRR": 1.3,
+            "tp1Zone": {
+              "low": 26968,
+              "high": 26968,
+              "labels": [
+                "MA9 W",
+                "MA50 D",
+                "VAH · mốc giá trị"
+              ],
+              "major": true
+            },
+            "tp2Zone": {
+              "low": 27775,
+              "high": 27775,
+              "labels": [
+                "MA20 W"
+              ],
+              "major": true
+            },
+            "obstacles": [
+              {
+                "low": 25950,
+                "high": 25950,
+                "labels": [
+                  "Kijun D"
+                ],
+                "major": false
+              },
+              {
+                "low": 26855.555555555555,
+                "high": 26973.333333333332,
+                "labels": [
+                  "MA9 W",
+                  "VAH · mốc giá trị"
+                ],
+                "major": false
+              }
+            ],
+            "tp2Conditional": false,
+            "minProfitPct": 3,
+            "minMove": 545.8472519383358,
+            "maxProfitBuyPrice": 26182.52427184466,
+            "stopSource": "Dưới đáy nền MA9 6 phiên và vùng vào, có đệm ATR"
+          }
+        },
+        {
+          "id": "MA_RETEST",
+          "candidate": false,
+          "decision": "WAIT_SETUP",
+          "reason": "Chưa có cấu trúc đủ rõ để tạo setup.",
+          "trigger": true,
+          "blockers": [],
+          "missing": [
+            "MA20 không giảm và MA9 ≥MA20"
+          ],
+          "ticket": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import {Worker} from 'node:worker_threads';
+import {performance} from 'node:perf_hooks';
+import {defaults,analyze} from '../src/model';
+import type {Feed} from '../src/model';
+import {sessionBrief} from '../src/workspace/session-brief';
+import {priceStructureChanges,sortChanges,comparisonDates} from '../src/workspace/changes';
+import type {StockChange} from '../src/workspace/changes';
+const sample=JSON.parse(fs.readFileSync('docs/entry-audit/provider-sample.json','utf8')),feeds=sample.feeds as Record<string,Feed>,scope=Object.keys(feeds).filter(s=>s!=='VNINDEX'),settings={...defaults,watchlist:scope.join(', '),minValue:1000};
+const start=performance.now(),analyses=scope.map(symbol=>analyze(symbol,feeds[symbol],feeds.VNINDEX,settings,false,false));
+const brief=sessionBrief(analyses,feeds,settings,scope,false),quickStart=performance.now(),quick=priceStructureChanges(feeds,scope),quickMs=performance.now()-quickStart,dates=comparisonDates(feeds)!;
+const workerStart=performance.now();
+const result=await new Promise<StockChange[]>((resolve,reject)=>{
+ const w=new Worker(new URL('./feature-node-worker.mjs',import.meta.url),{workerData:'changes',execArgv:['--import','tsx'],resourceLimits:{maxOldGenerationSizeMb:192}}),rows:StockChange[]=[];let index=0;
+ const timer=setTimeout(()=>{w.terminate();reject(Error('Changes worker timeout'));},120000);
+ w.on('error',e=>{clearTimeout(timer);w.terminate();reject(e);});
+ const next=()=>{if(index>=scope.length){clearTimeout(timer);w.terminate();resolve(sortChanges(rows));return;}w.postMessage({job:index,symbol:scope[index],feed:feeds[scope[index]]});};
+ w.on('message',m=>{if(m.job!==index)return;rows.push(m.row);index++;next();});w.postMessage({type:'configure',settings,benchmark:feeds.VNINDEX,...dates});next();
+});
+const report={version:JSON.parse(fs.readFileSync('package.json','utf8')).version,at:new Date().toISOString(),source:'Frozen real normalized provider responses, selected12 symbols; not a full352 stock run. No new API calls. Main analysis reads raw latest, market/changes use closed candles at original fetchedAt.',providerErrors:sample.errors,seconds:(performance.now()-start)/1000,quickMs,workerSeconds:(performance.now()-workerStart)/1000,summary:brief,quick,reconstructed:{origin:'RECONSTRUCTED',...dates,scope:scope.length,rows:result},notes:['No policy thresholds optimized from this sample.','No policy performance / cash-allocation optimum established.','Actual browser worker runs through Node transport adapter; no visual browser QA.','Historical reconstruction is adjusted-price research, not recorded past knowledge. Same-day trigger expiry or changed playbook score is not forced into a bearish/bullish label.']};
+fs.mkdirSync('docs/workspace',{recursive:true});fs.writeFileSync('docs/workspace/actual-audit.json',JSON.stringify(report,null,2));
+console.log(JSON.stringify({state:brief.state,raw:brief.rawSession,closed:brief.market.session,buys:brief.buy,probes:brief.probe,watch:brief.watch.length,quickRows:quick?.rows.length,quickMs,workerRows:result.length,workerSeconds:report.workerSeconds,directions:result.reduce((a,r)=>({...a,[r.direction]:(a[r.direction]??0)+1}),{} as Record<string,number>),seconds:report.seconds}));

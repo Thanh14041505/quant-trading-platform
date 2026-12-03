@@ -1,0 +1,16 @@
+{
+  "mode": "SYNTHETIC DEMO, CPU engine only, not live API or returns",
+  "symbols": 400,
+  "bars": 3000,
+  "seconds": 30.630809159000002,
+  "errors": 0,
+  "avgResultBytes": 7091.4325,
+  "processMemory": {
+    "rss": 934494208,
+    "heapTotal": 867225600,
+    "heapUsed": 743764624,
+    "external": 5353328,
+    "arrayBuffers": 1260947
+  },
+  "note": "Full app worker stress is separate stress-analysis-3000.json; no API calls in this measurement."
+}
