@@ -42,6 +42,17 @@ const t=makeLongTicket({low:9900,high:10100,sl:9500,targets:[12000,14000],entryS
 function sample():Analysis{return {row:{symbol:'AAA',price:10000},feed:{sessionDate:'2024-01-01',source:'TEST'},primaryId:'PULLBACK',ticket:t,playbooks:[{id:'PULLBACK',name:'UNIT',trigger:'Frozen trigger',ticket:t}],action:'WAIT',reason:'UNIT'} as Analysis;}
 const bar=(date:string,low:number,high:number,close:number):Candle=>({time:Date.parse(date)/1000,open:close,low,high,close,volume:1e6});
 function feed(c:Candle[]):Feed{return {candles:c,source:'TEST',fetchedAt:Date.parse('2024-02-01'),sessionDate:day(c.at(-1)!.time),cached:false};}
+test('pinned replay reports a gap over the original cap and does not skip a missing first exchange session',()=>{
+ const plan=pinPlan(sample(),defaults)!;
+ plan.ticket={...plan.ticket,low:17050,high:17360,maxBuyPrice:16947.21,tp1:18000,tp2:19000};
+ const first=bar('2024-01-01',16800,17500,17200),next=bar('2024-01-02',17150,17800,17400),later=bar('2024-01-03',17300,17700,17500);
+ const market=feed([first,next,later]);
+ const current={...sample(),feed:{...sample().feed,sessionDate:'2024-01-03'}};
+ const html=renderToStaticMarkup(<PinnedPlanReview pin={plan} current={current} feed={market} benchmark={market} settings={defaults} onClear={()=>{}}/>);
+ assert.match(html,/2024-01-02 · Mở 17\.40 nghìn đồng · mở vượt mua tối đa khoảng 450 đồng · lợi suất tại giá mở —/);
+ assert.deepEqual(reviewPinnedPlan(plan,feed([first,later]),current,defaults,market).nextOpen,{session:'2024-01-02',open:null,overMax:null});
+ assert.equal(reviewPinnedPlan(plan,market,sample(),defaults,market).nextOpen,null);
+});
 test('pinned plan is a deep snapshot; changing Scanner targets cannot move old entry/SL/TP',()=>{const a=sample(),p=pinPlan(a,defaults)!;a.ticket={...t,tp1:15000,high:11000};const r=reviewPinnedPlan(p,feed([bar('2024-01-02',9900,10200,10000)]),{...a,feed:{...a.feed,sessionDate:'2024-01-02'}},defaults);assert.equal(p.ticket.tp1,12000);assert.equal(r.status,'IN_ZONE');assert.equal(r.samePlan,false);assert.equal(pinPlan(a,defaults,'ABSENT'),null);});
 test('pinned plan ignores the pin-day and future bars, reports same-bar ambiguity without invented fills',()=>{const p=pinPlan(sample(),defaults)!,a={...sample(),feed:{...sample().feed,sessionDate:'2024-01-02'}};const r=reviewPinnedPlan(p,feed([bar('2024-01-01',9000,13000,10000),bar('2024-01-02',9400,12100,10000),bar('2024-01-03',1,1e7,1)]),a,defaults);assert.equal(r.events.length,3);assert.ok(r.events.every(e=>e.date==='2024-01-02'));assert.equal(r.status,'INVALIDATED');const html=renderToStaticMarkup(<PinnedPlanReview pin={p} current={a} feed={feed([bar('2024-01-02',9400,12100,10000)])} settings={defaults} onClear={()=>{}}/>);assert.match(html,/Không mô phỏng khớp lệnh/);assert.match(html,/không xác định/);});
 test('pinned plan reports changed settings, expiry and unattainable cap separately',()=>{const p=pinPlan(sample(),defaults)!,f=feed([bar('2024-01-01',9900,10100,10000),bar('2024-01-02',9900,10100,10000)]),a={...sample(),feed:{...sample().feed,sessionDate:'2024-01-02'}};assert.equal(reviewPinnedPlan(p,f,a,{...defaults,minRR:2}).status,'CONFIG_CHANGED');p.ticket.validForBars=0;assert.equal(reviewPinnedPlan(p,f,a,defaults).status,'EXPIRED');delete p.ticket.validForBars;p.ticket.maxBuyPrice=9800;assert.equal(reviewPinnedPlan(p,f,a,defaults).status,'NO_EXECUTABLE_PRICE');});

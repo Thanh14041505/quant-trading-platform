@@ -1,0 +1,75 @@
+.desk-session-plan .desk-controls label {
+  flex: 1 1 245px;
+  min-width: 0;
+}
+
+.desk-session-plan .desk-controls select {
+  min-width: 0;
+  width: 100%;
+}
+
+.desk-session-plan td {
+  min-width: 185px;
+}
+
+.desk-session-plan td:first-child {
+  min-width: 82px;
+}
+
+.desk-plan-meta {
+  margin: 16px 0;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.desk-plan-meta summary {
+  cursor: pointer;
+  color: #a8bfd8;
+}
+
+.desk-plan-meta pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
+.desk-plan-meta .table-scroll {
+  margin-top: 12px;
+}
+
+.desk-plan-coverage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.desk-plan-coverage > div {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.desk-plan-coverage b, .desk-plan-coverage small {
+  display: block;
+}
+
+.desk-plan-coverage small {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.desk-plan-row-evidence {
+  margin-top: 8px;
+}
+
+.desk-session-plan th small {
+  display: block;
+  color: var(--muted);
+}
+
+.desk-session-plan li {
+  margin-bottom: 4px;
+  color: var(--muted);
+}

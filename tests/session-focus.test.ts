@@ -62,3 +62,10 @@ test('Desk watch route shows the saved session first and Demo only shows the per
   assert.doesNotMatch(demo, />VIC<\/button>/);
   assert.match(demo, /disabled="">Cập nhật giá/);
 });
+
+test('an explicitly frozen empty shortlist keeps its plan pointer', t => {
+  withBrowser(t);
+  const empty = {session: '2026-12-03', symbols: [], planId: 'session-plan-03'};
+  saveDeskSessionFocus(empty);
+  assert.deepEqual(loadDeskSessionFocus(), empty);
+});

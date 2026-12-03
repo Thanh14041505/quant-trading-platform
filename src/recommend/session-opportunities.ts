@@ -54,12 +54,15 @@ export function buildSessionOpportunities(
   const rows = [...bySymbol.values()];
   const sorted = rows.filter(row=>row.priority!=='REVIEW').sort((a,b)=>{
     const priority = priorityRank[a.priority]-priorityRank[b.priority];
+    const radarAvailable = Number(Boolean(b.radar))-Number(Boolean(a.radar));
     const radar = a.radar&&b.radar ? compareShortRadar(a.radar,b.radar) : 0;
-    const excess = (b.relative?.horizons[5].excessPp ?? -Infinity)-(a.relative?.horizons[5].excessPp ?? -Infinity);
-    return priority || radar || excess || a.analysis.row.symbol.localeCompare(b.analysis.row.symbol);
+    const excessA = a.relative?.horizons[5].excessPp ?? -Infinity;
+    const excessB = b.relative?.horizons[5].excessPp ?? -Infinity;
+    return priority || radarAvailable || radar || (excessA===excessB ? 0 : excessB-excessA) ||
+      a.analysis.row.symbol.localeCompare(b.analysis.row.symbol);
   });
   return {
-    bySymbol, focus:sorted.slice(0,SESSION_FOCUS_LIMIT),
+    bySymbol, ranked:sorted, focus:sorted.slice(0,SESSION_FOCUS_LIMIT),
     buy:rows.filter(r=>r.priority==='BUY').length,
     probe:rows.filter(r=>r.priority==='PROBE').length,
     watch:rows.filter(r=>r.priority==='WATCH').length,
