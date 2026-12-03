@@ -1,4 +1,12 @@
-# T+ Lab v1.72.0
+# T+ Lab v1.73.0
+
+Trong **T+ Scanner → Có thể mua** hoặc **Khuyến nghị tổng hợp → Mua T+**, mở bảng **Điều kiện xét mua**. Bảng lấy toàn bộ danh sách quét, đếm riêng mua và thăm dò, và cho mở từng mã để đọc vùng, R:R và các điều kiện đang vướng. Mua T+ xét thêm Focus và phiên đã chốt.
+
+**Dòng tiền ngành** ghi tên và tỷ trọng GTGD khớp lệnh của hai mã lớn nhất. **Hold dài hạn → PTKT + cơ bản** cho đối chiếu P/E, P/B, ROE và ngày nguồn ở cùng tập mã đã đạt PTKT.
+
+Chạy bản ZIP production bằng Node.js 22.9 trở lên với `npm start -- --port 8081`. Nếu clone mã nguồn, chạy `npm ci` và `npm run build` trước. [Ghi chú bàn giao v1.73.0](docs/RELEASE-v1.73.md).
+
+## T+ Lab v1.72.0
 
 Trong **Khuyến nghị tổng hợp → Ưu tiên sau phiên**, mở **Thay đổi** để xem mã mới đủ ticket, mới về vùng test, đổi trạng thái Hold hoặc mất nền. App so phiên gần nhất đã ghi dưới cùng cấu hình, trước giới hạn hiển thị top 12. Phạm vi quan sát thay đổi được ghi riêng. Xem ngày đối chiếu nếu đã bỏ qua một vài buổi quét.
 

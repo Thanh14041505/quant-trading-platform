@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Analysis, Feed, Settings } from '../model';
 import { price as priceFmt, fmt } from '../model';
 import { buildRecommendations } from './engine';
-import type { Pick, RecommendReport } from './engine';
+import type { HoldEvidence, Pick, RecommendReport } from './engine';
 import { industryMembership } from '../hold/engine.mjs';
 import { hydrateCompanies, loadIndustries, syncFundamentals } from '../hold/client.mjs';
 import { holdEvidence } from './fundamentals.mjs';
@@ -10,6 +10,8 @@ import { readRecord, writeRecord } from '../hold/storage.mjs';
 import { demoIndustryMembership } from '../market-map/demo-industry.mjs';
 import {SessionReview,Positions,MarkHeld,usePositions} from './SessionReview';
 import {sectorSpread} from './sector-spread';
+import {BuyAudit} from './BuyAudit';
+import type {BuyAuditInput} from './buy-audit';
 import './recommend.css';
 
 type Tab = 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
@@ -75,9 +77,51 @@ function PickList({ picks, empty, onOpen }: { picks: Pick[]; empty: string; onOp
   return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} onOpen={onOpen} />)}</div>;
 }
 
-export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, active = true, scanning = false }: {
+interface HoldSource {
+  ratios?: Partial<Record<'pe'|'pb'|'roe',{value:number;date:string}>>;
+  quote?: {date:string};
+}
+
+function HoldComparison({report, companies, financials, applied, missing}: {
+  report: RecommendReport;
+  companies: Record<string,HoldSource>;
+  financials: Record<string,HoldEvidence>;
+  applied: Record<string,'pe'|'pb'>;
+  missing: Record<string,string>;
+}) {
+  const rows = report.decisions.filter(row => row.tech);
+  if (!rows.length) return null;
+  return <details className="panel buy-audit">
+    <summary>Đối chiếu cơ bản của {rows.length} mã đạt PTKT</summary>
+    <div className="table-scroll buy-audit-body">
+      <p className="buy-audit-context">Giá quét phiên {report.asOf}. P/E hoặc P/B dùng theo ngành và cần trùng phiên giá. ROE dùng kỳ báo cáo còn hiệu lực, tối đa 200 ngày.</p>
+      <table>
+        <thead><tr><th>Mã</th><th>P/E</th><th>P/B</th><th>ROE</th><th>Kết quả kết hợp</th></tr></thead>
+        <tbody>{rows.map(({symbol}) => {
+          const bundle = companies[symbol], evidence = financials[symbol];
+          const value = (key: 'pe'|'pb'|'roe') => {
+            const metric = bundle?.ratios?.[key];
+            if (!metric) return <>Thiếu dữ liệu</>;
+            const roe = key==='roe';
+            return <>{roe ? fmt(metric.value*100,1)+'%' : fmt(metric.value,2)+'x'}<small>{metric.date}
+              {!roe && applied[symbol] && (applied[symbol]===key ? ' · dùng để xét' : ' · tham khảo')}
+              {roe && ' · ngưỡng ≥ 15%'}</small></>;
+          };
+          return <tr key={symbol}><th scope="row">{symbol}<small>Giá Finfo {bundle?.quote?.date ?? 'chưa có'}</small></th>
+            <td>{value('pe')}</td><td>{value('pb')}</td><td>{value('roe')}</td>
+            <td>{report.holdReview.get(symbol) || missing[symbol] || 'Chưa đồng bộ cơ bản'}
+              {evidence && <small>{evidence.metric.toUpperCase()} {fmt(evidence.multiple,2)}x · {evidence.basis} {fmt(evidence.reference,2)}x</small>}
+            </td></tr>;
+        })}</tbody>
+      </table>
+    </div>
+  </details>;
+}
+
+export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, active = true, scanning = false, auditInput, auditAvailable }: {
   analyses: Analysis[]; feeds: Record<string, Feed>; settings: Settings; mode: 'live' | 'demo';
   apiKey?: string; onOpen?: (s: string) => void; active?: boolean; scanning?: boolean;
+  auditInput: BuyAuditInput; auditAvailable: boolean;
 }) {
   const holdings=usePositions(mode);
   const [hydrated,setHydrated]=useState('');
@@ -124,11 +168,12 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     return map as Record<string, { id: string; name: string }>;
   }, [catalog, mode]);
 
-  const {financials, missing} = useMemo(() => {
+  const {financials, missing, applied} = useMemo(() => {
     const missing: Record<string,string> = {};
+    const applied: Record<string,'pe'|'pb'> = {};
     const financials = !scanning && mode === 'live'
-      ? holdEvidence(companies,industryMembership(catalog,'3').map,feeds,feeds.VNINDEX?.sessionDate,missing) : {};
-    return {financials,missing};
+      ? holdEvidence(companies,industryMembership(catalog,'3').map,feeds,feeds.VNINDEX?.sessionDate,missing,applied) : {};
+    return {financials,missing,applied};
   },[scanning,mode,companies,catalog,feeds]);
   // Tính nặng → chỉ chạy khi màn đang mở và có dữ liệu.
   const report = useMemo<RecommendReport | null>(() => {
@@ -137,6 +182,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     catch (e) { console.error(e); return null; }
   }, [active, scanning, analyses, feeds, settings, industryMap, mode, financials]);
 
+  const tplusAudit=useMemo(()=>({...auditInput,recommendation:report?.tplusExecution}),[auditInput,report?.tplusExecution]);
   const spread=useMemo(()=>active&&tab==='sector'?sectorSpread(feeds,industryMap,analyses.map(a=>a.row.symbol)):{},[active,tab,feeds,industryMap,analyses]);
   const flows=useMemo(()=>{
     const net:Record<string,{f:number;p:number;nf:number;np:number}>={};
@@ -151,6 +197,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     return net;
   },[active,tab,mode,institution,industryMap,analyses,report?.asOf]);
   if (scanning) return <section className="panel rc-screen"><p role="status">Đang quét và phân tích. Bảng tổng hợp sẽ cập nhật khi danh sách hoàn tất.</p></section>;
+  if (!analyses.length && auditAvailable) return <section className="rc-screen"><BuyAudit input={tplusAudit} expanded recommend /></section>;
   if (!analyses.length) return <section className="panel rc-screen"><p className="rc-empty">Chưa có dữ liệu phân tích. Hãy bấm <b>Quét</b> hoặc <b>Thử Demo</b> ở màn T+ Scanner để nạp dữ liệu, rồi quay lại đây.</p></section>;
   if (!report) return <section className="panel rc-screen"><p className="rc-empty">Chưa tạo được báo cáo. Kiểm tra trạng thái dữ liệu và quét lại.</p></section>;
 
@@ -186,12 +233,12 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         <div className="rc-sector-metrics">
           <span>RS <b className={(sec.rs ?? 0) >= 0 ? 'pos' : 'neg'}>{sec.rs != null ? fmt(sec.rs, 1) : '—'}</b></span>
           <span>Đà RS <b className={(sec.momentum ?? 0) >= 0 ? 'pos' : 'neg'}>{sec.momentum != null ? fmt(sec.momentum, 1) : '—'}</b></span>
-          <span>Dòng tiền <b className={(sec.flow ?? 0) >= 0 ? 'pos' : 'neg'}>{sec.flow != null ? fmt(sec.flow, 2) : '—'}</b></span>
+          <span>CMF ngành <b className={(sec.flow ?? 0) >= 0 ? 'pos' : 'neg'}>{sec.flow != null ? fmt(sec.flow, 2) : '—'}</b></span>
           <span>Độ rộng {'>'}MA20 <b>{sec.breadth != null ? fmt(sec.breadth, 0) + '%' : '—'}</b></span>
         </div>
         {spread[sec.name] && <div className="rc-sector-metrics"><span>GTGD khớp lệnh <b>{fmt(spread[sec.name].share,1)}% mẫu</b> · Δ5 {fmt(spread[sec.name].delta,1)} điểm %</span>
         <span>Mã CMF dương <b>{spread[sec.name].prev} → {spread[sec.name].pos}/{spread[sec.name].n}</b></span>
-        <span>Hai mã lớn nhất <b>{fmt(spread[sec.name].concentration,1)}% GTGD ngành</b></span><small>Cùng mẫu {spread[sec.name].old} → {spread[sec.name].day} · {spread[sec.name].totalN} mã toàn mẫu · {spread[sec.name].n<3?'Ít mã':spread[sec.name].delta>0 && spread[sec.name].pos>spread[sec.name].prev?'Tăng tỷ trọng và lan rộng':spread[sec.name].delta>0?'Tăng tỷ trọng, độ rộng chưa tăng':'Tỷ trọng chưa tăng'}</small></div>}
+        <span>Hai mã lớn nhất <b>{fmt(spread[sec.name].concentration,1)}% GTGD ngành</b> · {spread[sec.name].leaders.map(leader=><button key={leader.symbol} className="rc-chip" onClick={()=>onOpen?.(leader.symbol)}>{leader.symbol} {fmt(leader.share,1)}%</button>)}</span><small>Cùng mẫu {spread[sec.name].old} → {spread[sec.name].day} · {spread[sec.name].totalN} mã toàn mẫu · {spread[sec.name].n<3?'Ít mã':spread[sec.name].delta>0 && spread[sec.name].pos>spread[sec.name].prev?'Tăng tỷ trọng và lan rộng':spread[sec.name].delta>0?'Tăng tỷ trọng, độ rộng chưa tăng':'Tỷ trọng chưa tăng'}</small></div>}
         {!spread[sec.name] && <small>Thiếu mẫu cùng phiên có GTGD khớp lệnh để so 5 phiên.</small>}
         {mode==='live'&&<p>CafeF {report.asOf} · ngoại {flows[sec.name]?.nf?fmt(flows[sec.name].f/1e9,2)+' tỷ':'—'} ({flows[sec.name]?.nf||0} mã) · tự doanh {flows[sec.name]?.np?fmt(flows[sec.name].p/1e9,2)+' tỷ':'—'} ({flows[sec.name]?.np||0} mã)</p>}
         <div className="rc-sector-leaders">RS và CMF dương: {sec.leaders.length === 0 && '—'}{sec.leaders.map(l => <button key={l} className="rc-chip" onClick={() => onOpen?.(l)}>{l}</button>)}</div>
@@ -202,6 +249,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       : <p className="rc-empty">Chưa có ngành đủ độ phủ. Cần phân ngành và tối thiểu 3 mã với lịch giá chung, bao phủ ít nhất 70% mẫu ngành.</p>)}
 
     {tab === 'tplus' && <>
+      <BuyAudit input={tplusAudit} onOpen={onOpen} expanded={!report.tplus.length?true:undefined} recommend />
       <PickList picks={report.tplus} onOpen={onOpen} empty="Chưa có ticket đủ điều kiện mua hoặc thăm dò tại giá phiên này." />
       <details><summary>Chờ tín hiệu hoặc vùng giá · {report.watch.length} mã</summary>
         <PickList picks={report.watch} onOpen={onOpen} empty="Chưa có ứng viên kỹ thuật đạt ngưỡng theo dõi." />
@@ -220,6 +268,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
           `Đủ dữ liệu kiểm tra chất lượng và định giá: ${report.covered}/${report.eligibleCount} mã đủ điều kiện về giá.`}</p>
         {mode === 'live' && <div><button className="button ghost" onClick={syncing ? () => request.current?.abort() : () => sync()}>
           {syncing ? 'Dừng đồng bộ' : 'Đồng bộ cơ bản danh sách đang quét'}</button> <span role="status">{status}</span></div>}
+        {mode==='live' && <HoldComparison report={report} companies={companies} financials={financials} applied={applied} missing={missing} />}
         <PickList picks={report.hold} onOpen={onOpen} empty="Chưa có mã đồng thời đạt Hold PTKT, chất lượng và định giá bằng hoặc dưới median." />
         <details><summary>Gần vùng định giá · {report.holdWatch.length} mã</summary>
           <PickList picks={report.holdWatch} onOpen={onOpen} empty="Chưa có mã đạt chất lượng và PTKT với multiple cao hơn median tối đa 6%." />

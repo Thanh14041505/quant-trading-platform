@@ -1,11 +1,12 @@
 import {allLeading,profileLabel,playbookIsLead,playbookFamilies,familyIsLead,SMART_FAMILIES} from './strategy-profile';
 import type {Analysis,Feed,Settings} from './model';
 import {netRewardRisk,validLongLevels,decide} from './execution';
+import type {BuyGate} from './execution';
 import {detectRegime} from './quant/regime';
 import {vnDateFromUnix} from './quant/dates';
 
 export interface FocusTerm {label:string;points:number;max:number;ready:boolean;reason:string}
-export interface FocusRead {symbol:string;strengthScore?:number|null;score:number;coverage:number;terms:FocusTerm[];eligible:boolean;exclusions:string[];buy:'READY'|'PROBE'|'WAIT'|'NO_NEW';buyText:string;held:'REDUCE'|'PROTECT'|'HOLD'|'REVIEW';heldText:string;trigger:string;avgValue:number;rs20:number|null;rank:number|null}
+export interface FocusRead {symbol:string;strengthScore?:number|null;score:number;coverage:number;terms:FocusTerm[];eligible:boolean;exclusions:string[];gateDetails:BuyGate[];buy:'READY'|'PROBE'|'WAIT'|'NO_NEW';buyText:string;held:'REDUCE'|'PROTECT'|'HOLD'|'REVIEW';heldText:string;trigger:string;avgValue:number;rs20:number|null;rank:number|null}
 const day=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'});
 const days=(d:string,asOf:string)=>(Date.parse(asOf+'T12:00:00Z')-Date.parse(d+'T12:00:00Z'))/86400000;
 export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=day(),marketRegime=a.row.regime):FocusRead {
@@ -41,17 +42,27 @@ export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=da
   {label:'Mức sẵn sàng thực thi',points:confirmed?20:preparing?10:0,max:20,ready:true,reason:confirmed?'Engine T+ xác nhận':preparing?'Có setup, còn chờ giá / kích hoạt':'Chưa có lệnh mua hợp lệ'},
   {label:'RS20 so VNINDEX',points:rs20!=null&&rs20>0?10:0,max:10,ready:rs20!=null,reason:'Lợi suất tương đối 20 phiên cùng ngày; >0 mới nhận điểm'},
  ];
- const score=terms.reduce((sum,x)=>sum+x.points,0),coverage=terms.filter(x=>x.ready).reduce((sum,x)=>sum+x.max,0),exclusions:string[]=[];
- if(!Number.isFinite(price)||price<=0||!Number.isFinite(avgValue)||last?.close!==price||a.row.status!=='OK'||a.decision==='BLOCKED'||!validSession||!a.hasBenchmark||marketRegime==='UNKNOWN')exclusions.push('Dữ liệu / thanh khoản gốc / benchmark chưa hợp lệ hoặc quá cũ.');
- if(rs20==null)exclusions.push('Thiếu21 phiên chung để xác minh RS20; không nội suy.');
- if(!last||last.volume<=0)exclusions.push('Phiên mới nhất không có khối lượng: chưa xét mua mới.');
- if(avgValue<minValue)exclusions.push(`GTGD20 dưới ${Math.round(minValue/1e9)} tỷ/ngày cho bộ ưu tiên.`);
- if(!custom&&b.maLoss)exclusions.push('Hai phiên đóng dưới MA9: ưu tiên quản trị vị thế.');
- if(!custom&&bear)exclusions.push('Phân kỳ âm D chưa vô hiệu kèm dòng tiền âm / mất MA9.');
- if(!custom&&a.technical.dgBroken.includes('D'))exclusions.push('DG ngày vừa gãy quá dung sai.');
- if(a.decision==='EXTENDED')exclusions.push('Kế hoạch đã chạy quá vùng mua: không mua đuổi.');
- if(coverage<80||score<60||(custom?!leadSetup:setupPoints<15))exclusions.push('Chưa đủ điểm / độ phủ / nền để vào danh sách tập trung.');
+ const score=terms.reduce((sum,x)=>sum+x.points,0),coverage=terms.filter(x=>x.ready).reduce((sum,x)=>sum+x.max,0);
+ const exclusions:string[]=[],gateDetails:BuyGate[]=[];
+ const exclude=(id:BuyGate['id'],detail:string)=>{exclusions.push(detail);gateDetails.push({id,detail});};
+ const badData=!Number.isFinite(price)||price<=0||!Number.isFinite(avgValue)||last?.close!==price||a.row.status!=='OK'||!validSession||!a.hasBenchmark||marketRegime==='UNKNOWN';
+ const dataText='Dữ liệu / thanh khoản gốc / benchmark chưa hợp lệ hoặc quá cũ.';
+ if(badData)exclude('data',dataText);
+ else if(a.decision==='BLOCKED')exclusions.push(dataText);
+ if(rs20==null)exclude('data','Thiếu21 phiên chung để xác minh RS20; không nội suy.');
+ if(!last||last.volume<=0)exclude('data','Phiên mới nhất không có khối lượng: chưa xét mua mới.');
+ if(avgValue<minValue)exclude('liquidity',`GTGD20 dưới ${Math.round(minValue/1e9)} tỷ/ngày cho bộ ưu tiên.`);
+ if(!custom&&b.maLoss)exclude('veto','Hai phiên đóng dưới MA9: ưu tiên quản trị vị thế.');
+ if(!custom&&bear)exclude('veto','Phân kỳ âm D chưa vô hiệu kèm dòng tiền âm / mất MA9.');
+ if(!custom&&a.technical.dgBroken.includes('D'))exclude('veto','DG ngày vừa gãy quá dung sai.');
+ if(a.decision==='EXTENDED')exclude('plan','Kế hoạch đã chạy quá vùng mua: không mua đuổi.');
+ if(coverage<80||score<60||(custom?!leadSetup:setupPoints<15)){
+  exclusions.push('Chưa đủ điểm / độ phủ / nền để vào danh sách tập trung.');
+  const gaps=[...(coverage<80?[`độ phủ ${coverage}/100, cần ≥80`]:[]),...(score<60?[`điểm ${score}/100, cần ≥60`]:[]),...(custom?!leadSetup?['thiếu setup họ chủ đạo']:[]:setupPoints<15?[`điểm nền ${setupPoints}, cần ≥15`]:[])];
+  gateDetails.push({id:'focus',detail:`Focus: ${gaps.join(' · ')}.`});
+ }
  const weak=marketRegime==='BEAR'||marketRegime==='STRONG_BEAR';
+ if(weak)gateDetails.push({id:'policy',detail:marketRegime==='STRONG_BEAR'?'Focus tạm dừng mua mới khi VNINDEX giảm mạnh.':'Focus chỉ xét thăm dò khi VNINDEX yếu.'});
  const early=primary?.probeKind==='EARLY_SUPPORT'&&!!s.allowEarlyProbe&&marketRegime!=='BEAR'&&marketRegime!=='STRONG_BEAR'&&decide(primary,price,s).probeKind==='EARLY_SUPPORT';
  const requiredRR=early?Math.max(1,Math.min(s.minRR,s.probeMinRR ?? 1)):s.minRR;
  const economicRoom=!!t&&(t.maxProfitBuyPrice==null||price<=t.maxProfitBuyPrice);
@@ -69,7 +80,7 @@ export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=da
  else if((!custom||primary&&playbookFamilies(primary).includes('MA'))&&b.maLoss||(!custom||primary&&playbookFamilies(primary).includes('SMC'))&&a.row.smc?.held==='CUT'||(!custom||primary&&playbookFamilies(primary).includes('DIVERGENCE'))&&bear&&(a.cmf??0)<0){held='REDUCE';heldText='Ưu tiên xem xét giảm rủi ro phần T+ khi cổ phiếu đã được phép bán; đối chiếu SL gốc. Không bình quân xuống hoặc mở short.';}
  else if(bearContext||b.maLoss||a.row.smc?.held==='CUT'||a.technical.strongResistance||weak){held='PROTECT';heldText=custom?'Bảo vệ lãi/vốn: có cảnh báo trái chiều; đối chiếu hỗ trợ của setup chủ đạo và SL gốc, chưa gia tăng chỉ vì điểm shortlist.':'Bảo vệ lãi/vốn: cân nhắc chốt từng phần tại cản nếu yếu, bám MA9 và SL đã lập; chưa gia tăng chỉ vì shortlist có điểm cao.';}
  else if(b.ma20!=null&&price>=b.ma20&&(a.cmf??-1)>=0){held='HOLD';heldText=custom?'Có thể theo dõi giữ khi setup chủ đạo và SL gốc còn hiệu lực; cảnh báo MA ngắn là tham khảo nếu MA không chủ đạo. Chưa tự động gia tăng.':'Có thể theo dõi giữ khi còn giữ hỗ trợ và SL gốc; giảm nếu hai phiên mất MA9 hoặc xuất hiện tín hiệu thoát. Chưa tự động gia tăng.';}
- return {symbol:a.row.symbol,strengthScore:a.strength?.score??null,score,coverage,terms,eligible:!exclusions.length,exclusions,buy,buyText,held,heldText,trigger:primary?.trigger||'Chờ breakout/retest có xác nhận; chưa có playbook kích hoạt.',avgValue,rs20,rank:null};
+ return {symbol:a.row.symbol,strengthScore:a.strength?.score??null,score,coverage,terms,eligible:!exclusions.length,exclusions,gateDetails,buy,buyText,held,heldText,trigger:primary?.trigger||'Chờ breakout/retest có xác nhận; chưa có playbook kích hoạt.',avgValue,rs20,rank:null};
 }
 export function buildFocusReport(analyses:Analysis[],benchmark:Feed|undefined,s:Settings,{limit=10,asOf=day()}={}){
  const regime=benchmark&&days(benchmark.sessionDate,asOf)>=0&&days(benchmark.sessionDate,asOf)<=3?detectRegime(benchmark.candles).regime:'UNKNOWN',reads=analyses.map(a=>focusRead(a,benchmark,s,asOf,regime)),priority={READY:3,PROBE:2,WAIT:1,NO_NEW:0};

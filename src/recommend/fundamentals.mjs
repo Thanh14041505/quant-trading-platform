@@ -2,7 +2,7 @@ import {classifyForm, fundamentalScore, valuation} from '../hold/engine.mjs';
 import {resolveSector} from '../cycle/sector.mjs';
 
 // Only compare companies on a common price date and within a known industry.
-export function holdEvidence(companies, membership, feeds, day, missing = {}) {
+export function holdEvidence(companies, membership, feeds, day, missing = {}, applied = {}) {
   /** @type {Record<string, import("./engine").HoldEvidence>} */
   const result = {};
   const groups = new Map();
@@ -28,6 +28,7 @@ export function holdEvidence(companies, membership, feeds, day, missing = {}) {
     const val = valuation(bundle, groups.get(industry?.id + ':' + form) || [], day);
     const fund = fundamentalScore(bundle, val, form, day);
     const metric = policy.metric, historical = val.stats[metric];
+    applied[symbol] = metric;
     const hist = [historical[5], historical[3]].find(x => x.ready && x.median > 0);
     const reference = hist?.median ?? val[metric === 'pe' ? 'peerPE' : 'peerPB'];
     if (!val[metric+'Check']?.ready) {
@@ -40,8 +41,14 @@ export function holdEvidence(companies, membership, feeds, day, missing = {}) {
       missing[symbol]='Thiếu ROE, ROA, EPS hoặc BVPS còn hiệu lực'; continue;
     }
     const financial = ['bank','broker','insurance'].includes(policy.id);
+    const qualityFailures = [
+      ...(val.eps <= 0 ? ['EPS không dương'] : []),
+      ...(val.bvps <= 0 ? ['BVPS không dương'] : []),
+      ...(fund.roe < .15 ? ['ROE dưới 15%'] : []),
+      ...(fund.roa < (financial ? .01 : .05) ? [`ROA dưới ${financial ? 1 : 5}%`] : []),
+    ];
     result[symbol] = {
-      quality: val.eps > 0 && val.bvps > 0 && fund.roe >= .15 && fund.roa >= (financial ? .01 : .05),
+      quality: qualityFailures.length === 0, qualityFailures,
       receivedAt: bundle.fetchedAt, ratio: val[metric] / reference, metric, multiple: val[metric], reference,
       valueCeiling: reference * val[metric === 'pe' ? 'eps' : 'bvps'],
       basis: hist ? 'median '+hist.years+' năm' : 'median '+val.peerN[metric]+' mã cùng ngành',
