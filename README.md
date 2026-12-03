@@ -1,4 +1,10 @@
-# T+ Lab v1.74.0
+# T+ Lab v1.75.0
+
+**Khuyến nghị tổng hợp → Kế hoạch phiên tới** ưu tiên tối đa 5 mã T+ và 3 mã để tra Hold. Bảng phân biệt ticket đủ điều kiện, thăm dò, và setup giá–khối lượng cần theo dõi. Chọn **Theo dõi trong phiên** để đưa danh sách T+ sang Bàn giao dịch mà vẫn giữ watchlist cá nhân.
+
+**T+ Scanner** và chart đọc chênh lệch sức mạnh 5/10 phiên so với rổ các mã còn lại trong mẫu quét. Bảng Scanner có thể sắp xếp theo cả hai cửa sổ. [Bảy ca thực, nguồn, cách kiểm chứng và vai trò từng workspace](docs/RELEASE-v1.75.md).
+
+## T+ Lab v1.74.0
 
 **Khuyến nghị tổng hợp → Dòng tiền ngành** so hai cửa sổ 5 phiên đã chốt trên cùng danh sách mã có dữ liệu. Bảng cho đọc thay đổi tỷ trọng, GTGD tuyệt đối, số phiên vượt mốc nền, độ rộng CMF20 và kết quả khi bỏ hai mã lớn. Bấm ngành để xem đóng góp từng mã, chiến thuật Scanner và số ròng CafeF cùng ngày.
 

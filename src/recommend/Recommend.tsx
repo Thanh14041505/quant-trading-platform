@@ -12,13 +12,16 @@ import {SessionReview,Positions,MarkHeld,usePositions} from './SessionReview';
 import {sectorSpread} from './sector-spread';
 import {sectorRotation} from './sector-rotation';
 import {SectorRotationView} from './SectorRotationView';
+import {OpportunityBoard} from './OpportunityBoard';
+import type {ScanRelativeReport} from '../workspace/scan-relative';
 import type {SectorParticipantRow} from './sector-participants';
 import {BuyAudit} from './BuyAudit';
 import type {BuyAuditInput} from './buy-audit';
 import './recommend.css';
 
-type Tab = 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
+type Tab = 'plan' | 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'plan', label: 'Kế hoạch phiên tới' },
   { id: 'sector', label: 'Dòng tiền ngành' },
   { id: 'tplus', label: 'Mua T+' },
   { id: 'hold', label: 'Hold dài hạn' },
@@ -121,16 +124,18 @@ function HoldComparison({report, companies, financials, applied, missing}: {
   </details>;
 }
 
-export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, active = true, scanning = false, auditInput, auditAvailable }: {
+export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, onBacktest, onRelativeScanner,
+  active = true, scanning = false, auditInput, auditAvailable, scanStrength }: {
   analyses: Analysis[]; feeds: Record<string, Feed>; settings: Settings; mode: 'live' | 'demo';
   apiKey?: string; onOpen?: (s: string) => void; active?: boolean; scanning?: boolean;
   auditInput: BuyAuditInput; auditAvailable: boolean;
+  scanStrength: ScanRelativeReport; onBacktest?: (s:string)=>void; onRelativeScanner?:()=>void;
 }) {
   const holdings=usePositions(mode);
   const [hydrated,setHydrated]=useState('');
   const [institution,setInstitution]=useState<SectorParticipantRow[]>([]);
   useEffect(()=>{let alive=true;if(active&&mode==='live')readRecord('institutional-cafef-v1').then(r=>{if(alive)setInstitution(r?.rows||[]);});return()=>{alive=false;};},[active,mode]);
-  const [tab, setTab] = useState<Tab>('sector');
+  const [tab, setTab] = useState<Tab>('plan');
   const [holdView,setHoldView] = useState<'technical'|'combined'>('technical');
   const [catalog, setCatalog] = useState<any[]>([]);
   const [companies, setCompanies] = useState<Record<string, any>>({});
@@ -230,11 +235,14 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       {!!report.excluded && <details><summary>Lý do loại mã khỏi danh sách</summary>{Object.entries(report.exclusionReasons).map(([why,n])=><p key={why}>{why} · {n} mã</p>)}</details>}
     </div>
 
-    <SessionReview report={report} feeds={feeds} settings={settings} mode={mode} hydrated={hydrated===scope&&!syncing} onOpen={onOpen}/>
     {/* ---- Tabs ---- */}
-    <div className="rc-tabs">{TABS.map(t => <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>{t.label}
-      <span>{t.id === 'sector' ? risingSectors.length : t.id === 'hold' ? new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size : t.id === 'strategy' ? report.byStrategy.length : report[t.id].length}</span>
+    <div className="rc-tabs">{TABS.map(t => <button key={t.id} aria-pressed={tab===t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>{t.label}
+      {t.id!=='plan' && <span>{t.id === 'sector' ? risingSectors.length : t.id === 'hold' ? new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size : t.id === 'strategy' ? report.byStrategy.length : report[t.id].length}</span>}
     </button>)}</div>
+
+    {tab==='plan' && <OpportunityBoard analyses={analyses} feeds={feeds} settings={settings} report={report} relative={scanStrength} mode={mode}
+      onOpen={onOpen} onBacktest={onBacktest} onScanner={onRelativeScanner}
+      onHold={kind=>{setHoldView(kind);setTab('hold');}} onSector={()=>setTab('sector')}/>}
 
     {tab === 'sector' && mode === 'live' && <div><button className="button ghost" disabled={syncing} onClick={() => sync(true)}>Đồng bộ phân ngành</button> <span role="status">{status}</span></div>}
     {tab === 'sector' && rotation && <SectorRotationView report={rotation} analyses={analyses} institution={institution} mode={mode} onOpen={onOpen}/>}
@@ -302,6 +310,9 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         <PickList picks={g.picks} onOpen={onOpen} empty="—" />
       </div>)}</div>
       : <p className="rc-empty">Chưa có mã nào được gán chiến thuật (cần có kết quả ở các nhóm trên).</p>)}
+    <details className="panel session-plan-journal"><summary>Nhật ký, vị thế đang giữ và hậu kiểm</summary>
+      <SessionReview report={report} feeds={feeds} settings={settings} mode={mode} hydrated={hydrated===scope&&!syncing} onOpen={onOpen}/>
+    </details>
   </section></Positions>;
 }
 
