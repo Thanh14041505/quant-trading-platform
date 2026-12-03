@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
+import type {ReactNode} from 'react';
 import {DECISIONS} from '../execution';
 import {price,fmt} from '../model';
 import type {Analysis,Feed,Settings} from '../model';
@@ -10,9 +11,11 @@ import {ScanRelativeCell,ScanRelativeEvidence} from '../workspace/ScanRelativeEv
 import type {ScanRelativeReport} from '../workspace/scan-relative';
 import type {RecommendReport,Pick} from './engine';
 import {MarkHeld} from './SessionReview';
-import {buildSessionOpportunities,sessionEntry,SESSION_FOCUS_LIMIT} from './session-opportunities';
+import {sessionEntry,SESSION_FOCUS_LIMIT} from './session-opportunities';
 import type {SessionOpportunity,SessionPriority} from './session-opportunities';
-import {shortRadar,SHORT_RADAR_LABELS} from './short-radar';
+import {SHORT_RADAR_LABELS} from './short-radar';
+import type {useAttentionWorkspace} from './use-attention';
+import {AttentionPanel} from './AttentionPanel';
 import './session-plan.css';
 
 const priorityLabels: Record<SessionPriority,string> = {
@@ -72,7 +75,7 @@ function HoldCard({pick,review,onOpen}: {pick:Pick;review?:string;onOpen?:(s:str
   </article>;
 }
 
-export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,onOpen,onBacktest,onScanner,onHold,onSector}: {
+export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector}: {
   analyses: Analysis[];
   feeds: Record<string,Feed>;
   settings:Settings;
@@ -80,6 +83,8 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
   report:RecommendReport;
   relative:ScanRelativeReport;
   mode:'live'|'demo';
+  attention:ReturnType<typeof useAttentionWorkspace>;
+  corporateMonitor:ReactNode;
   onOpen?:(s:string)=>void;
   onBacktest?:(s:string)=>void;
   onScanner?:()=>void;
@@ -92,18 +97,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
   const [saving,setSaving] = useState(false);
   const [archive,setArchive] = useState<{id:string;plan:FrozenSessionPlan|null}|null>(null);
   const [selection,setSelection] = useState<{id:string;omitted:string[]}|null>(null);
-  const queue = useMemo(()=>{
-    const calendar = relative.calendarSource==='VNINDEX' ? feeds.VNINDEX : undefined;
-    const radar = new Map(analyses.map(a=>{
-      const symbol = a.row.symbol, peer = relative.rows[symbol];
-      return [symbol,shortRadar(feeds[symbol],calendar,{
-        asOf:relative.asOf ?? undefined,
-        relative5Pct:peer?.horizons[5].excessPp ?? null,
-        minValue:settings.minValue*1e6,
-      })];
-    }));
-    return buildSessionOpportunities(analyses,radar,relative.rows,report.tplusExecution);
-  },[analyses,feeds,relative,report.tplusExecution,settings.minValue]);
+  const {queue,context,source,studyError}=attention;
   const symbol = query.trim().toUpperCase();
   const lookup = symbol ? [...queue.bySymbol.values()].filter(row=>row.analysis.row.symbol.includes(symbol)).slice(0,5) : [];
   const held = (holdKind==='technical'?report.technicalHold:report.hold).slice(0,3);
@@ -137,7 +131,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
     setSaveError('');
     try {
       const saved = frozen ?? (await saveSessionPlan(captureSessionPlan({day,mode,scope,settings,
-        ordered:queue.ranked,selectedSymbols,relative,benchmark:feeds.VNINDEX,now:Date.now(),
+        ordered:queue.ranked,selectedSymbols,relative,benchmark:feeds.VNINDEX,now:Date.now(),attention:context,
       }))).plan;
       setArchive({id:identity,plan:saved});
       saveDeskSessionFocus({session:saved.day,planId:saved.id,symbols:saved.rows.filter(row=>row.selected).map(row=>row.symbol)});
@@ -186,6 +180,8 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
       })}</div> :
         <p className="session-plan-muted">Chưa có mã đủ bằng chứng cho danh sách ưu tiên. Có thể xem trạng thái riêng của từng mã bên dưới.</p>}
     </div>
+    <AttentionPanel context={context} source={source} studyError={studyError} mode={mode} onOpen={onOpen}/>
+    {corporateMonitor}
     <div className="session-plan-group">
       <div className="session-plan-section-title">
         <div><h3>Hold · {held.length} mã để nghiên cứu</h3><p>Ưu tiên theo kết quả Hold hiện có của app.</p></div>

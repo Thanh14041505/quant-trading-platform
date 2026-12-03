@@ -13,6 +13,8 @@ import {sectorSpread} from './sector-spread';
 import {sectorRotation} from './sector-rotation';
 import {SectorRotationView} from './SectorRotationView';
 import {OpportunityBoard} from './OpportunityBoard';
+import {useAttentionWorkspace} from './use-attention';
+import {CorporateMonitor,useCorporateAttention} from './CorporateMonitor';
 import type {ScanRelativeReport} from '../workspace/scan-relative';
 import type {SectorParticipantRow} from './sector-participants';
 import {BuyAudit} from './BuyAudit';
@@ -189,6 +191,9 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     try { return buildRecommendations(analyses, feeds, settings, industryMap, mode, financials); }
     catch (e) { console.error(e); return null; }
   }, [active, scanning, analyses, feeds, settings, industryMap, mode, financials]);
+  const corporate=useCorporateAttention({feeds,scope:auditInput.scope,industry:industryMap,day:report?.asOf??null,mode,apiKey});
+  const attention=useAttentionWorkspace({analyses,feeds,scope:auditInput.scope,settings,report,relative:scanStrength,
+    industry:industryMap,mode,apiKey,disclosures:corporate.insights});
 
   const tplusAudit=useMemo(()=>({...auditInput,recommendation:report?.tplusExecution}),[auditInput,report?.tplusExecution]);
   const rotation = useMemo(() => scanning ? null : sectorRotation(feeds,industryMap,auditInput.scope),[scanning,feeds,industryMap,auditInput.scope]);
@@ -241,6 +246,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     </button>)}</div>
 
     {tab==='plan' && <OpportunityBoard analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
+      attention={attention} corporateMonitor={<CorporateMonitor monitor={corporate} feeds={feeds} day={report.asOf} mode={mode}/>}
       onOpen={onOpen} onBacktest={onBacktest} onScanner={onRelativeScanner}
       onHold={kind=>{setHoldView(kind);setTab('hold');}} onSector={()=>setTab('sector')}/>}
 

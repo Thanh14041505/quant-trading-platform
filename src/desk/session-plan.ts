@@ -10,6 +10,7 @@ import type {SessionOpportunity, SessionPriority} from '../recommend/session-opp
 import type {ScanRelativeReport, ScanRelativeRow} from '../workspace/scan-relative';
 import {DESK_VERSION} from './engine';
 import {freezeSetup} from './next-session';
+import type {AttentionContext} from './attention-study';
 
 const SCHEMA = 1;
 const STORE = 'plans';
@@ -74,6 +75,7 @@ export interface FrozenSessionPlanRow {
   episodeKey: string | null;
   ticket: FrozenSessionTicket | null;
   rawTicket: FrozenSessionTicket | null;
+  attention?:AttentionContext;
 }
 
 export interface FrozenSessionPlan {
@@ -110,6 +112,7 @@ interface CaptureInput extends Identity {
   benchmark?: Feed;
   now?: number;
   descriptive?: boolean;
+  attention?:ReadonlyMap<string,AttentionContext>;
 }
 
 const isStock = (symbol: string) => typeof symbol === 'string' && /^[A-Z][A-Z0-9]{1,7}$/.test(symbol)
@@ -225,7 +228,13 @@ export function captureSessionPlan(input: CaptureInput): FrozenSessionPlan {
   const focus = ranked.slice(0, SESSION_FOCUS_LIMIT).map(row => row.analysis.row.symbol);
   const selected = new Set(input.selectedSymbols ?? focus);
   if ([...selected].some(symbol => !focus.includes(symbol))) throw Error('Chỉ bàn giao mã trong top 5 của lượt này.');
-  const rows = ranked.map((row, index) => captureRow(row, index + 1, selected.has(row.analysis.row.symbol), day, mode, recordedAt));
+  const rows = ranked.map((row, index) => {
+    const symbol=row.analysis.row.symbol;
+    const frozen=captureRow(row,index+1,selected.has(symbol),day,mode,recordedAt);
+    const evidence=input.attention?.get(symbol);
+    return evidence?.technical.asOf===day&&evidence.technical.observedAt<=recordedAt
+      ? {...frozen,attention:structuredClone(evidence)} : frozen;
+  });
   const closedDay = recordedAt >= Date.parse(day + 'T16:00:00+07:00');
   const validBench = benchmark && /DEMO/i.test(benchmark.source) === (mode === 'demo')
     && dateAt(benchmark.fetchedAt) && benchmark.fetchedAt <= recordedAt;

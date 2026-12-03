@@ -1,4 +1,6 @@
 import {institutionalHandler} from './institutional.mjs';
+import {attentionNewsHandler,startAttentionNews} from './attention-news.mjs';
+import {corporateDisclosuresHandler} from './corporate-disclosures.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -6,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { marketHandler } from './market.mjs';
 process.env.MARKET_CACHE_DIR ||= fileURLToPath(new URL('../.cache/market',import.meta.url));
 process.env.FINFO_CACHE_DIR ||= fileURLToPath(new URL('../.cache/finfo',import.meta.url));
+process.env.ATTENTION_NEWS_CACHE_DIR ||= fileURLToPath(new URL('../.cache/attention-news',import.meta.url));
 const {finfoHandler}=await import('./finfo.mjs');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const port=Number(process.argv[process.argv.indexOf('--port')+1]) || Number(process.env.PORT) || 8080;
@@ -16,6 +19,8 @@ const server=http.createServer(async(req,res)=>{
  try {
   const pathname=new URL(req.url,'http://localhost').pathname;
   if(pathname==='/api/institutional') return await institutionalHandler(req,res);
+  if(pathname==='/api/attention-news') return await attentionNewsHandler(req,res);
+  if(pathname==='/api/corporate-disclosures') return await corporateDisclosuresHandler(req,res);
   if(pathname==='/api/finfo') return await finfoHandler(req,res);
   if(pathname==='/api/market') return await marketHandler(req,res);
   if(pathname.startsWith('/api/')) {res.statusCode=404;return res.end('Not found');}
@@ -31,4 +36,8 @@ server.on('error',async(error)=>{
  console.error(error.code==='EADDRINUSE'?`Cổng ${port} đang được sử dụng. Thử: npm run dev -- --port ${port+1}`:error.message);
  await vite?.close();process.exitCode=1;
 });
-server.listen(port,'0.0.0.0',()=>console.log(`T+ Lab: http://localhost:${port}`));
+server.listen(port,'0.0.0.0',()=>{
+ const stopAttentionNews=startAttentionNews();
+ server.once('close',stopAttentionNews);
+ console.log(`T+ Lab: http://localhost:${port}`);
+});

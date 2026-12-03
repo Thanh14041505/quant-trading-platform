@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.76.0",
+  "version": "1.77.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.77.0",
+      "date": "2026-12-03",
+      "changes": [
+        "Tự thu CafeF RSS, theo dõi ba chiều độ phủ tin, cầu mới và vùng vào ngay trong Kế hoạch phiên tới.",
+        "Thử đọc bằng chứng chính thức của KLB, NVL và BNA, ghi nhận toàn rổ và mở hậu kiểm radar riêng."
+      ]
+    },
     {
       "version": "1.76.0",
       "date": "2026-12-03",
