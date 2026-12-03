@@ -3,13 +3,16 @@ import {closedDaily} from '../money-flow/pack';
 import {sessionIndex, vnDateFromUnix} from '../quant/dates';
 import type {Candle} from '../quant/types';
 
-const SESSION_COUNT = 11;
+const SHORT_SESSIONS = 11;
+const LONG_SESSIONS = 21;
 const MIN_COHORT = 3;
+const MIN_GROUP = 2;
 const EPSILON = 1e-12;
-const HORIZONS = [5, 10] as const;
 
 type Mode = 'live' | 'demo';
-type Horizon = typeof HORIZONS[number];
+type CalendarSource = 'VNINDEX' | 'scan-mode';
+type Status = 'ready' | 'missing-calendar' | 'ambiguous-calendar' | 'insufficient-cohort';
+export type ScanRelativePeriod = 5 | 10 | 20;
 
 export interface ScanRelativeHorizon {
   from: string;
@@ -30,13 +33,26 @@ export interface ScanRelativeHorizon {
 
 export interface ScanRelativeRow {
   symbol: string;
+  /** Peer count for the original shared 11-session RS5/RS10 cohort. */
   peers: number;
-  horizons: Record<Horizon, ScanRelativeHorizon>;
+  horizons: Record<5 | 10, ScanRelativeHorizon> & {20?: ScanRelativeHorizon & {peers: number}};
+}
+
+export interface ScanRelativeCoverage {
+  status: Status;
+  calendarSource: CalendarSource | null;
+  sessions: string[];
+  requested: number;
+  count: number;
+  calendarSupport: number | null;
+  eligibleSymbols: string[];
+  excludedSymbols: string[];
 }
 
 export interface ScanRelativeReport {
-  status: 'ready' | 'missing-calendar' | 'ambiguous-calendar' | 'insufficient-cohort';
-  calendarSource: 'VNINDEX' | 'scan-mode' | null;
+  status: Status;
+  calendarSource: CalendarSource | null;
+  mode: Mode | null;
   sessions: string[];
   asOf: string | null;
   requested: number;
@@ -44,11 +60,18 @@ export interface ScanRelativeReport {
   calendarSupport: number | null;
   excludedSymbols: string[];
   rows: Record<string, ScanRelativeRow>;
+  horizonCoverage: Record<ScanRelativePeriod, ScanRelativeCoverage>;
 }
 
 interface ClosedFeed {mode: Mode; bars: Candle[]}
 interface Calendar {mode: Mode; sessions: string[]}
 interface CalendarVote extends Calendar {count: number}
+interface CalendarChoice {
+  calendar: Calendar | null;
+  source: CalendarSource | null;
+  support: number | null;
+  failure: 'missing-calendar' | 'ambiguous-calendar';
+}
 interface Member {symbol: string; closes: number[]}
 
 function sessionOf(time: number): string {
@@ -65,42 +88,75 @@ function dailyFeed(feed: Feed | undefined): ClosedFeed | null {
   return {mode: /DEMO/i.test(feed.source) ? 'demo' : 'live', bars: closedDaily(feed.candles, feed.fetchedAt)};
 }
 
-function latestSessions(feed: ClosedFeed): string[] | null {
-  if (feed.bars.length < SESSION_COUNT) return null;
-  const sessions = feed.bars.slice(-SESSION_COUNT).map(bar => sessionOf(bar.time));
+function sessionEnd(feed: ClosedFeed, lastSession?: string): number {
+  const end = feed.bars.length - 1;
+  return !lastSession || sessionOf(feed.bars[end]?.time ?? 0) === lastSession
+    ? end : sessionIndex(feed.bars,lastSession);
+}
+
+function validSessions(bars: Candle[]): string[] | null {
+  const sessions = bars.map(bar => sessionOf(bar.time));
   return sessions.every((session, index) => session && (index === 0 || session > sessions[index - 1]))
     ? sessions : null;
 }
 
 function validCloses(candles: Candle[]): number[] | null {
   const closes = candles.map(bar => bar.close);
-  return closes.length === SESSION_COUNT && closes.every(close => Number.isFinite(close) && close > 0)
-    ? closes : null;
+  return closes.every(close => Number.isFinite(close) && close > 0) ? closes : null;
+}
+
+function sameTail(sessions: string[], anchor: Calendar | undefined): boolean {
+  return !anchor || anchor.sessions.every((day,index) => day === sessions[sessions.length - anchor.sessions.length + index]);
 }
 
 function matchingCloses(feed: ClosedFeed | null, calendar: Calendar): number[] | null {
   if (feed?.mode !== calendar.mode) return null;
-  const lastSession = calendar.sessions.at(-1)!;
-  const end = sessionOf(feed.bars.at(-1)?.time ?? 0) === lastSession
-    ? feed.bars.length - 1 : sessionIndex(feed.bars, lastSession);
-  if (end < SESSION_COUNT - 1) return null;
-  const window = feed.bars.slice(end - SESSION_COUNT + 1, end + 1);
+  const end = sessionEnd(feed,calendar.sessions.at(-1));
+  const start = end - calendar.sessions.length + 1;
+  if (start < 0) return null;
+  const window = feed.bars.slice(start,end + 1);
   return window.every((bar, index) => sessionOf(bar.time) === calendar.sessions[index])
     ? validCloses(window) : null;
 }
 
-function modalCalendars(feeds: (ClosedFeed | null)[]): CalendarVote[] {
+function chooseCalendar(
+  feeds: (ClosedFeed | null)[], index: ClosedFeed | null, sessionCount: number, anchor?: Calendar,
+): CalendarChoice {
+  const lastSession = anchor?.sessions.at(-1);
+  if (index && (!anchor || index.mode === anchor.mode)) {
+    const end = sessionEnd(index,lastSession);
+    const start = end - sessionCount + 1;
+    const sessions = start >= 0 ? validSessions(index.bars.slice(start,end + 1)) : null;
+    if (sessions && sameTail(sessions,anchor)) {
+      return {calendar: {mode:index.mode,sessions},source:'VNINDEX',support:null,failure:'missing-calendar'};
+    }
+  }
+
   const counts = new Map<string, CalendarVote>();
   for (const feed of feeds) {
-    if (!feed || !validCloses(feed.bars.slice(-SESSION_COUNT))) continue;
-    const sessions = latestSessions(feed);
-    if (!sessions) continue;
+    if (!feed || (anchor && feed.mode !== anchor.mode)) continue;
+    const end = sessionEnd(feed,lastSession);
+    const start = end - sessionCount + 1;
+    if (start < 0) continue;
+    const window = feed.bars.slice(start,end + 1);
+    if (!validCloses(window)) continue;
+    const sessions = validSessions(window);
+    if (!sessions || !sameTail(sessions,anchor)) continue;
     const key = [feed.mode, ...sessions].join('|');
     const vote = counts.get(key) ?? {mode: feed.mode, sessions, count: 0};
     vote.count++;
     counts.set(key, vote);
   }
-  return [...counts.values()].sort((a, b) => b.count - a.count || b.sessions.at(-1)!.localeCompare(a.sessions.at(-1)!));
+  const [first, second] = [...counts.values()].sort((a,b) =>
+    b.count - a.count || b.sessions.at(-1)!.localeCompare(a.sessions.at(-1)!));
+  const support = first?.count ?? 0;
+  const unavailable: CalendarChoice = {calendar:null,source:null,support,failure:'missing-calendar'};
+  if (!first || support < MIN_COHORT) return unavailable;
+  // A tie prefers the latest end date, but two distinct calendars ending together remain unresolved.
+  if (second?.count === support && second.sessions.at(-1) === first.sessions.at(-1)) {
+    return {...unavailable,failure:'ambiguous-calendar'};
+  }
+  return {calendar:first,source:'scan-mode',support,failure:'missing-calendar'};
 }
 
 function horizonRead(
@@ -138,63 +194,103 @@ function horizonRead(
   };
 }
 
+function cohortFor(scope: string[], feeds: (ClosedFeed | null)[], calendar: Calendar | null): Member[] {
+  if (!calendar) return [];
+  const members: Member[] = [];
+  scope.forEach((symbol, index) => {
+    const closes = matchingCloses(feeds[index],calendar);
+    if (closes) members.push({symbol,closes});
+  });
+  return members;
+}
+
+function coverage(
+  scope: string[], horizon: ScanRelativePeriod, choice: CalendarChoice, members: Member[], minimum: number,
+): ScanRelativeCoverage {
+  const eligible = new Set(members.map(member=>member.symbol));
+  return {
+    status: !choice.calendar ? choice.failure : members.length >= minimum ? 'ready' : 'insufficient-cohort',
+    calendarSource: choice.source,
+    sessions: choice.calendar?.sessions.slice(-(horizon + 1)) ?? [],
+    requested: scope.length,
+    count: members.length,
+    calendarSupport: choice.support,
+    eligibleSymbols: [...eligible],
+    excludedSymbols: scope.filter(symbol=>!eligible.has(symbol)),
+  };
+}
+
+function readCohort(sessions: string[], horizon: ScanRelativePeriod, members: Member[]): ScanRelativeHorizon[] {
+  const start = sessions.length - horizon - 1;
+  const growth = members.map(({closes}) => closes.slice(start).map(close => close / closes[start]));
+  const total = Array.from({length:horizon + 1},(_,i)=>growth.reduce((sum,values)=>sum + values[i],0));
+  return growth.map(own=>horizonRead(sessions,start,own,own.map((value,i)=>(total[i] - value) / (members.length - 1))));
+}
+
+function assembleReport(
+  scope: string[], feeds: (ClosedFeed | null)[], short: CalendarChoice, long: CalendarChoice, minimum: number,
+): ScanRelativeReport {
+  const shortMembers = cohortFor(scope,feeds,short.calendar);
+  const longMembers = cohortFor(scope,feeds,long.calendar);
+  const week = coverage(scope,5,short,shortMembers,minimum);
+  const fortnight = coverage(scope,10,short,shortMembers,minimum);
+  const month = coverage(scope,20,long,longMembers,minimum);
+  const rows = new Map<string, ScanRelativeRow>();
+
+  if (fortnight.status === 'ready') {
+    const five = readCohort(fortnight.sessions,5,shortMembers);
+    const ten = readCohort(fortnight.sessions,10,shortMembers);
+    for (let i = 0; i < shortMembers.length; i++) {
+      const {symbol} = shortMembers[i];
+      rows.set(symbol,{symbol,peers:shortMembers.length - 1,horizons:{5:five[i],10:ten[i]}});
+    }
+  }
+  if (month.status === 'ready') {
+    const twenty = readCohort(month.sessions,20,longMembers);
+    for (let i = 0; i < longMembers.length; i++) {
+      rows.get(longMembers[i].symbol)!.horizons[20] = {...twenty[i],peers:longMembers.length - 1};
+    }
+  }
+  return {
+    status:fortnight.status, calendarSource:fortnight.calendarSource, mode:short.calendar?.mode ?? null,
+    sessions:fortnight.sessions, asOf:fortnight.sessions.at(-1) ?? null, requested:scope.length, count:fortnight.count,
+    calendarSupport:fortnight.calendarSupport, excludedSymbols:fortnight.excludedSymbols, rows:Object.fromEntries(rows),
+    horizonCoverage:{5:week,10:fortnight,20:month},
+  };
+}
+
+function studyScope(symbols: readonly string[]): string[] {
+  return [...new Set(symbols)].filter(symbol=>symbol !== 'VNINDEX' && symbol !== 'VN30');
+}
+
 /**
- * Relative to equal initial holdings in the exact closed scan cohort. Each
- * horizon starts a new buy-and-hold basket, excluding the symbol being scored.
+ * Each horizon begins an equal-weight buy-and-hold basket excluding the focal stock.
+ * RS5 and RS10 retain the same 11-session cohort. RS20 uses its own exact longer window.
  */
 export function scanRelative(feeds: Record<string, Feed>, symbols: readonly string[]): ScanRelativeReport {
-  const scope = [...new Set(symbols)].filter(symbol => symbol !== 'VNINDEX' && symbol !== 'VN30');
-  const report: ScanRelativeReport = {
-    status: 'missing-calendar', calendarSource: null, sessions: [], asOf: null,
-    requested: scope.length, count: 0, calendarSupport: null, excludedSymbols: scope, rows: {},
-  };
-  const scanFeeds = scope.map(symbol => dailyFeed(feeds[symbol]));
+  const scope = studyScope(symbols);
+  const scanFeeds = scope.map(symbol=>dailyFeed(feeds[symbol]));
   const index = dailyFeed(feeds.VNINDEX);
-  const indexSessions = index && latestSessions(index);
-  let calendar: Calendar;
-  if (index && indexSessions) {
-    calendar = {mode: index.mode, sessions: indexSessions};
-    report.calendarSource = 'VNINDEX';
-  } else {
-    const [first, second] = modalCalendars(scanFeeds);
-    report.calendarSupport = first?.count ?? 0;
-    if (!first || first.count < MIN_COHORT) return report;
-    // Prefer the latest end date when equal support establishes two dates.
-    // Conflicting calendars ending on that same date are unresolved.
-    if (second?.count === first.count && second.sessions.at(-1) === first.sessions.at(-1)) {
-      return {...report, status: 'ambiguous-calendar'};
-    }
-    calendar = first;
-    report.calendarSource = 'scan-mode';
-  }
+  const short = chooseCalendar(scanFeeds,index,SHORT_SESSIONS);
+  const long = short.calendar ? chooseCalendar(scanFeeds,short.source === 'VNINDEX' ? index : null,LONG_SESSIONS,short.calendar)
+    : {...short,support:null};
+  return assembleReport(scope,scanFeeds,short,long,MIN_COHORT);
+}
 
-  report.sessions = calendar.sessions;
-  report.asOf = calendar.sessions.at(-1)!;
-  const cohort: Member[] = [];
-  const excludedSymbols: string[] = [];
-  scope.forEach((symbol, index) => {
-    const closes = matchingCloses(scanFeeds[index], calendar);
-    if (closes) cohort.push({symbol, closes});
-    else excludedSymbols.push(symbol);
-  });
-  report.count = cohort.length;
-  report.excludedSymbols = excludedSymbols;
-  if (cohort.length < MIN_COHORT) return {...report, status: 'insufficient-cohort'};
-
-  const rows: ScanRelativeRow[] = cohort.map(({symbol}) => ({
-    symbol, peers: cohort.length - 1, horizons: {} as Record<Horizon, ScanRelativeHorizon>,
-  }));
-  for (const horizon of HORIZONS) {
-    const start = SESSION_COUNT - horizon - 1;
-    const growth = cohort.map(({closes}) => closes.slice(start).map(close => close / closes[start]));
-    const total = Array.from({length: horizon + 1}, (_, i) => growth.reduce((sum, values) => sum + values[i], 0));
-
-    rows.forEach((row, index) => {
-      const own = growth[index];
-      const peers = own.map((value, i) => (total[i] - value) / row.peers);
-      row.horizons[horizon] = horizonRead(calendar.sessions, start, own, peers);
-    });
-  }
-  report.rows = Object.fromEntries(rows.map(row => [row.symbol, row]));
-  return {...report, status: 'ready'};
+/** A group such as a sector stays on the exact market calendars, with at least one ex-self peer. */
+export function scanRelativeInCalendar(
+  feeds: Record<string, Feed>, symbols: readonly string[], reference: ScanRelativeReport,
+): ScanRelativeReport {
+  const scope = studyScope(symbols);
+  const forced = (read: ScanRelativeCoverage, expected: number, anchor?: Calendar): CalendarChoice => {
+    const calendar = reference.mode && read.sessions.length === expected && sameTail(read.sessions,anchor)
+      ? {mode:reference.mode,sessions:read.sessions} : null;
+    return {
+      calendar, source:calendar ? read.calendarSource : null, support:null,
+      failure:read.status === 'ambiguous-calendar' ? 'ambiguous-calendar' : 'missing-calendar',
+    };
+  };
+  const short = forced(reference.horizonCoverage[10],SHORT_SESSIONS);
+  const long = short.calendar ? forced(reference.horizonCoverage[20],LONG_SESSIONS,short.calendar) : short;
+  return assembleReport(scope,scope.map(symbol=>dailyFeed(feeds[symbol])),short,long,MIN_GROUP);
 }

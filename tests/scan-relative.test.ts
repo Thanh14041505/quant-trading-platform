@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type {Feed} from '../src/model';
-import {scanRelative} from '../src/workspace/scan-relative';
+import {scanRelative,scanRelativeInCalendar} from '../src/workspace/scan-relative';
 
 const dates = Array.from({length: 30}, (_, i) => Date.parse('2026-10-05') + i * 86_400_000)
   .filter(timestamp => ![0, 6].includes(new Date(timestamp).getUTCDay()))
@@ -160,4 +160,119 @@ test('thin and wholly invalid scans cannot establish a peer benchmark', () => {
   assert.equal(invalid.status, 'missing-calendar');
   assert.equal(invalid.calendarSupport, 0);
   assert.deepEqual(invalid.rows, {});
+});
+
+const longWindow = dates.slice(0,21);
+const longCloses = {
+  AAA: [...Array(10).fill(80),...primary],
+  BBB: [...Array(10).fill(100),...benchmark],
+  CCC: [...Array(10).fill(250),...secondary],
+};
+function longFeeds(sessions = longWindow) {
+  return {
+    VNINDEX: feed(Array(sessions.length).fill(1000),sessions),
+    ...Object.fromEntries(Object.entries(longCloses).map(([symbol,closes])=>[symbol,feed(closes,sessions)])),
+  } as Record<string,Feed>;
+}
+
+test('RS20 uses its own 21-session cohort without changing any original 5/10 read', () => {
+  const data = longFeeds();
+  data.RECENT = feed(primary,longWindow.slice(-11));
+  data.GAP = feed(longCloses.BBB.filter((_,i)=>i!==3),longWindow.filter((_,i)=>i!==3));
+  const scope = [...names,'RECENT','GAP'];
+  const shortOnly = Object.fromEntries(Object.entries(data)
+    .map(([symbol,d])=>[symbol,{...d,candles:d.candles.slice(-11)}]));
+  const before = scanRelative(shortOnly,scope);
+  const report = scanRelative(data,scope);
+
+  assert.equal(report.count,5);
+  assert.deepEqual(report.sessions,longWindow.slice(-11));
+  assert.deepEqual(report.horizonCoverage[5].sessions,longWindow.slice(-6));
+  assert.deepEqual(report.horizonCoverage[20],{
+    status:'ready',calendarSource:'VNINDEX',sessions:longWindow,requested:5,count:3,calendarSupport:null,
+    eligibleSymbols:names,excludedSymbols:['RECENT','GAP'],
+  });
+  for (const symbol of scope) {
+    assert.equal(report.rows[symbol].peers,4);
+    for (const period of [5,10] as const) {
+      assert.deepEqual(report.rows[symbol].horizons[period],before.rows[symbol].horizons[period]);
+    }
+  }
+  assert.equal(report.rows.RECENT.horizons[20],undefined);
+  assert.equal(report.rows.GAP.horizons[20],undefined);
+  const read = report.rows.AAA.horizons[20]!;
+  assert.equal(read.peers,2);
+  assert.equal(read.from,longWindow[0]);
+  assert.equal(read.to,report.asOf);
+  near(read.stockReturnPct,51.25);
+  near(read.universeReturnPct,-5);
+  near(read.excessPp,56.25);
+
+  data.CCC.candles[1].close = 0;
+  const unavailable = scanRelative(data,scope);
+  assert.equal(unavailable.status,'ready');
+  assert.equal(unavailable.horizonCoverage[20].status,'insufficient-cohort');
+  assert.equal(unavailable.horizonCoverage[20].count,2);
+  assert.equal(unavailable.rows.AAA.horizons[20],undefined);
+  assert.deepEqual(unavailable.rows.AAA.horizons[10],report.rows.AAA.horizons[10]);
+});
+
+test('a 21-session modal vote stays anchored to the short window and rejects conflicting earlier histories', () => {
+  const sessions = dates.slice(1,22);
+  const alternate = [dates[0],...sessions.slice(1)];
+  const data = longFeeds(sessions);
+  data.VNINDEX.candles = data.VNINDEX.candles.slice(-11);
+  data.DDD = feed(longCloses.AAA,alternate);
+  data.EEE = feed(longCloses.BBB,alternate);
+  data.FFF = feed(longCloses.CCC,alternate);
+  const scope = [...names,'DDD','EEE','FFF'];
+  const split = scanRelative(data,scope);
+  assert.equal(split.asOf,sessions.at(-1));
+  assert.equal(split.count,6);
+  assert.equal(split.horizonCoverage[20].status,'ambiguous-calendar');
+  assert.equal(split.horizonCoverage[20].calendarSupport,3);
+  assert.equal(split.rows.AAA.horizons[20],undefined);
+
+  delete data.VNINDEX;
+  const agreed = scanRelative(data,scope.slice(0,-1));
+  assert.equal(agreed.calendarSource,'scan-mode');
+  assert.equal(agreed.horizonCoverage[20].calendarSource,'scan-mode');
+  assert.equal(agreed.horizonCoverage[20].calendarSupport,3);
+  assert.deepEqual(agreed.horizonCoverage[20].sessions,sessions);
+  assert.deepEqual(agreed.horizonCoverage[20].eligibleSymbols,names);
+  assert.equal(agreed.rows.DDD.horizons[20],undefined);
+});
+
+test('a sector can have one ex-self peer while retaining both market calendars and their mode', () => {
+  const data = longFeeds();
+  data.DEMO_PEER = feed(longCloses.CCC,longWindow,'17:00:00','DEMO');
+  const market = scanRelative(data,names);
+  const sector = scanRelativeInCalendar(data,['AAA','BBB','DEMO_PEER'],market);
+  const read = sector.rows.AAA.horizons[20]!;
+  assert.equal(sector.mode,'live');
+  assert.deepEqual(sector.sessions,market.sessions);
+  assert.equal(sector.asOf,market.asOf);
+  assert.equal(sector.rows.AAA.peers,1);
+  assert.equal(read.peers,1);
+  assert.deepEqual(sector.horizonCoverage[20].sessions,market.horizonCoverage[20].sessions);
+  assert.deepEqual(sector.horizonCoverage[20].excludedSymbols,['DEMO_PEER']);
+  near(read.universeReturnPct,10);
+  near(read.excessPp,41.25);
+
+  const alone = scanRelativeInCalendar(data,['AAA','DEMO_PEER'],market);
+  assert.equal(alone.status,'insufficient-cohort');
+  assert.equal(alone.horizonCoverage[20].status,'insufficient-cohort');
+  assert.deepEqual(alone.rows,{});
+});
+
+test('only closed dates enter RS20, even if stocks have a fetched close for the index open tail', () => {
+  const data = longFeeds();
+  const next = dates[21];
+  const openIndex = feed(Array(22).fill(1000),[...longWindow,next],'15:59:59');
+  data.VNINDEX = openIndex;
+  data.AAA = feed([...longCloses.AAA,10_000],[...longWindow,next]);
+  const report = scanRelative(data,names);
+  assert.equal(report.asOf,longWindow.at(-1));
+  assert.deepEqual(report.horizonCoverage[20].sessions,longWindow);
+  near(report.rows.AAA.horizons[20]!.stockReturnPct,51.25);
 });

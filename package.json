@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.77.0",
+  "version": "1.78.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.78.0",
+      "date": "2026-12-03",
+      "changes": [
+        "Thêm so mẫu quét 20 phiên vào Scanner và biểu đồ, giữ nguyên mẫu 5/10 phiên.",
+        "Khuyến nghị tổng hợp có top 10 sức mạnh 5/10/20 phiên theo rổ hoặc ngành, kèm thanh khoản và khối lượng so nền."
+      ]
+    },
     {
       "version": "1.77.0",
       "date": "2026-12-03",

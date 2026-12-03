@@ -1,4 +1,8 @@
-# T+ Lab v1.77.0
+# T+ Lab v1.78.0
+
+**Khuyến nghị tổng hợp → Dẫn đầu 5/10/20** hiển thị top 10 sức mạnh theo danh sách quét hoặc từng ngành. Có thể xem GTGD, khối lượng so nền và áp bộ lọc thanh khoản. Scanner và biểu đồ có thêm kỳ 20 phiên. [Cách tính và ví dụ KLB, CMG, PCB, NVB](docs/RELEASE-v1.78.md).
+
+## T+ Lab v1.77.0
 
 **Khuyến nghị tổng hợp → Kế hoạch phiên tới** có mục **Ít tin và cầu mới** và bảng **Sự kiện doanh nghiệp và phản ứng giá**. Bản local tự thu CafeF RSS khi server chạy. Lịch sử mới cần đủ độ phủ trước khi xếp hạng ít tin. **Bàn giao dịch → Hậu kiểm radar mới** đọc mẫu toàn rổ đã ghi. [Nguồn, quy tắc và số liệu replay](docs/RELEASE-v1.77.md).
 

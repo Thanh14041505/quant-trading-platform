@@ -75,7 +75,7 @@ function HoldCard({pick,review,onOpen}: {pick:Pick;review?:string;onOpen?:(s:str
   </article>;
 }
 
-export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector}: {
+export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders}: {
   analyses: Analysis[];
   feeds: Record<string,Feed>;
   settings:Settings;
@@ -90,6 +90,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
   onScanner?:()=>void;
   onHold:(kind:'technical'|'combined')=>void;
   onSector:()=>void;
+  onLeaders:()=>void;
 }) {
   const [query,setQuery] = useState('');
   const [holdKind,setHoldKind] = useState<'technical'|'combined'>('technical');
@@ -145,6 +146,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
       <div><h2>Kế hoạch phiên tới</h2>
         <p>Mẫu so sánh {relative.count}/{relative.requested} mã · {relative.asOf ?? 'chưa có phiên đủ dữ liệu'} · giá D đã chốt.</p></div>
       <div className="session-plan-actions">
+        <button type="button" className="button ghost" onClick={onLeaders}>Xem top 10 sức mạnh</button>
         {onScanner && <button type="button" className="button ghost" onClick={onScanner}>So toàn bộ mã trong Scanner</button>}
         <button type="button" className="button ghost" onClick={onSector}>Dòng tiền ngành</button>
       </div>
@@ -201,7 +203,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
     </details>
     <details className="session-plan-group">
       <summary>Cách đọc sức mạnh và nhịp tăng</summary>
-      <p>Mỗi mã được so với rổ các mã còn lại có đúng 11 nến ngày đã chốt. Rổ chia vốn đều khi bắt đầu cửa sổ 5 hoặc 10 phiên. Mỗi phiên tăng hoặc giảm được tính theo đóng cửa đã ghi nhận.</p>
+      <p>Mỗi mã được so với các mã khác trong danh sách quét. Kỳ 5/10 dùng mẫu 11 nến đã chốt. Kỳ 20 cần mẫu riêng đủ 21 nến cùng lịch. Rổ chia vốn đều tại đầu từng kỳ.</p>
       <p>Nhịp tăng đọc nền giá, mức đóng cửa, khối lượng và khoảng cách đến mốc vượt. Kết quả dùng để chọn việc cần kiểm tra, còn trạng thái mua được lấy từ ticket T+ của app. Tín hiệu quan sát này chưa có xác suất thắng đã hiệu chỉnh.</p>
     </details>
   </section>;
