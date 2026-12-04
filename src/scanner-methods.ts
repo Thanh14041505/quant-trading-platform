@@ -14,7 +14,7 @@ const viewMethods:Partial<Record<ChartView['id'],readonly ScannerMethod[]>>={
   smc:['SMC'],smcdiv:['SMC','DIVERGENCE'],rr:['PLAN'],extended:['PLAN'],blocked:['PLAN'],
   ichiD:['ICHIMOKU'],ichiW:['ICHIMOKU'],ichiM:['ICHIMOKU'],dgD:['ICHIMOKU'],dgW:['ICHIMOKU'],dgM:['ICHIMOKU'],
   dgRisk:['PLAN','ICHIMOKU','LEVEL'],maBase:['MA'],maLoss:['PLAN','MA'],bbD:['BB'],bbW:['BB'],bbM:['BB'],
-  bullD:['DIVERGENCE'],bullW:['DIVERGENCE'],bullM:['DIVERGENCE'],discount:['SMC'],
+  divEarlyD:['DIVERGENCE'],bullD:['DIVERGENCE'],bullW:['DIVERGENCE'],bullM:['DIVERGENCE'],discount:['SMC'],
 };
 
 export const isLegacySupportView = (id:string) => /^(ichi|dg)[DWM]$/.test(id);

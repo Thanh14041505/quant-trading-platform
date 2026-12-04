@@ -16,16 +16,18 @@ import {OpportunityBoard} from './OpportunityBoard';
 import {useAttentionWorkspace} from './use-attention';
 import {CorporateMonitor,useCorporateAttention} from './CorporateMonitor';
 import {RelativeLeaders} from './RelativeLeaders';
+import {DivergenceRadar} from '../DivergenceMonitor';
 import type {ScanRelativePeriod,ScanRelativeReport} from '../workspace/scan-relative';
 import type {SectorParticipantRow} from './sector-participants';
 import {BuyAudit} from './BuyAudit';
 import type {BuyAuditInput} from './buy-audit';
 import './recommend.css';
 
-type Tab = 'plan' | 'leaders' | 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
+type Tab = 'plan' | 'divergence' | 'leaders' | 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'plan', label: 'Kế hoạch phiên tới' },
   { id: 'leaders', label: 'Dẫn đầu 5/10/20' },
+  { id: 'divergence', label: 'Phân kỳ' },
   { id: 'sector', label: 'Dòng tiền ngành' },
   { id: 'tplus', label: 'Mua T+' },
   { id: 'hold', label: 'Hold dài hạn' },
@@ -215,9 +217,13 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     return net;
   },[active,tab,mode,institution,industryMap,analyses,flowDay]);
   const tabs=<div className="rc-tabs">{TABS.map(t=><button key={t.id} aria-pressed={tab===t.id} className={tab===t.id?'active':''} onClick={()=>setTab(t.id)}>{t.label}
-    {report&&t.id!=='plan'&&t.id!=='leaders'&&<span>{t.id==='sector'?risingSectors.length:t.id==='hold'?
+    {report&&t.id!=='plan'&&t.id!=='leaders'&&t.id!=='divergence'&&<span>{t.id==='sector'?risingSectors.length:t.id==='hold'?
       new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size:t.id==='strategy'?report.byStrategy.length:report[t.id].length}</span>}
   </button>)}</div>;
+  if (tab==='divergence') return <section className="rc-screen">
+    {tabs}
+    <DivergenceRadar analyses={analyses} onOpen={onOpen}/>
+  </section>;
   if (tab==='leaders') return <section className="rc-screen">
     {tabs}
     <RelativeLeaders feeds={feeds} scope={auditInput.scope} relative={scanStrength} industry={industryMap}

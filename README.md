@@ -1,4 +1,8 @@
-# T+ Lab v1.78.0
+# T+ Lab v1.79.0
+
+**Khuyến nghị tổng hợp → Phân kỳ** theo dõi phân kỳ dương và âm, thường và ẩn, trên RSI, MACD, MFI và CMF. Bảng ghi ngày có thể phát hiện, ngày xác nhận và mức giá cần giữ. **T+ Scanner → Phân kỳ sớm D** lọc các tín hiệu đang chờ đủ nến. [Quy tắc và replay FPT, CMG, ELC](docs/RELEASE-v1.79.md).
+
+## T+ Lab v1.78.0
 
 **Khuyến nghị tổng hợp → Dẫn đầu 5/10/20** hiển thị top 10 sức mạnh theo danh sách quét hoặc từng ngành. Có thể xem GTGD, khối lượng so nền và áp bộ lọc thanh khoản. Scanner và biểu đồ có thêm kỳ 20 phiên. [Cách tính và ví dụ KLB, CMG, PCB, NVB](docs/RELEASE-v1.78.md).
 

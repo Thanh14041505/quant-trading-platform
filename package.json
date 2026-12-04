@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.78.0",
+  "version": "1.79.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.79.0",
+      "date": "2026-12-04",
+      "changes": [
+        "Theo dõi phân kỳ thường và ẩn trên RSI, MACD, MFI, CMF sớm hơn 1–2 nến. Phân biệt cặp đang hình thành và cặp đã có phản ứng.",
+        "Xem thời điểm phát hiện, xác nhận và mất hiệu lực trong Khuyến nghị tổng hợp, Scanner và biểu đồ."
+      ]
+    },
     {
       "version": "1.78.0",
       "date": "2026-12-03",
