@@ -24,6 +24,21 @@ test('cup interpolates through real rim and bottom anchors while its handle draw
   assert.ok(!formationPrices(cup,false,0,30).includes(12_800));
 });
 
+test('the cup overlay distinguishes a lower handle level from the two-rim confirmation', () => {
+  const shape: ChartFormation = {...cup,
+    evidence:{...cup.evidence,handleResistance:right.price},
+    geometry:{lines:[...cup.geometry!.lines,
+      {role:'handle-resistance',points:[right,{i:30,price:right.price}]},
+      {role:'trigger',points:[{i:19,price:cup.level},{i:30,price:cup.level}]},
+    ]},
+  };
+  const html=renderToStaticMarkup(<><svg><FormationOverlay shape={shape} {...plot}/></svg><FormationDetail shape={shape}/></>);
+  assert.match(html,/<polyline data-role="handle-resistance" points="152,102 240,102"/);
+  assert.match(html,/<polyline data-role="trigger" points="152,100 240,100"/);
+  assert.match(html,/<dt>Mốc vượt hai vành<\/dt><dd>10<\/dd>/);
+  assert.match(html,/<dt>Cản tay cầm<\/dt><dd>9,8<\/dd>/);
+});
+
 test('pole, boundaries and dynamic breakout stay separate and retain engine direction', () => {
   const flag: ChartFormation={...cup,name:'Cờ tăng · tiếp diễn',family:'FLAG',phase:'BREAKOUT_UNCONFIRMED',
     level:10_000,breakoutIndex:30,breakoutTime:1796342400,knownTime:1796256000,rvol:1.02,volumeThreshold:1.1,

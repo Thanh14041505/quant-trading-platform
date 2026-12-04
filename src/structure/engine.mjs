@@ -141,9 +141,9 @@ function classicReversals(bars,p,emit){
 function cupHandle(bars,points,emit){
  if(points.length!==4||points[0].kind!=='H')return;
  const end=bars.length-1,[left,bowl,right,handle]=points;
- const rim=(left.price+right.price)/2,depth=rim-bowl.price,handleDepth=right.price-handle.price;
+ const depth=right.price-bowl.price,handleDepth=right.price-handle.price;
  if(left.i<8||left.price<bars[left.i-8].close*1.05||right.i-left.i<16||right.i-left.i>125||!similar(left.price,right.price)
-  ||depth/rim<.08||depth/rim>.35||bowl.i-left.i<4||right.i-bowl.i<4
+  ||depth/right.price<.08||depth/right.price>.35||bowl.i-left.i<4||right.i-bowl.i<4
   ||handle.i-right.i<3||end-handle.i>15||handleDepth<=0||handleDepth>.5*depth)return;
  const floorLimit=bowl.price+.25*depth;
  const nearFloor=bars.slice(left.i+2,right.i-1).filter(x=>x.low<=floorLimit);
@@ -154,11 +154,15 @@ function cupHandle(bars,points,emit){
   return ownPoint(i,bars[i].low);
  };
  const trigger=horizontal(Math.max(left.price,right.price));
+ const handleResistance=left.price>right.price?right.price:null;
  emit({family:'CUP_HANDLE',name:'Cốc tay cầm · tiếp tăng',sign:1,points,trigger,invalid:horizontal(handle.price),height:depth,
   lines:[draw('cup',[left,arc(left,bowl),bowl,arc(bowl,right),right]),
-   draw('handle',[right,handle,ownPoint(end-1,bars[end-1].close)]),boundary('trigger',trigger,right.i,end)],
+   draw('handle',[right,handle,ownPoint(end-1,bars[end-1].close)]),
+   ...(handleResistance==null?[]:[boundary('handle-resistance',horizontal(handleResistance),right.i,end)]),
+   boundary('trigger',trigger,right.i,end)],
   anchors:points.map((p,i)=>toAnchor(p,['left-rim','bowl','right-rim','handle'][i],['Miệng trái','Đáy cốc','Miệng phải','Đáy tay cầm'][i])),
-  evidence:{cupDepthPct:100*depth/rim,handleRetracePct:100*handleDepth/depth}});
+  evidence:{cupDepthPct:100*depth/right.price,handleRetracePct:100*handleDepth/depth,
+   ...(handleResistance==null?{}:{handleResistance})}});
 }
 function convergences(bars,p,emit){
  const end=bars.length-1,points=p.slice(-4);
@@ -167,27 +171,31 @@ function convergences(bars,p,emit){
  if(last-start<15||last-start>120||end-last>18)return;
  const [h1,h2]=points.filter(x=>x.kind==='H'),[l1,l2]=points.filter(x=>x.kind==='L');
  const upper=between(h1,h2),lower=between(l1,l2);
- const commonStart=Math.max(h1.i,l1.i),wide=upper(commonStart)-lower(commonStart),tight=upper(end)-lower(end);
- if(!(tight>0&&wide>0))return;
+ const commonStart=Math.max(h1.i,l1.i);
  const scale=(h1.price+h2.price+l1.price+l2.price)/4;
  const hs=(upper(end)-upper(end-1))/scale,ls=(lower(end)-lower(end-1))/scale,flat=.0012;
- const contracts=tight<.84*wide;
+ const horizontalHighs=Math.abs(hs)<=flat&&similar(h1.price,h2.price);
+ const horizontalLows=Math.abs(ls)<=flat&&similar(l1.price,l2.price);
  const prior=bars[Math.max(0,start-8)].close;
  const priorPct=100*(bars[start-1]?.close/prior-1);
- const lines=(u,l)=>[boundary('upper',u,h1.i,end),boundary('lower',l,l1.i,end)];
- const add=(family,name,sign,u=upper,l=lower,height=wide)=>emit({family,name,sign,points,
-  trigger:sign>0?u:l,invalid:sign>0?l:u,height,lines:lines(u,l),
-  evidence:{widthStart:wide,widthAtCutoff:tight,compressionPct:100*(1-tight/wide),priorMovePct:priorPct}});
- if(contracts&&hs<-flat&&ls<-flat&&hs<ls)add('WEDGE','Nêm giảm · đảo tăng',1);
- else if(contracts&&hs>flat&&ls>flat&&ls>hs)add('WEDGE','Nêm tăng · đảo giảm',-1);
- else if(contracts&&Math.abs(hs)<=flat&&ls>flat)add('TRIANGLE','Tam giác tăng · thiên tăng',1);
- else if(contracts&&Math.abs(ls)<=flat&&hs<-flat)add('TRIANGLE','Tam giác giảm · thiên giảm',-1);
- else if(contracts&&hs<-flat&&ls>flat&&Math.abs(priorPct)>=3){
+ const add=(family,name,sign,u=upper,l=lower,measureAt=commonStart)=>{
+  const widthStart=u(measureAt)-l(measureAt),widthAtCutoff=u(end)-l(end);
+  if(!(widthStart>0&&widthAtCutoff>0)||family!=='RECTANGLE'&&widthAtCutoff>=.84*widthStart)return;
+  emit({family,name,sign,points,trigger:sign>0?u:l,invalid:sign>0?l:u,height:widthStart,
+   lines:[boundary('upper',u,h1.i,end),boundary('lower',l,l1.i,end)],
+   evidence:{widthStart,widthAtCutoff,compressionPct:100*(1-widthAtCutoff/widthStart),priorMovePct:priorPct}});
+ };
+ if(hs<-flat&&ls<-flat&&hs<ls)add('WEDGE','Nêm giảm · đảo tăng',1);
+ else if(hs>flat&&ls>flat&&ls>hs)add('WEDGE','Nêm tăng · đảo giảm',-1);
+ else if(horizontalHighs&&ls>flat)add('TRIANGLE','Tam giác tăng · thiên tăng',1,horizontal(Math.max(h1.price,h2.price)),lower,l1.i);
+ else if(horizontalLows&&hs<-flat)add('TRIANGLE','Tam giác giảm · thiên giảm',-1,upper,horizontal(Math.min(l1.price,l2.price)),h1.i);
+ else if(hs<-flat&&ls>flat&&Math.abs(priorPct)>=3){
   add('TRIANGLE',priorPct>0?'Tam giác cân · tiếp tăng':'Tam giác cân · tiếp giảm',Math.sign(priorPct));
  }else if(Math.abs(hs)<=flat&&Math.abs(ls)<=flat&&Math.abs(priorPct)>=3){
+  if(upper(commonStart)<=lower(commonStart)||upper(end)<=lower(end))return;
   const top=Math.max(h1.price,h2.price),floor=Math.min(l1.price,l2.price),height=top-floor;
   if(height/floor>=.04&&height/floor<=.25){
-   add('RECTANGLE',priorPct>0?'Hình chữ nhật · tiếp tăng':'Hình chữ nhật · tiếp giảm',Math.sign(priorPct),horizontal(top),horizontal(floor),height);
+   add('RECTANGLE',priorPct>0?'Hình chữ nhật · tiếp tăng':'Hình chữ nhật · tiếp giảm',Math.sign(priorPct),horizontal(top),horizontal(floor));
   }
  }
 }

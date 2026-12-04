@@ -109,14 +109,19 @@ function sameTail(sessions: string[], anchor: Calendar | undefined): boolean {
   return !anchor || anchor.sessions.every((day,index) => day === sessions[sessions.length - anchor.sessions.length + index]);
 }
 
-function matchingCloses(feed: ClosedFeed | null, calendar: Calendar): number[] | null {
+function matchingBars(feed: ClosedFeed | null, calendar: Calendar): Candle[] | null {
   if (feed?.mode !== calendar.mode) return null;
   const end = sessionEnd(feed,calendar.sessions.at(-1));
   const start = end - calendar.sessions.length + 1;
   if (start < 0) return null;
   const window = feed.bars.slice(start,end + 1);
   return window.every((bar, index) => sessionOf(bar.time) === calendar.sessions[index])
-    ? validCloses(window) : null;
+    ? window : null;
+}
+
+function matchingCloses(feed: ClosedFeed | null, calendar: Calendar): number[] | null {
+  const bars = matchingBars(feed, calendar);
+  return bars && validCloses(bars);
 }
 
 function chooseCalendar(
@@ -261,6 +266,31 @@ function assembleReport(
 
 function studyScope(symbols: readonly string[]): string[] {
   return [...new Set(symbols)].filter(symbol=>symbol !== 'VNINDEX' && symbol !== 'VN30');
+}
+
+/** Same last closed session across horizons, with independent eligibility for each window. */
+export function closedScanWindows(
+  feeds: Record<string, Feed>, symbols: readonly string[], periods: readonly number[], mode: Mode,
+) {
+  const scope = studyScope(symbols);
+  const inMode = (feed: Feed | undefined) => {
+    const daily = dailyFeed(feed);
+    return daily?.mode === mode ? daily : null;
+  };
+  const members = scope.map(symbol => inMode(feeds[symbol]));
+  const index = inMode(feeds.VNINDEX);
+  let anchor: Calendar | undefined;
+  return [...new Set(periods)].sort((a,b)=>a-b).map(period => {
+    const choice = chooseCalendar(members,index,period + 1,anchor);
+    const {calendar} = choice;
+    if (calendar) anchor = calendar;
+    const bars = new Map<string, Candle[]>();
+    if (calendar) scope.forEach((symbol,i) => {
+      const window = matchingBars(members[i],calendar);
+      if (window && validCloses(window)) bars.set(symbol,window);
+    });
+    return {period,scope,days:calendar?.sessions ?? [],calendarSource:choice.source,bars};
+  });
 }
 
 /**

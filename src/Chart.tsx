@@ -4,7 +4,7 @@ import {FormationDetail,FormationOverlay,FormationPicker,formationId as shapeId,
 import type {ChartFormation} from './structure/FormationOverlay';
 import {confirmedPivots as structurePivots} from './quant/pivots';
 import {chartZones} from './quant/chart-zones';
-import {vnDateFromUnix as sessionDate} from './quant/dates';
+import {sessionIndex,vnDateFromUnix as sessionDate} from './quant/dates';
 import {CANDLE_PATTERN_GROUPS, candlePatternsAt} from './quant/candle-patterns';
 import {approximateVolumeZone, closedChartFrame, trendLines, VOLUME_ZONE_MIN, VOLUME_ZONE_WINDOW, type TrendLineStatus} from './quant/chart-structure';
 import {matchResistance,RESISTANCE_LABELS} from './resistance';
@@ -34,7 +34,7 @@ const VSA_SEQUENCES = {
   VSA_STOP_TEST_SOS:'Stopping Volume',VSA_PULLBACK_NS:'Pullback',WYCKOFF_SPRING_TEST:'Spring',VSA_BREAKOUT_RETEST:'Phá nền',
 } as const;
 export function Spark({values}:{values:number[]}) {if(values.length<2)return <span>—</span>;const lo=Math.min(...values),span=Math.max(...values)-lo||1;const points=values.map((v,i)=>`${i*86/(values.length-1)},${28-(v-lo)/span*24}`).join(' ');const up=values.at(-1)!>=values[0];return <svg width="88" height="34" viewBox="0 0 88 34" aria-label="Giá đóng cửa 20 phiên"><polyline points={points} fill="none" stroke={up?'#4dd6a6':'#f17c88'} strokeWidth="1.6"/></svg>;}
-export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=a.ticket,formationId,structureLayer,supportZone}:{a:Analysis;planTicket?:Analysis['ticket'];resistance?:ResistanceRead[];resistanceWindow?:20|40;methodLevels?:readonly {label:string;value:number;frame:Frame}[];formationId?:string;structureLayer?:'channel'|'darvas'|'wyckoff';supportZone?:'OB'|'FVG'}) {
+export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=a.ticket,formationId,formationBreakoutAt,structureLayer,supportZone}:{a:Analysis;planTicket?:Analysis['ticket'];resistance?:ResistanceRead[];resistanceWindow?:20|40;methodLevels?:readonly {label:string;value:number;frame:Frame}[];formationId?:string;formationBreakoutAt?:string;structureLayer?:'channel'|'darvas'|'wyckoff';supportZone?:'OB'|'FVG'}) {
  const [frame,setFrame]=useState<Frame>('D');
  const series=useMemo(()=>frame==='D'?a.feed.candles:resample(a.feed.candles,frame==='W'?'week':'month'),[a,frame]);
  const pack=useMemo(()=>prepareFrame(series,frame,a.technical.config),[a,frame,series]);
@@ -53,7 +53,7 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
   if(structureLayer==='wyckoff'||structureLayer==='darvas')setWyckoffScale(structureLayer==='wyckoff'?'SHORT':'MEDIUM');
   setLayers(previous=>({...previous,...(formationId?{formations:true}:{}),
    ...(structureLayer?{[structureLayer]:true}:{}),...(supportZone?{[supportZone==='OB'?'ob':'fvg']:true}:{})}));
- },[formationId,structureLayer,supportZone]);
+ },[formationId,formationBreakoutAt,structureLayer,supportZone]);
  const plotId=useId().replace(/:/g,'');
  const clipPlot=`url(#${plotId})`;
  const closed=useMemo(()=>closedChartFrame(a.feed.candles,frame,a.feed.fetchedAt),[a.feed,frame]);
@@ -68,9 +68,19 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  const trends=useMemo(()=>trendLines(closed.bars),[closed]);
  const box=useMemo(()=>layers.darvas?darvasAt(closed.bars,{SHORT:20,MEDIUM:60,LARGE:120}[wyckoffScale]):null,[closed,layers.darvas,wyckoffScale]);
  const priceChannel=useMemo(()=>layers.channel?channel(closed.bars,closed.knownAt):null,[closed,layers.channel]);
- const shapes=useMemo<ChartFormation[]>(()=>layers.formations&&closed.bars.length>=6?formations(closed.bars,structurePivots(closed.bars.slice(0,-1)),closed.knownAt) as ChartFormation[]:[],[closed,layers.formations]);
+ const currentShapes=useMemo<ChartFormation[]>(()=>layers.formations&&closed.bars.length>=6?formations(closed.bars,structurePivots(closed.bars.slice(0,-1)),closed.knownAt) as ChartFormation[]:[],[closed,layers.formations]);
+ const frozenShape=useMemo<ChartFormation|undefined>(()=>{
+  if(!layers.formations||frame!=='D'||!formationId||!formationBreakoutAt)return undefined;
+  const index=sessionIndex(closed.bars,formationBreakoutAt);
+  if(index<5)return undefined;
+  const prefix=closed.bars.slice(0,index+1);
+  const recorded=formations(prefix,structurePivots(prefix.slice(0,-1)),closed.knownAt.slice(0,index+1)) as ChartFormation[];
+  return recorded.find(shape=>shapeId(shape)===formationId&&shape.phase==='CONFIRMED'&&shape.breakoutIndex===index);
+ },[closed,frame,formationBreakoutAt,formationId,layers.formations]);
+ const shapes=frozenShape?[frozenShape,...currentShapes.filter(shape=>shapeId(shape)!==formationId)]:currentShapes;
  const requestedShape=shapes.find(shape=>shapeId(shape)===formationChoice);
  const selectedShape=requestedShape??shapes[0];
+ const showingFrozen=!!frozenShape&&selectedShape===frozenShape;
  const missingRequestedShape=layers.formations&&formationId!=null&&formationChoice===formationId&&!requestedShape;
  const shapeStart=selectedShape?formationStart(selectedShape):null;
  const volumeArea=useMemo(()=>approximateVolumeZone(closed.bars),[closed]);
@@ -153,6 +163,9 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  {box&&<rect clipPath={clipPlot} x={x(Math.max(0,box.startIndex-offset))} y={y(box.high)} width={Math.max(0,x(closed.bars.length-1-offset)-x(Math.max(0,box.startIndex-offset)))} height={y(box.low)-y(box.high)} fill="#e4af4b18" stroke="#e4af4b"><title>{`Darvas ${price(box.low)} – ${price(box.high)} · xác lập ${sessionDate(closed.knownAt[box.knownAt])}`}</title></rect>}
  {priceChannel&&[priceChannel.low,priceChannel.high].map(v=>{const last=closed.bars.length-1,start=Math.max(offset,priceChannel.start);return <line key={v} clipPath={clipPlot} x1={x(start-offset)} x2={x(last-offset)} y1={y(v+priceChannel.slope*(start-last))} y2={y(v)} stroke="#ba9afa"><title>{priceChannel.state}</title></line>;})}
  {selectedShape&&<FormationOverlay shape={selectedShape} x={i=>x(i-offset)} y={y} first={offset} last={closed.bars.length-1} left={L} right={end} top={T} bottom={T+ph} clipPath={clipPlot}/>}
+ {showingFrozen&&frozenShape.breakoutIndex!=null&&<line data-role="retest-level" clipPath={clipPlot}
+   x1={x(Math.max(frozenShape.breakoutIndex,offset)-offset)} x2={end} y1={y(frozenShape.level)} y2={y(frozenShape.level)}
+   stroke="#f4c68c" strokeDasharray="4 4"><title>{`Mốc kiểm thử giữ từ phiên phá biên ${formationBreakoutAt}`}</title></line>}
  {layers.trend&&trends.map(line=>{
    const last=closed.bars.length-1;
    const start=Math.max(offset,line.first.index);
@@ -213,6 +226,7 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
   {layers.darvas&&<p>Darvas · {box?price(box.low)+' – '+price(box.high)+' nghìn VNĐ':'Chưa xác lập hộp'}</p>}
   {layers.channel&&<p>{priceChannel?priceChannel.state+' · '+price(priceChannel.low)+' – '+price(priceChannel.high)+' nghìn VNĐ':'Chưa đủ pivot cho kênh'}</p>}
   {missingRequestedShape&&<p>Mẫu hình đã chọn không có trong kết quả khung {frame} hiện tại.</p>}
+  {showingFrozen&&<p>Mẫu hình theo phiên phá biên {formationBreakoutAt}. Đường ngang kéo dài là mốc dùng để kiểm tra retest.</p>}
   {layers.formations&&(selectedShape?<FormationDetail shape={selectedShape}/>:<p>Chưa có mẫu hình giá đủ điều kiện.</p>)}
   {layers.divergence&&<p>Chấm rỗng đánh dấu nến có thể quan sát sớm. Dấu ✓ đánh dấu nến xác nhận.</p>}
   <p>{closed.bars.length?`Đọc đến nến ${sessionDate(closed.bars.at(-1)!.time)}.`:'Chưa có nến đã chốt ở khung này.'} {closed.pending&&'Nến đang hình thành nằm ngoài phần đọc cấu trúc.'}</p>

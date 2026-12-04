@@ -62,7 +62,7 @@ export function buildMarketMap(feeds,symbols,industryMap,{horizon=20,minMembers=
  const bmFeed=feeds.VNINDEX,bmCandles=bmFeed?.candles,errors=[],missing={};
  const base={researchVersion:RESEARCH_FILTER_VERSION,scope:universe.length,horizon,minMembers,mode:allowDemo?'demo':'live',benchmarkSource:bmFeed?.source};
  const noMap=(reason,asOf=null)=>({
-  ...base,asOf,previousAsOf:null,stocks:[],errors:[reason],blockedReason:reason,unclassified:0,researchBreadth:researchBreadth([]),
+  ...base,asOf,previousAsOf:null,trailSessions:[],stocks:[],errors:[reason],blockedReason:reason,unclassified:0,researchBreadth:researchBreadth([]),
   missing:Object.fromEntries(universe.map(symbol=>[symbol,reason])),
   sectors:[...groups.values()].map(g=>({...g,ready:false,rank:null,n:0,coverage:0,presetN:0,presetBreadth:groupBreadth([],g.members.length),researchBreadth:researchBreadth([]),trail:[],leaders:[],reason}))
  });
@@ -123,7 +123,7 @@ export function buildMarketMap(feeds,symbols,industryMap,{horizon=20,minMembers=
   sectors.push({...sectorBase,ready:true,rs,momentum,flow,flowN,demand,stretch,supplyN:supplyMembers.length,supplyTrendStable,supplyDirection:direction,supplyState:supplyQuadrant(demand,stretch),trail,breadth,accumulation:members.filter(m=>m.accumulation).length,avgValue:members.reduce((s,m)=>s+m.avgValue,0),returnPct:(series[at].level/series[at-horizon].level-1)*100,rotationState:quadrant(rs,momentum),flowState:flow==null?null:quadrant(flow,rs),leaders:[...members].sort((a,b)=>b.rs-a.rs).slice(0,3).map(m=>m.symbol),spark:series.slice(-20).map(p=>p.level),series,cohort:members.map(m=>m.symbol)});
  }
  const ranked=sectors.filter(g=>g.ready).sort((a,b)=>b.rs-a.rs);for(const g of sectors)g.rank=g.ready?ranked.indexOf(g)+1:null;
- return {...base,researchBreadth:researchBreadth(stocks),stocks:stocks.sort((a,b)=>b.rs-a.rs),sectors:sectors.sort((a,b)=>(a.rank??999)-(b.rank??999)),errors,missing,asOf:session,previousAsOf,unclassified:stocks.filter(s=>!s.industry).length};
+ return {...base,researchBreadth:researchBreadth(stocks),stocks:stocks.sort((a,b)=>b.rs-a.rs),sectors:sectors.sort((a,b)=>(a.rank??999)-(b.rank??999)),errors,missing,asOf:session,previousAsOf,trailSessions:calendar.slice(-6),unclassified:stocks.filter(s=>!s.industry).length};
 }
 export function correlationMatrix(stocks,benchmark,{window=60,selected=/** @type {string[]} */([]),limit=24}={}){
  if(![20,60,120].includes(window)||limit<2||limit>1000)throw Error('Cửa sổ / giới hạn tương quan không hợp lệ.');

@@ -57,6 +57,33 @@ function read(a:Analysis, options:StructureConfluenceOptions={}, settings=defaul
   return structureConfluence(a,settings,{marketSession:a.feed.sessionDate,marketRegime:'SIDEWAYS',...options});
 }
 
+function breakoutBars():Candle[]{
+  const anchors = [[0,11_900],[12,12_750],[23,10_060],[31,10_940],[40,10_130],[48,10_780],[49,10_840]];
+  const candles=dates.slice(0,52).map((day,i)=>{
+    const right=anchors.findIndex(([index])=>index>=i);
+    const [start,x]=anchors[Math.max(0,right-1)], [end,y]=anchors[Math.max(0,right)];
+    const close=right<0?10_840:start===end?y:Math.round(x+(y-x)*(i-start)/(end-start));
+    return {time:Date.parse(`${day}T07:00:00+07:00`)/1000,
+      open:close,high:close+60,low:close-60,close,volume:1e6};
+  });
+  Object.assign(candles[50],{open:10_870,high:11_100,low:10_860,close:11_060,volume:2e6});
+  Object.assign(candles[51],{open:10_999,high:11_055,low:10_982,close:11_040,volume:6e5});
+  return candles;
+}
+
+function patternFixture(candles:Candle[]){
+  const analysis=fixture(candles);
+  const confirmation=candles.length-1;
+  analysis.research.frames.D.divergences=[{...strict(candles),a:23,b:40,
+    aTime:candles[23].time,bTime:candles[40].time,aPrice:candles[23].low,bPrice:candles[40].low,
+    confirmedAt:confirmation,confirmationTime:candles[confirmation].time}];
+  return analysis;
+}
+
+function doubleBottom(analysis:Analysis, options:StructureConfluenceOptions={}){
+  return read(analysis,options).find(row=>row.formation.kind==='PATTERN'&&row.formation.name.startsWith('Hai đáy'));
+}
+
 test('a confirmed box retest plus strict support earns a bounded, after-fee ticket',()=>{
   const candles=boxBars(),a=fixture(candles);
   a.research.frames.D.divergences=[strict(candles)];
@@ -196,4 +223,60 @@ test('a same-period FVG can support a watch after a reaction, and a completed fi
   assert.equal(watch.ticket,null);
   candles[49].low=10_019;
   assert.deepEqual(read(fixture(candles)),[]);
+});
+
+test('the first quiet retest retains the real neckline and trades only on its own closed date',()=>{
+  const bars=breakoutBars(), breakout=doubleBottom(patternFixture(bars.slice(0,-1)));
+  assert.equal(breakout?.formation.status,'CONFIRMED');
+  assert.equal(breakout.formation.trigger,11_000);
+  const analysis=patternFixture(bars),retest=doubleBottom(analysis);
+  assert.equal(retest?.formation.retest?.state,'RETEST_CONFIRMED');
+  assert.equal(retest.formation.id,breakout.formation.id);
+  assert.equal(retest.formation.trigger,breakout.formation.trigger);
+  assert.equal(retest.formation.retest.breakoutAt,breakout.asOf);
+  assert.equal(retest.formation.retest.firstRetestAt,retest.asOf);
+  assert.equal(retest.formation.triggerAt,retest.asOf);
+  assert.ok(retest.formation.retest.rvol!<.9);
+  assert.equal(retest.status,'READY');
+  assert.equal(retest.ticket?.planSession,retest.asOf);
+
+  const next={...bars[51],time:Date.parse(`${dates[52]}T00:00:00Z`)/1000};
+  const nextAnalysis=patternFixture([...bars,next]);
+  const repeated=doubleBottom(nextAnalysis);
+  assert.equal(repeated?.formation.retest?.state,'RETEST_PASSED');
+  assert.equal(repeated.ticket,null);
+  assert.equal(repeated.formation.retest.firstRetestAt,retest.asOf);
+
+  Object.assign(next,{low:100,close:150,open:200});
+  nextAnalysis.research.frames.D.divergences=analysis.research.frames.D.divergences;
+  const replay=doubleBottom(nextAnalysis,{clock:analysis.feed.fetchedAt,marketSession:analysis.feed.sessionDate});
+  assert.deepEqual(replay?.formation,retest.formation);
+  assert.equal(replay?.status,'BLOCKED');
+  assert.equal(replay?.ticket,null);
+});
+
+test('high volume, invalidation and a price that ran beyond the band cannot reuse the breakout as entry',()=>{
+  const bars=breakoutBars(),last=bars.at(-1)!;
+  last.volume=1.4e6;
+  const loud=doubleBottom(patternFixture(bars));
+  assert.equal(loud?.formation.retest?.state,'WAIT_RETEST');
+  assert.equal(loud.formation.retest.touched,true);
+  assert.equal(loud.ticket,null);
+  assert.ok(loud.gates.some(gate=>gate.id==='volume'));
+
+  Object.assign(last,{volume:6e5,high:11_650,close:11_550});
+  const chased=doubleBottom(patternFixture(bars));
+  assert.equal(chased?.formation.retest?.state,'RETEST_CONFIRMED');
+  assert.equal(chased.status,'EXTENDED');
+  assert.equal(chased.ticket,null);
+
+  Object.assign(last,{open:10_960,high:11_020,low:10_780,close:10_820});
+  assert.equal(doubleBottom(patternFixture(bars)),undefined);
+  const rebound=breakoutBars()[51];
+  rebound.time=Date.parse(`${dates[52]}T00:00:00Z`)/1000;
+  assert.equal(doubleBottom(patternFixture([...bars,rebound])),undefined);
+
+  const elapsed=breakoutBars();
+  for(let i=52;i<=56;i++)elapsed.push({...elapsed[51],time:Date.parse(`${dates[i]}T00:00:00Z`)/1000});
+  assert.equal(doubleBottom(patternFixture(elapsed)),undefined);
 });
