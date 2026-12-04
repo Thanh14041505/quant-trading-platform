@@ -2,8 +2,10 @@ import {useId, useMemo, useState} from 'react';
 import type {Analysis} from '../model';
 import {DECISIONS} from '../execution';
 import type {SectorRotationReport, SectorRotationRow} from './sector-rotation';
-import {sectorParticipantFlows} from './sector-participants';
-import type {SectorParticipantRow, SectorParticipantStats} from './sector-participants';
+import {PARTICIPANT_PERIODS,participantHistory} from '../institutional/participant-history';
+import type {ParticipantActorWindow,ParticipantPeriod} from '../institutional/participant-history';
+import type {ParticipantHistoryClient} from '../institutional/client';
+import {actorCoverage} from '../institutional/ParticipantSummary';
 import './sector-rotation.css';
 
 const plain = new Intl.NumberFormat('vi-VN', {minimumFractionDigits: 0, maximumFractionDigits: 2});
@@ -70,28 +72,32 @@ function DailyShares({row}: {row: SectorRotationRow}) {
   </div>;
 }
 
-function ParticipantMetric({label, stats, scope}: {label:string; stats:SectorParticipantStats; scope:number}) {
+function ParticipantMetric({label, stats}: {label:string; stats:ParticipantActorWindow}) {
   return <div>
     <dt>{label}</dt>
-    <dd className={tone(stats.net)}>{stats.net == null ? 'Chưa có số cùng phiên' : delta(stats.net/1e9, ' tỷ đồng')}</dd>
-    <dd>{stats.covered}/{scope} mã · phiên gần nhất {stats.latest ? dateLabel(stats.latest) : 'chưa có'}</dd>
+    <dd className={tone(stats.net)}>{actorCoverage(stats)}</dd>
+    <dd>{stats.covered}/{stats.expected} mã–phiên · phiên gần nhất {stats.latest ? dateLabel(stats.latest) : 'chưa có'}</dd>
   </div>;
 }
 
-export function SectorRotationView({report, analyses, institution, mode, onOpen}: {
+export function SectorRotationView({report, analyses, participants, calendar, mode, onOpen}: {
   report: SectorRotationReport;
   analyses: readonly Analysis[];
-  institution: readonly SectorParticipantRow[];
+  participants: ParticipantHistoryClient;
+  calendar: readonly string[];
   mode: 'live'|'demo';
   onOpen?: (symbol: string) => void;
 }) {
   const [ranking, setRanking] = useState<Ranking>('share');
   const [selected, setSelected] = useState('');
+  const [period,setPeriod] = useState<ParticipantPeriod>(5);
   const detail = useId();
   const rows = useMemo(() => [...report.sectors].sort((a,b) => measure(b,ranking)-measure(a,ranking) || b.count-a.count || a.name.localeCompare(b.name,'vi')), [report.sectors,ranking]);
   const row = rows.find(sector => sector.id===selected) ?? rows.find(sector => sector.count>=3) ?? rows[0];
   const stockBySymbol = useMemo(() => new Map(analyses.map(a => [a.row.symbol,a])), [analyses]);
-  const cafe = useMemo(() => sectorParticipantFlows(institution,row?.members ?? [],report.asOf), [institution,row,report.asOf]);
+  const history = useMemo(() => participantHistory({rows:participants.rows,symbols:row?.members??[],calendar,asOf:report.asOf}),
+    [participants.rows,row,calendar,report.asOf]);
+  const cafe = history.scope.windows[period];
   const {windows, market, coverage} = report;
   const insight = row ? readSector(row) : '';
 
@@ -181,16 +187,24 @@ export function SectorRotationView({report, analyses, institution, mode, onOpen}
           </table>
         </div>
         {mode==='live' && <div className="sector-rotation-cafef">
-          <h4>Giao dịch ròng CafeF · {report.asOf && dateLabel(report.asOf)}</h4>
-          <dl><ParticipantMetric label="Khối ngoại" stats={cafe.foreign} scope={cafe.scope} /><ParticipantMetric label="Tự doanh" stats={cafe.proprietary} scope={cafe.scope} /></dl>
-          <a className="button ghost" href="#institutional">Tra thêm khối ngoại &amp; tự doanh</a>
+          <h4>Giao dịch ròng · {history.asOf ? dateLabel(history.asOf) : 'chờ lịch phiên'}</h4>
+          <label>Cửa sổ giao dịch ròng <select value={period} onChange={e=>setPeriod(Number(e.target.value) as ParticipantPeriod)}>
+            {PARTICIPANT_PERIODS.map(value=><option key={value} value={value}>{value} phiên</option>)}
+          </select></label>
+          <dl><ParticipantMetric label="Khối ngoại · VNDirect" stats={cafe.foreign}/><ParticipantMetric label="Tự doanh · CafeF" stats={cafe.proprietary}/></dl>
+          <div className="session-plan-actions">
+            <button type="button" className="button ghost" disabled={!participants.ready||participants.loading}
+              onClick={()=>void participants.load(row.members,report.asOf??undefined)}>Đồng bộ {row.members.length} mã trong ngành</button>
+            <a className="button ghost" href="#institutional">Mở ma trận khối ngoại &amp; tự doanh</a>
+          </div>
+          {participants.loading && participants.progress && <p role="status">Đã tra {participants.progress.done}/{participants.progress.total} mã.</p>}
         </div>}
       </section>}
     </>}
     <details className="sector-rotation-method">
       <summary>Cách tính và phạm vi so sánh</summary>
       <p>Tỷ trọng dùng tổng GTGD khớp lệnh của ngành chia cho tổng GTGD trong mẫu quét, tính riêng trên mỗi cửa sổ 5 phiên. Các mã giữ nguyên ở cả hai cửa sổ. Phiên vượt mốc nền có tỷ trọng riêng ngày cao hơn tỷ trọng gộp 5 phiên trước.</p>
-      <p>CMF20 suy ra áp lực mua bán từ vị trí giá đóng cửa trong nến và khối lượng. RS5 so hiệu suất giá 5 phiên của mã với VNINDEX. Số ròng CafeF lấy riêng theo nhóm nhà đầu tư và ngày nguồn công bố.</p>
+      <p>CMF20 suy ra áp lực mua bán từ vị trí giá đóng cửa trong nến và khối lượng. RS5 so hiệu suất giá 5 phiên của mã với VNINDEX. Số ròng khối ngoại từ VNDirect và tự doanh từ CafeF ghép theo ngày giao dịch.</p>
     </details>
   </section>;
 }

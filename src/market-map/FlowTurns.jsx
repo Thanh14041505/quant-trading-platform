@@ -1,12 +1,11 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {vnDateFromUnix} from '../quant/dates';
-import {readRecord} from '../hold/storage.mjs';
 import {closedFeed,labels,realized,sectorsFor,turnBoard} from './flow-turns.mjs';
 import {listTurns,onTurns} from './turn-journal.mjs';
 
 const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('vi-VN',{maximumFractionDigits:d}):'—';
 const signed=(v,d=2)=>Number.isFinite(v)?(v>0?'+':'')+fmt(v,d):'—';
-const net=v=>Number.isFinite(v)?signed(v/1e9,3)+' tỷ':'Thiếu';
+const net=v=>!Number.isFinite(v)?'Thiếu':v!==0&&Math.abs(v)<500000?(v>0?'+':'−')+'<0,001 tỷ':signed(v/1e9,3)+' tỷ';
 const desc={strong:'Mạnh',weak:'Yếu',neutral:'Trung tính',earlyUp:'Cải thiện',earlyDown:'Suy yếu'};
 const series=(a,b)=>fmt(a)+' → '+fmt(b);
 const makeFeed=(feed,day)=>({...feed,sessionDate:day,candles:closedFeed(feed).filter(b=>vnDateFromUnix(b.time)<=day)});
@@ -38,15 +37,15 @@ function Study({feeds,symbols,mode}){
  <button className="button ghost" disabled={running} onClick={run}>{running?'Đang kiểm định…':'Kiểm định danh sách đang quét'}</button>
  {out?.error&&<p role="alert">{out.error}</p>}{out?.result&&<><p>{mode==='demo'?'DEMO · ':''}{out.result.first||'—'} → {out.result.last||'—'} · {out.result.coverage} mã–phiên đủ điều kiện. Lịch chung có {out.result.missingBench} ngày thiếu VNINDEX; cửa sổ đi qua các ngày đó bị loại.</p><div className="table-scroll"><table><thead><tr>{['Tín hiệu','Kỳ hạn','Đủ mẫu / chưa đủ','Lợi suất TB','So VNINDEX (điểm %)','Tỷ lệ tăng'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{Object.entries(labels).flatMap(([k,v])=>[5,10].map(h=>{const r=out.result.stats[k+h];return <tr key={k+h}><td>{v}</td><td>{h}</td><td>{r?.n||0} / {r?.unavailable||0}</td><td>{r?.n?signed(r.sum/r.n)+'%':'—'}</td><td>{r?.n?signed(r.relative/r.n):'—'}</td><td>{r?.n?fmt(100*r.rising/r.n,1)+'%':'—'}</td></tr>;}))}</tbody></table></div></>}</details>;
 }
-export function FlowTurns({feeds,symbols,membership,mode,busy,active,onOpen,syncIndustries,loading}){
- const [sector,setSector]=useState(''),[kind,setKind]=useState(''),[items,setItems]=useState([]),[error,setError]=useState(''),[institution,setInstitution]=useState(null),[limit,setLimit]=useState(50);
+export function FlowTurns({feeds,symbols,membership,participantRows=[],mode,busy,active,onOpen,syncIndustries,loading}){
+ const [sector,setSector]=useState(''),[kind,setKind]=useState(''),[items,setItems]=useState([]),[error,setError]=useState(''),[limit,setLimit]=useState(50);
  const board=useMemo(()=>busy?null:turnBoard(feeds,symbols,{demo:mode==='demo'}),[feeds,symbols,mode,busy]);
  useEffect(()=>{if(mode==='demo'||!active)return;let live=true;
-  const load=()=>Promise.all([listTurns(),readRecord('institutional-cafef-v1')]).then(([a,b])=>{if(live){setItems(a);setInstitution(b);setError('');}}).catch(e=>{if(live)setError('Không đọc được nhật ký: '+e.message);});
+  const load=()=>listTurns().then(a=>{if(live){setItems(a);setError('');}}).catch(e=>{if(live)setError('Không đọc được nhật ký: '+e.message);});
   load();const unsub=onTurns(load);return ()=>{live=false;unsub();};
  },[active,mode]);
  const sectors=useMemo(()=>board?sectorsFor(board,membership):[],[board,membership]);
- const money=useMemo(()=>new Map((mode==='live'?institution?.rows||[]:[]).filter(r=>r.date===board?.day).map(r=>[r.symbol,r])),[institution,mode,board?.day]);
+ const money=useMemo(()=>new Map((mode==='live'?participantRows||[]:[]).filter(r=>r.date===board?.day).map(r=>[r.symbol,r])),[participantRows,mode,board?.day]);
  const all=(board?.rows||[]).filter(r=>r.event&&(!sector||(membership[r.symbol]?.id||'__unknown')===sector));
  const shown=all.filter(r=>!kind||kind===r.event).sort((a,b)=>Math.abs(b.current.flow-b.prior.flow)-Math.abs(a.current.flow-a.prior.flow)||a.symbol.localeCompare(b.symbol));
  function open(r){
@@ -59,8 +58,8 @@ export function FlowTurns({feeds,symbols,membership,mode,busy,active,onOpen,sync
  <div className="mm-control-row"><label>Ngành <select value={sector} onChange={e=>{setSector(e.target.value);setLimit(50);}}><option value="">Tất cả ngành</option>{sectors.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label><button className="button ghost" disabled={loading} onClick={syncIndustries}>Đồng bộ phân ngành</button></div>
  <div className="table-scroll"><table><thead><tr>{['Ngành','Đủ cả hai phiên / quét','Cải thiện hoặc mạnh','Suy yếu hoặc yếu','Δ độ rộng ròng','Mã đổi trạng thái'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{sectors.map(g=><tr key={g.id}><td><button className="ticker" onClick={()=>{setSector(g.id);setLimit(50);}}>{g.name}</button></td><td>{g.n}/{g.total}</td><td>{g.priorUp} → {g.up}</td><td>{g.priorDown} → {g.down}</td><td>{g.change==null?'Thiếu độ phủ':signed(g.change,1)+' điểm %'}</td><td>{g.events}</td></tr>)}</tbody></table></div>
  <div className="mm-control-row">{[['','Tất cả'],...Object.entries(labels)].map(([k,v])=><button className={'button '+(k===kind?'primary':'ghost')} aria-pressed={k===kind} key={k} onClick={()=>{setKind(k);setLimit(50);}}>{v} · {all.filter(r=>!k||r.event===k).length}</button>)}</div>
- <div className="table-scroll"><table><thead><tr>{['Mã / ngày bắt đầu','Trạng thái hôm qua → hôm nay','CMF20','MFI14','RS20 (%)','So đáy / đỉnh','Ngoại ròng','Tự doanh ròng'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{shown.slice(0,limit).map(r=><tr key={r.symbol}><td><button className="ticker" onClick={()=>open(r)}>{r.symbol}</button><small>{r.day}</small></td><td>{desc[r.previous]} → {desc[r.state]}</td><td>{series(r.prior.flow,r.current.flow)}</td><td>{series(r.prior.mfi,r.current.mfi)}</td><td>{series(r.prior.rs,r.current.rs)}</td><td>{signed(r.fromLow,1)}% / {signed(r.fromHigh,1)}%<small>{r.structure} · {fmt(r.low)}–{fmt(r.high)}</small></td><td>{net(money.get(r.symbol)?.f)}</td><td>{net(money.get(r.symbol)?.p)}</td></tr>)}</tbody></table></div>
+ <div className="table-scroll"><table><thead><tr>{['Mã / ngày bắt đầu','Trạng thái hôm qua → hôm nay','CMF20','MFI14','RS20 (%)','So đáy / đỉnh','Ngoại ròng · VNDirect','Tự doanh ròng · CafeF'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{shown.slice(0,limit).map(r=><tr key={r.symbol}><td><button className="ticker" onClick={()=>open(r)}>{r.symbol}</button><small>{r.day}</small></td><td>{desc[r.previous]} → {desc[r.state]}</td><td>{series(r.prior.flow,r.current.flow)}</td><td>{series(r.prior.mfi,r.current.mfi)}</td><td>{series(r.prior.rs,r.current.rs)}</td><td>{signed(r.fromLow,1)}% / {signed(r.fromHigh,1)}%<small>{r.structure} · {fmt(r.low)}–{fmt(r.high)}</small></td><td>{net(money.get(r.symbol)?.f)}</td><td>{net(money.get(r.symbol)?.p)}</td></tr>)}</tbody></table></div>
  {!shown.length&&board?.day&&<p>{board.rows.length?'Không có mã mới chuyển sang trạng thái đã chọn.':'Thiếu lịch sử chung để kết luận.'}</p>}{shown.length>limit&&<button onClick={()=>setLimit(limit+50)}>Xem thêm mã</button>}
- <details><summary>Cách đọc tín hiệu và độ phủ</summary><p>So hai trạng thái liên tiếp trên cùng 23 phiên VNINDEX. Cải thiện sớm khi CMF tăng ít nhất 0,01 và MFI tăng ít nhất 1 điểm hoặc RS tăng ít nhất 0,1 điểm %. Suy yếu sớm dùng điều kiện đối xứng. Xác nhận mạnh khi CMF và RS dương, MFI ≥50; xác nhận yếu khi CMF và RS âm, MFI ≤50. Chuyển động sớm ngược hướng được ưu tiên. Chỉ hiện mã mới vào trạng thái ở phiên cuối.</p><p>Độ rộng ròng = (số mã thuận − số mã yếu) / số mã đủ dữ liệu. So cùng mẫu hai phiên, mỗi mã một phiếu. Cần ít nhất 3 mã và độ phủ ≥70% ngành trong danh sách quét. Biên Darvas hoặc cực trị 20 phiên được xác định trước nến tín hiệu. Số âm so đáy là đã thủng đáy. Ngoại/tự doanh lấy riêng từ CafeF đã đồng bộ đúng mã, đúng ngày{institution?.source&&mode==='live'?' · '+institution.source:''}. CMF/MFI là chỉ báo từ giá và khối lượng.</p></details></section>
+ <details><summary>Cách đọc tín hiệu và độ phủ</summary><p>So hai trạng thái liên tiếp trên cùng 23 phiên VNINDEX. Cải thiện sớm khi CMF tăng ít nhất 0,01 và MFI tăng ít nhất 1 điểm hoặc RS tăng ít nhất 0,1 điểm %. Suy yếu sớm dùng điều kiện đối xứng. Xác nhận mạnh khi CMF và RS dương, MFI ≥50; xác nhận yếu khi CMF và RS âm, MFI ≤50. Chuyển động sớm ngược hướng được ưu tiên. Chỉ hiện mã mới vào trạng thái ở phiên cuối.</p><p>Độ rộng ròng = (số mã thuận − số mã yếu) / số mã đủ dữ liệu. So cùng mẫu hai phiên, mỗi mã một phiếu. Cần ít nhất 3 mã và độ phủ ≥70% ngành trong danh sách quét. Biên Darvas hoặc cực trị 20 phiên được xác định trước nến tín hiệu. Số âm so đáy là đã thủng đáy. Khối ngoại lấy từ VNDirect và tự doanh từ CafeF, ghép theo mã và phiên giao dịch. CMF/MFI là chỉ báo từ giá và khối lượng.</p></details></section>
  <Study feeds={feeds} symbols={symbols} mode={mode}/>{mode==='live'&&<><Journal items={items} feeds={feeds}/>{error&&<p role="alert">{error}</p>}</>}</>;
 }

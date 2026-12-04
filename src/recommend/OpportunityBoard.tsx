@@ -19,13 +19,16 @@ import {AttentionPanel} from './AttentionPanel';
 import {StructureEvidence} from './StructureSetups';
 import type {OpenSetup} from './StructureSetups';
 import {recommendationTicket} from './engine';
+import {ParticipantSummary} from '../institutional/ParticipantSummary';
+import type {ParticipantHistory,ParticipantSubjectWindow} from '../institutional/participant-history';
 import './session-plan.css';
 
 const priorityLabels: Record<SessionPriority,string> = {
   BUY:'Đủ điều kiện T+',PROBE:'Thăm dò T+',WATCH:'Theo dõi',REVIEW:'Chưa vào danh sách',
 };
 
-function SessionCard({row,onOpen,onBacktest}: {row:SessionOpportunity;onOpen?:OpenSetup;onBacktest?:(s:string)=>void}) {
+function SessionCard({row,onOpen,onBacktest,participant,participantDay}: {row:SessionOpportunity;onOpen?:OpenSetup;onBacktest?:(s:string)=>void;
+  participant?:ParticipantSubjectWindow;participantDay?:string|null}) {
   const {analysis:a,radar,execution}=row;
   const ticker=a.row.symbol;
   const plan = a.playbooks.find(p=>p.id===a.primaryId);
@@ -47,6 +50,7 @@ function SessionCard({row,onOpen,onBacktest}: {row:SessionOpportunity;onOpen?:Op
     </header>
     <p className="session-plan-muted">{selectedStructure?.formation.name ?? plan?.name ?? 'Chưa có playbook cho điểm vào'}{radar && ` · ${SHORT_RADAR_LABELS[radar.state]}`}</p>
     <ScanRelativeCell row={row.relative}/>
+    {participant && <ParticipantSummary read={participant} period={5} day={participantDay??null}/>}
     <p>{lead}</p>
     {selectedStructure ? <StructureEvidence row={selectedStructure}/> : entry && ticket ? <p className="session-plan-levels">
       Vùng theo ticket <b>{price(entry.low)}–{price(entry.high)}</b> · TP1 {price(ticket.tp1)} · SL {price(ticket.sl)} · R:R đang đọc {ticket.netRRNow==null?'—':fmt(ticket.netRRNow,2)+'x'}
@@ -83,7 +87,7 @@ function HoldCard({pick,review,onOpen}: {pick:Pick;review?:string;onOpen?:(s:str
   </article>;
 }
 
-export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus}: {
+export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus,participantHistory}: {
   analyses: Analysis[];
   feeds: Record<string,Feed>;
   settings:Settings;
@@ -93,6 +97,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
   mode:'live'|'demo';
   attention:ReturnType<typeof useAttentionWorkspace>;
   corporateMonitor:ReactNode;
+  participantHistory:ParticipantHistory|null;
   onOpen?:OpenSetup;
   onBacktest?:(s:string)=>void;
   onScanner?:()=>void;
@@ -186,14 +191,14 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
         return <div key={ticker} className="session-plan-choice">
           {mode==='live' && !frozen && <label><input type="checkbox" checked={!omitted.includes(ticker)} disabled={!ready||saving}
             onChange={e=>markSelected(ticker,e.target.checked)}/> Bàn giao {ticker}</label>}
-          <SessionCard row={row} onOpen={onOpen} onBacktest={onBacktest}/>
+          <SessionCard row={row} onOpen={onOpen} onBacktest={onBacktest} participant={participantHistory?.bySymbol[ticker]?.windows[5]} participantDay={participantHistory?.asOf}/>
         </div>;
       })}</div> :
         <p className="session-plan-muted">Chưa có mã đủ bằng chứng cho danh sách ưu tiên. Có thể xem trạng thái riêng của từng mã bên dưới.</p>}
     </div>
     <div className="session-plan-actions"><button type="button" className="button ghost" onClick={onTplus}>
       Xem điều kiện mua và kịch bản cấu trúc
-    </button></div>
+    </button>{mode==='live' && <a className="button ghost" href="#institutional">Mở ma trận khối ngoại &amp; tự doanh</a>}</div>
     <AttentionPanel context={context} source={source} studyError={studyError} mode={mode} onOpen={onOpen}/>
     {corporateMonitor}
     <div className="session-plan-group">
@@ -210,7 +215,8 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
     <details className="session-plan-group">
       <summary>Tra trạng thái mã trong lượt quét</summary>
       <label>Tìm theo mã <input value={query} placeholder="Ví dụ PCB" onChange={e=>setQuery(e.target.value)}/></label>
-      {symbol && (lookup.length ? <div className="session-plan-grid">{lookup.map(row=><SessionCard key={row.analysis.row.symbol} row={row} onOpen={onOpen} onBacktest={onBacktest}/>)}</div> :
+      {symbol && (lookup.length ? <div className="session-plan-grid">{lookup.map(row=><SessionCard key={row.analysis.row.symbol} row={row} onOpen={onOpen} onBacktest={onBacktest}
+        participant={participantHistory?.bySymbol[row.analysis.row.symbol]?.windows[5]} participantDay={participantHistory?.asOf}/>)}</div> :
         <p role="status">Chưa có phân tích cho mã này trong lượt quét.</p>)}
     </details>
     <details className="session-plan-group">
