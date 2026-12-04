@@ -2,6 +2,7 @@ import type {Analysis, Ticket} from '../model';
 import {validLongLevels} from '../execution';
 import type {ScanRelativeRow} from '../workspace/scan-relative';
 import type {TplusExecution} from './engine';
+import {isStructureWatch} from './engine';
 import {compareShortRadar} from './short-radar';
 import type {ShortRadarRead} from './short-radar';
 
@@ -26,6 +27,7 @@ const watchDecisions = new Set(['WAIT_PRICE','WAIT_BREAKOUT','WAIT_CONFIRMATION'
 function sessionPriority(a: Analysis, radar?: ShortRadarRead, relative?: ScanRelativeRow, execution?: TplusExecution): SessionPriority {
   if (execution?.status==='READY') return 'BUY';
   if (execution?.status==='PROBE') return 'PROBE';
+  if (execution?.source==='STRUCTURE' && isStructureWatch(execution.structure)) return 'WATCH';
   if (radar?.state==='PREPARING'||radar?.state==='HEATING') return 'WATCH';
 
   // A viable existing wait-plan can qualify independently of a momentum breakout.
@@ -54,11 +56,13 @@ export function buildSessionOpportunities(
   const rows = [...bySymbol.values()];
   const sorted = rows.filter(row=>row.priority!=='REVIEW').sort((a,b)=>{
     const priority = priorityRank[a.priority]-priorityRank[b.priority];
+    const aStructure = a.execution?.source==='STRUCTURE', bStructure = b.execution?.source==='STRUCTURE';
+    const structuralPriority = a.priority==='WATCH' && b.priority==='WATCH' ? Number(bStructure)-Number(aStructure) : 0;
     const radarAvailable = Number(Boolean(b.radar))-Number(Boolean(a.radar));
     const radar = a.radar&&b.radar ? compareShortRadar(a.radar,b.radar) : 0;
     const excessA = a.relative?.horizons[5].excessPp ?? -Infinity;
     const excessB = b.relative?.horizons[5].excessPp ?? -Infinity;
-    return priority || radarAvailable || radar || (excessA===excessB ? 0 : excessB-excessA) ||
+    return priority || structuralPriority || radarAvailable || radar || (excessA===excessB ? 0 : excessB-excessA) ||
       a.analysis.row.symbol.localeCompare(b.analysis.row.symbol);
   });
   return {

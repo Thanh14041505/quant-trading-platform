@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.80.0",
+      "date": "2026-12-04",
+      "changes": [
+        "Vẽ cấu trúc theo từng mẫu hình, gồm VCP, nêm, cốc tay cầm và cờ. Ghi rõ nến phá biên và khối lượng.",
+        "Mua T+ nối mẫu hình, hộp và kênh với phân kỳ hoặc vùng FVG/OB cùng nhịp. Bảng xét mua hiển thị chênh lệch với Scanner."
+      ]
+    },
     {
       "version": "1.79.0",
       "date": "2026-12-04",

@@ -216,7 +216,7 @@ function sameScope(a:readonly string[],b:readonly string[]) {
 }
 
 function watchKey(row:FrozenSessionPlanRow) {
-  return row.ticket?.key ?? row.rawTicket?.key ?? null;
+  return row.ticket?.key ?? row.rawTicket?.key ?? (row.episodeKey?.startsWith('CONFLUENCE-1:') ? row.episodeKey : null);
 }
 
 function closedPlanObservation(

@@ -16,37 +16,45 @@ import type {SessionOpportunity,SessionPriority} from './session-opportunities';
 import {SHORT_RADAR_LABELS} from './short-radar';
 import type {useAttentionWorkspace} from './use-attention';
 import {AttentionPanel} from './AttentionPanel';
+import {StructureEvidence} from './StructureSetups';
+import type {OpenSetup} from './StructureSetups';
+import {recommendationTicket} from './engine';
 import './session-plan.css';
 
 const priorityLabels: Record<SessionPriority,string> = {
   BUY:'Đủ điều kiện T+',PROBE:'Thăm dò T+',WATCH:'Theo dõi',REVIEW:'Chưa vào danh sách',
 };
 
-function SessionCard({row,onOpen,onBacktest}: {row:SessionOpportunity;onOpen?:(s:string)=>void;onBacktest?:(s:string)=>void}) {
+function SessionCard({row,onOpen,onBacktest}: {row:SessionOpportunity;onOpen?:OpenSetup;onBacktest?:(s:string)=>void}) {
   const {analysis:a,radar,execution}=row;
   const ticker=a.row.symbol;
   const plan = a.playbooks.find(p=>p.id===a.primaryId);
-  const entry = sessionEntry(a.ticket);
+  const structure=execution?.structure;
+  const selectedStructure=execution?.source==='STRUCTURE' ? structure : undefined;
+  const ticket=recommendationTicket(a,execution);
+  const entry = sessionEntry(ticket);
   const gates = execution?.gates ?? [];
   const executionReady = row.priority==='BUY'||row.priority==='PROBE';
-  const lead = executionReady ? `Kiểm tra giá thực trong vùng và xác nhận của ${plan?.name ?? 'ticket hiện có'}.`
-    : gates[0]?.detail || (a.decision!=='WAIT_SETUP' ? a.reason : radar?.next || a.reason);
+  const lead = selectedStructure?.reason ?? (executionReady ? `Kiểm tra giá thực trong vùng và xác nhận của ${plan?.name ?? 'ticket hiện có'}.`
+    : gates[0]?.detail || (a.decision!=='WAIT_SETUP' ? a.reason : radar?.next || a.reason));
+  const openChart = () => onOpen?.(ticker,selectedStructure);
 
   return <article className="session-plan-card">
     <header className="session-plan-card-head">
-      <div><button type="button" className="rc-ticker" onClick={()=>onOpen?.(ticker)}>{ticker}</button>
+      <div><button type="button" className="rc-ticker" onClick={openChart}>{ticker}</button>
         <span> {price(a.row.price)} nghìn VNĐ</span></div>
       <b className={executionReady?'positive':''}>{priorityLabels[row.priority]}</b>
     </header>
-    <p className="session-plan-muted">{plan?.name ?? 'Chưa có playbook cho điểm vào'}{radar && ` · ${SHORT_RADAR_LABELS[radar.state]}`}</p>
+    <p className="session-plan-muted">{selectedStructure?.formation.name ?? plan?.name ?? 'Chưa có playbook cho điểm vào'}{radar && ` · ${SHORT_RADAR_LABELS[radar.state]}`}</p>
     <ScanRelativeCell row={row.relative}/>
     <p>{lead}</p>
-    {entry && a.ticket ? <p className="session-plan-levels">
-      Vùng theo ticket <b>{price(entry.low)}–{price(entry.high)}</b> · TP1 {price(a.ticket.tp1)} · SL {price(a.ticket.sl)} · R:R đang đọc {a.ticket.netRRNow==null?'—':fmt(a.ticket.netRRNow,2)+'x'}
+    {selectedStructure ? <StructureEvidence row={selectedStructure}/> : entry && ticket ? <p className="session-plan-levels">
+      Vùng theo ticket <b>{price(entry.low)}–{price(entry.high)}</b> · TP1 {price(ticket.tp1)} · SL {price(ticket.sl)} · R:R đang đọc {ticket.netRRNow==null?'—':fmt(ticket.netRRNow,2)+'x'}
     </p> : <p className="session-plan-muted">Chưa có khoảng giá mua khả thi theo ticket.</p>}
     <details>
       <summary>Bằng chứng và điều kiện</summary>
       <ScanRelativeEvidence row={row.relative}/>
+      {structure && !selectedStructure && <StructureEvidence row={structure} details/>}
       {radar && <div className="session-plan-evidence">
         <p><b>{SHORT_RADAR_LABELS[radar.state]}</b> · {radar.reason}</p>
         <p>{radar.next}</p>
@@ -58,7 +66,7 @@ function SessionCard({row,onOpen,onBacktest}: {row:SessionOpportunity;onOpen?:(s
         {gates.length>0 && <ul>{gates.map((gate,i)=><li key={gate.id+i}>{gate.detail}</li>)}</ul>}
       </div>
       <div className="session-plan-actions">
-        {onOpen && <button type="button" className="button ghost" onClick={()=>onOpen(ticker)}>Chart &amp; vùng giá {ticker}</button>}
+        {onOpen && <button type="button" className="button ghost" onClick={openChart}>Chart &amp; vùng giá {ticker}</button>}
         {onBacktest && <button type="button" className="button ghost" onClick={()=>onBacktest(ticker)}>Backtest mã {ticker}</button>}
       </div>
     </details>
@@ -75,7 +83,7 @@ function HoldCard({pick,review,onOpen}: {pick:Pick;review?:string;onOpen?:(s:str
   </article>;
 }
 
-export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders}: {
+export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus}: {
   analyses: Analysis[];
   feeds: Record<string,Feed>;
   settings:Settings;
@@ -85,12 +93,13 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
   mode:'live'|'demo';
   attention:ReturnType<typeof useAttentionWorkspace>;
   corporateMonitor:ReactNode;
-  onOpen?:(s:string)=>void;
+  onOpen?:OpenSetup;
   onBacktest?:(s:string)=>void;
   onScanner?:()=>void;
   onHold:(kind:'technical'|'combined')=>void;
   onSector:()=>void;
   onLeaders:()=>void;
+  onTplus:()=>void;
 }) {
   const [query,setQuery] = useState('');
   const [holdKind,setHoldKind] = useState<'technical'|'combined'>('technical');
@@ -161,7 +170,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
     <div className="session-plan-group">
       <div className="session-plan-section-title">
         <div><h3>T+ · {queue.focus.length}/{SESSION_FOCUS_LIMIT} mã ưu tiên</h3>
-          <p>Xếp ticket còn hiệu lực trước, sau đó xem mẫu giá ngắn hạn và sức mạnh so mẫu quét.</p></div>
+          <p>Ưu tiên ticket còn hiệu lực, sau đó đến hợp lưu cấu trúc, nhịp tăng và sức mạnh so mẫu quét.</p></div>
         {mode==='live' && <div className="session-plan-actions">
           <a className="button ghost" href={DESK_SESSION_FOCUS_HASH}>Xem lịch sử bàn giao</a>
           <button type="button" className="button primary" disabled={saving||archive?.id!==identity||(!frozen&&!ready)} onClick={()=>void trackFocus()}>
@@ -182,6 +191,9 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
       })}</div> :
         <p className="session-plan-muted">Chưa có mã đủ bằng chứng cho danh sách ưu tiên. Có thể xem trạng thái riêng của từng mã bên dưới.</p>}
     </div>
+    <div className="session-plan-actions"><button type="button" className="button ghost" onClick={onTplus}>
+      Xem điều kiện mua và kịch bản cấu trúc
+    </button></div>
     <AttentionPanel context={context} source={source} studyError={studyError} mode={mode} onOpen={onOpen}/>
     {corporateMonitor}
     <div className="session-plan-group">

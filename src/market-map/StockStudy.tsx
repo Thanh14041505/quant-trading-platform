@@ -15,10 +15,15 @@ interface Props extends Pick<TicketProps, 'a' | 'settings' | 'symbol' | 'loading
   chartEmpty?: ReactNode;
   showResistance?: boolean;
   replay?: boolean;
+  formationId?: string;
+  structureLayer?: ComponentProps<typeof Chart>['structureLayer'];
+  supportZone?: ComponentProps<typeof Chart>['supportZone'];
+  planTicketOverride?: ComponentProps<typeof Chart>['planTicket'];
 }
 
 export function StockStudy({
   a, settings, symbol, loading, missing, profile, profileError, chartEmpty, showResistance, replay,
+  formationId, structureLayer, supportZone, planTicketOverride,
 }: Props) {
   const ticketRef = useRef<HTMLElement>(null);
   const execution = readTicket(a);
@@ -31,7 +36,8 @@ export function StockStudy({
   const overview = (evidence?: ChartEvidence) => <>
     <div className="map-research-grid">
       {a
-        ? <Chart a={a} {...evidence} methodLevels={researchMethodLevels(a)} planTicket={execution.ticket}/>
+        ? <Chart a={a} {...evidence} methodLevels={researchMethodLevels(a)} formationId={formationId} structureLayer={structureLayer} supportZone={supportZone}
+          planTicket={planTicketOverride === undefined ? execution.ticket : planTicketOverride}/>
         : chartEmpty}
       <div className="map-research-sidebar">
         <ResearchMethods a={a} profile={profile} profileError={profileError} loading={loading} missing={missing}/>

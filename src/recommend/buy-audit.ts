@@ -2,6 +2,7 @@ import {fullBuyGates} from '../execution';
 import type {BuyGate, BuyGateId} from '../execution';
 import type {Analysis, Feed, Settings, Ticket} from '../model';
 import type {TplusExecution} from './engine';
+import {recommendationTicket} from './engine';
 
 export const GATE_LABELS: Record<BuyGateId, string> = {
   data: 'Dữ liệu / phiên', liquidity: 'Thanh khoản bình quân', priceFloor: 'Ngưỡng lọc giá',
@@ -14,6 +15,8 @@ export const GATE_LABELS: Record<BuyGateId, string> = {
 interface BuyAuditRow {
   symbol: string;
   status: 'READY'|'PROBE'|'WAIT';
+  scannerStatus?: 'READY'|'PROBE'|'WAIT';
+  structure?: boolean;
   date?: string;
   quote?: number;
   strategy?: string;
@@ -48,9 +51,13 @@ function readRow(symbol: string, a: Analysis | undefined, input: BuyAuditInput):
 
   const p = a.playbooks.find(p => p.id === a.primaryId && p.candidate);
   const report = recommendation?.get(symbol);
+  const scannerStatus = a.decision === 'BUY_NOW' ? 'READY' : a.decision === 'PROBE' ? 'PROBE' : 'WAIT';
   const status = recommendation ? report?.status ?? 'WAIT' :
-    a.decision === 'BUY_NOW' ? 'READY' : a.decision === 'PROBE' ? 'PROBE' : 'WAIT';
-  const row = {symbol, status, date:a.feed.sessionDate, quote:a.row.price, strategy:p?.name, trigger:p?.trigger, ticket:a.ticket, reason:a.reason};
+    scannerStatus;
+  const structure = report?.source==='STRUCTURE' ? report.structure : undefined;
+  const row: Omit<BuyAuditRow,'gates'|'screened'|'setup'|'complete'> = {symbol,status,scannerStatus,structure:!!structure,date:a.feed.sessionDate,quote:a.row.price,
+    strategy:structure?.formation.name ?? p?.name,trigger:structure?.trigger ?? p?.trigger,
+    ticket:recommendationTicket(a,report),reason:structure?.reason ?? a.reason};
   const preflight = a.scanGates ?? [];
   const additional = report?.gates ?? [];
   // Coverage and setup counts refer to the same preflight scope as the current screen.
@@ -59,7 +66,8 @@ function readRow(symbol: string, a: Analysis | undefined, input: BuyAuditInput):
   if (admissionBlocked) {
     return {...row, gates:dedupe([...preflight, ...additional]), screened:false, setup:false, complete:false};
   }
-  if (status === 'READY') return {...row, gates:[], screened:true, setup:!!p, complete:true};
+  if (status === 'READY') return {...row, gates:[], screened:true, setup:!!p||!!structure, complete:true};
+  if (structure) return {...row,gates:dedupe(additional),screened:true,setup:true,complete:row.ticket!=null};
   if (!p) {
     const other = a.playbooks.some(plan => plan.candidate);
     const gate: BuyGate = other
@@ -107,6 +115,10 @@ export function buildBuyAudit(input: BuyAuditInput) {
     setup:rows.filter(row => row.setup).length,
     ready:rows.filter(row => row.status==='READY').length,
     probe:rows.filter(row => row.status==='PROBE').length,
+    scannerReady:rows.filter(row => row.scannerStatus==='READY').length,
+    scannerProbe:rows.filter(row => row.scannerStatus==='PROBE').length,
+    scannerHeld:rows.filter(row => row.scannerStatus!=null && row.scannerStatus!=='WAIT' && row.status==='WAIT').length,
+    structureReady:rows.filter(row => row.structure && row.status==='READY').length,
     benchmark:benchmark?.sessionDate ?? null,
     benchmarkError:input.quoteErrors.VNINDEX,
   };

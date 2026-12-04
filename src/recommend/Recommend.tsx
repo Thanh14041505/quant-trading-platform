@@ -21,6 +21,8 @@ import type {ScanRelativePeriod,ScanRelativeReport} from '../workspace/scan-rela
 import type {SectorParticipantRow} from './sector-participants';
 import {BuyAudit} from './BuyAudit';
 import type {BuyAuditInput} from './buy-audit';
+import {StructureEvidence, StructureSetups} from './StructureSetups';
+import type {OpenSetup} from './StructureSetups';
 import './recommend.css';
 
 type Tab = 'plan' | 'divergence' | 'leaders' | 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
@@ -48,12 +50,13 @@ function ScoreBars({ p }: { p: Pick }) {
   ))}</div>;
 }
 
-function PickCard({ p, onOpen }: { p: Pick; onOpen?: (s: string) => void }) {
+function PickCard({ p, onOpen }: { p: Pick; onOpen?: OpenSetup }) {
   const [open, setOpen] = useState(false);
+  const showChart = () => onOpen?.(p.symbol,p.structureSelected ? p.structure : undefined);
   return <div className="rc-card">
     <div className="rc-card-top" onClick={() => setOpen(o => !o)}>
       <div className="rc-sym">
-        <button className="rc-ticker" onClick={e => { e.stopPropagation(); onOpen?.(p.symbol); }}>{p.symbol}</button>
+        <button className="rc-ticker" onClick={e => { e.stopPropagation(); showChart(); }}>{p.symbol}</button>
         <small>{p.strategy}</small><small>{p.sectorContext}</small>
       </div>
       <div className="rc-score">
@@ -75,16 +78,17 @@ function PickCard({ p, onOpen }: { p: Pick; onOpen?: (s: string) => void }) {
     {p.thesis && <p className="rc-thesis">💡 {p.thesis}</p>}
     {open && <div className="rc-detail">
       <ScoreBars p={p} />
+      {p.structure && <StructureEvidence row={p.structure} details/>}
       <div className="rc-lists">
         <div><h5>Lý do ủng hộ</h5><ul>{p.reasons.length ? p.reasons.map((r, i) => <li key={i}>{r}</li>) : <li>—</li>}</ul></div>
         <div><h5>Rủi ro / lưu ý</h5><ul className="risk">{p.risks.map((r, i) => <li key={i}>{r}</li>)}</ul></div>
       </div>
-      {onOpen && <button className="button primary" onClick={() => onOpen(p.symbol)}>Mở chart & kế hoạch chi tiết</button>}
+      {onOpen && <button className="button primary" onClick={showChart}>Mở chart & kế hoạch chi tiết</button>}
     </div>}
   </div>;
 }
 
-function PickList({ picks, empty, onOpen }: { picks: Pick[]; empty: string; onOpen?: (s: string) => void }) {
+function PickList({ picks, empty, onOpen }: { picks: Pick[]; empty: string; onOpen?: OpenSetup }) {
   if (!picks.length) return <p className="rc-empty">{empty}</p>;
   return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} onOpen={onOpen} />)}</div>;
 }
@@ -133,7 +137,7 @@ function HoldComparison({report, companies, financials, applied, missing}: {
 export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, onBacktest, onRelativeScanner,
   active = true, scanning = false, auditInput, auditAvailable, scanStrength }: {
   analyses: Analysis[]; feeds: Record<string, Feed>; settings: Settings; mode: 'live' | 'demo';
-  apiKey?: string; onOpen?: (s: string) => void; active?: boolean; scanning?: boolean;
+  apiKey?: string; onOpen?: OpenSetup; active?: boolean; scanning?: boolean;
   auditInput: BuyAuditInput; auditAvailable: boolean;
   scanStrength: ScanRelativeReport; onBacktest?: (s:string)=>void; onRelativeScanner?:(period?:ScanRelativePeriod)=>void;
 }) {
@@ -240,6 +244,9 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   if (!report) return <section className="panel rc-screen">{tabs}<p className="rc-empty">Chưa tạo được báo cáo. Kiểm tra trạng thái dữ liệu và quét lại.</p></section>;
 
   const s = report.summary;
+  const structureRows = [...report.tplusExecution.values()].flatMap(read=>read.structure ? [read.structure] : []);
+  const pendingStructure = structureRows.filter(row=>row.status!=='READY');
+  const scannerWatch = report.watch.filter(p=>!p.structureSelected);
   return <Positions value={holdings}><section className="rc-screen">
     {/* ---- Tóm tắt: Hôm nay nên làm gì ---- */}
     <div className={'rc-summary' + (s.strongBear ? ' bear' : '')}>
@@ -265,7 +272,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     {tab==='plan' && <OpportunityBoard analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
       attention={attention} corporateMonitor={<CorporateMonitor monitor={corporate} feeds={feeds} day={report.asOf} mode={mode}/>}
       onOpen={onOpen} onBacktest={onBacktest} onScanner={onRelativeScanner}
-      onHold={kind=>{setHoldView(kind);setTab('hold');}} onSector={()=>setTab('sector')} onLeaders={()=>setTab('leaders')}/>}
+      onHold={kind=>{setHoldView(kind);setTab('hold');}} onSector={()=>setTab('sector')} onLeaders={()=>setTab('leaders')} onTplus={()=>setTab('tplus')}/>}
 
     {tab === 'sector' && mode === 'live' && <div><button className="button ghost" disabled={syncing} onClick={() => sync(true)}>Đồng bộ phân ngành</button> <span role="status">{status}</span></div>}
     {tab === 'sector' && rotation && <SectorRotationView report={rotation} analyses={analyses} institution={institution} mode={mode} onOpen={onOpen}/>}
@@ -296,8 +303,9 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     {tab === 'tplus' && <>
       <BuyAudit input={tplusAudit} onOpen={onOpen} expanded={!report.tplus.length?true:undefined} recommend />
       <PickList picks={report.tplus} onOpen={onOpen} empty="Chưa có ticket đủ điều kiện mua hoặc thăm dò tại giá phiên này." />
-      <details><summary>Chờ tín hiệu hoặc vùng giá · {report.watch.length} mã</summary>
-        <PickList picks={report.watch} onOpen={onOpen} empty="Chưa có ứng viên kỹ thuật đạt ngưỡng theo dõi." />
+      <StructureSetups rows={pendingStructure} onOpen={onOpen}/>
+      <details><summary>Chờ tín hiệu Scanner hoặc vùng giá · {scannerWatch.length} mã</summary>
+        <PickList picks={scannerWatch} onOpen={onOpen} empty="Chưa có ứng viên kỹ thuật đạt ngưỡng theo dõi." />
       </details>
     </>}
     {tab === 'hold' && <>

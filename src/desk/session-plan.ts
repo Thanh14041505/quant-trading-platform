@@ -7,6 +7,7 @@ import {sessionIndex, vnDateFromUnix} from '../quant/dates';
 import type {ShortRadarRead} from '../recommend/short-radar';
 import {SESSION_FOCUS_LIMIT} from '../recommend/session-opportunities';
 import type {SessionOpportunity, SessionPriority} from '../recommend/session-opportunities';
+import type {StructureConfluenceRow} from '../recommend/structure-confluence';
 import type {ScanRelativeReport, ScanRelativeRow} from '../workspace/scan-relative';
 import {DESK_VERSION} from './engine';
 import {freezeSetup} from './next-session';
@@ -147,19 +148,35 @@ export function sessionPlanId({day, mode, scope, settings}: Identity): string {
 
 function watchBranch(row: SessionOpportunity): WatchBranch | null {
   if (row.priority !== 'WATCH') return null;
+  if (row.execution?.source==='STRUCTURE') return 'WAIT_TICKET';
   const state = row.radar?.state;
   return state === 'PREPARING' || state === 'HEATING' ? state : 'WAIT_TICKET';
 }
 
-function capturedTicket(a: Analysis, playbook: Playbook | undefined, quoteSession: string | null, closedQuote: boolean): FrozenSessionTicket | null {
-  const t = a.ticket ?? playbook?.ticket;
+function structureReference(row:StructureConfluenceRow, price:number):FrozenSessionTicket|null {
+  const {entry,stop,target,cap}=row;
+  if (!entry || stop==null || target==null || cap==null || !Number.isFinite(cap)
+    || cap<entry[0] || !validLongLevels(entry[0],entry[1],stop,target,null)) return null;
+  return {
+    key:row.id,name:row.formation.name,trigger:row.trigger,triggerOk:row.triggerOk,
+    confirmationSession:null,confirmationAt:null,
+    entryLow:entry[0],entryHigh:entry[1],maxBuyPrice:cap,cap:Math.min(entry[1],cap),stop,target,target2:null,
+    validFromSession:row.asOf,validUntilSession:null,remainingBars:null,
+    invalidation:'Xem lại cấu trúc khi giá xuyên mốc vô hiệu.',state:price>entry[1]?'WAIT_RETEST':'WAIT_BREAKOUT',
+    netRR:null,netRRNow:null,requiredRR:null,probeKind:null,
+  };
+}
+
+function capturedTicket(a: Analysis, playbook: Playbook | undefined, quoteSession: string | null, closedQuote: boolean, structure?:StructureConfluenceRow): FrozenSessionTicket | null {
+  const t = structure ? structure.ticket : a.ticket ?? playbook?.ticket;
+  if (structure && !t) return structureReference(structure,a.row.price);
   if (!t || ![t.low, t.high, t.maxBuyPrice, t.sl, t.tp1].every(Number.isFinite)) return null;
-  const triggerOk = playbook?.triggerOk ?? null;
+  const triggerOk = structure?.triggerOk ?? playbook?.triggerOk ?? null;
   const confirmed = closedQuote && triggerOk === true;
   return {
-    key: t.planId ?? playbook?.id ?? a.primaryId ?? null,
-    name: playbook?.name ?? null, trigger: playbook?.trigger ?? null, triggerOk,
-    confirmationSession: confirmed ? sessionDate(playbook?.signalSession) ?? quoteSession : null,
+    key: t.planId ?? structure?.id ?? playbook?.id ?? a.primaryId ?? null,
+    name: structure?.formation.name ?? playbook?.name ?? null, trigger: structure?.trigger ?? playbook?.trigger ?? null, triggerOk,
+    confirmationSession: confirmed ? sessionDate(structure?.formation.triggerAt ?? playbook?.signalSession) ?? quoteSession : null,
     confirmationAt: confirmed ? a.feed.fetchedAt : null,
     entryLow: t.low, entryHigh: t.high, maxBuyPrice: t.maxBuyPrice,
     cap: Math.min(t.high, t.maxBuyPrice), stop: t.sl, target: t.tp1, target2: finite(t.tp2),
@@ -168,7 +185,7 @@ function capturedTicket(a: Analysis, playbook: Playbook | undefined, quoteSessio
       ? Math.max(0, t.validForBars - (finite(t.ageBars) ?? 0)) : null,
     invalidation: t.invalidation, state: t.state,
     netRR: finite(t.netRR), netRRNow: finite(t.netRRNow), requiredRR: finite(t.requiredRR),
-    probeKind: playbook?.probeKind ?? null,
+    probeKind: structure ? null : playbook?.probeKind ?? null,
   };
 }
 
@@ -185,8 +202,11 @@ function captureRow(row: SessionOpportunity, rank: number, selected: boolean, da
     && /DEMO/i.test(feed.source) === (mode === 'demo');
   const closedQuote = !!quoteMatches && !a.priceBasis?.provisional && closedDaily([last!], feed.fetchedAt).length === 1;
   const playbook = a.playbooks.find(p => p.id === a.primaryId);
-  const rawTicket = capturedTicket(a, playbook, quoteSession, closedQuote);
-  const eligible = closedQuote && quoteSession === day ? freezeSetup(a, day) : undefined;
+  const selectsStructure = row.execution?.source==='STRUCTURE';
+  const structure = selectsStructure && row.execution?.structure?.asOf===day ? row.execution.structure : undefined;
+  const rawTicket = selectsStructure && !structure ? null : capturedTicket(a, playbook, quoteSession, closedQuote, structure);
+  const eligible = closedQuote && quoteSession === day && (selectsStructure
+    ? structure?.status==='READY' && row.priority==='BUY' && structure.triggerOk : !!freezeSetup(a, day));
   const ticket = eligible && rawTicket && validLongLevels(rawTicket.entryLow, rawTicket.entryHigh,
     rawTicket.stop, rawTicket.target, rawTicket.target2) ? rawTicket : null;
 
@@ -195,15 +215,17 @@ function captureRow(row: SessionOpportunity, rank: number, selected: boolean, da
   const eventSession = sessionDate(radarWatch ? radar?.eventDay : playbook?.signalSession);
   const baseSession = radarWatch && radar?.source === 'SHORT_BASE' && a.shortBase?.startTime
     ? dateAt(a.shortBase.startTime * 1_000) : null;
-  const signalSession = baseSession ?? eventSession ?? sessionDate(a.ticket?.planSession);
-  const episodeKey = (radarWatch ? null : a.ticket?.planId ?? null)
+  const signalSession = structure ? sessionDate(structure.formation.triggerAt ?? structure.formation.knownAt)
+    : baseSession ?? eventSession ?? sessionDate(a.ticket?.planSession);
+  const episodeKey = structure?.id ?? (radarWatch ? null : a.ticket?.planId ?? null)
     ?? (signalSession ? JSON.stringify([radarWatch ? radar?.source : playbook?.id, signalSession]) : null);
   const currentRadar = radar?.asOf === day ? radar : undefined;
   const liquidity = finite(currentRadar?.avgValue20);
   return {
     rank, selected, symbol: a.row.symbol, priority: row.priority as FrozenSessionPlanRow['priority'],
-    watchBranch: branch, reason: radarWatch ? radar?.reason ?? a.reason : a.reason,
-    setup: playbook?.name ?? null, trigger: radarWatch ? radar?.next ?? null : playbook?.trigger ?? null,
+    watchBranch: branch, reason: structure?.reason ?? (radarWatch ? radar?.reason ?? a.reason : a.reason),
+    setup: structure?.formation.name ?? playbook?.name ?? null,
+    trigger: structure?.trigger ?? (radarWatch ? radar?.next ?? null : playbook?.trigger ?? null),
     source: feed.source, quoteSession, close: finite(a.row.price), fetchedAt: finite(feed.fetchedAt),
     phase: closedQuote ? 'CLOSED' : 'EARLY', scannerDecision: a.decision, scannerStatus: a.row.status, scannerReason: a.reason,
     gates: structuredClone(row.execution?.gates ?? []), relative: row.relative ? structuredClone(row.relative) : null,

@@ -5,7 +5,10 @@
 // vùng mua gom · chiến thuật nào hợp mã nào. Không tính lại chỉ báo gốc.
 // ===========================================================================
 import type { DecisionRow } from './session';
-import type { Analysis, Feed, Settings } from '../model';
+import type { Analysis, Feed, Settings, Ticket } from '../model';
+import { familyIsLead } from '../strategy-profile';
+import type { StrategyFamily } from '../strategy-profile';
+import { vnDateFromUnix } from '../quant/dates';
 import type { BuyGate } from '../execution';
 import { buildFocusReport } from '../focus';
 import type { FocusRead } from '../focus';
@@ -19,11 +22,15 @@ import {
   TPLUS_WEIGHTS, HOLD_WEIGHTS, TECH_HOLD_WEIGHTS, ACCUMULATE_WEIGHTS, REVERSAL_WEIGHTS, RECOMMEND_CONFIG, confidenceLabel,
 } from './config';
 import type { WeightSet } from './config';
+import { structureConfluence } from './structure-confluence';
+import type { StructureConfluenceRow } from './structure-confluence';
 
 export type Category = 'tplus' | 'hold' | 'accumulate' | 'reversal';
 
 export interface Factor { label: string; points: number; max: number; detail: string }
 export interface Pick {
+  structure?: StructureConfluenceRow;
+  structureSelected?: boolean;
   label?: string;
   sectorContext?: string;
   valueCeiling?: number;
@@ -85,6 +92,34 @@ export interface TplusExecution {
   status:'READY'|'PROBE'|'WAIT';
   gates: BuyGate[];
   excluded?: boolean;
+  scannerStatus?: TplusExecution['status'];
+  source?: 'SCANNER'|'STRUCTURE';
+  structure?: StructureConfluenceRow;
+}
+
+export function recommendationTicket(a: {ticket:Ticket|null}, execution?: TplusExecution): Ticket | null {
+  return execution?.source === 'STRUCTURE' ? execution.structure?.ticket ?? null : a.ticket;
+}
+
+export function isStructureWatch(row: StructureConfluenceRow | undefined): boolean {
+  return row?.entry != null && (row.status==='WAIT_PRICE'||row.status==='WAIT_CONFIRMATION');
+}
+
+function scannerStatus(a: Analysis): TplusExecution['status'] {
+  return a.decision === 'BUY_NOW' ? 'READY' : a.decision === 'PROBE' ? 'PROBE' : 'WAIT';
+}
+
+function applyStructurePolicy(row: StructureConfluenceRow, a: Analysis, focus: BuyGate[], settings: Settings, mode: 'live' | 'demo'): StructureConfluenceRow {
+  const families: StrategyFamily[] = ['PRICE_VOLUME'];
+  if (row.evidence.divergence) families.push('DIVERGENCE');
+  if (row.evidence.zone) families.push('SMC');
+  const inherited = focus.filter(gate => ['data','liquidity','veto','policy'].includes(gate.id)
+    && !(gate.id==='policy'&&row.gates.some(blocker=>blocker.id==='policy')));
+  if (!familyIsLead(families,settings)) inherited.push({id:'policy',detail:'Thiết lập cấu trúc nằm ngoài các họ chiến thuật chủ đạo đang bật.'});
+  if (mode==='demo') inherited.push({id:'data',detail:'Dữ liệu demo dùng để xem cách đọc cấu trúc.'});
+  const gates = [...new Map([...row.gates,...inherited].map(gate=>[gate.detail,gate])).values()];
+  return inherited.length>0 && (row.status==='READY'||isStructureWatch(row))
+    ? {...row,gates,status:'BLOCKED',ticket:null,reason:inherited[0].detail} : {...row,gates};
 }
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -232,12 +267,16 @@ function strategyFor(a: Analysis, cat: Category): string {
 // --------------------------------------------------------------------------
 // Dựng một Pick cho từng nhóm.
 // --------------------------------------------------------------------------
-function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead): Pick {
+function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, execution: TplusExecution): Pick {
   const b = a.technical?.bands?.D;
+  const selected = execution.source==='STRUCTURE' ? execution.structure : undefined;
+  const confirmed = execution.status==='READY' ? 1 : execution.status==='PROBE' ? .7
+    : selected && isStructureWatch(selected) || ['WAIT_PRICE', 'WAIT_BREAKOUT', 'WAIT_CONFIRMATION'].includes(a.decision) ? .4 : 0;
+  const strategy = selected ? selected.formation.name : strategyFor(a, 'tplus');
   const factors = {
     focus: { v: (focus?.score ?? 0) / 100, label: 'Điểm ưu tiên T+', detail: focus ? `Engine focus ${focus.score}/100 (MA/BB/DG/SMC/thực thi)` : 'Chưa có điểm focus' },
     strength: { v: (a.strength?.score ?? 0) / 100, label: 'Sức mạnh kỹ thuật', detail: `STRENGTH-1 ${a.strength?.score ?? '—'}/100` },
-    execution: { v: a.decision === 'BUY_NOW' ? 1 : a.decision === 'PROBE' ? 0.7 : ['WAIT_PRICE', 'WAIT_BREAKOUT', 'WAIT_CONFIRMATION'].includes(a.decision) ? 0.4 : 0, label: 'Sẵn sàng vào lệnh', detail: `Trạng thái engine: ${a.decision}` },
+    execution: { v: confirmed, label: 'Sẵn sàng vào lệnh', detail: selected?.reason ?? `Trạng thái engine: ${a.decision}` },
     flow: { v: a.cmf != null && a.cmf >= 0 ? norm(a.cmf, 0, 0.2) + 0.3 : 0, label: 'Dòng tiền CMF', detail: a.cmf != null ? `CMF20 = ${a.cmf.toFixed(3)}` : 'Thiếu CMF' },
     rs20: { v: norm(rsRead(a, 20), 0, 10), label: 'RS20 so VNINDEX', detail: rsRead(a, 20) != null ? `RS20 = ${rsRead(a, 20)!.toFixed(1)}%` : 'Thiếu RS20' },
     pattern: { v: st.dScore, label: 'Mẫu hình khung D', detail: st.topBull ? `${st.topBull.name} · ${st.topBull.state}` : 'Chưa có mẫu hình tăng' },
@@ -246,21 +285,22 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead): 
   const bars = g.bars;
   const score = Math.round(Math.max(0, g.score - extensionPenalty(a)));
   const reasons: string[] = [], risks: string[] = [];
-  if (focus?.buyText) reasons.push(focus.buyText);
+  if (selected) reasons.push(selected.reason);
+  else if (focus?.buyText) reasons.push(focus.buyText);
   if (b?.maBase) reasons.push('MA9 bám nền, cấu trúc ngắn hạn ổn định.');
   if (a.cmf != null && a.cmf >= 0) reasons.push('Dòng tiền CMF không âm, bên mua còn hiện diện.');
   if (rsRead(a, 20) != null && rsRead(a, 20)! > 0) reasons.push(`Mạnh hơn VNINDEX 20 phiên (RS20 +${rsRead(a, 20)!.toFixed(1)}%).`);
   if (b?.maLoss) risks.push('Đã có phiên đóng dưới MA9 — ưu tiên chờ lấy lại.');
   if (a.technical?.strongResistance) risks.push(`Sát kháng cự ${a.technical.strongResistance.label}: dễ bị chặn.`);
-  if (focus?.exclusions?.length) risks.push(focus.exclusions[0]);
-  const t = a.ticket;
+  if (!selected && focus?.exclusions?.length) risks.push(focus.exclusions[0]);
+  const t = recommendationTicket(a,execution);
   return {
     symbol: a.row.symbol, category: 'tplus', score, confidence: confidenceLabel(score), timeframe: 'Ngắn hạn · vài phiên → ~2 tuần',
     factors: bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
     buyZone: t && Math.min(t.high,t.maxBuyPrice) >= t.low ? [t.low, Math.min(t.high, t.maxBuyPrice)] : null,
     stop: num(t?.sl), targets: [num(t?.tp1), num(t?.tp2)].filter((x): x is number => x != null),
-    rr: num(t?.netRR), price: a.row.price, strategy: strategyFor(a, 'tplus'),
-    thesis: thesisFor(a, 'tplus', strategyFor(a, 'tplus'), st),
+    rr: num(t?.netRR), price: a.row.price, strategy,
+    thesis: selected?.trigger ?? thesisFor(a, 'tplus', strategy, st), structure: execution.structure, structureSelected:!!selected,
   };
 }
 
@@ -432,10 +472,12 @@ function admissionGate(a: Analysis): BuyGate | null {
 export function buildRecommendations(
   analyses: Analysis[], feeds: Record<string, Feed>, settings: Settings,
   industryMap?: Record<string, { id: string; name: string }>, mode: 'live' | 'demo' = 'live', financials: Record<string, HoldEvidence> = {},
+  clock = Date.now(),
 ): RecommendReport {
   const benchmark = feeds.VNINDEX;
-  const benchmarkOpen = !!benchmark && closedDaily(benchmark.candles,benchmark.fetchedAt).length < benchmark.candles.length;
-  const focus = buildFocusReport(analyses, benchmark, settings, { limit: 40 });
+  const benchmarkClosed = benchmark ? closedDaily(benchmark.candles,benchmark.fetchedAt) : [];
+  const benchmarkOpen = !!benchmark && benchmarkClosed.length < benchmark.candles.length;
+  const focus = buildFocusReport(analyses, benchmark, settings, { asOf: vnDateFromUnix(clock/1000) });
   const focusBySymbol = new Map(focus.reads.map(r => [r.symbol, r]));
   const regime = focus.regime;
   const strongBear = regime === 'STRONG_BEAR';
@@ -452,7 +494,7 @@ export function buildRecommendations(
     }
     if (gate) {
       exclusionReasons[gate.detail] = (exclusionReasons[gate.detail] || 0)+1;
-      tplusExecution.set(a.row.symbol,{status:'WAIT',gates:a.scanGates?.length?a.scanGates:[gate],excluded:true});
+      tplusExecution.set(a.row.symbol,{status:'WAIT',scannerStatus:scannerStatus(a),gates:a.scanGates?.length?a.scanGates:[gate],excluded:true});
     }
     return !gate;
   });
@@ -470,21 +512,31 @@ export function buildRecommendations(
   const ready: Pick[] = [], waiting: Pick[] = [];
   for (const a of pool) {
     const f = focusBySymbol.get(a.row.symbol);
-    const p = buildTplus(a, f, st(a));
     const incomplete = mode === 'live' && (a.priceBasis?.provisional || benchmarkOpen);
     const gates:BuyGate[] = [...(f?.gateDetails ?? [])];
     if (incomplete) gates.unshift({id:'data',detail:'Chờ nến ngày của mã và VNINDEX chốt phiên.'});
-    const status = !incomplete && (f?.buy === 'READY' || f?.buy === 'PROBE') ? f.buy : 'WAIT';
+    const standard = !incomplete && (f?.buy === 'READY' || f?.buy === 'PROBE') ? f.buy : 'WAIT';
+    const structureRows = !incomplete ? structureConfluence(a,settings,{clock,marketSession:benchmark?.sessionDate,
+      marketRegime:benchmarkClosed.length>=200 ? regime : 'UNKNOWN'}) : [];
+    const checkedStructures = structureRows.map(row=>applyStructurePolicy(row,a,gates,settings,mode));
+    const structure = checkedStructures.find(row=>row.status==='READY') ?? checkedStructures.find(isStructureWatch) ?? checkedStructures[0];
+    const useStructure = standard==='WAIT' && structure?.status==='READY' && !!structure.ticket;
+    const status = useStructure ? 'READY' : standard;
+    const source = useStructure || status==='WAIT' && isStructureWatch(structure) ? 'STRUCTURE' : 'SCANNER';
     if (status==='WAIT' && (a.decision==='BUY_NOW'||a.decision==='PROBE') && !gates.length && !a.scanGates?.length) {
       gates.push({id:'focus',detail:f?.buyText ?? 'Thiếu đánh giá từ bộ ưu tiên.'});
     }
-    tplusExecution.set(a.row.symbol,{status,gates});
-    if (!incomplete && (f?.buy === 'READY' || f?.buy === 'PROBE')) {
-      p.label = f.buy === 'READY' ? 'Đủ điều kiện T+' : 'Thăm dò T+';
-      p.rr = num(a.ticket?.netRRNow);
+    const execution:TplusExecution = {status,scannerStatus:scannerStatus(a),source,structure,
+      gates: useStructure ? [] : source==='STRUCTURE' ? [...structure!.gates,...gates] : gates};
+    tplusExecution.set(a.row.symbol,execution);
+    const p = buildTplus(a, f, st(a), execution);
+    if (status==='READY'||status==='PROBE') {
+      p.label = useStructure ? 'Đủ điều kiện T+ theo cấu trúc' : status === 'READY' ? 'Đủ điều kiện T+' : 'Thăm dò T+';
+      p.rr = num(recommendationTicket(a,execution)?.netRRNow);
       ready.push(p);
-    } else if (p.score >= cfg.minScore.tplus && a.decision !== 'BLOCKED') {
-      p.label = incomplete ? 'Chờ nến chốt phiên' : 'Chờ · ' + (a.scanGates?.[0]?.detail || f?.gateDetails[0]?.detail || a.reason);
+    } else if (source==='STRUCTURE' || p.score >= cfg.minScore.tplus && a.decision !== 'BLOCKED') {
+      p.label = incomplete ? 'Chờ nến chốt phiên' : source==='STRUCTURE' ? 'Chờ · ' + structure!.reason
+        : 'Chờ · ' + (a.scanGates?.[0]?.detail || f?.gateDetails[0]?.detail || a.reason);
       waiting.push(p);
     }
   }
@@ -584,11 +636,11 @@ export function buildRecommendations(
   const readyBy = new Map(ready.map(p=>[p.symbol,p])), gomBy = new Map(allBase.map(p=>[p.symbol,p]));
   const combinedBy = new Set(holdPicks.map(p=>p.symbol)), valid = new Set(pool);
   const decisions:DecisionRow[] = analyses.map(a=>{
-    const sym=a.row.symbol, f=focusBySymbol.get(sym), trade=readyBy.get(sym), tech=techBySymbol.get(sym), gom=gomBy.get(sym), e=financials[sym];
+    const sym=a.row.symbol, f=focusBySymbol.get(sym), trade=readyBy.get(sym), tech=techBySymbol.get(sym), gom=gomBy.get(sym), e=financials[sym], exec=tplusExecution.get(sym);
     return {symbol:sym,sector:industryMap?.[sym]?.name||'',price:a.row.price,eligible:valid.has(a),
       buy:trade?.label||'Chờ',held:tech ? tech.risks.join(' ')+' '+(f?.heldText||'') : f?.heldText||a.reason,
-      entry:trade ? trade.strategy+' · '+(f?.buyText||'') : tech?.label||gom?.label||f?.trigger||a.reason,
-      planId:trade?a.ticket?.planId:undefined,fundReceivedAt:e?.receivedAt,tech:!!tech,combined:combinedBy.has(sym),fund:e?JSON.stringify([e.metric,e.reference,e.roe,e.roa,e.quality,e.valueCeiling]):'',
+      entry:trade ? trade.strategy+' · '+(exec?.source==='STRUCTURE' ? exec.structure?.reason ?? '' : f?.buyText||'') : tech?.label||gom?.label||f?.trigger||a.reason,
+      planId:trade?recommendationTicket(a,exec)?.planId:undefined,fundReceivedAt:e?.receivedAt,tech:!!tech,combined:combinedBy.has(sym),fund:e?JSON.stringify([e.metric,e.reference,e.roe,e.roa,e.quality,e.valueCeiling]):'',
       valuation:e?.ratio??null,base:a.accumulation?.state==='BROKEN'?'Gãy nền':gom?.buyZone?(a.row.price<=gom.buyZone[1]?'Trong vùng gom':'Gần vùng gom'):'Chưa có vùng gom',
       holdZone:tech?.buyZone??null,gom:gom?.buyZone??null,ticket:trade?.buyZone??null,stop:trade?.stop??null,target:trade?.targets[0]??null,rr:trade?.rr??null};
   });
