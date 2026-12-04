@@ -168,6 +168,10 @@ export function SmartFilters({rows,value,view,frame,timing,strategyLeads,smcSwin
         <span className="smart-quick-label">{g.label}</span>
         {g.chips.map(c=><button type="button" key={c.id} className={`smart-quick-chip${value===c.id?' active':''}`}
           aria-pressed={value===c.id} onClick={()=>onChange(value===c.id?'':c.id)}>{c.label} <b>{c.count}</b></button>)}
+        {onViewChange&&g===quickGroups[0]&&<button type="button" className={`smart-quick-chip${view==='divEarlyD'?' active':''}`}
+          aria-pressed={view==='divEarlyD'} onClick={()=>onViewChange(view==='divEarlyD'?'all':'divEarlyD')}>
+          Phân kỳ sớm D <b>{rows.filter(a=>matchesView(a,'divEarlyD')).length}</b>
+        </button>}
       </div>)}
     </div>
     <details className="advanced-filters scanner-rule-pane" onToggle={event=>setOpen(event.currentTarget.open)}>

@@ -5,6 +5,8 @@ import {closedDaily} from './money-flow/pack';
 import {closedFrameSeries} from './hold/technical.mjs';
 import {divergenceQuality,activeDivergences,DIVERGENCE_VERSION} from './quant/divergence-policy';
 export {activeDivergences} from './quant/divergence-policy';
+import {detectEarlyDivergences,readEarlyDivergencesAt} from './quant/early-divergence';
+import type {EarlyDivergenceRead} from './quant/early-divergence';
 import {targetLevel,confirmedHighTargets,recentRejection,supplyRejections} from './trade-structure';
 import {rangeAt,rangeEvent} from './money-flow/range';
 import type {Scale} from './money-flow/range';
@@ -30,9 +32,9 @@ export type WyckoffPhase='ACCUMULATION_CANDIDATE'|'DISTRIBUTION_CANDIDATE'|'RANG
 export interface WyckoffRead {phase:WyckoffPhase;low:number|null;high:number|null;startTime:number|null;event:'SPRING_CANDIDATE'|'UPTHRUST_CANDIDATE'|'SOS'|'SOW'|'NONE';flow:number|null;reason:string}
 export interface SignalRead {family:Family;state:'BUY_CANDIDATE'|'WATCH'|'HOLD'|'REDUCE'|'NO_DATA';entryCondition:string;exitCondition:string;reason:string;plan:Ticket|null}
 export interface FramePack {smcSwingPct?:number;frame:Frame;candles:Candle[];features:Features;ma:Record<9|20|50|200,Array<number|null>>;tenkan:Array<number|null>;kijun:Array<number|null>;dg65:Array<number|null>;dg129:Array<number|null>;cloudTop:Array<number|null>;cloudBot:Array<number|null>;divergences:DivEvent[]}
-export interface FrameResearch {frame:Frame;bars:number;provisional:boolean;signals:SignalRead[];divergences:DivEvent[];wyckoff:WyckoffRead;maTrend:string;bbSqueeze:boolean;bbBreakout:boolean;levels:Level[]}
+export interface FrameResearch {frame:Frame;bars:number;provisional:boolean;signals:SignalRead[];divergences:DivEvent[];earlyDivergences?:EarlyDivergenceRead[];earlyDivergenceBars?:number;earlyDivergenceAsOf?:number|null;earlyDivergenceKnownAt?:number|null;wyckoff:WyckoffRead;maTrend:string;bbSqueeze:boolean;bbBreakout:boolean;levels:Level[]}
 export interface SupportTouch {i:number;time:number;price:number;kind:'SUPPORT_TEST'|'RESISTANCE_REJECT';labels:string[];pivotConfirmed:boolean;confirmedAt:number|null}
-export interface Research {frames:Record<Frame,FrameResearch>;touches:SupportTouch[];divergences:DivEvent[];conflicts:string[]}
+export interface Research {frames:Record<Frame,FrameResearch>;touches:SupportTouch[];divergences:DivEvent[];earlyDivergences?:EarlyDivergenceRead[];conflicts:string[]}
 const mid=(high:number[],low:number[],p:number,i:number)=>{const h=rollingMax(high,p,i),l=rollingMin(low,p,i);return h==null||l==null?null:(h+l)/2;};
 export function detectOscillatorDivergences(c:Candle[],osc:Array<number|null>,indicator:DivEvent['indicator'],frame:Frame,left=3,right=3,features?:Features,strict=true):DivEvent[]{
  const f=features??computeFeatures(c);
@@ -132,10 +134,48 @@ export function supportTouches(c:Candle[],config:IchiConfig&SmcSwingConfig,toler
  }
  return out;
 }
+const EARLY_RECENT_BARS=12;
+
+function closedEarlyPrefix(candles:Candle[],availableAt:number):Candle[] {
+ const day=vnDateFromUnix(availableAt/1000),close=Date.parse(`${day}T16:00:00+07:00`);
+ let length=candles.length;
+ while(length>0){
+  const session=vnDateFromUnix(candles[length-1].time);
+  if(session&&(session<day||session===day&&availableAt>=close))break;
+  length--;
+ }
+ return length===candles.length?candles:candles.slice(0,length);
+}
+
+function sameBar(a:Candle,b:Candle|undefined):boolean {
+ return !!b&&a.time===b.time&&a.open===b.open&&a.high===b.high&&a.low===b.low&&a.close===b.close&&a.volume===b.volume;
+}
+
+function earlyFrame(pack:FramePack,candles:Candle[],availableTimes?:number[]) {
+ // Reuse features where the closed bars equal the corresponding causal prefix.
+ const features=pack.frame==='D'||candles.every((bar,i)=>sameBar(bar,pack.candles[i]))?pack.features:undefined;
+ const episodes=detectEarlyDivergences(candles,pack.frame,{features,availableTimes,from:Math.max(0,candles.length-EARLY_RECENT_BARS)});
+ const asOf=candles.at(-1)?.time??null;
+ return {earlyDivergences:readEarlyDivergencesAt(episodes,candles.length-1),earlyDivergenceBars:candles.length,
+  earlyDivergenceAsOf:asOf,earlyDivergenceKnownAt:availableTimes?.at(-1)??asOf};
+}
+
 export function buildResearch(c:Candle[],s:Settings,includeTouches=true,onPacks?:(p:Record<Frame,FramePack>)=>void,fetchedAt=Date.now()):Research {
  const frames={} as Record<Frame,FrameResearch>,packs={} as Record<Frame,FramePack>,closed=closedDaily(c,fetchedAt);
- for(const frame of ['D','W','M'] as Frame[]){const series=frame==='D'?c:resample(c,frame==='W'?'week':'month');packs[frame]=prepareFrame(series,frame,s);const available=frame==='D'?closed:closedFrameSeries(closed,frame).bars;frames[frame]=readFrame(packs[frame],s,available.length-1);}
+ const earlyDaily=closedEarlyPrefix(c,fetchedAt);
+ for(const frame of ['D','W','M'] as const){
+  const series=frame==='D'?c:resample(c,frame==='W'?'week':'month');
+  const pack=packs[frame]=prepareFrame(series,frame,s);
+  if(frame==='D'){
+   frames.D={...readFrame(pack,s,closed.length-1),...earlyFrame(pack,earlyDaily)};
+   continue;
+  }
+  const available=closedFrameSeries(closed,frame,fetchedAt);
+  const early=earlyDaily.length===closed.length?available:closedFrameSeries(earlyDaily,frame,fetchedAt);
+  frames[frame]={...readFrame(pack,s,available.bars.length-1),
+   ...earlyFrame(pack,early.bars,early.available.map((at:number)=>earlyDaily[at].time))};
+ }
  const conflicts:string[]=[];for(const frame of ['D','W','M'] as Frame[]){const signals=frames[frame].signals;if(signals.some(s=>s.state==='BUY_CANDIDATE')&&signals.some(s=>s.state==='REDUCE'))conflicts.push(`${frame}: có góc nhìn mua và góc nhìn giảm/thoát đồng thời; xem riêng từng chiến thuật.`);}
  onPacks?.(packs);
- return {frames,touches:includeTouches?supportTouches(c,s,s.dgTolerance,packs):[],divergences:Object.values(frames).flatMap(f=>f.divergences),conflicts};
+ return {frames,touches:includeTouches?supportTouches(c,s,s.dgTolerance,packs):[],divergences:Object.values(frames).flatMap(f=>f.divergences),earlyDivergences:Object.values(frames).flatMap(f=>f.earlyDivergences??[]),conflicts};
 }

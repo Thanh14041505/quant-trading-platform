@@ -1,3 +1,4 @@
+import { DIVERGENCE_MAX_AGE } from "../divergence-policy";
 import { blankResult, rrFrom, type Strategy } from "./contract";
 
 /**
@@ -61,7 +62,7 @@ export const rsiDivergence: Strategy = {
       checks: [
         { ok: divergence.confirmed && divergence.kind !== "none", text: divergence.confirmed ? "Pivot confirmed" : "No confirmed pivot" },
         { ok: divergence.kind.startsWith("bull"), text: divergence.label },
-        { ok: divergence.age > 0 && divergence.age <= 15, text: `Age ${divergence.age}` },
+        { ok: divergence.confirmed && divergence.age >= 0 && divergence.age <= DIVERGENCE_MAX_AGE, text: `Age ${divergence.age}` },
         { ok: snap.aboveMa50 || divergence.kind === "bull_reg", text: "Context not a naked catch" },
       ],
       entry, sl, tp1, tp2: entry + 3.4 * (entry - sl),
