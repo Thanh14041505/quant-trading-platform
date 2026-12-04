@@ -191,20 +191,21 @@ export function SectorRotationView({report, analyses, participants, calendar, mo
           <label>Cửa sổ giao dịch ròng <select value={period} onChange={e=>setPeriod(Number(e.target.value) as ParticipantPeriod)}>
             {PARTICIPANT_PERIODS.map(value=><option key={value} value={value}>{value} phiên</option>)}
           </select></label>
-          <dl><ParticipantMetric label="Khối ngoại · VNDirect" stats={cafe.foreign}/><ParticipantMetric label="Tự doanh · CafeF" stats={cafe.proprietary}/></dl>
+          <dl><ParticipantMetric label="Khối ngoại · VNDirect" stats={cafe.foreign}/><ParticipantMetric label="Tự doanh · CafeF + CRQuant" stats={cafe.proprietary}/></dl>
           <div className="session-plan-actions">
-            <button type="button" className="button ghost" disabled={!participants.ready||participants.loading}
+            <button type="button" className="button ghost" disabled={!participants.ready||participants.loading||participants.retryAt!=null}
               onClick={()=>void participants.load(row.members,report.asOf??undefined)}>Đồng bộ {row.members.length} mã trong ngành</button>
             <a className="button ghost" href="#institutional">Mở ma trận khối ngoại &amp; tự doanh</a>
           </div>
           {participants.loading && participants.progress && <p role="status">Đã tra {participants.progress.done}/{participants.progress.total} mã.</p>}
+          {participants.retryAt!=null && <p role="status">CRQuant giới hạn lượt tải. Có thể tiếp tục lúc {new Date(participants.retryAt).toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}.</p>}
         </div>}
       </section>}
     </>}
     <details className="sector-rotation-method">
       <summary>Cách tính và phạm vi so sánh</summary>
       <p>Tỷ trọng dùng tổng GTGD khớp lệnh của ngành chia cho tổng GTGD trong mẫu quét, tính riêng trên mỗi cửa sổ 5 phiên. Các mã giữ nguyên ở cả hai cửa sổ. Phiên vượt mốc nền có tỷ trọng riêng ngày cao hơn tỷ trọng gộp 5 phiên trước.</p>
-      <p>CMF20 suy ra áp lực mua bán từ vị trí giá đóng cửa trong nến và khối lượng. RS5 so hiệu suất giá 5 phiên của mã với VNINDEX. Số ròng khối ngoại từ VNDirect và tự doanh từ CafeF ghép theo ngày giao dịch.</p>
+      <p>CMF20 suy ra áp lực mua bán từ vị trí giá đóng cửa trong nến và khối lượng. RS5 so hiệu suất giá 5 phiên của mã với VNINDEX. Số ròng khối ngoại từ VNDirect và tự doanh từ CafeF, bổ sung CRQuant, được ghép theo ngày giao dịch.</p>
     </details>
   </section>;
 }

@@ -1,4 +1,8 @@
+import {createInstitutionalRateGate,InstitutionalRateLimitError} from './institutional-rate.mjs';
+
 const sources = {f:'VNDirect',p:'CafeF',check:'CafeF đối chiếu'};
+const CRT_SOURCE = 'CRQuant';
+const CRT_PROPRIETARY = 'https://crtrading.io.vn/api/institutional-flow';
 const DEFAULT_SESSIONS = 60;
 const MAX_SESSIONS = 250;
 const MAX_PAGES = 12;
@@ -10,14 +14,15 @@ const VIETNAM_OFFSET = 7 * 3_600_000;
 const VALID_SYMBOL = /^[A-Z][A-Z0-9]{1,7}$/;
 /**
  * @typedef {'f'|'p'} Actor
- * @typedef {'VNDirect'|'CafeF'} ActorSource
+ * @typedef {'VNDirect'|'CafeF'|'CRQuant'|'CafeF + CRQuant'} ActorSource
  * @typedef {'complete'|'partial'|'unavailable'} CoverageStatus
  * @typedef {{source:ActorSource,status:CoverageStatus,requested:number,rows:number,from:string|null,to:string|null,
  *  fetchedAt:number|null,pages:number,reportedTotal:number|null,exhausted:boolean}} ActorCoverage
  * @typedef {{source:ActorSource,fetchedAt:number,publishedAt:null}} Observation
  * @typedef {{symbol:string,date:string,f:number|null,p:number|null,v:null,fSource?:Observation,pSource?:Observation}} InstitutionalRow
  * @typedef {{through?:string,sessions?:number}} LoadOptions
- * @typedef {{fetcher?:(url:URL,init:RequestInit)=>Promise<Response>,clock?:()=>number}} LoaderDependencies
+ * @typedef {{fetcher?:(url:URL,init:RequestInit)=>Promise<Response>,clock?:()=>number,
+ *  proprietaryProvider?:'CafeF'|'CRQuant',crtGate?:ReturnType<typeof createInstitutionalRateGate>}} LoaderDependencies
  */
 /** @type {readonly Actor[]} */
 const SIDES = ['f','p'];
@@ -127,6 +132,71 @@ function coverage({source,status,requested,dates=[],fetchedAt=null,pages=0,repor
   return {
     source,status,requested,rows:dates.length,from:dates[0]??null,to:dates.at(-1)??null,
     fetchedAt,pages,reportedTotal,exhausted,
+  };
+}
+
+/** Validate the provider's gross and net money and shares as one observation. */
+function readCrtHistory(payload,symbol,limit) {
+  if (payload?.code !== symbol || !Array.isArray(payload.days) || payload.days.length > limit) {
+    throw Error('CRQuant trả sai mã, cấu trúc hoặc giới hạn dòng.');
+  }
+  const rows=new Map(), invalid=new Set();
+  let undated=0;
+  for (const row of payload.days) {
+    const day=row?.date;
+    if (!isIsoDate(day)) {undated++;continue;}
+    if (invalid.has(day)) continue;
+    const {buyValue,sellValue,netValue,buyVol,sellVol,netVol}=row;
+    const fields=[buyValue,sellValue,buyVol,sellVol,netValue,netVol];
+    const consistent=fields.slice(0,4).every(nonnegative)&&Number.isSafeInteger(netValue)&&Number.isSafeInteger(netVol)
+      && buyValue-sellValue===netValue && buyVol-sellVol===netVol
+      && (buyValue===0)===(buyVol===0) && (sellValue===0)===(sellVol===0);
+    const known=rows.get(day);
+    if (!consistent || known && fields.some((value,i)=>value!==known[i])) {
+      invalid.add(day);rows.delete(day);continue;
+    }
+    rows.set(day,fields);
+  }
+  return {rows,invalid,undated,received:payload.days.length};
+}
+
+function crtWindow(raw,through,requested,limit) {
+  const dates=[...raw.rows.keys()].filter(day=>day<=through).sort().slice(-requested);
+  const invalidDays=[...raw.invalid].filter(day=>day<=through).sort();
+  const problems=invalidDays.length+raw.undated;
+  const status=!dates.length?'unavailable':dates.length<requested||problems?'partial':'complete';
+  return {
+    rows:new Map(dates.map(day=>[day,raw.rows.get(day)[4]])),invalidDays,
+    grossZero:new Set(dates.filter(day=>raw.rows.get(day)[0]===0&&raw.rows.get(day)[1]===0)),
+    error:problems?`${problems} dòng CRQuant bị loại vì ngày hoặc số mua/bán mâu thuẫn.`:null,
+    coverage:coverage({source:CRT_SOURCE,status,requested,dates,fetchedAt:raw.fetchedAt,pages:1,
+      reportedTotal:raw.received,exhausted:raw.received<limit}),
+  };
+}
+
+function combineProprietary(cafe,crt,requested) {
+  const invalid=new Set([...cafe.invalidDays,...crt.invalidDays]);
+  const rows=new Map(), observations=new Map(), disagreements=[], agreedDays=[];
+  for(const day of new Set([...cafe.rows.keys(),...crt.rows.keys()])){
+    const old=cafe.rows.get(day), extra=crt.rows.get(day);
+    if(old!==undefined && extra!==undefined && old!==extra){
+      disagreements.push(day);invalid.add(day);continue;
+    }
+    if(old!==undefined && extra!==undefined)agreedDays.push(day);
+    if(old===undefined && crt.grossZero.has(day))continue;
+    const record=old===undefined ? crt : cafe;
+    rows.set(day,old??extra);invalid.delete(day);
+    observations.set(day,{source:record.coverage.source,fetchedAt:record.coverage.fetchedAt,publishedAt:null});
+  }
+  const dates=[...rows.keys()].sort().slice(-requested);
+  const crtAdded=dates.filter(day=>observations.get(day).source===CRT_SOURCE).length;
+  const source=crtAdded===0?'CafeF':crtAdded===dates.length?CRT_SOURCE:'CafeF + CRQuant';
+  const error=[cafe.error,crt.error,disagreements.length?`${disagreements.length} phiên tự doanh hai nguồn lệch giá trị, đã để trống: ${disagreements.sort().join(', ')}.`:null].filter(Boolean).join(' ')||null;
+  const fetchedAt=Math.max(cafe.coverage.fetchedAt??0,crt.coverage.fetchedAt??0)||null;
+  return {rows:new Map(dates.map(day=>[day,rows.get(day)])),observations,error,invalidDays:[...invalid].sort(),
+    coverage:{...coverage({source,status:!dates.length?'unavailable':dates.length<requested||error?'partial':'complete',requested,dates,fetchedAt,
+      pages:cafe.coverage.pages+crt.coverage.pages,exhausted:cafe.coverage.exhausted&&crt.coverage.exhausted}),
+      crtCheckedAt:crt.coverage.fetchedAt,crtAdded,disputedDays:disagreements,agreedDays},
   };
 }
 
@@ -246,16 +316,59 @@ async function fetchSide(fetcher, clock, symbol, side, from, through, requested)
 }
 
 /** @param {LoaderDependencies} [dependencies] */
-export function createInstitutionalLoader({fetcher=fetch,clock=Date.now}={}) {
-  const cache = new Map(), pending = new Map();
-  async function sideAt(symbol,side,from,through,sessions) {
-    const key = [symbol,sources[side],through,sessions].join(':');
+export function createInstitutionalLoader({fetcher=fetch,clock=Date.now,proprietaryProvider=CRT_SOURCE,crtGate=createInstitutionalRateGate()}={}) {
+  const cache = new Map(), pending = new Map(), crtCache=new Map(), crtPending=new Map();
+  async function crtHistory(symbol,limit) {
+    const cached=crtCache.get(symbol);
+    if(cached?.limit>=limit && clock()-cached.data.fetchedAt < (cached.data.received ? 15 : 5)*60_000) return cached.data;
+    const key=[symbol,limit].join(':');
+    if (crtPending.has(key)) return crtPending.get(key);
+    const url=new URL(CRT_PROPRIETARY);
+    url.search=new URLSearchParams({code:symbol,sessions:String(limit)});
+    const task=crtGate(signal=>fetcher(url,{signal,headers:{Accept:'application/json'}}),{consume:async response=>{
+      if (!response.ok) throw Error(`CRQuant HTTP ${response.status}`);
+      return {...readCrtHistory(await response.json(),symbol,limit),fetchedAt:clock()};
+    }}).then(data=>{
+      const previous=crtCache.get(symbol);
+      if(!previous||previous.limit<=limit||clock()-previous.data.fetchedAt>=15*60_000){
+        crtCache.delete(symbol);
+        if(crtCache.size>=MAX_CACHE_ITEMS)crtCache.delete(crtCache.keys().next().value);
+        crtCache.set(symbol,{limit,data});
+      }
+      return data;
+    });
+    crtPending.set(key,task);
+    try { return await task; } finally { crtPending.delete(key); }
+  }
+  async function proprietaryAt(symbol,from,through,sessions,cutoff) {
+    const historicalSessions=Math.ceil((Date.parse(cutoff)-Date.parse(through))/DAY_MS*5/7);
+    const needed=sessions+historicalSessions;
+    const limit=[DEFAULT_SESSIONS,120,MAX_SESSIONS].find(cap=>cap>=needed)??MAX_SESSIONS;
+    const cafeRequest=sideAt(symbol,'p',from,through,sessions,cutoff,true);
+    try {
+      const data=await crtHistory(symbol,limit);
+      return combineProprietary(await cafeRequest,crtWindow(data,through,sessions,limit),sessions);
+    } catch (cause) {
+      const cafe=await cafeRequest;
+      if (cause instanceof InstitutionalRateLimitError) {
+        return {...cafe,retryAt:cause.retryAt,coverage:{...cafe.coverage,crtCheckedAt:null},
+          error:[cafe.error,'CRQuant đang giới hạn lượt tải. Dữ liệu CafeF đã có thể xem.'].filter(Boolean).join(' ')};
+      }
+      const notice=cause instanceof Error?cause.message:String(cause);
+      return {...cafe,coverage:{...cafe.coverage,crtCheckedAt:null},
+        error:[cafe.error,notice,'Tự doanh đang hiển thị phần CafeF đã kiểm tra.'].filter(Boolean).join(' ')};
+    }
+  }
+  async function sideAt(symbol,side,from,through,sessions,cutoff,useLegacy=false) {
+    const useCrt = side==='p' && !useLegacy && proprietaryProvider===CRT_SOURCE;
+    const key = [symbol,useCrt?CRT_SOURCE:sources[side],through,sessions,cutoff].join(':');
     const saved = cache.get(key);
     const cacheMinutes = saved?.error ? 3 : saved?.rows.size ? 15 : 5;
     if (saved && clock() - saved.coverage.fetchedAt < cacheMinutes * 60_000) return saved;
     if (pending.has(key)) return pending.get(key);
-    const task = fetchSide(fetcher,clock,symbol,side,from,through,sessions).then(out=>{
-      if (out.coverage.fetchedAt != null && (!out.error || out.rows.size || out.invalidDays.length)) {
+    const origin = useCrt?proprietaryAt(symbol,from,through,sessions,cutoff):fetchSide(fetcher,clock,symbol,side,from,through,sessions);
+    const task = origin.then(out=>{
+      if (!out.retryAt && out.coverage.fetchedAt != null && (!out.error || out.rows.size || out.invalidDays.length)) {
         cache.delete(key);
         if (cache.size >= MAX_CACHE_ITEMS) cache.delete(cache.keys().next().value);
         cache.set(key,out);
@@ -273,7 +386,7 @@ export function createInstitutionalLoader({fetcher=fetch,clock=Date.now}={}) {
     const cutoff = latestClosedInstitutionalDay(clock());
     const through = requestThrough && requestThrough < cutoff ? requestThrough : cutoff;
     const from = isoDate(Date.parse(through)-365*DAY_MS);
-    const values = await Promise.all(SIDES.map(side=>sideAt(symbol,side,from,through,sessions)));
+    const values = await Promise.all(SIDES.map(side=>sideAt(symbol,side,from,through,sessions,cutoff)));
     /** @type {Map<string,InstitutionalRow>} */
     const dates = new Map();
     /** @type {Partial<Record<Actor,string>>} */
@@ -286,16 +399,19 @@ export function createInstitutionalLoader({fetcher=fetch,clock=Date.now}={}) {
       if (material.error) errors[side] = material.error;
       if (material.invalidDays.length) invalidDays[side] = material.invalidDays;
       if (fetchedAt == null) continue;
-      const observed = {source:sources[side],fetchedAt,publishedAt:null};
+      const observed = {source:material.coverage.source,fetchedAt,publishedAt:null};
       for (const [date,net] of material.rows) {
         const row = dates.get(date) ?? {symbol,date,f:null,p:null,v:null};
         row[side] = net;
-        row[side+'Source'] = observed;
+        row[side+'Source'] = material.observations?.get(date)??observed;
         dates.set(date,row);
       }
     }
     const fetchedAt = Math.max(...values.map(value=>value.coverage.fetchedAt??0)) || null;
-    return {symbol,source:'VNDirect · CafeF',unit:'VND',fetchedAt,checkedAt:clock(),through,windowFrom:from,requested:sessions,
+    const newerHistory=quality.p.from;
+    const retryAt=values[1].retryAt;
+    return {symbol,source:[quality.f.source,quality.p.source].join(' · '),unit:'VND',fetchedAt,checkedAt:clock(),through,
+      windowFrom:newerHistory && newerHistory<from?newerHistory:from,requested:sessions,...(retryAt?{retryAt}:{}),
       errors,coverage:quality,invalidDays,rows:[...dates.values()].sort((a,b)=>a.date.localeCompare(b.date))};
   };
 }
@@ -319,6 +435,11 @@ export async function institutionalHandler(req,res) {
   }
   try {
     const result=await load(symbol,{through,sessions});
+    if(result.retryAt){
+      res.setHeader('Retry-After',String(Math.max(1,Math.ceil((result.retryAt-Date.now())/1_000))));
+      if(!result.rows.length)res.statusCode=429;
+      return res.end(JSON.stringify(result));
+    }
     if (!result.rows.length&&SIDES.every(side=>result.errors[side]&&result.coverage[side].pages===0)) {
       res.statusCode=502;
       return res.end(JSON.stringify({...result,error:Object.values(result.errors).join(' · ')}));
