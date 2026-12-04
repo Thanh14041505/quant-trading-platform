@@ -3,6 +3,8 @@ import {saveScanTurns} from './market-map/turn-journal.mjs';
 import {Institutional} from './institutional/Dashboard.jsx';
 import {StructureModule} from './structure/StructurePanel.jsx';
 import {Recommend} from './recommend/Recommend';
+import {StructureCase} from './recommend/StructureSetups';
+import type {StructureConfluenceRow} from './recommend/structure-confluence';
 import {settingsKey} from './desk/settings-key';
 import {profileMatch,profileKey} from './strategy-lab/profiles';
 import {useProfiles} from './strategy-lab/profile-storage';
@@ -124,6 +126,10 @@ export function App(){
  const auditInput=useMemo(()=>({scope:scanScope,analyses,feeds,quoteErrors:errors,analysisErrors,settings,scanIssue}),[scanScope,analyses,feeds,errors,analysisErrors,settings,scanIssue]);
  const auditAvailable=Boolean(analyses.length||scanIssue||Object.keys(errors).length||Object.keys(analysisErrors).length);
  const active=screen==='scanner'&&analysis.detail?.row.symbol===selected?analysis.detail:undefined;
+ const setupInChart=useRef<{row:StructureConfluenceRow;fetchedAt?:number}|null>(null);
+ const requestedSetup=setupInChart.current;
+ const chartSetup=active&&requestedSetup?.row.symbol===active.row.symbol
+  &&requestedSetup.row.asOf===active.feed.sessionDate&&requestedSetup.fetchedAt===active.feed.fetchedAt ? requestedSetup.row : undefined;
  const waitingDetail=screen==='scanner'&&!!selected&&analyses.some(a=>a.row.symbol===selected)&&!active;
  const historyKey=profileKey(settings,mode),profiles=useProfiles(historyKey);
  const history=useMemo(()=>new Map(analyses.map(a=>[a.row.symbol,profileMatch(a,profiles.items[a.row.symbol],feeds.VNINDEX,historyKey,a.analysisSettingsKey===settingsKey(settings))])),[analyses,profiles.items,feeds.VNINDEX,historyKey]);
@@ -144,7 +150,7 @@ export function App(){
     const y=recommendReturn.current;
     requestAnimationFrame(()=>window.scrollTo(0,y));
    }
-   if(!hash.startsWith('#stock-'))recommendReturn.current=null;
+   if(!hash.startsWith('#stock-')){recommendReturn.current=null;setupInChart.current=null;}
    pendingMapReturn.current=hash==='#market-map'&&previous.startsWith('#map-stock-');
    setScreen(screenFromHash(hash));
    setSelected(hash.startsWith('#stock-')?hash.slice(7):null);
@@ -155,16 +161,17 @@ export function App(){
   return()=>window.removeEventListener('hashchange',fn);
  },[]);
  useEffect(()=>()=>abort.current?.abort(),[]);
- const select=(s:string|null)=>{setScreen('scanner');setSelected(s);location.hash=s?'stock-'+s:'scanner-'+savedScannerTab();window.scrollTo({top:0,behavior:'smooth'});};
+ const select=(s:string|null)=>{setupInChart.current=null;setScreen('scanner');setSelected(s);location.hash=s?'stock-'+s:'scanner-'+savedScannerTab();window.scrollTo({top:0,behavior:'smooth'});};
  const openRelativeScanner=(period:ScanRelativePeriod=5)=>{
   setScenario('all');setStrengthBand('all');setQuery('');setSetupFilter('all');
   setResearchFilter(emptyResearchFilter);setSmartId('');setFilter('all');setSort('scan'+period);
   setScreen('scanner');setSelected(null);location.hash='scanner-list';window.scrollTo(0,0);
  };
- const openRecommended=(symbol:string)=>{
+ const openRecommended=(symbol:string,setup?:StructureConfluenceRow)=>{
   if(location.hash!=='#recommend')window.history.replaceState(window.history.state,'','#recommend');
   recommendReturn.current=window.scrollY;
   select(symbol);
+  if(setup)setupInChart.current={row:setup,fetchedAt:feeds[symbol]?.fetchedAt};
  };
  const returnFromChart=()=>{
   if(recommendReturn.current!=null)window.history.back();
@@ -217,8 +224,13 @@ export function App(){
         Fib · {ACCUMULATION_NAMES[a.accumulation.state]} · {a.accumulation.days} phiên
       </small>}
      </>}</td><td><Badge tone={tone(a.row.smc?.fresh ?? '')}>{a.row.smc?.fresh ?? '—'}</Badge><small>{a.row.smc?.pd ?? '—'}</small></td><td><span>{a.trend.replaceAll('_',' ')}</span></td><td><span className={tone(a.flow)==='up'?'positive':tone(a.flow)==='down'?'negative':''}>{a.flow}</span><small>CMF {fmt(a.cmf,2)} · {fmt(a.rvol)}x</small></td><td><span>{a.row.strategies.find(s=>s.shortId==='S2')?.extras.d1?'D1 trên mây':'D1 chưa trên mây'}</span><small>W1 {a.row.strategies.find(s=>s.shortId==='S2')?.extras.w1?'↑':'—'} · M1 {a.monthlyBars<settingsCloudRequired(a)?'N/A':'đủ dữ liệu'}</small></td><td>{a.vsa}</td><td className="div-cell"><DivergenceCell a={a} status={filter==='divEarlyD'?'watch':undefined}/></td><td className="mono">{a.ticket?<>{price(a.ticket.low)}<small>– {price(a.ticket.high)}</small><small className="positive">{a.ticket.maxBuyPrice>=a.ticket.low?'Mua ≤ '+price(Math.min(a.ticket.high,a.ticket.maxBuyPrice)):'R:R chưa phù hợp vùng'}</small></>:'—'}</td><td className="mono negative">{price(a.ticket?.sl)}</td><td className="mono">{price(a.ticket?.tp1)}<small>{price(a.ticket?.tp2)}</small></td><td className="mono"><b>{a.ticket?fmt(a.ticket.rr,2)+'x':'—'}</b><small className={(a.ticket?.netRRNow ?? a.ticket?.netRR ?? 0)>=(a.ticket?.requiredRR ?? settings.minRR)?'positive':'amber-text'}>{a.ticket?fmt(a.ticket.netRRNow ?? a.ticket.netRR,2)+'x net@C':'—'}</small></td></tr>)}</tbody></table></div>{!rows.length&&<div className="empty"><div className="empty-mark"><BarChart3 size={30}/></div><h3>{analyses.length?'Không có mã phù hợp bộ lọc':'Bắt đầu với danh sách của bạn'}</h3><p>{filter==='buy'&&auditAvailable?'Xem điều kiện xét mua phía trên. Nếu đã có mã mua, kiểm tra bộ lọc và ô tìm kiếm.':analyses.length?'Thử đổi bộ lọc hoặc tìm kiếm.':'Quét dữ liệu giá mới nhất hoặc dùng Demo để khám phá bàn giao dịch.'}</p>{!analyses.length&&<button className="button ghost" onClick={()=>setOpenSettings(true)}><Settings2 size={16}/> Cài danh sách mã</button>}</div>}<div className="table-footer"><span><span className="status-dot"/> {mode==='demo'?'DEMO':benchmark?'D1 · VNDirect / VPS':'Chưa có dữ liệu'} {sessions.length>0&&`· Phiên ${sessions[0]}${sessions.length>1?' → '+sessions.at(-1):''}`}</span><span>Click mã để mở chart & kế hoạch <ChevronRight size={12}/></span></div></section><div className="desk-notes"><div><Database size={19}/><p><b>Nguồn giá có dấu thời gian</b><span>Giá là nến ngày mới nhất nguồn trả về, chưa bảo đảm tick realtime. Cache 90 giây; dữ liệu lưu trước đó cần quét lại.</span></p></div><div><CircleHelp size={19}/><p><b>Sức mạnh khác quyền mua</b><span>RS so VNINDEX + xu hướng + giá–volume + giữ giá + thanh khoản, trừ kéo dài/cung. Click mã xem công thức. Checklist setup và điểm ưu tiên theo dõi là các thang riêng; điểm cao chưa phải lệnh mua.</span></p></div></div></ScanWorkspace></WorkspaceSlot>
-  {screen==='scanner'&&selected&&(waitingDetail?<section className="panel analysis-status">Đang dựng chi tiết {selected} từ giá đã tải…<button className="button ghost" onClick={returnFromChart}>Về bảng</button></section>:active?<><details className="panel scan-relative-chart"><summary>Sức mạnh so mẫu quét · 5, 10 và 20 phiên · {scanStrength.asOf ?? 'chưa có phiên đủ dữ liệu'}</summary><ScanRelativeEvidence row={scanStrength.rows[active.row.symbol]}/></details><DivergenceMonitor key={active.row.symbol} a={active}/><StockStudy key={active.row.symbol} a={active} settings={settings} symbol={active.row.symbol}
-      profile={{match:selectedProfile,cut:profiles.items[active.row.symbol]?.cut}} profileError={profiles.error} showResistance/>
+  {screen==='scanner'&&selected&&(waitingDetail?<section className="panel analysis-status">Đang dựng chi tiết {selected} từ giá đã tải…<button className="button ghost" onClick={returnFromChart}>Về bảng</button></section>:active?<><details className="panel scan-relative-chart"><summary>Sức mạnh so mẫu quét · 5, 10 và 20 phiên · {scanStrength.asOf ?? 'chưa có phiên đủ dữ liệu'}</summary><ScanRelativeEvidence row={scanStrength.rows[active.row.symbol]}/></details>{chartSetup&&<section className="panel session-plan" aria-label="Kịch bản cấu trúc đã chọn"><h3>Kịch bản cấu trúc đã chọn</h3><StructureCase row={chartSetup}/></section>}<DivergenceMonitor key={active.row.symbol} a={active}/><StockStudy key={active.row.symbol} a={active} settings={settings} symbol={active.row.symbol}
+      profile={{match:selectedProfile,cut:profiles.items[active.row.symbol]?.cut}} profileError={profiles.error} showResistance
+      formationId={chartSetup?.formation.kind==='PATTERN'?chartSetup.formation.id:undefined}
+      structureLayer={chartSetup?.formation.kind==='CHANNEL'?'channel':chartSetup?.formation.kind==='BOX'
+       ?chartSetup.formation.name==='Hộp Darvas'?'darvas':'wyckoff':undefined}
+      supportZone={chartSetup?.evidence.zone?.kind}
+      planTicketOverride={chartSetup?chartSetup.ticket:undefined}/>
     <button className="button ghost detail-backtest" onClick={()=>openBacktest(active.row.symbol)}>Backtest riêng {active.row.symbol}</button><Detail a={active} settings={settings} cohort={analyses} working={analysis.working||analysis.pending>0}/></>:<section className="panel analysis-status">{analysis.working||busy?`Đang chờ phân tích ${selected}.`:`${selected} · ${errors[selected]||analysisErrors[selected]||'Chưa có dữ liệu giá. Quét danh sách hoặc nạp snapshot có mã này.'}`}<button type="button" className="button ghost" onClick={()=>select(null)}>Về bảng Scanner</button></section>)}
  <footer className="app-footer">T+ LAB <span>Price. Structure. Discipline.</span><span>T+ · Valuation · Hold research</span></footer></div></main>{openSettings&&<SettingsModal settings={settings} apiKey={key} onClose={()=>setOpenSettings(false)} onSave={(s,k)=>{localStorage.setItem('tplus.settings',JSON.stringify(s));setSettings(s);setKey(k);setOpenSettings(false);}}/>}</div>;
 }

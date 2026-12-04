@@ -5,6 +5,7 @@ import {vnDateFromUnix} from '../quant/dates';
 import type {Candle} from '../quant/types';
 import type {ScanRelativeRow} from '../workspace/scan-relative';
 import type {TplusExecution} from './engine';
+import {recommendationTicket} from './engine';
 import {sessionEntry} from './session-opportunities';
 import {shortRadar} from './short-radar';
 import type {ShortRadarRead} from './short-radar';
@@ -171,7 +172,7 @@ export function readAttentionRadar(input: AttentionRadarInput): AttentionRadarRe
   const execution = match ? input.execution : undefined;
   const gates = [...(analysis?.scanGates ?? []), ...(execution?.gates ?? [])];
   const executionStatus = execution?.status ?? null;
-  const plan = sessionEntry(analysis?.ticket ?? null);
+  const plan = sessionEntry(analysis ? recommendationTicket(analysis,execution) : null);
   const zone = forZone(last.close, plan);
   const invalidation = positive(radar.invalidation) ?? positive(analysis?.ticket?.sl);
   const trigger = positive(radar.trigger);

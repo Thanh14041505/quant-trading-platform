@@ -1,4 +1,8 @@
-# T+ Lab v1.79.0
+# T+ Lab v1.80.0
+
+**Khuyến nghị tổng hợp → Mua T+** nối mẫu hình, hộp và kênh với phân kỳ dương hoặc vùng FVG/OB tăng. Xem điều kiện còn thiếu, điểm vào sau phí và chênh lệch giữa Scanner và bộ ưu tiên. **Hộp · Kênh · Mẫu hình** và chart dùng chung cách vẽ cốc, cờ, nêm, VCP và các mẫu còn lại. [Phương pháp và kiểm chứng v1.80](docs/RELEASE-v1.80.md).
+
+## T+ Lab v1.79.0
 
 **Khuyến nghị tổng hợp → Phân kỳ** theo dõi phân kỳ dương và âm, thường và ẩn, trên RSI, MACD, MFI và CMF. Bảng ghi ngày có thể phát hiện, ngày xác nhận và mức giá cần giữ. **T+ Scanner → Phân kỳ sớm D** lọc các tín hiệu đang chờ đủ nến. [Quy tắc và replay FPT, CMG, ELC](docs/RELEASE-v1.79.md).
 

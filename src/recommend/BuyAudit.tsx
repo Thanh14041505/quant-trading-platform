@@ -6,7 +6,7 @@ import type {BuyGateId} from '../execution';
 import './buy-audit.css';
 
 const PAGE_SIZE = 20;
-type View = 'all'|'ready'|'probe'|'screened'|'setup'|BuyGateId;
+type View = 'all'|'ready'|'probe'|'screened'|'setup'|'scannerHeld'|BuyGateId;
 
 export function BuyAudit({input, onOpen, expanded, recommend = false}: {
   input: BuyAuditInput;
@@ -26,6 +26,7 @@ export function BuyAudit({input, onOpen, expanded, recommend = false}: {
       case 'probe': return row.status === 'PROBE';
       case 'screened': return row.screened;
       case 'setup': return row.setup;
+      case 'scannerHeld': return row.scannerStatus!=null && row.scannerStatus!=='WAIT' && row.status==='WAIT';
       default: return row.gates.some(gate => gate.id === view);
     }
   });
@@ -33,16 +34,19 @@ export function BuyAudit({input, onOpen, expanded, recommend = false}: {
   return <details className="panel buy-audit" open={expanded}>
     <summary>{headline} <small>{audit.probe} mã thăm dò</small></summary>
     <div className="buy-audit-body">
-      <p className="buy-audit-context">{recommend ? 'Mua T+ xét thêm bộ lọc Focus và nến chốt phiên.' : 'Theo quyết định mua của Scanner.'}
+      <p className="buy-audit-context">{recommend ? 'Mua T+ đọc ticket Scanner qua Focus và kiểm tra riêng kịch bản cấu trúc trên nến đã chốt.' : 'Theo quyết định mua của Scanner.'}
         {' '}VNINDEX {audit.benchmark ?? 'chưa tải'}.{audit.benchmarkError && ` ${audit.benchmarkError}`}
       </p>
+      {recommend && <p className="buy-audit-context">Scanner có <b>{audit.scannerReady} mua · {audit.scannerProbe} thăm dò</b>.
+        {' '}Khuyến nghị có <b>{audit.ready} mua · {audit.probe} thăm dò</b>{audit.structureReady>0 && `, gồm ${audit.structureReady} ticket cấu trúc`}.</p>}
       {input.scanIssue && <p className="buy-audit-context" role="status">{input.scanIssue}</p>}
       <div className="buy-audit-steps" role="group" aria-label="Tiến độ xét mua">
         <button type="button" aria-pressed={view==='all'} onClick={() => change('all')}><b>{audit.analyzed}/{audit.rows.length}</b> Đã phân tích</button>
         <button type="button" aria-pressed={view==='screened'} onClick={() => change('screened')}><b>{audit.screened}</b> Qua điều kiện đầu vào</button>
-        <button type="button" aria-pressed={view==='setup'} onClick={() => change('setup')}><b>{audit.setup}</b> Có setup chủ đạo</button>
+        <button type="button" aria-pressed={view==='setup'} onClick={() => change('setup')}><b>{audit.setup}</b> Có setup</button>
         <button type="button" aria-pressed={view==='ready'} onClick={() => change('ready')}><b>{audit.ready}</b> Có thể mua</button>
         <button type="button" aria-pressed={view==='probe'} onClick={() => change('probe')}><b>{audit.probe}</b> Thăm dò</button>
+        {recommend && audit.scannerHeld>0 && <button type="button" aria-pressed={view==='scannerHeld'} onClick={() => change('scannerHeld')}><b>{audit.scannerHeld}</b> Có ticket Scanner, còn chờ trong Khuyến nghị</button>}
       </div>
       {!!audit.blockers.length && <>
         <div className="buy-audit-filters" role="group" aria-label="Điều kiện chặn mua">
