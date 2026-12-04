@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {price,fmt} from '../model';
 import {DIV_NAMES} from '../ResearchPanel';
 import {GATE_LABELS} from './buy-audit';
-import type {StructureConfluenceRow} from './structure-confluence';
+import {RETEST_BARS,type StructureConfluenceRow} from './structure-confluence';
 
 export type OpenSetup = (symbol: string, setup?: StructureConfluenceRow) => void;
 
@@ -22,14 +22,26 @@ const PHASES: Record<StructureConfluenceRow['formation']['status'],string> = {
 };
 
 const DIV_PHASES = {FORMING:'đang hình thành',EARLY:'đã phản ứng sớm',CONFIRMED:'đã xác nhận'} as const;
+const RETEST_PHASES = {
+  WAIT_RETEST:'Đã phá mốc · chờ kiểm thử lại',
+  RETEST_CONFIRMED:'Đã xác nhận lần kiểm thử lại đầu tiên',
+  RETEST_PASSED:'Đã qua lần kiểm thử lại đầu tiên',
+} as const;
 
 export function StructureEvidence({row,details=false}: {row:StructureConfluenceRow;details?:boolean}) {
   const {formation,entry,evidence,gates}=row;
   const {divergence,zone}=evidence;
-  const phase = formation.kind==='PATTERN'||formation.status==='FORMING' ? PHASES[formation.status]
+  const retest=formation.retest;
+  const phase = retest ? RETEST_PHASES[retest.state]
+    : formation.kind==='PATTERN'||formation.status==='FORMING' ? PHASES[formation.status]
     : formation.status==='CONFIRMED' ? 'Kiểm thử biên đã xác nhận' : 'Đã giữ biên · chờ xác nhận';
   return <div className="session-plan-evidence">
-    <p><b>{formation.name}</b> · {phase} · {formation.knownAt}</p>
+    <p><b>{formation.name}</b> · {phase}{!retest && <> · {formation.knownAt}</>}</p>
+    {retest && <p>Phá mốc <b>{price(formation.trigger)}</b> ngày {retest.breakoutAt} · sau {retest.ageBars}/{RETEST_BARS} phiên
+      {formation.rvol!=null && <> · RVOL phiên phá mốc {fmt(formation.rvol,2)}×</>}
+      {retest.firstRetestAt && <> · kiểm thử đạt điều kiện lần đầu {retest.firstRetestAt}</>}
+      {retest.touched && retest.rvol!=null && <> · RVOL10 phiên này {fmt(retest.rvol,2)}×</>}
+    </p>}
     {divergence && <p>{divergence.indicator} · {DIV_NAMES[divergence.kind]} · {DIV_PHASES[divergence.status]} {divergence.knownAt}
       {' '}· mốc mất phân kỳ {price(divergence.invalidation)}</p>}
     {zone && <p>{zone.kind} tăng {price(zone.low)}–{price(zone.high)} · {zone.role==='TRIGGER'?'sát mốc vào':'vùng đỡ trong mẫu'} · có từ {zone.knownAt}
@@ -43,7 +55,7 @@ export function StructureEvidence({row,details=false}: {row:StructureConfluenceR
       {row.ticket?.netRRNow!=null && <> · R:R ròng tại giá đóng {fmt(row.ticket.netRRNow,2)}x</>}
     </p>
     {details && <>
-      {formation.triggerAt && <p>Phiên qua mốc {formation.triggerAt}{formation.rvol!=null && ' · RVOL ' + fmt(formation.rvol,2) + '×'}</p>}
+      {!retest && formation.triggerAt && <p>Phiên qua mốc {formation.triggerAt}{formation.rvol!=null && ' · RVOL ' + fmt(formation.rvol,2) + '×'}</p>}
       {gates.length>0 && <ul>{gates.map((gate,i)=><li key={gate.id+i}><b>{GATE_LABELS[gate.id]}</b> · {gate.detail}</li>)}</ul>}
     </>}
   </div>;

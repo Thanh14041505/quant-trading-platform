@@ -1,4 +1,8 @@
-# T+ Lab v1.81.0
+# T+ Lab v1.82.0
+
+**Market Map** có đuôi 5 phiên bật sẵn cho các điểm và mục **MarketCarpets** để đọc độ rộng, sức mạnh tương đối và thanh khoản trong toàn bộ rổ quét. **Khuyến nghị tổng hợp → Mua T+** giữ lại lần phá biên đã xác nhận để theo dõi kiểm thử. Tam giác và cốc tay cầm vẽ rõ mốc cần vượt. [Cách dùng, mẫu kiểm chứng và bàn giao v1.82](docs/RELEASE-v1.82.md).
+
+## T+ Lab v1.81.0
 
 **Ngoại & tự doanh** tự lấy lịch sử theo mã từ VNDirect và CafeF, nạp lịch VNINDEX khi cần và so cùng 1/5/10/20 phiên. Ma trận và xếp hạng hiển thị độ phủ riêng từng khối. Dữ liệu đã tải dùng chung với Dòng tiền ngành, Kế hoạch phiên tới và Market Map. [Nguồn, số liệu thật và giới hạn v1.81](docs/RELEASE-v1.81.md).
 

@@ -23,7 +23,7 @@ export interface ChartFormation {
   rvol?: number | null;
   volumeThreshold?: number;
   evidence?: {
-    cupDepthPct?: number; handleRetracePct?: number; compressionPct?: number;
+    cupDepthPct?: number; handleRetracePct?: number; handleResistance?: number; compressionPct?: number;
     poleMovePct?: number; consolidationBars?: number; dryVolumeRatio?: number;
     contractions?: {depthPct: number}[];
   };
@@ -36,12 +36,13 @@ export const FORMATION_PHASE_LABELS: Record<FormationPhase,string> = {
 };
 const ROLE_LABELS: Record<string,string> = {
   upper:'Biên trên',lower:'Biên dưới',neckline:'Đường cổ',trigger:'Mốc xác nhận',
-  pole:'Cán cờ',cup:'Lòng cốc',handle:'Tay cầm',outline:'Nhịp cấu trúc',contraction:'Nhịp co thắt',
+  pole:'Cán cờ',cup:'Lòng cốc',handle:'Tay cầm','handle-resistance':'Cản tay cầm',outline:'Nhịp cấu trúc',contraction:'Nhịp co thắt',
 };
 const STROKES: Record<string,{color: string; width: number; dash?: string}> = {
   upper:{color:'#f29bc1',width:1.8},lower:{color:'#f29bc1',width:1.8},
   neckline:{color:'#f4c68c',width:1.7,dash:'5 4'},trigger:{color:'#f4c68c',width:1.7,dash:'5 4'},
   pole:{color:'#f0b690',width:2.6},cup:{color:'#f29bc1',width:2.3},handle:{color:'#a8ded3',width:2,dash:'4 3'},
+  'handle-resistance':{color:'#a8ded3',width:1.4,dash:'2 4'},
   outline:{color:'#f29bc1',width:1.7},contraction:{color:'#c3abfd',width:2.2},
 };
 const number = new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2});
@@ -54,7 +55,7 @@ export const formationPhaseLabel = (shape: ChartFormation) => FORMATION_PHASE_LA
 
 function levelLabel(shape: ChartFormation) {
   if (shape.family === 'DOUBLE' || shape.family === 'TRIPLE' || shape.family === 'HEAD_SHOULDERS') return 'Đường cổ';
-  if (shape.family === 'CUP_HANDLE') return 'Mốc vượt vành';
+  if (shape.family === 'CUP_HANDLE') return positive(shape.evidence?.handleResistance) ? 'Mốc vượt hai vành' : 'Mốc vượt vành';
   if (shape.family === 'VCP') return 'Pivot co thắt cuối';
   return 'Mốc phá biên';
 }
@@ -154,6 +155,7 @@ export function FormationDetail({shape,showTargets = true}: {shape: ChartFormati
     <div className="formation-detail-head"><strong>{shape.name}</strong><span data-phase={shape.phase}>{formationPhaseLabel(shape)}</span></div>
     <dl>
       <div><dt>{levelLabel(shape)}</dt><dd>{formatPrice(shape.level)}</dd></div>
+      {positive(evidence?.handleResistance) && <div><dt>Cản tay cầm</dt><dd>{formatPrice(evidence.handleResistance)}</dd></div>}
       {showTargets && positive(shape.target) && <div><dt>Mục tiêu đo lường</dt><dd className="positive">{formatPrice(shape.target)}</dd></div>}
       {showTargets && positive(shape.stop) && <div><dt>Mốc vô hiệu</dt><dd className="negative">{formatPrice(shape.stop)}</dd></div>}
       {positive(knownTime) && <div><dt>Biết mẫu hình từ</dt><dd>{formatVnSession(knownTime)}</dd></div>}

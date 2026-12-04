@@ -17,10 +17,22 @@ const ZONE_AGE = 20;
 const ZONE_REACTION_AGE = 3;
 const SUPPORT_VOLUME = 0.8;
 const BREAKOUT_CLOSE = 0.6;
+export const RETEST_BARS = 5;
+const RETEST_VOLUME_LIMIT = 0.90;
 const LIMIT = 3;
 
 type FormationStatus = 'FORMING' | 'BREAKOUT_UNCONFIRMED' | 'CONFIRMED';
 type ConfluenceStatus = 'READY' | 'WAIT_PRICE' | 'WAIT_CONFIRMATION' | 'WATCH' | 'BLOCKED' | 'EXTENDED';
+export interface ConfluenceRetest {
+  state: 'WAIT_RETEST'|'RETEST_CONFIRMED'|'RETEST_PASSED';
+  breakoutAt: string;
+  firstRetestAt: string|null;
+  ageBars: number;
+  buffer: number;
+  rvol: number|null;
+  quiet: boolean;
+  touched: boolean;
+}
 export interface ConfluenceFormation {
   id: string;
   kind: 'PATTERN' | 'BOX' | 'CHANNEL';
@@ -34,8 +46,9 @@ export interface ConfluenceFormation {
   projection: boolean;
   rvol: number | null;
   volumeThreshold: number;
+  retest?: ConfluenceRetest;
 }
-interface Candidate extends ConfluenceFormation {startTime:number; closeOk:boolean}
+interface Candidate extends ConfluenceFormation {startTime:number; closeOk:boolean; retestAtr?:number}
 interface PatternResult {
   id:string; name:string; sign:'tăng'|'giảm'; points:number[]; phase:FormationStatus;
   knownIndex:number; breakoutIndex:number|null; level:number; stop:number; target:number|null;
@@ -98,21 +111,75 @@ function support(
   };
 }
 
-function structureCandidates(bars:Candle[],atr:number):Candidate[] {
-  const last=bars.at(-1)!,out:Candidate[]=[];
-  const loc=last.high>last.low?(last.close-last.low)/(last.high-last.low):0;
-  const ratio=volumeRatio(bars);
-  const results=formations(bars,confirmedPivots(bars.slice(0,-1))) as PatternResult[];
-  for(const pattern of results){
-    const {id,name,knownIndex,breakoutIndex,level,stop,target,rvol,volumeThreshold,phase}=pattern;
-    const known=bars[knownIndex],first=bars[pattern.points[0]];
-    if(pattern.sign!=='tăng'||!known||!first||!positive(level)||!positive(stop)||stop>=level
-      ||last.close<=stop||!phase)continue;
-    out.push({id,kind:'PATTERN',name,status:phase,knownAt:vnDateFromUnix(known.time),
-      triggerAt:breakoutIndex!=null&&bars[breakoutIndex]?vnDateFromUnix(bars[breakoutIndex].time):null,
-      startTime:first.time,trigger:level,stop,target:positive(target)&&target>level?target:null,
-      projection:true,rvol:ratio!=null?rvol??ratio:null,volumeThreshold,closeOk:loc>=BREAKOUT_CLOSE});
+function rangePosition(bar:Candle) {
+  return bar.high>bar.low?(bar.close-bar.low)/(bar.high-bar.low):0;
+}
+
+function atrAt(bars:Candle[],end:number) {
+  const recent=bars.slice(end-14,end+1);
+  if(recent.length!==15||!recent.every(hasBody)||!recent.every((b,i)=>i===0||b.time>recent[i-1].time))return null;
+  const atr=recent.slice(1).reduce((sum,b,i)=>sum+Math.max(b.high-b.low,Math.abs(b.high-recent[i].close),Math.abs(b.low-recent[i].close)),0)/14;
+  return positive(atr)?atr:null;
+}
+
+function toPattern(bars:Candle[], pattern:PatternResult, ratio:number|null):Candidate|null {
+  const {id,name,knownIndex,breakoutIndex,level,stop,target,rvol,volumeThreshold,phase}=pattern;
+  const last=bars.at(-1)!,known=bars[knownIndex],first=bars[pattern.points[0]];
+  if(pattern.sign!=='tăng'||!known||!first||!positive(level)||!positive(stop)||stop>=level||last.close<=stop||!phase)return null;
+  return {id,kind:'PATTERN',name,status:phase,knownAt:vnDateFromUnix(known.time),
+    triggerAt:breakoutIndex!=null&&bars[breakoutIndex]?vnDateFromUnix(bars[breakoutIndex].time):null,
+    startTime:first.time,trigger:level,stop,target:positive(target)&&target>level?target:null,
+    projection:true,rvol:ratio!=null?rvol??ratio:null,volumeThreshold,closeOk:rangePosition(last)>=BREAKOUT_CLOSE};
+}
+
+function firstRetest(bars:Candle[],candidate:Candidate,breakoutIndex:number,atr:number):Candidate|null {
+  const end=bars.length-1,breakout=bars[breakoutIndex],trigger=candidate.trigger,breakoutAt=vnDateFromUnix(breakout.time);
+  const buffer=Math.max(trigger*.003,atr*.25),floor=trigger-buffer;
+  let firstIndex:number|null=null,touched=false,quiet=false,rvol:number|null=null;
+  for(let i=breakoutIndex+1;i<=end;i++){
+    const bar=bars[i];
+    if(!hasBody(bar)||bar.close<floor||bar.close<=candidate.stop)return null;
+    const touches=bar.low>=floor&&bar.low<=trigger+buffer;
+    const reaction=touches&&bar.close>=trigger&&bar.close>bar.open&&rangePosition(bar)>=BREAKOUT_CLOSE;
+    const ratio=volumeRatio(bars.slice(Math.max(0,i-10),i+1));
+    const quietVolume=ratio!==null&&ratio<=RETEST_VOLUME_LIMIT&&bar.volume<breakout.volume;
+    if(reaction&&quietVolume&&firstIndex===null)firstIndex=i;
+    if(i===end){touched=touches;quiet=quietVolume;rvol=ratio;}
   }
+  const firstRetestAt=firstIndex===null?null:vnDateFromUnix(bars[firstIndex].time);
+  return {...candidate,triggerAt:firstIndex===end?firstRetestAt:null,retestAtr:atr,
+    retest:{state:firstIndex===end?'RETEST_CONFIRMED':firstIndex===null?'WAIT_RETEST':'RETEST_PASSED',
+      breakoutAt,firstRetestAt,ageBars:end-breakoutIndex,buffer,rvol,quiet,touched}};
+}
+
+function structureCandidates(bars:Candle[],atr:number):Candidate[] {
+  const end=bars.length-1,out:Candidate[]=[];
+  const ratio=volumeRatio(bars),pivots=confirmedPivots(bars.slice(0,-1));
+  const patternRows=new Map<string,Candidate>();
+  for(const pattern of formations(bars,pivots) as PatternResult[]){
+    const row=toPattern(bars,pattern,ratio);
+    if(row)patternRows.set(row.id,row);
+  }
+
+  const seen=new Set([...patternRows.values()].filter(row=>row.status==='CONFIRMED').map(row=>row.id));
+  for(let age=1;age<=RETEST_BARS;age++){
+    const cutoff=end-age,breakout=bars[cutoff],priorRatio=volumeRatio(bars.slice(cutoff-10,cutoff+1));
+    if(rangePosition(breakout)<BREAKOUT_CLOSE||priorRatio===null||priorRatio<1)continue;
+    const atrOnBreakout=atrAt(bars,cutoff);
+    if(atrOnBreakout===null)continue;
+    // Every older call uses its own closed prefix. A pivot only enters after its right-hand bars have closed.
+    const prefix=bars.slice(0,cutoff+1),knownPivots=pivots.filter(pivot=>pivot.confirmedI<cutoff);
+    for(const pattern of formations(prefix,knownPivots) as PatternResult[]){
+      if(seen.has(pattern.id)||pattern.phase!=='CONFIRMED'||pattern.breakoutIndex!==cutoff)continue;
+      const breakoutRow=toPattern(prefix,pattern,priorRatio);
+      if(!breakoutRow||breakoutRow.rvol==null||breakoutRow.rvol<breakoutRow.volumeThreshold)continue;
+      seen.add(pattern.id);
+      const row=firstRetest(bars,breakoutRow,cutoff,atrOnBreakout);
+      if(row)patternRows.set(row.id,row);
+      else patternRows.delete(pattern.id);
+    }
+  }
+  out.push(...patternRows.values());
 
   const darvas=boxState(bars,darvasAt(bars,60));
   const wyckoff=rangeAt(bars,bars.length-1,'SHORT');
@@ -222,8 +289,8 @@ function observedTargets(bars:Candle[],atr:number,a:Analysis,freshQuote:boolean)
 }
 
 function planFor(candidate:Candidate, catalog:TargetLevel[], last:Candle, atr:number, s:Settings) {
-  const {name,trigger,projection,target}=candidate;
-  const buffer=Math.max(trigger*.003,atr*.25),low=trigger,high=trigger+Math.max(buffer,atr*.4);
+  const {name,trigger,projection,target}=candidate,setupAtr=candidate.retestAtr??atr;
+  const buffer=Math.max(trigger*.003,setupAtr*.25),low=trigger,high=trigger+Math.max(buffer,setupAtr*.4);
   const stop=candidate.kind==='PATTERN'?candidate.stop-buffer:candidate.stop;
   const levels=catalog.filter(l=>l.value>trigger+1e-8);
   if(target&&!projection)levels.push({value:target,label:`Biên trên ${name}`,kind:'RANGE',frame:'D',major:true});
@@ -236,17 +303,22 @@ function planFor(candidate:Candidate, catalog:TargetLevel[], last:Candle, atr:nu
 }
 
 function checksFor(candidate:Candidate, divergence:ConfluenceDivergence|null, zone:ConfluenceZone|null) {
-  const breakout=candidate.kind==='PATTERN';
-  const trigger=breakout
+  const breakout=candidate.kind==='PATTERN',retest=candidate.retest;
+  const quietLimit=RETEST_VOLUME_LIMIT.toLocaleString('vi-VN',{minimumFractionDigits:2});
+  const trigger=retest?`Kiểm thử lại mốc ${vnNumber(candidate.trigger)} đ trong biên ±${vnNumber(retest.buffer)} đ, đóng giữ mốc và RVOL10 ≤${quietLimit}×.`:breakout
     ?`Đóng vượt ${vnNumber(candidate.trigger)} đ, RVOL ≥${candidate.volumeThreshold}× và đóng ở ≥60% biên nến.`
     :`Kiểm thử và đóng giữ ${vnNumber(candidate.trigger)} đ, cao hơn phiên trước, RVOL ≥${candidate.volumeThreshold}×.`;
   const supportConfirmed=divergence?.status==='CONFIRMED'||zone?.role==='TRIGGER'&&!!zone.reactionAt;
   const triggerChecks:NonNullable<Playbook['triggerChecks']>=[
-    {id:'price',ok:!!candidate.triggerAt,detail:trigger},
-    {id:'volume',ok:candidate.rvol!==null&&candidate.rvol>=candidate.volumeThreshold,
-      detail:candidate.rvol===null?'Cần 10 phiên trước có khối lượng dương để kiểm tra RVOL.'
-        :`RVOL ${candidate.rvol.toFixed(2)}× cần ≥${candidate.volumeThreshold}×.`},
-    {id:'confirmation',ok:candidate.closeOk,detail:breakout
+    {id:'price',ok:retest?retest.touched:!!candidate.triggerAt,detail:trigger},
+    {id:'volume',ok:retest?retest.quiet:candidate.rvol!==null&&candidate.rvol>=candidate.volumeThreshold,
+      detail:retest?retest.rvol===null?'Cần 10 phiên trước có khối lượng dương để xét lượt kiểm thử.'
+        :`RVOL10 phiên này ${retest.rvol.toFixed(2)}× cần ≤${quietLimit}× và khối lượng thấp hơn phiên phá mốc.`
+        :candidate.rvol===null?'Cần 10 phiên trước có khối lượng dương để kiểm tra RVOL.'
+          :`RVOL ${candidate.rvol.toFixed(2)}× cần ≥${candidate.volumeThreshold}×.`},
+    {id:'confirmation',ok:retest?retest.state==='RETEST_CONFIRMED':candidate.closeOk,detail:retest
+      ?retest.state==='RETEST_PASSED'?'Lượt kiểm thử đạt điều kiện đầu tiên đã qua. Chờ cấu trúc mới.':'Chờ nến kiểm thử tăng, đóng giữ mốc ở ít nhất 60% biên nến.'
+      :breakout
       ?'Chờ nến đóng ở ít nhất 60% biên nến.':'Chờ nến kiểm thử đóng giữ biên và cải thiện so với phiên trước.'},
     {id:'confirmation',ok:supportConfirmed,detail:divergence
       ?'Phân kỳ đang theo dõi. Chờ xác nhận đủ pivot hoặc phản ứng giữ vùng FVG/OB tăng.'
@@ -275,14 +347,14 @@ export function structureConfluence(a:Analysis,s:Settings,options:StructureConfl
   const {bars:daily,pending}=closedChartFrame(a.feed.candles,'D',clock);
   const bars=daily.slice(-STRUCTURE_BARS),last=bars.at(-1);
   if(bars.length<22||!last||!hasBody(last))return [];
-  const asOf=vnDateFromUnix(last.time),recent=bars.slice(-15);
-  if(!recent.every(hasBody)||!recent.every((b,i)=>i===0||b.time>recent[i-1].time))return [];
-  const atr=recent.slice(1).reduce((sum,b,i)=>sum+Math.max(b.high-b.low,Math.abs(b.high-recent[i].close),Math.abs(b.low-recent[i].close)),0)/14;
-  if(!positive(atr))return [];
-  const candidates=structureCandidates(bars,atr);
-  if(!candidates.length)return [];
+  const asOf=vnDateFromUnix(last.time),atr=atrAt(bars,bars.length-1);
+  if(atr===null)return [];
   const divergences=recentDivergences(a,daily);
   const zones=chartZones(daily,'D',clock,smcSwingFraction(s));
+  if(!divergences.confirmed.some(read=>read.kind.startsWith('bull'))&&!divergences.early.some(read=>read.kind.startsWith('bull'))
+    &&!zones.some(zone=>zone.side==='tăng'))return [];
+  const candidates=structureCandidates(bars,atr);
+  if(!candidates.length)return [];
   const freshQuote=!pending&&a.feed.sessionDate===asOf&&a.row.price===last.close;
   const blockers=sharedGates(a,last,asOf,options,!freshQuote);
   if(divergences.confirmed.some(read=>read.kind.startsWith('bear'))&&((a.cmf??0)<0||a.technical?.bands?.D?.maLoss)){
@@ -311,7 +383,7 @@ export function structureConfluence(a:Analysis,s:Settings,options:StructureConfl
     const status=classify(ticket,last,gates,blockers,triggerOk,hasObservedTarget);
     const id=`CONFLUENCE-1:${a.row.symbol}:${candidate.id}`;
     const executable=status==='READY'&&ticket?{...ticket,planId:id,planSession:asOf,validForBars:1,ageBars:0}:null;
-    const {startTime:_start,closeOk:_close,...formation}=candidate;
+    const {startTime:_start,closeOk:_close,retestAtr:_retestAtr,...formation}=candidate;
     const maxBuy=ticket?Math.min(ticket.high,ticket.maxBuyPrice):null;
     rows.push({id,symbol:a.row.symbol,frame:'D',asOf,formation,evidence:{divergence,zone},status,trigger,triggerOk,
       entry:ticket&&maxBuy!==null&&maxBuy>=ticket.low?[ticket.low,maxBuy]:null,
@@ -320,6 +392,7 @@ export function structureConfluence(a:Analysis,s:Settings,options:StructureConfl
       ticket:executable,gates,reason:status==='READY'
         ?'Cấu trúc và tín hiệu cùng nhịp đã xác nhận. Giá đóng còn trong vùng, đạt R:R sau phí và đủ một lô.'
         :status==='EXTENDED'?'Giá đã chạy xa hoặc chạm mục tiêu. Chờ cấu trúc mới, tránh mua đuổi.'
+        :candidate.retest?.state==='RETEST_PASSED'&&status!=='BLOCKED'?'Lượt kiểm thử đạt điều kiện đầu tiên đã qua. Chờ cấu trúc mới.'
         :gates[0]?.detail??trigger});
   }
   return rows.sort((a,b)=>statusOrder[a.status]-statusOrder[b.status]

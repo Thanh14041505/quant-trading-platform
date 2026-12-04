@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.81.0",
+  "version": "1.82.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.82.0",
+      "date": "2026-12-04",
+      "changes": [
+        "Đuôi 5 phiên hiện sẵn trong ma trận ngành và cổ phiếu. MarketCarpets đo độ rộng, trung vị, khối lượng và mức tập trung GTGD khớp lệnh theo ngành.",
+        "Tam giác có biên ngang đúng mốc, cốc tay cầm tách cản tay cầm. Khuyến nghị lưu mốc phá biên để nhận diện lần kiểm thử đầu tiên trong 5 phiên."
+      ]
+    },
     {
       "version": "1.81.0",
       "date": "2026-12-04",

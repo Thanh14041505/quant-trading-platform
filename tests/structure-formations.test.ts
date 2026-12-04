@@ -87,6 +87,69 @@ test('cup and handle returns separate geometry, handle invalidation and cup meas
   assert.equal(formations(bars,[...points.slice(0,-1),pivot(44,108,'L')]).some(p=>p.family==='CUP_HANDLE'),false);
 });
 
+test('unequal cup rims separate handle resistance from confirmation and project the right-rim depth', () => {
+  const bars = candles(52,115);
+  quote(bars,7,100);
+  for (let i=23;i<=27;i++) quote(bars,i,103);
+  const points = [pivot(15,122,'H'),pivot(25,101,'L'),pivot(38,119,'H'),pivot(44,111,'L')];
+  quote(bars,51,120,180);
+  const early = formations(bars,points).find(p=>p.family==='CUP_HANDLE')!;
+  assert.equal(early.phase,'FORMING');
+  assert.equal(early.level,122);
+  assert.equal(early.evidence?.handleResistance,119);
+  assert.equal(early.breakoutTime,null);
+  assert.equal(early.height,18);
+  assert.equal(early.target,140);
+  assert.deepEqual(early.geometry.lines.find(line=>line.role==='handle-resistance')?.points,[
+    {i:38,price:119},{i:51,price:119},
+  ]);
+  quote(bars,51,123,180);
+  const confirmed = formations(bars,points).find(p=>p.family==='CUP_HANDLE')!;
+  assert.equal(confirmed.phase,'CONFIRMED');
+  assert.equal(confirmed.id,early.id);
+  assert.equal(confirmed.knownTime,early.knownTime);
+  assert.equal(confirmed.stop,111);
+  assert.equal(confirmed.breakoutTime,bars[51].time);
+  assert.equal(confirmed.target,140);
+});
+
+test('ascending and descending triangles confirm beyond the horizontal swing level, never the sloping approximation', () => {
+  const bars = candles(51,114);
+  const points = [pivot(12,120,'H'),pivot(20,98,'L'),pivot(40,118,'H'),pivot(45,107,'L')];
+  const mirror = (value:number)=>230-value;
+  const mirroredPoints = points.map(p=>({...p,price:mirror(p.price),kind:p.kind==='H'?'L':'H'}));
+  const reverse = () => bars.map(b=>({...b,open:mirror(b.open),high:mirror(b.low),low:mirror(b.high),close:mirror(b.close)}));
+  const find = (input:Candle[],shape=points) => formations(input,shape).find(p=>p.family==='TRIANGLE')!;
+  const prefix = find(bars.slice(0,-1));
+
+  quote(bars,50,119,150);
+  const up = find(bars);
+  const down = formations(reverse(),mirroredPoints).find(p=>p.family==='TRIANGLE')!;
+  assert.equal(up.id,prefix.id);
+  assert.equal(up.knownTime,prefix.knownTime);
+  assert.equal(up.phase,'FORMING');
+  assert.equal(down.phase,'FORMING');
+  assert.equal(up.level,120);
+  assert.equal(down.level,110);
+  assert.equal(up.height,22);
+  assert.equal(up.target,142);
+  assert.equal(down.target,88);
+  assert.deepEqual(up.geometry.lines[0].points,[{i:12,price:120},{i:50,price:120}]);
+  assert.deepEqual(down.geometry.lines[1].points,[{i:12,price:110},{i:50,price:110}]);
+
+  quote(bars,50,121,100);
+  assert.equal(find(bars).phase,'BREAKOUT_UNCONFIRMED');
+  quote(bars,50,121,150);
+  assert.equal(find(bars).phase,'CONFIRMED');
+  assert.equal(formations(reverse(),mirroredPoints).find(p=>p.family==='TRIANGLE')?.phase,'CONFIRMED');
+});
+
+test('slowly drifting highs do not count as near-equal touches just because the span is long', () => {
+  const bars = candles(97,109);
+  const points = [pivot(10,120,'H'),pivot(20,95,'L'),pivot(84,113,'H'),pivot(92,104,'L')];
+  assert.equal(formations(bars,points).some(p=>p.name.startsWith('Tam giác tăng')),false);
+});
+
 test('flag and pennant exclude the breakout candle from the pole and two boundary shapes', () => {
   for (const family of ['FLAG','PENNANT']) {
     const bars = candles(40,100);

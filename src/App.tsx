@@ -229,6 +229,7 @@ export function App(){
   {screen==='scanner'&&selected&&(waitingDetail?<section className="panel analysis-status">Đang dựng chi tiết {selected} từ giá đã tải…<button className="button ghost" onClick={returnFromChart}>Về bảng</button></section>:active?<><details className="panel scan-relative-chart"><summary>Sức mạnh so mẫu quét · 5, 10 và 20 phiên · {scanStrength.asOf ?? 'chưa có phiên đủ dữ liệu'}</summary><ScanRelativeEvidence row={scanStrength.rows[active.row.symbol]}/></details>{chartSetup&&<section className="panel session-plan" aria-label="Kịch bản cấu trúc đã chọn"><h3>Kịch bản cấu trúc đã chọn</h3><StructureCase row={chartSetup}/></section>}<DivergenceMonitor key={active.row.symbol} a={active}/><StockStudy key={active.row.symbol} a={active} settings={settings} symbol={active.row.symbol}
       profile={{match:selectedProfile,cut:profiles.items[active.row.symbol]?.cut}} profileError={profiles.error} showResistance
       formationId={chartSetup?.formation.kind==='PATTERN'?chartSetup.formation.id:undefined}
+      formationBreakoutAt={chartSetup?.formation.retest?.breakoutAt}
       structureLayer={chartSetup?.formation.kind==='CHANNEL'?'channel':chartSetup?.formation.kind==='BOX'
        ?chartSetup.formation.name==='Hộp Darvas'?'darvas':'wyckoff':undefined}
       supportZone={chartSetup?.evidence.zone?.kind}
