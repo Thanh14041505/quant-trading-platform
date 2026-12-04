@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.80.0",
+  "version": "1.81.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.81.0",
+      "date": "2026-12-04",
+      "changes": [
+        "Tự tải lịch sử khối ngoại từ VNDirect và tự doanh từ CafeF, có phân trang và độ phủ riêng của từng khối.",
+        "Ma trận 1/5/10/20 phiên phân biệt cùng mua, cùng bán, trái chiều và thiếu dữ liệu. Chia sẻ dữ liệu cùng phiên với Khuyến nghị và Market Map."
+      ]
+    },
     {
       "version": "1.80.0",
       "date": "2026-12-04",

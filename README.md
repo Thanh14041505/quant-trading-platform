@@ -1,4 +1,8 @@
-# T+ Lab v1.80.0
+# T+ Lab v1.81.0
+
+**Ngoại & tự doanh** tự lấy lịch sử theo mã từ VNDirect và CafeF, nạp lịch VNINDEX khi cần và so cùng 1/5/10/20 phiên. Ma trận và xếp hạng hiển thị độ phủ riêng từng khối. Dữ liệu đã tải dùng chung với Dòng tiền ngành, Kế hoạch phiên tới và Market Map. [Nguồn, số liệu thật và giới hạn v1.81](docs/RELEASE-v1.81.md).
+
+## T+ Lab v1.80.0
 
 **Khuyến nghị tổng hợp → Mua T+** nối mẫu hình, hộp và kênh với phân kỳ dương hoặc vùng FVG/OB tăng. Xem điều kiện còn thiếu, điểm vào sau phí và chênh lệch giữa Scanner và bộ ưu tiên. **Hộp · Kênh · Mẫu hình** và chart dùng chung cách vẽ cốc, cờ, nêm, VCP và các mẫu còn lại. [Phương pháp và kiểm chứng v1.80](docs/RELEASE-v1.80.md).
 

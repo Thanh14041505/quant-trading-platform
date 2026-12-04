@@ -18,7 +18,9 @@ import {CorporateMonitor,useCorporateAttention} from './CorporateMonitor';
 import {RelativeLeaders} from './RelativeLeaders';
 import {DivergenceRadar} from '../DivergenceMonitor';
 import type {ScanRelativePeriod,ScanRelativeReport} from '../workspace/scan-relative';
-import type {SectorParticipantRow} from './sector-participants';
+import type {ParticipantHistoryClient} from '../institutional/client';
+import {participantCalendar,participantHistory} from '../institutional/participant-history';
+import {ParticipantSummary} from '../institutional/ParticipantSummary';
 import {BuyAudit} from './BuyAudit';
 import type {BuyAuditInput} from './buy-audit';
 import {StructureEvidence, StructureSetups} from './StructureSetups';
@@ -135,16 +137,15 @@ function HoldComparison({report, companies, financials, applied, missing}: {
 }
 
 export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, onBacktest, onRelativeScanner,
-  active = true, scanning = false, auditInput, auditAvailable, scanStrength }: {
+  active = true, scanning = false, auditInput, auditAvailable, scanStrength, participants }: {
   analyses: Analysis[]; feeds: Record<string, Feed>; settings: Settings; mode: 'live' | 'demo';
   apiKey?: string; onOpen?: OpenSetup; active?: boolean; scanning?: boolean;
   auditInput: BuyAuditInput; auditAvailable: boolean;
+  participants: ParticipantHistoryClient;
   scanStrength: ScanRelativeReport; onBacktest?: (s:string)=>void; onRelativeScanner?:(period?:ScanRelativePeriod)=>void;
 }) {
   const holdings=usePositions(mode);
   const [hydrated,setHydrated]=useState('');
-  const [institution,setInstitution]=useState<SectorParticipantRow[]>([]);
-  useEffect(()=>{let alive=true;if(active&&mode==='live')readRecord('institutional-cafef-v1').then(r=>{if(alive)setInstitution(r?.rows||[]);});return()=>{alive=false;};},[active,mode]);
   const [tab, setTab] = useState<Tab>('plan');
   const [holdView,setHoldView] = useState<'technical'|'combined'>('technical');
   const [catalog, setCatalog] = useState<any[]>([]);
@@ -207,19 +208,11 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   const rotation = useMemo(() => scanning ? null : sectorRotation(feeds,industryMap,auditInput.scope),[scanning,feeds,industryMap,auditInput.scope]);
   const risingSectors = rotation?.sectors.filter(sector => sector.count>=3 && sector.share.changePp>0) ?? [];
   const spread=useMemo(()=>active&&tab==='sector'?sectorSpread(feeds,industryMap,analyses.map(a=>a.row.symbol)):{},[active,tab,feeds,industryMap,analyses]);
-  const flowDay = rotation?.asOf ?? report?.asOf;
-  const flows=useMemo(()=>{
-    const net:Record<string,{f:number;p:number;nf:number;np:number}>={};
-    if(!active||mode==='demo'||tab!=='sector')return net;
-    const scope=new Set(analyses.map(a=>a.row.symbol));
-    for(const r of institution){
-      const sector=industryMap[r.symbol]?.name;
-      if(!scope.has(r.symbol)||!sector||r.date!==flowDay)continue;
-      const g=net[sector]??={f:0,p:0,nf:0,np:0};
-      if(r.f!=null){g.f+=r.f;g.nf++;}if(r.p!=null){g.p+=r.p;g.np++;}
-    }
-    return net;
-  },[active,tab,mode,institution,industryMap,analyses,flowDay]);
+  const calendar = useMemo(()=>participantCalendar(participants.benchmark),[participants.benchmark]);
+  const flowDay = tab==='sector' ? rotation?.asOf ?? report?.asOf : report?.asOf;
+  const flowHistory=useMemo(()=>active&&mode==='live'&&(tab==='sector'||tab==='plan')&&flowDay
+    ? participantHistory({rows:participants.rows,symbols:auditInput.scope,calendar,asOf:flowDay,industries:industryMap}) : null,
+    [active,mode,tab,flowDay,participants.rows,auditInput.scope,calendar,industryMap]);
   const tabs=<div className="rc-tabs">{TABS.map(t=><button key={t.id} aria-pressed={tab===t.id} className={tab===t.id?'active':''} onClick={()=>setTab(t.id)}>{t.label}
     {report&&t.id!=='plan'&&t.id!=='leaders'&&t.id!=='divergence'&&<span>{t.id==='sector'?risingSectors.length:t.id==='hold'?
       new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size:t.id==='strategy'?report.byStrategy.length:report[t.id].length}</span>}
@@ -237,7 +230,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   if (scanning) return <section className="panel rc-screen">{tabs}<p role="status">Đang quét và phân tích. Bảng tổng hợp sẽ cập nhật khi danh sách hoàn tất.</p></section>;
   if (!analyses.length && auditAvailable) return <section className="rc-screen">
     {tabs}
-    {tab==='sector' && rotation && <SectorRotationView report={rotation} analyses={analyses} mode={mode} institution={institution} onOpen={onOpen}/>}
+    {tab==='sector' && rotation && <SectorRotationView report={rotation} analyses={analyses} mode={mode} participants={participants} calendar={calendar} onOpen={onOpen}/>}
     <BuyAudit input={tplusAudit} expanded recommend />
   </section>;
   if (!analyses.length) return <section className="panel rc-screen">{tabs}<p className="rc-empty">Chưa có dữ liệu phân tích. Hãy bấm <b>Quét</b> hoặc <b>Thử Demo</b> ở màn T+ Scanner để nạp dữ liệu, rồi quay lại đây.</p></section>;
@@ -270,12 +263,12 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     {tabs}
 
     {tab==='plan' && <OpportunityBoard analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
-      attention={attention} corporateMonitor={<CorporateMonitor monitor={corporate} feeds={feeds} day={report.asOf} mode={mode}/>}
+      attention={attention} participantHistory={flowHistory} corporateMonitor={<CorporateMonitor monitor={corporate} feeds={feeds} day={report.asOf} mode={mode}/>}
       onOpen={onOpen} onBacktest={onBacktest} onScanner={onRelativeScanner}
       onHold={kind=>{setHoldView(kind);setTab('hold');}} onSector={()=>setTab('sector')} onLeaders={()=>setTab('leaders')} onTplus={()=>setTab('tplus')}/>}
 
     {tab === 'sector' && mode === 'live' && <div><button className="button ghost" disabled={syncing} onClick={() => sync(true)}>Đồng bộ phân ngành</button> <span role="status">{status}</span></div>}
-    {tab === 'sector' && rotation && <SectorRotationView report={rotation} analyses={analyses} institution={institution} mode={mode} onOpen={onOpen}/>}
+    {tab === 'sector' && rotation && <SectorRotationView report={rotation} analyses={analyses} participants={participants} calendar={calendar} mode={mode} onOpen={onOpen}/>}
     {tab === 'sector' && <details className="panel sector-rotation-context" open={!rotation?.sectors.length || undefined}>
       <summary>CMF, sức mạnh tương đối và so hai phiên đầu–cuối</summary>
       {report.sectorFlow.length
@@ -291,7 +284,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         <span>Mã CMF dương <b>{spread[sec.name].prev} → {spread[sec.name].pos}/{spread[sec.name].n}</b></span>
         <span>Hai mã lớn nhất <b>{fmt(spread[sec.name].concentration,1)}% GTGD ngành</b> · {spread[sec.name].leaders.map(leader=><button key={leader.symbol} className="rc-chip" onClick={()=>onOpen?.(leader.symbol)}>{leader.symbol} {fmt(leader.share,1)}%</button>)}</span><small>So từng phiên {spread[sec.name].old} → {spread[sec.name].day} · {spread[sec.name].totalN} mã toàn mẫu</small></div>}
         {!spread[sec.name] && <small>Thiếu mẫu cùng phiên có GTGD khớp lệnh để so 5 phiên.</small>}
-        {mode==='live'&&<p>CafeF {flowDay} · ngoại {flows[sec.name]?.nf?fmt(flows[sec.name].f/1e9,2)+' tỷ':'—'} ({flows[sec.name]?.nf||0} mã) · tự doanh {flows[sec.name]?.np?fmt(flows[sec.name].p/1e9,2)+' tỷ':'—'} ({flows[sec.name]?.np||0} mã)</p>}
+        {flowHistory?.sectors.filter(sector=>sector.name===sec.name).map(sector=>
+          <ParticipantSummary key={sector.id} read={sector.windows[5]} period={5} day={flowHistory.asOf}/>)}
         <div className="rc-sector-leaders">RS và CMF dương: {sec.leaders.length === 0 && '—'}{sec.leaders.map(l => <button key={l} className="rc-chip" onClick={() => onOpen?.(l)}>{l}</button>)}</div>
         <div className="rc-sector-leaders">Nền nén có CMF dương: {sec.baseSymbols.length === 0 && '—'}{sec.baseSymbols.map(l => <button key={l} className="rc-chip" onClick={() => onOpen?.(l)}>{l}</button>)}</div>
         <small>{sec.members} mã đủ dữ liệu · {fmt(sec.coverage,0)}% ngành trong danh sách quét</small>
