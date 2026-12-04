@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.82.0",
+  "version": "1.83.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.83.0",
+      "date": "2026-12-04",
+      "changes": [
+        "Tự doanh ghép CafeF và CRQuant theo đúng mã, phiên và đơn vị. Bổ sung phiên hợp lệ, ghi nguồn từng dòng và để trống khi hai nguồn lệch.",
+        "Đồng bộ theo nhịp, lưu từng đợt và tạm dừng theo Retry-After khi CRQuant giới hạn yêu cầu."
+      ]
+    },
     {
       "version": "1.82.0",
       "date": "2026-12-04",

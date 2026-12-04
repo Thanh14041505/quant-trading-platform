@@ -1,4 +1,8 @@
-# T+ Lab v1.82.0
+# T+ Lab v1.83.0
+
+**Ngoại & tự doanh** đối chiếu CafeF với CRQuant để bổ sung lịch sử tự doanh có thể kiểm tra, ghi nguồn theo phiên và hiện mâu thuẫn. Đồng bộ rổ lưu từng đợt, giãn nhịp và tạm dừng khi nhận giới hạn từ nguồn. [Số liệu thật và cách điều tiết v1.83](docs/RELEASE-v1.83.md).
+
+## T+ Lab v1.82.0
 
 **Market Map** có đuôi 5 phiên bật sẵn cho các điểm và mục **MarketCarpets** để đọc độ rộng, sức mạnh tương đối và thanh khoản trong toàn bộ rổ quét. **Khuyến nghị tổng hợp → Mua T+** giữ lại lần phá biên đã xác nhận để theo dõi kiểm thử. Tam giác và cốc tay cầm vẽ rõ mốc cần vượt. [Cách dùng, mẫu kiểm chứng và bàn giao v1.82](docs/RELEASE-v1.82.md).
 

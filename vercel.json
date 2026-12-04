@@ -1,1 +1,1 @@
-{"buildCommand":"npm run build","outputDirectory":"dist","functions":{"api/market.mjs":{"maxDuration":30},"api/finfo.mjs":{"maxDuration":30}},"rewrites":[{"source":"/((?!api/).*)","destination":"/index.html"}]}
+{"buildCommand":"npm run build","outputDirectory":"dist","functions":{"api/market.mjs":{"maxDuration":30},"api/finfo.mjs":{"maxDuration":30},"api/institutional.mjs":{"maxDuration":30}},"rewrites":[{"source":"/((?!api/).*)","destination":"/index.html"}]}

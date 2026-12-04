@@ -12,10 +12,11 @@ const LOCAL_TIME = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:
 const PER_PAGE=24;
 const NO_ROWS=[];
 const SOURCE_STATUS={complete:'Đã tra',partial:'Trả một phần'};
-const ACTORS=[['foreign','f','Ngoại · VNDirect'],['proprietary','p','Tự doanh · CafeF']];
-const SOURCE_BY_SIDE={f:'VNDirect',p:'CafeF'};
+const ACTORS=[['foreign','f','Ngoại · VNDirect'],['proprietary','p','Tự doanh']];
+const SOURCE_BY_SIDE={f:'VNDirect',p:'CafeF + CRQuant'};
 const FOREIGN_REFERENCE='https://api-finfo.vndirect.com.vn/v4/foreigns?q=code%3AVIC%7EtradingDate%3A2026-11-25&sort=tradingDate%3Adesc&page=1&size=12';
 const PROPRIETARY_REFERENCE='https://cafef.vn/du-lieu/Ajax/PageNew/DataHistory/GDTuDoanh.ashx?Symbol=FPT&StartDate=11%2F25%2F2026&EndDate=12%2F04%2F2026&PageIndex=1&PageSize=12';
+const SUPPLEMENT_REFERENCE='https://crtrading.io.vn/#institutional-flow';
 const RAW_HYPOTHESES=hypotheses.filter(name=>name!=='Early Accumulation');
 function delta(value) {
  if(!Number.isFinite(value))return '—';
@@ -71,6 +72,7 @@ function Publisher({stats,report,side,calendar,asOf,overall=false}) {
   {!overall&&report&&<small>{report.source??expected} · {SOURCE_STATUS[report.status]??(report.fetchedAt!=null?'Nguồn chưa có dòng hợp lệ':'Chưa lấy được dữ liệu')} · {report.rows}/{report.requested} dòng nguồn
    {report.from&&report.to&&<> · <Sessions dates={[report.from,report.to]}/></>}
    {finiteTime(report.fetchedAt)&&report.fetchedAt!==collected&&` · kiểm tra lúc ${LOCAL_TIME.format(report.fetchedAt)}`}</small>}
+  {!overall&&side==='p'&&report?.crtAdded>0&&<small>CRQuant bổ sung {report.crtAdded} phiên trong lượt tra này.</small>}
  </>;
 }
 
@@ -92,11 +94,11 @@ function Detail({symbol,reading,raw,dates,calendar,asOf,coverage,analysis,onOpen
    })}
   </div>
   <details className="participant-daily"><summary>Giá trị từng phiên · tỷ đồng</summary>
-   <div className="table-scroll"><table><thead><tr><th scope="col">Phiên</th><th scope="col">Ngoại · VNDirect</th><th scope="col">Tự doanh · CafeF</th></tr></thead>
+   <div className="table-scroll"><table><thead><tr><th scope="col">Phiên</th><th scope="col">Ngoại · VNDirect</th><th scope="col">Tự doanh và nguồn</th></tr></thead>
     <tbody>{[...dates].reverse().map(date=>{
      const item=raw.get(date);
      return <tr key={date}><th scope="row"><time dateTime={date}>{prettyDate(date)}</time></th>
-      <td className={tone(item?.f)}>{billions(item?.f)}</td><td className={tone(item?.p)}>{billions(item?.p)}</td></tr>;
+      <td className={tone(item?.f)}>{billions(item?.f)}</td><td className={tone(item?.p)}>{billions(item?.p)}{item?.pSource?.source&&<small>{item.pSource.source}</small>}</td></tr>;
     })}</tbody>
    </table></div>
    <p>Dấu — là thiếu số liệu. Giá trị 0 là số ròng nguồn ghi nhận.</p>
@@ -107,7 +109,7 @@ function Detail({symbol,reading,raw,dates,calendar,asOf,coverage,analysis,onOpen
 function SectorFlows({sectors,period}) {
  return <details className="participant-daily"><summary>Phân nhóm theo ngành · {sectors.length} ngành</summary>
   {!sectors.length?<p>Chưa ghép được phân ngành cho rổ đang xem.</p>:<div className="table-scroll"><table>
-   <thead><tr><th scope="col">Ngành</th><th scope="col">Ngoại · VNDirect (tỷ đồng)</th><th scope="col">Tự doanh · CafeF (tỷ đồng)</th><th scope="col">Nhóm</th></tr></thead>
+   <thead><tr><th scope="col">Ngành</th><th scope="col">Ngoại · VNDirect (tỷ đồng)</th><th scope="col">Tự doanh (tỷ đồng)</th><th scope="col">Nhóm</th></tr></thead>
    <tbody>{sectors.map(sector=>{
     const {foreign,proprietary,group,previousGroup}=sector.windows[period];
     return <tr key={sector.id}><th scope="row">{sector.name}</th><td><NetValue actor={foreign} aggregate/></td><td><NetValue actor={proprietary} aggregate/></td><td><GroupLabel group={group} previous={previousGroup}/></td></tr>;
@@ -153,7 +155,7 @@ function Rankings({history,window}) {
   ...rankings.changes.filter(row=>row.delta<0).slice(-5).reverse()];
  return <details className="participant-daily"><summary>Xếp hạng mua, bán và đổi hạng</summary>
   <div className="participant-controls">
-   <label>Khối<select value={actor} onChange={event=>setActor(event.target.value)}><option value="foreign">Khối ngoại · VNDirect</option><option value="proprietary">Tự doanh · CafeF</option></select></label>
+  <label>Khối<select value={actor} onChange={event=>setActor(event.target.value)}><option value="foreign">Khối ngoại · VNDirect</option><option value="proprietary">Tự doanh</option></select></label>
    <label>Đơn vị xếp hạng<select value={level} onChange={event=>setLevel(event.target.value)}><option value="symbol">Mã</option><option value="sector">Ngành</option></select></label>
   </div>
   <p>Đủ dữ liệu kỳ này {rankings.currentEligible}/{level==='sector'?history.sectors.length:history.scope.symbols.length} · có thể so hai kỳ {rankings.matched}.</p>
@@ -169,7 +171,8 @@ function Rankings({history,window}) {
 }
 
 function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}) {
- const {rows,coverage,benchmark,ready,loading,progress,issues,load,stop}=participants;
+ const {rows,coverage,benchmark,ready,loading,progress,issues,retryAt,load,stop}=participants;
+ const canLoad=ready&&!loading&&retryAt==null;
  const [catalog,setCatalog]=useState({});
  useEffect(()=>{
   if(industries)return;
@@ -212,15 +215,16 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
  return <section className="panel participant-dashboard" aria-label="Khối ngoại và tự doanh">
   <header className="participant-panel-head"><div><h2>Khối ngoại &amp; tự doanh</h2>
    <p>Giá trị mua trừ bán theo từng nguồn, trên lịch VNINDEX đã đóng.</p></div>
-   <span className="participant-source">VNDirect · ngoại | CafeF · tự doanh</span>
+   <span className="participant-source">VNDirect · ngoại | CafeF + CRQuant · tự doanh</span>
   </header>
   <div className="participant-controls">
-   <label>Mã cần tra<input value={query} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&ready&&!loading)loadTyped();}} placeholder="VCB, HPG, MBB"/></label>
-   <button type="button" className="button primary" disabled={!ready||loading} onClick={loadTyped}>Tra dữ liệu</button>
-   <button type="button" className="button ghost" disabled={!ready||loading||!scan.length} onClick={loadScan}>Đồng bộ {scan.length} mã trong rổ quét</button>
+   <label>Mã cần tra<input value={query} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&canLoad)loadTyped();}} placeholder="VCB, HPG, MBB"/></label>
+   <button type="button" className="button primary" disabled={!canLoad} onClick={loadTyped}>Tra dữ liệu</button>
+   <button type="button" className="button ghost" disabled={!canLoad||!scan.length} onClick={loadScan}>Đồng bộ {scan.length} mã trong rổ quét</button>
    {loading&&<button type="button" className="button ghost" onClick={stop}>Dừng</button>}
-   {progress&&<span role="status">{progress.done}/{progress.total} mã đã tra</span>}
+   {progress&&<span role="status">{progress.done}/{progress.total} mã đã tra{progress.cached>0&&` · ${progress.cached} mã dùng số đã lưu`}</span>}
   </div>
+  {finiteTime(retryAt)&&<p role="status" className="amber-text">CRQuant đang giới hạn lượt tải. Có thể tiếp tục lúc {LOCAL_TIME.format(retryAt)}.</p>}
   {inputError&&<p role="alert" className="amber-text">{inputError}</p>}
   {!!issues.length&&<details className="participant-daily"><summary>Cảnh báo nguồn · {issues.length}</summary><ul>{issues.map((issue,index)=><li key={`${issue}-${index}`}>{issue}</li>)}</ul></details>}
   {!ready&&<p role="status" className="participant-muted">Đang mở dữ liệu giao dịch đã lưu…</p>}
@@ -259,7 +263,7 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
     <p>So các mã đủ dữ liệu cả hai kỳ.</p>
    </details>}
    <div className="table-scroll participant-table"><table>
-    <thead><tr><th scope="col">Mã</th><th scope="col">Ngoại · VNDirect (tỷ đồng)</th><th scope="col">Tự doanh · CafeF (tỷ đồng)</th><th scope="col">Nhóm trong kỳ</th></tr></thead>
+    <thead><tr><th scope="col">Mã</th><th scope="col">Ngoại · VNDirect (tỷ đồng)</th><th scope="col">Tự doanh (tỷ đồng)</th><th scope="col">Nhóm trong kỳ</th></tr></thead>
     <tbody>{pageRows.map(subject=>{
      const {symbol}=subject,read=subject.windows[period];
      return <tr key={symbol} className={current?.symbol===symbol?'selected':undefined}>
@@ -284,8 +288,8 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
   <details className="participant-daily"><summary>Phương pháp &amp; nguồn</summary>
    <p>Phân nhóm theo dấu mua − bán của hai khối trong cùng cửa sổ. Số 0 là giá trị ròng quan sát được. Cửa sổ thiếu phiên dùng dấu — và ghi phần tạm cộng riêng.</p>
    <p>Ngày gần nhất là ngày giao dịch có bản ghi; giờ lấy là thời điểm app nhận dữ liệu. Khả năng dùng số liệu trước giờ mở cửa cần biết giờ công bố.</p>
-   <p>Số ngoại từ VNDirect và số tự doanh từ CafeF giữ theo phạm vi khớp lệnh, thỏa thuận của từng nguồn. Tra lại các phiên ngoại từng lưu bằng CafeF để cập nhật nguồn VNDirect.</p>
-   <p><a href={FOREIGN_REFERENCE} target="_blank" rel="noreferrer">VNDirect Finfo · giao dịch khối ngoại</a> · <a href={PROPRIETARY_REFERENCE} target="_blank" rel="noreferrer">CafeF · giao dịch tự doanh</a></p>
+   <p>CRQuant bổ sung phiên CafeF thiếu hoặc có dòng lỗi khi giá trị và khối lượng tự khớp. Khi hai dòng hợp lệ lệch số ròng, phiên đó để trống. Kiểm tra nguồn ở từng dòng tự doanh. Số ròng có thể gồm giao dịch thỏa thuận.</p>
+   <p><a href={FOREIGN_REFERENCE} target="_blank" rel="noreferrer">VNDirect Finfo · giao dịch khối ngoại</a> · <a href={PROPRIETARY_REFERENCE} target="_blank" rel="noreferrer">CafeF · giao dịch tự doanh</a> · <a href={SUPPLEMENT_REFERENCE} target="_blank" rel="noreferrer">CRQuant · giao dịch tự doanh</a></p>
   </details>
  </section>;
 }

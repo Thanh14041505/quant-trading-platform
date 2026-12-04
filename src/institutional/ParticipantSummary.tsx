@@ -24,7 +24,7 @@ export function ParticipantSummary({read,period,day}: {
 }) {
   const {foreign,proprietary,group}=read;
   return <p className="session-plan-muted">
-    Ngoại VNDirect · tự doanh CafeF · {period} phiên {day&&<>đến <time dateTime={day}>{day}</time></>}
+    Ngoại VNDirect · tự doanh CafeF + CRQuant · {period} phiên {day&&<>đến <time dateTime={day}>{day}</time></>}
     {' '}· {PARTICIPANT_GROUPS[group]} · Ngoại {actorCoverage(foreign)} ({foreign.covered}/{foreign.expected})
     {' '}· Tự doanh {actorCoverage(proprietary)} ({proprietary.covered}/{proprietary.expected})
   </p>;

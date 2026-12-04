@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createInstitutionalLoader, institutionalHandler, latestClosedInstitutionalDay, readRows} from '../server/institutional.mjs';
+import {createInstitutionalLoader as createLoader, institutionalHandler, latestClosedInstitutionalDay, readRows} from '../server/institutional.mjs';
 
 const msPerDay = 86_400_000;
+const createInstitutionalLoader = (deps: Parameters<typeof createLoader>[0])=>createLoader({...deps,proprietaryProvider:'CafeF'});
 const time = Date.parse('2026-12-04T09:30:00Z');
 const date = (i: number) => new Date(Date.parse('2026-12-04') - i * msPerDay).toISOString().slice(0,10);
 const shortDate = (day: string) => day.split('-').reverse().join('/');
