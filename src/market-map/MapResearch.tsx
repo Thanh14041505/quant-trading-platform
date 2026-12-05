@@ -6,6 +6,7 @@ import {fmt,price,type Analysis,type Feed,type Settings} from '../model';
 import {profileKey,profileMatch} from '../strategy-lab/profiles';
 import {useProfiles} from '../strategy-lab/profile-storage';
 import {StockStudy} from './StockStudy';
+import type {SectorContext} from '../workspace/sector-context';
 
 export interface MapOrigin {
   sectorId:string;
@@ -32,6 +33,7 @@ interface Props {
   origin:MapOrigin;
   settings:Settings;
   pending:MapPending|null;
+  sectorContext?:SectorContext;
   onBack:()=>void;
 }
 
@@ -39,7 +41,7 @@ const matrixNames:Record<string,string>={
   flow:'CMF20 × RS',rotation:'RS × ΔRS5',supply:'Cầu–cung × giá/MA20',
 };
 
-export function MapResearch({symbol,origin,settings,pending,onBack}:Props) {
+export function MapResearch({symbol,origin,settings,pending,sectorContext,onBack}:Props) {
   const {feed,benchmark,mode}=origin;
   const [analysis,setAnalysis]=useState<Analysis>();
   const [error,setError]=useState('');
@@ -95,7 +97,7 @@ export function MapResearch({symbol,origin,settings,pending,onBack}:Props) {
       <p><b>Vì sao có mặt</b> {origin.reason}</p>
       <p><b>So với phiên trước{origin.previousAsOf?' '+origin.previousAsOf:''}</b> {origin.change}</p>
     </div>
-    <StockStudy a={analysis} symbol={symbol} settings={settings} profile={profile}
+    <StockStudy a={analysis} symbol={symbol} settings={settings} profile={profile} sectorContext={sectorContext} sectorAsOf={origin.asOf}
       profileError={profiles.error} loading={loading} missing={missing}
       chartEmpty={<section className="panel map-research-empty" aria-live="polite">
         <h2>{loading?'Đang dựng đồ thị':'Chưa có đồ thị'}</h2>

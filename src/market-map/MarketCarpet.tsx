@@ -1,5 +1,8 @@
 import {useMemo,useState} from 'react';
 import type {Feed} from '../model';
+import {SECTOR_WAVE_PHASES} from '../recommend/SectorWaveRead';
+import type {SectorContext} from '../workspace/sector-context';
+import {marketCapLanes,waveForMembers} from './cap-lanes';
 import {CARPET_PERIODS, marketCarpet, type CarpetIndustry, type CarpetMode, type CarpetPeriod} from './market-carpet';
 import './market-carpet.css';
 
@@ -13,6 +16,7 @@ const MODES = {price:'Biến động giá', relative:'So với trung vị rổ q
 type ColorBy = keyof typeof MODES;
 type Report = ReturnType<typeof marketCarpet>;
 type Breadth = Report['market'];
+type Stocks = Report['groups'][number]['stocks'];
 
 interface Props {
   feeds: Record<string,Feed>;
@@ -26,6 +30,7 @@ interface Props {
   error: string;
   scanning: boolean;
   onOpen: (symbol: string) => void;
+  sectorContext?: SectorContext;
 }
 
 function BreadthRead({stats}:{stats:Breadth}) {
@@ -50,7 +55,21 @@ function tileColor(value: number | null) {
   return `rgba(${value > 0 ? '43,192,141' : '243,102,126'},${.10 + strength*.35})`;
 }
 
-export function MarketCarpet({feeds,symbols,membership,mode,level,setLevel,syncIndustries,loading,error,scanning,onOpen}:Props) {
+function CarpetTiles({stocks,color,unit,onOpen}: {stocks:Stocks;color:ColorBy;unit:string;onOpen:(symbol:string)=>void}) {
+  return <div className="mc-tiles">{stocks.map(stock=>{
+    const value = color==='price' ? stock.returnPct : stock.excessPp;
+    const detail = [stock.symbol,`Giá ${signed(stock.returnPct,'%')}`,`So với rổ ${signed(stock.excessPp,' điểm %')}`,
+      `KL phiên cuối ${number(stock.volumeRatio,'×')}`,`GTGD khớp TB ${number(stock.avgMatchedValue===null ? null : stock.avgMatchedValue/1e9,' tỷ')}`].join(' · ');
+    return <button type="button" key={stock.symbol} className={`mc-tile${value===null ? ' is-missing' : ''}`}
+      style={{backgroundColor:tileColor(value)}} title={detail} aria-label={`Mở biểu đồ ${detail}`}
+      disabled={stock.returnPct===null} onClick={()=>onOpen(stock.symbol)}>
+      <b>{stock.symbol}</b><span>{signed(value,unit)}</span>
+      <small>{stock.volumeRatio===null ? 'KL —' : `KL ${number(stock.volumeRatio,'×')}`}</small>
+    </button>;
+  })}</div>;
+}
+
+export function MarketCarpet({feeds,symbols,membership,mode,level,setLevel,syncIndustries,loading,error,scanning,onOpen,sectorContext}:Props) {
   const [period,setPeriod] = useState<CarpetPeriod>(5);
   const [color,setColor] = useState<ColorBy>('price');
   const [selected,setSelected] = useState('all');
@@ -100,7 +119,10 @@ export function MarketCarpet({feeds,symbols,membership,mode,level,setLevel,syncI
     {!market.valid && <p className="mm-empty">Quét dữ liệu giá ở T+ Scanner để xem các ô theo phiên đã chốt.</p>}
     {color==='relative' && report.benchmark===null && <p className="mm-empty">Cần ít nhất 3 mã đủ giá để so với trung vị rổ quét.</p>}
     <div className="mc-sectors">
-      {groups.map(group=><article className="mc-sector" key={group.industry.id}>
+      {groups.map(group=>{
+        const wave = waveForMembers(group.industry.id,group.stocks.map(stock=>stock.symbol),report.asOf,sectorContext);
+        const lanes = marketCapLanes(group.stocks,stock=>stock.symbol,report.asOf,sectorContext?.capBySymbol);
+        return <article className="mc-sector" key={group.industry.id}>
         <header className="mc-sector-heading"><h4>{group.industry.name}</h4><strong>{signed(group.median,'%')}</strong></header>
         <BreadthRead stats={group}/>
         {group.valid>0 && <div className="mc-sector-notes">
@@ -108,24 +130,17 @@ export function MarketCarpet({feeds,symbols,membership,mode,level,setLevel,syncI
           {group.upVolumeCoverage>0 && <span>{group.upVolume}/{group.upVolumeCoverage} mã tăng có KL ≥1,3×</span>}
           {group.matchedLeader && <span>{group.matchedLeader.symbol} chiếm {number(group.matchedLeader.share*100,'%')} GTGD khớp của nhóm tăng</span>}
         </div>}
-        <div className="mc-tiles">
-          {group.stocks.map(stock=>{
-            const value = color==='price' ? stock.returnPct : stock.excessPp;
-            const detail = [stock.symbol,`Giá ${signed(stock.returnPct,'%')}`,`So với rổ ${signed(stock.excessPp,' điểm %')}`,
-              `KL phiên cuối ${number(stock.volumeRatio,'×')}`,`GTGD khớp TB ${number(stock.avgMatchedValue===null ? null : stock.avgMatchedValue/1e9,' tỷ')}`].join(' · ');
-            return <button type="button" key={stock.symbol} className={`mc-tile${value===null ? ' is-missing' : ''}`}
-              style={{backgroundColor:tileColor(value)}} title={detail} aria-label={`Mở biểu đồ ${detail}`}
-              disabled={stock.returnPct===null} onClick={()=>onOpen(stock.symbol)}>
-              <b>{stock.symbol}</b><span>{signed(value,unit)}</span>
-              <small>{stock.volumeRatio===null ? 'KL —' : `KL ${number(stock.volumeRatio,'×')}`}</small>
-            </button>;
-          })}
-        </div>
-      </article>)}
+        {wave&&<small className="mc-sector-wave" data-phase={wave.phase} title={wave.reason}>Sóng ngành 5 phiên · {SECTOR_WAVE_PHASES[wave.phase]}</small>}
+        {lanes.length?lanes.map(lane=><section className="mc-cap-lane" key={lane.tier} aria-label={`${group.industry.name} · ${lane.label}`}>
+          <h5>{lane.label} <span>{lane.stocks.length} mã</span></h5>
+          <CarpetTiles stocks={lane.stocks} color={color} unit={unit} onOpen={onOpen}/>
+        </section>):<CarpetTiles stocks={group.stocks} color={color} unit={unit} onOpen={onOpen}/>}
+      </article>;})}
     </div>
     <details className="mc-method"><summary>Cách đọc và phạm vi dữ liệu</summary>
       <p>Giá lấy từ D1 đã chốt. Tăng, ngang, giảm xét theo giá đóng cửa của đúng {period} phiên trong rổ. Lọc ngành giữ nguyên trung vị của toàn rổ. VNINDEX xác định lịch phiên. Mỗi mã có một phiếu.</p>
       <p>KL là khối lượng D1 phiên cuối chia bình quân 20 phiên trước. Tỷ lệ GTGD dùng giá trị khớp lệnh VNDirect của các mã tăng cùng ngành khi đủ số trong kỳ. Đây là dấu hiệu từ giá và giao dịch. Số mua bán ròng từng khối nằm ở Ngoại &amp; tự doanh.</p>
+      {sectorContext&&<p>Ô vốn hóa là lớp quan sát bên trong ngành. Mở thẻ Sóng ngành để xem ngày số liệu, ngưỡng phân lớp và bằng chứng của từng nhóm.</p>}
       <a href="https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-types/marketcarpets" target="_blank" rel="noreferrer">Tham khảo MarketCarpets của ChartSchool</a>
     </details>
   </section>;

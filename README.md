@@ -1,4 +1,8 @@
-# T+ Lab v1.83.0
+# T+ Lab v1.84.0
+
+**Khuyến nghị tổng hợp → Dòng tiền ngành** và **Market Map → Sóng ngành** dùng chung phân nhóm BĐS, lớp vốn hóa ngân hàng/chứng khoán và số liệu độ lan tỏa qua hai cửa sổ 5 phiên. Xem nhóm của từng mã ngay trong kịch bản T+ và biểu đồ. [Danh sách mã, phương pháp và kiểm chứng v1.84](docs/RELEASE-v1.84.md).
+
+## T+ Lab v1.83.0
 
 **Ngoại & tự doanh** đối chiếu CafeF với CRQuant để bổ sung lịch sử tự doanh có thể kiểm tra, ghi nguồn theo phiên và hiện mâu thuẫn. Đồng bộ rổ lưu từng đợt, giãn nhịp và tạm dừng khi nhận giới hạn từ nguồn. [Số liệu thật và cách điều tiết v1.83](docs/RELEASE-v1.83.md).
 

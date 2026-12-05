@@ -6,6 +6,8 @@ import {PARTICIPANT_PERIODS,participantHistory} from '../institutional/participa
 import type {ParticipantActorWindow,ParticipantPeriod} from '../institutional/participant-history';
 import type {ParticipantHistoryClient} from '../institutional/client';
 import {actorCoverage} from '../institutional/ParticipantSummary';
+import type {SectorContext} from '../workspace/sector-context';
+import {SymbolSectorWave} from './SectorWaveRead';
 import './sector-rotation.css';
 
 const plain = new Intl.NumberFormat('vi-VN', {minimumFractionDigits: 0, maximumFractionDigits: 2});
@@ -80,13 +82,14 @@ function ParticipantMetric({label, stats}: {label:string; stats:ParticipantActor
   </div>;
 }
 
-export function SectorRotationView({report, analyses, participants, calendar, mode, onOpen}: {
+export function SectorRotationView({report, analyses, participants, calendar, mode, onOpen, sectorContext}: {
   report: SectorRotationReport;
   analyses: readonly Analysis[];
   participants: ParticipantHistoryClient;
   calendar: readonly string[];
   mode: 'live'|'demo';
   onOpen?: (symbol: string) => void;
+  sectorContext?: SectorContext;
 }) {
   const [ranking, setRanking] = useState<Ranking>('share');
   const [selected, setSelected] = useState('');
@@ -181,7 +184,8 @@ export function SectorRotationView({report, analyses, participants, calendar, mo
                 <td>{percent(member.previousShare)} → <b>{percent(member.currentShare)}</b></td>
                 <td className={tone(change)}>{delta(change,' tỷ/phiên')}</td>
                 <td><b className={tone(member.cmf20)}>{member.cmf20 == null ? '—' : signed.format(member.cmf20)}</b><small>RS5 {delta(member.relativeReturnPct,'%')}</small></td>
-                <td>{plan?.name ?? 'Chưa có setup chủ đạo'}<small>{stock ? DECISIONS[stock.decision] : 'Chưa có phân tích'}</small></td>
+                <td>{plan?.name ?? 'Chưa có setup chủ đạo'}<small>{stock ? DECISIONS[stock.decision] : 'Chưa có phân tích'}</small>
+                  <SymbolSectorWave context={sectorContext} symbol={member.symbol} asOf={report.asOf}/></td>
               </tr>;
             })}</tbody>
           </table>

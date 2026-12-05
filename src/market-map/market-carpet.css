@@ -25,6 +25,13 @@
 .mc-sector { min-width: 0; display: grid; gap: 8px; padding: 12px; border: 1px solid #2a3b4d; border-radius: 10px; background: #111a25; }
 .mc-sector-heading h4 { font-size: 15px; }
 .mc-sector-heading strong { font-variant-numeric: tabular-nums; color: #e5ecf6; }
+.mc-sector-wave { color: #b8cadd; width: fit-content; }
+.mc-sector-wave[data-phase=CONFIRMED] { color: var(--mc-up); }
+.mc-sector-wave[data-phase=WEAK] { color: var(--mc-down); }
+.mc-sector-wave[data-phase=FORMING] { color: #e3bd73; }
+.mc-cap-lane { border-top: 1px solid #29394b; padding-top: 8px; }
+.mc-cap-lane h5 { display:flex; gap:8px; align-items:baseline; margin: 0 0 6px; font-size: 12px; color: #d7e3f1; }
+.mc-cap-lane h5 span { font-weight: 400; color: #a9bad0; }
 .mc-breadth { min-width: 0; display: grid; gap: 5px; }
 .mc-breadth-bar { display: flex; min-height: 6px; background: #263341; border-radius: 3px; overflow: hidden; }
 .mc-breadth-bar span { flex-basis: 0; }

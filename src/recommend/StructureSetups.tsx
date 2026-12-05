@@ -3,6 +3,8 @@ import {price,fmt} from '../model';
 import {DIV_NAMES} from '../ResearchPanel';
 import {GATE_LABELS} from './buy-audit';
 import {RETEST_BARS,type StructureConfluenceRow} from './structure-confluence';
+import type {SectorContext} from '../workspace/sector-context';
+import {SymbolSectorWave} from './SectorWaveRead';
 
 export type OpenSetup = (symbol: string, setup?: StructureConfluenceRow) => void;
 
@@ -61,12 +63,13 @@ export function StructureEvidence({row,details=false}: {row:StructureConfluenceR
   </div>;
 }
 
-export function StructureCase({row,onOpen}: {row:StructureConfluenceRow;onOpen?:OpenSetup}) {
+export function StructureCase({row,onOpen,sectorContext}: {row:StructureConfluenceRow;onOpen?:OpenSetup;sectorContext?:SectorContext}) {
   return <article className="session-plan-card">
     <header className="session-plan-card-head">
       {onOpen ? <button type="button" className="rc-ticker" onClick={()=>onOpen(row.symbol,row)}>{row.symbol}</button> : <b>{row.symbol}</b>}
       <b className={row.status==='READY'?'positive':''}>{STATES[row.status]}</b>
     </header>
+    <SymbolSectorWave context={sectorContext} symbol={row.symbol} asOf={row.asOf}/>
     <p>{row.reason}</p>
     <StructureEvidence row={row}/>
     {!!row.gates.length && <details><summary>Các điều kiện còn thiếu</summary>
@@ -79,7 +82,7 @@ const order: Record<StructureConfluenceRow['status'],number> = {
   READY:0,WAIT_PRICE:1,WAIT_CONFIRMATION:2,WATCH:3,BLOCKED:4,EXTENDED:5,
 };
 
-export function StructureSetups({rows,onOpen}: {rows:StructureConfluenceRow[];onOpen?:OpenSetup}) {
+export function StructureSetups({rows,onOpen,sectorContext}: {rows:StructureConfluenceRow[];onOpen?:OpenSetup;sectorContext?:SectorContext}) {
   const [expanded,setExpanded]=useState(false);
   const ordered=[...rows].sort((a,b)=>order[a.status]-order[b.status]
     || Number(b.formation.status==='CONFIRMED')-Number(a.formation.status==='CONFIRMED')
@@ -89,7 +92,7 @@ export function StructureSetups({rows,onOpen}: {rows:StructureConfluenceRow[];on
       <p>Mẫu hình, hộp hoặc kênh hội tụ với phân kỳ dương hoặc vùng FVG/OB tăng cùng nhịp.</p>
     </div><span>{rows.length} mã</span></header>
     {ordered.length ? <div className="session-plan-grid">{ordered.slice(0,expanded?ordered.length:5)
-      .map(row=><StructureCase key={row.id} row={row} onOpen={onOpen}/>)}</div>
+      .map(row=><StructureCase key={row.id} row={row} onOpen={onOpen} sectorContext={sectorContext}/>)}</div>
       : <p className="session-plan-muted">Chưa thấy cấu trúc tăng cùng nhịp với phân kỳ dương hoặc vùng FVG/OB đủ điều kiện.</p>}
     {ordered.length>5 && <div><button type="button" className="button ghost" onClick={()=>setExpanded(v=>!v)}>
       {expanded?'Thu gọn':'Xem thêm ' + (ordered.length-5) + ' mã'}

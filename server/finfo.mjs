@@ -16,6 +16,11 @@ export function buildFinfoQuery(input){
   if(action==='ratios'){
    path='ratios';const metric=input.metric;if(metric){const code=METRICS[metric]?.[0]||metric;if(!RATIO_CODES.has(code))throw Error('Chỉ tiêu chưa kiểm chứng / không được hỗ trợ.');q+='~ratioCode:'+code;expected.ratioCode=code;ttl=Object.values(METRICS).find(v=>v[0]===code)?.[3]==='daily'?6*3600000:DAY;}
    else {if(symbols.length!==1||!isIsoDay(input.date))throw Error('Catalog ratios cần một mã và ngày fiscal đã xác minh.');q+='~reportDate:'+input.date;expected.date=input.date;}
+   if(input.from!==undefined||input.asOf!==undefined){
+    const {from,asOf}=input;
+    if(expected.ratioCode!=='MARKETCAP'||!isIsoDay(from)||!isIsoDay(asOf)||from>asOf||asOf>today()||Date.parse(asOf)-Date.parse(from)>7*DAY)throw Error('Vốn hóa cần khoảng ngày hợp lệ tối đa 7 ngày, tính đến phiên đang xét.');
+    q+='~reportDate:gte:'+from+'~reportDate:lte:'+asOf;expected.from=from;expected.asOf=asOf;
+   }
    params.set('sort','reportDate:desc,code:asc');
   }else if(action==='pricehistory'){if(symbols.length!==1)throw Error('Price history chỉ tải từng mã.');path=['VNINDEX','VN30'].includes(symbols[0])?'vnmarket_prices':'stock_prices';size=400;ttl=6*3600000;params.set('sort','date:desc');}
   else if(action==='quote'){path='stock_prices';params.set('sort','date:desc,code:asc');ttl=6*3600000;}
@@ -37,6 +42,7 @@ export function validateFinfoPayload(payload,query){
   if(expected.symbols&&!expected.symbols.includes(r.code))throw Error('Provider trả sai mã so với query.');
   if(expected.ratioCode&&r.ratioCode!==expected.ratioCode)throw Error('Provider bỏ qua bộ lọc ratioCode.');
   if(expected.date&&r.reportDate!==expected.date)throw Error('Provider bỏ qua reportDate.');
+  if(expected.from&&isIsoDay(r.reportDate)&&(r.reportDate<expected.from||r.reportDate>expected.asOf))throw Error('Provider trả dữ liệu ngoài kỳ vốn hóa yêu cầu.');
   if(expected.modelType&&Number(r.modelType)!==expected.modelType)throw Error('Provider bỏ qua modelType.');
   if(action==='universe'&&(r.type!=='STOCK'||r.status!=='listed'||!['HOSE','HNX','UPCOM'].includes(r.floor))){rejected++;return false;}
   if(expected.reportType&&r.reportType!==expected.reportType)throw Error('Provider trả sai reportType; không dùng ESTIMATION.');

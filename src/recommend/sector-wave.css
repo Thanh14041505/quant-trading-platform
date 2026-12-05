@@ -1,0 +1,31 @@
+.sw-board { display: grid; gap: 14px; padding: 18px; }
+.sw-board-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: start; }
+.sw-board h2,.sw-board h3,.sw-board p { margin: 0; }
+.sw-board h2 { margin-bottom: 4px; font-size: 1.15rem; }
+.sw-board h3 { font-size: 1rem; }
+.sw-board p,.sw-method { color: var(--muted,#a4b3c5); font-size: .86rem; line-height: 1.55; }
+.sw-board-actions,.sw-members { display: flex; flex-wrap: wrap; gap: 8px; align-items: self-end; }
+.sw-board-actions label { display: grid; gap: 4px; font-size: .8rem; }
+.sw-table table { width: 100%; min-width: 710px; }
+.sw-table :is(th,td) { padding: 8px 9px; text-align: left; vertical-align: top; white-space: normal; }
+.sw-table small { display: block; margin-top: 3px; color: var(--muted,#a4b3c5); white-space: nowrap; }
+.sw-table tr.selected { background: #23415348; }
+.sw-table .sw-subgroup th { padding-inline-start: 22px; }
+.sw-subgroup .sw-pick::before { content: '↳'; margin-inline-end: 5px; color: var(--muted,#a4b3c5); }
+.sw-pick { padding: 0; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; font-weight: 700; cursor: pointer; }
+.sw-pick:hover,.sw-pick[aria-pressed=true] { color: #8fd2ff; }
+.sw-board-detail { display: grid; gap: 6px; padding: 12px; border: 1px solid #33485c; border-radius: 8px; }
+.sw-board-detail > div:first-child { display: flex; align-items: center; gap: 8px; }
+.sw-members { margin-top: 6px; }
+.sw-members .button { padding: 3px 7px; font-size: .8rem; }
+.sw-method p + p { margin-top: 4px; }
+.sw-phase { display: inline-flex; width: fit-content; padding: 1px 6px; border: 1px solid currentColor; border-radius: 9px; color: #bac4d0; font-size: .74rem; line-height: 1.45; white-space: nowrap; }
+.sw-phase[data-phase=CONFIRMED] { color: #69dfaf; }
+.sw-phase[data-phase=FORMING] { color: #89c9ff; }
+.sw-phase[data-phase=MIXED] { color: #eed283; }
+.sw-phase[data-phase=WEAK] { color: #f8a0a0; }
+.sw-symbol { margin: 6px 0; color: var(--muted,#a4b3c5); font-size: .79rem; }
+.sw-symbol-summary { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.sw-symbol-summary b { color: var(--text,#d9e3ef); font-weight: 600; }
+.sw-symbol-details { display: grid; gap: 3px; margin-top: 4px; line-height: 1.45; }
+.sw-symbol-details p { margin: 0; }

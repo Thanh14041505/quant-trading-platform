@@ -21,14 +21,16 @@ import type {OpenSetup} from './StructureSetups';
 import {recommendationTicket} from './engine';
 import {ParticipantSummary} from '../institutional/ParticipantSummary';
 import type {ParticipantHistory,ParticipantSubjectWindow} from '../institutional/participant-history';
+import type {SectorContext} from '../workspace/sector-context';
+import {SymbolSectorWave} from './SectorWaveRead';
 import './session-plan.css';
 
 const priorityLabels: Record<SessionPriority,string> = {
   BUY:'Đủ điều kiện T+',PROBE:'Thăm dò T+',WATCH:'Theo dõi',REVIEW:'Chưa vào danh sách',
 };
 
-function SessionCard({row,onOpen,onBacktest,participant,participantDay}: {row:SessionOpportunity;onOpen?:OpenSetup;onBacktest?:(s:string)=>void;
-  participant?:ParticipantSubjectWindow;participantDay?:string|null}) {
+function SessionCard({row,onOpen,onBacktest,participant,participantDay,sectorContext}: {row:SessionOpportunity;onOpen?:OpenSetup;onBacktest?:(s:string)=>void;
+  participant?:ParticipantSubjectWindow;participantDay?:string|null;sectorContext:SectorContext}) {
   const {analysis:a,radar,execution}=row;
   const ticker=a.row.symbol;
   const plan = a.playbooks.find(p=>p.id===a.primaryId);
@@ -50,6 +52,7 @@ function SessionCard({row,onOpen,onBacktest,participant,participantDay}: {row:Se
     </header>
     <p className="session-plan-muted">{selectedStructure?.formation.name ?? plan?.name ?? 'Chưa có playbook cho điểm vào'}{radar && ` · ${SHORT_RADAR_LABELS[radar.state]}`}</p>
     <ScanRelativeCell row={row.relative}/>
+    <SymbolSectorWave context={sectorContext} symbol={ticker} asOf={a.feed.sessionDate}/>
     {participant && <ParticipantSummary read={participant} period={5} day={participantDay??null}/>}
     <p>{lead}</p>
     {selectedStructure ? <StructureEvidence row={selectedStructure}/> : entry && ticket ? <p className="session-plan-levels">
@@ -77,17 +80,18 @@ function SessionCard({row,onOpen,onBacktest,participant,participantDay}: {row:Se
   </article>;
 }
 
-function HoldCard({pick,review,onOpen}: {pick:Pick;review?:string;onOpen?:(s:string)=>void}) {
+function HoldCard({pick,review,onOpen,sectorContext,asOf}: {pick:Pick;review?:string;onOpen?:(s:string)=>void;sectorContext:SectorContext;asOf:string}) {
   return <article className="session-plan-card">
     <header className="session-plan-card-head"><button type="button" className="rc-ticker" onClick={()=>onOpen?.(pick.symbol)}>{pick.symbol}</button><b>{pick.score}/100</b></header>
     <p>{pick.strategy} · {pick.label ?? pick.thesis}</p>
+    <SymbolSectorWave context={sectorContext} symbol={pick.symbol} asOf={asOf}/>
     <p className="session-plan-levels">Vùng test {pick.buyZone ? pick.buyZone.map(price).join('–') : '—'} · mốc xem lại {price(pick.stop)}</p>
     {review && <p className="session-plan-muted">{review}</p>}
     <MarkHeld symbol={pick.symbol}/>
   </article>;
 }
 
-export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus,participantHistory}: {
+export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus,participantHistory,sectorContext}: {
   analyses: Analysis[];
   feeds: Record<string,Feed>;
   settings:Settings;
@@ -98,6 +102,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
   attention:ReturnType<typeof useAttentionWorkspace>;
   corporateMonitor:ReactNode;
   participantHistory:ParticipantHistory|null;
+  sectorContext:SectorContext;
   onOpen?:OpenSetup;
   onBacktest?:(s:string)=>void;
   onScanner?:()=>void;
@@ -191,7 +196,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
         return <div key={ticker} className="session-plan-choice">
           {mode==='live' && !frozen && <label><input type="checkbox" checked={!omitted.includes(ticker)} disabled={!ready||saving}
             onChange={e=>markSelected(ticker,e.target.checked)}/> Bàn giao {ticker}</label>}
-          <SessionCard row={row} onOpen={onOpen} onBacktest={onBacktest} participant={participantHistory?.bySymbol[ticker]?.windows[5]} participantDay={participantHistory?.asOf}/>
+          <SessionCard row={row} onOpen={onOpen} onBacktest={onBacktest} participant={participantHistory?.bySymbol[ticker]?.windows[5]} participantDay={participantHistory?.asOf} sectorContext={sectorContext}/>
         </div>;
       })}</div> :
         <p className="session-plan-muted">Chưa có mã đủ bằng chứng cho danh sách ưu tiên. Có thể xem trạng thái riêng của từng mã bên dưới.</p>}
@@ -209,14 +214,14 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
         </select></label>
         <button type="button" className="button ghost" onClick={()=>onHold(holdKind)}>Mở toàn bộ Hold</button>
       </div>
-      {held.length ? <div className="session-plan-grid">{held.map(pick=><HoldCard key={pick.symbol} pick={pick} review={holdKind==='combined'?report.holdReview.get(pick.symbol):undefined} onOpen={onOpen}/>)}</div> :
+      {held.length ? <div className="session-plan-grid">{held.map(pick=><HoldCard key={pick.symbol} pick={pick} review={holdKind==='combined'?report.holdReview.get(pick.symbol):undefined} onOpen={onOpen} sectorContext={sectorContext} asOf={day}/>)}</div> :
         <p className="session-plan-muted">Chưa có mã đạt phương pháp Hold này trong lượt quét.</p>}
     </div>
     <details className="session-plan-group">
       <summary>Tra trạng thái mã trong lượt quét</summary>
       <label>Tìm theo mã <input value={query} placeholder="Ví dụ PCB" onChange={e=>setQuery(e.target.value)}/></label>
       {symbol && (lookup.length ? <div className="session-plan-grid">{lookup.map(row=><SessionCard key={row.analysis.row.symbol} row={row} onOpen={onOpen} onBacktest={onBacktest}
-        participant={participantHistory?.bySymbol[row.analysis.row.symbol]?.windows[5]} participantDay={participantHistory?.asOf}/>)}</div> :
+        participant={participantHistory?.bySymbol[row.analysis.row.symbol]?.windows[5]} participantDay={participantHistory?.asOf} sectorContext={sectorContext}/>)}</div> :
         <p role="status">Chưa có phân tích cho mã này trong lượt quét.</p>)}
     </details>
     <details className="session-plan-group">
