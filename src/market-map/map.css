@@ -46,3 +46,6 @@
 .market-map .mm-research-breadth{margin:0 0 8px;color:#a8bfd4;font-size:11px}
 .mm-visited-stock>td{background:#18332f}
 .market-map .mm-visited-label{color:#9ce9d1}
+.mm-sector-name .mm-sector-wave[data-phase=CONFIRMED]{color:#67dfba}
+.mm-sector-name .mm-sector-wave[data-phase=FORMING]{color:#e3bd73}
+.mm-sector-name .mm-sector-wave[data-phase=WEAK]{color:#ff9baa}

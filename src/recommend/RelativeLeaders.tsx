@@ -1,7 +1,9 @@
 import {useId, useMemo, useState} from 'react';
 import type {Feed} from '../model';
 import type {ScanRelativeHorizon, ScanRelativeReport} from '../workspace/scan-relative';
+import type {SectorContext} from '../workspace/sector-context';
 import {relativeLeaderReport} from './relative-leaders';
+import {SymbolSectorWave} from './SectorWaveRead';
 import './relative-leaders.css';
 
 const PERIODS = [5, 10, 20] as const;
@@ -36,6 +38,7 @@ interface Props {
   syncing?: boolean;
   syncStatus?: string;
   onScanner?: (period: Period) => void;
+  sectorContext?: SectorContext;
 }
 
 function ScopeRead({reading, benchmark = 'Rổ'}: {reading: Read | null | undefined;benchmark?: string}) {
@@ -120,7 +123,7 @@ function EmptyResult({report, minimumValue, volume}: {report: LeaderReport; mini
 }
 
 export function RelativeLeaders({feeds, scope, relative, industry, mode, minValueM, onOpen,
-  onSyncIndustries, syncing = false, syncStatus, onScanner}: Props) {
+  onSyncIndustries, syncing = false, syncStatus, onScanner, sectorContext}: Props) {
   const title = useId();
   const [period, setPeriod] = useState<Period>(5);
   const [activeSector, setActiveSector] = useState('');
@@ -201,7 +204,8 @@ export function RelativeLeaders({feeds, scope, relative, industry, mode, minValu
         const expanded = picked?.symbol === row.symbol;
         return <tr key={row.symbol} className={expanded ? 'selected' : undefined}>
           <th scope="row"><span className="relative-rank">{row.rank}.</span> {onOpen ? <button type="button" className="rc-ticker" aria-label={`Mở chart ${row.symbol}`} onClick={() => onOpen(row.symbol)}>{row.symbol}</button> : <b>{row.symbol}</b>}
-            {row.sector && report.comparison === 'SCAN' && <small>{row.sector.name}</small>}</th>
+            {sectorContext ? <SymbolSectorWave context={sectorContext} symbol={row.symbol} asOf={report.asOf}/>
+              : row.sector && report.comparison === 'SCAN' && <small>{row.sector.name}</small>}</th>
           <td><PriceRead reading={result}/></td>
           <td><ScopeRead reading={result} benchmark={report.comparison === 'SECTOR' ? 'Ngành' : 'Rổ'}/></td>
           <td><TradeValue liquidity={row.liquidity}/></td>

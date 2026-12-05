@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.83.0",
+  "version": "1.84.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.84.0",
+      "date": "2026-12-05",
+      "changes": [
+        "Phân nhánh BĐS thương mại/nhà ở, KCN và đa mảng bằng hồ sơ doanh nghiệp. Ngân hàng và chứng khoán có lớp vốn hóa lớn/nhỏ theo phiên.",
+        "Sóng ngành đo độ rộng giá, sức mạnh so với rổ và mức lan tỏa của giá trị khớp lệnh. Dùng chung trong Khuyến nghị, Market Map và chi tiết mã."
+      ]
+    },
     {
       "version": "1.83.0",
       "date": "2026-12-04",

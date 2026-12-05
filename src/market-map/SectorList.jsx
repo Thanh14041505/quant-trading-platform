@@ -42,7 +42,7 @@ function MemberList({id,sector,map,horizon,group,visited,stocksBySymbol,pending,
  </section>;
 }
 
-export function SectorRow({data,map,view,activeGroup,visited,stocksBySymbol,pending,onSelect,onGroup,onApply,onOpen,onMemberButton,DirectionBadge,disabled,researchFilter='all'}){
+export function SectorRow({data,map,view,activeGroup,visited,stocksBySymbol,pending,onSelect,onGroup,onApply,onOpen,onMemberButton,DirectionBadge,disabled,researchFilter='all',waveLabel}){
  const detailsId=useId();
  const breadth=data.presetBreadth;
  const research=RESEARCH_FILTERS[researchFilter];
@@ -54,6 +54,7 @@ export function SectorRow({data,map,view,activeGroup,visited,stocksBySymbol,pend
     <button className="ticker" type="button" onClick={()=>onSelect(data)}>{data.name}</button>
     <span>{research?`Đủ dữ liệu ${research.name}`:'Đủ dữ liệu phân nhóm'} <b>{filteredBreadth?.eligible??data.presetN}/{data.members.length} mã</b></span>
     {!research&&data.ready&&data.n!==data.presetN&&<span>Đủ dữ liệu RS {data.n}/{data.members.length} mã</span>}
+    {waveLabel&&<span className="mm-sector-wave" data-phase={waveLabel.phase} title={waveLabel.reason}>Sóng 5 phiên · {waveLabel.label}</span>}
    </div>
    {data.ready&&<div className="mm-sector-metrics">
     <div className="mm-sector-spark" aria-label="Diễn biến 20 phiên"><Spark values={data.spark}/></div>

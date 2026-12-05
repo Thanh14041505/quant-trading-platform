@@ -3,16 +3,19 @@ import {fmt, price} from '../model';
 import {buildBuyAudit, GATE_LABELS} from './buy-audit';
 import type {BuyAuditInput} from './buy-audit';
 import type {BuyGateId} from '../execution';
+import type {SectorContext} from '../workspace/sector-context';
+import {SymbolSectorWave} from './SectorWaveRead';
 import './buy-audit.css';
 
 const PAGE_SIZE = 20;
 type View = 'all'|'ready'|'probe'|'screened'|'setup'|'scannerHeld'|BuyGateId;
 
-export function BuyAudit({input, onOpen, expanded, recommend = false}: {
+export function BuyAudit({input, onOpen, expanded, recommend = false, sectorContext}: {
   input: BuyAuditInput;
   onOpen?: (symbol: string) => void;
   expanded?: boolean;
   recommend?: boolean;
+  sectorContext?: SectorContext;
 }) {
   const audit = useMemo(() => buildBuyAudit(input), [input]);
   const aid = useId();
@@ -68,6 +71,7 @@ export function BuyAudit({input, onOpen, expanded, recommend = false}: {
             </summary>
             <div className="buy-audit-plan">
               {row.quote!=null && <p>Giá {price(row.quote)} nghìn VNĐ · {row.date}</p>}
+              <SymbolSectorWave context={sectorContext} symbol={row.symbol} asOf={row.date} detail/>
               {row.ticket && <p>Vùng kỹ thuật {price(row.ticket.low)}–{price(row.ticket.high)} ·
                 {row.ticket.state==='INVALIDATED'||row.ticket.state==='TARGET_PASSED' ? 'Ticket đã vô hiệu' :
                   row.ticket.maxBuyPrice<row.ticket.low ? 'Chưa có giá đạt trong vùng' :

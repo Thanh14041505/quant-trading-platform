@@ -5,6 +5,8 @@ import {AccumulationPanel} from '../AccumulationPanel';
 import {ResistanceWorkspace} from '../ResistanceWorkspace';
 import {ResearchMethods, researchMethodLeaders, researchMethodLevels} from './ResearchMethods';
 import {readTicket, ResearchTicket} from './ResearchTicket';
+import {SymbolSectorWave} from '../recommend/SectorWaveRead';
+import type {SectorContext} from '../workspace/sector-context';
 
 type TicketProps = ComponentProps<typeof ResearchTicket>;
 type MethodsProps = ComponentProps<typeof ResearchMethods>;
@@ -15,6 +17,8 @@ interface Props extends Pick<TicketProps, 'a' | 'settings' | 'symbol' | 'loading
   chartEmpty?: ReactNode;
   showResistance?: boolean;
   replay?: boolean;
+  sectorContext?: SectorContext;
+  sectorAsOf?:string;
   formationId?: string;
   formationBreakoutAt?: string;
   structureLayer?: ComponentProps<typeof Chart>['structureLayer'];
@@ -23,7 +27,7 @@ interface Props extends Pick<TicketProps, 'a' | 'settings' | 'symbol' | 'loading
 }
 
 export function StockStudy({
-  a, settings, symbol, loading, missing, profile, profileError, chartEmpty, showResistance, replay,
+  a, settings, symbol, loading, missing, profile, profileError, chartEmpty, showResistance, replay, sectorContext, sectorAsOf,
   formationId, formationBreakoutAt, structureLayer, supportZone, planTicketOverride,
 }: Props) {
   const ticketRef = useRef<HTMLElement>(null);
@@ -60,6 +64,7 @@ export function StockStudy({
         Xem kế hoạch <ArrowDown size={16}/>
       </button>
     </div>
+    <SymbolSectorWave context={sectorContext} symbol={symbol} asOf={sectorAsOf??a?.feed.sessionDate} detail/>
     {a && showResistance ? <ResistanceWorkspace a={a} renderOverview={overview}/> : overview()}
   </div>;
 }

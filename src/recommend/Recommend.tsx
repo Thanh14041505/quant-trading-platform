@@ -4,10 +4,8 @@ import { price as priceFmt, fmt } from '../model';
 import { buildRecommendations } from './engine';
 import type { HoldEvidence, Pick, RecommendReport } from './engine';
 import { industryMembership } from '../hold/engine.mjs';
-import { hydrateCompanies, loadIndustries, syncFundamentals } from '../hold/client.mjs';
+import { hydrateCompanies, syncFundamentals } from '../hold/client.mjs';
 import { holdEvidence } from './fundamentals.mjs';
-import { readRecord, writeRecord } from '../hold/storage.mjs';
-import { demoIndustryMembership } from '../market-map/demo-industry.mjs';
 import {SessionReview,Positions,MarkHeld,usePositions} from './SessionReview';
 import {sectorSpread} from './sector-spread';
 import {sectorRotation} from './sector-rotation';
@@ -25,7 +23,10 @@ import {BuyAudit} from './BuyAudit';
 import type {BuyAuditInput} from './buy-audit';
 import {StructureEvidence, StructureSetups} from './StructureSetups';
 import type {OpenSetup} from './StructureSetups';
+import type {SectorContext} from '../workspace/sector-context';
+import {SectorWaveBoard,SymbolSectorWave} from './SectorWaveRead';
 import './recommend.css';
+import './sector-wave.css';
 
 type Tab = 'plan' | 'divergence' | 'leaders' | 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
 const TABS: { id: Tab; label: string }[] = [
@@ -52,20 +53,21 @@ function ScoreBars({ p }: { p: Pick }) {
   ))}</div>;
 }
 
-function PickCard({ p, onOpen }: { p: Pick; onOpen?: OpenSetup }) {
+function PickCard({ p, onOpen, sectorContext, asOf }: { p: Pick; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
   const [open, setOpen] = useState(false);
   const showChart = () => onOpen?.(p.symbol,p.structureSelected ? p.structure : undefined);
   return <div className="rc-card">
     <div className="rc-card-top" onClick={() => setOpen(o => !o)}>
       <div className="rc-sym">
         <button className="rc-ticker" onClick={e => { e.stopPropagation(); showChart(); }}>{p.symbol}</button>
-        <small>{p.strategy}</small><small>{p.sectorContext}</small>
+        <small>{p.strategy}</small>
       </div>
       <div className="rc-score">
         <div className={'rc-score-num ' + confClass(p.confidence)}>{p.score}<em>/100</em></div>
         <span className={'rc-conf ' + confClass(p.confidence)}>Khớp tiêu chí · {p.confidence}</span>
       </div>
     </div>
+    <SymbolSectorWave context={sectorContext} symbol={p.symbol} asOf={asOf} detail={open}/>
     <div className="rc-meta">
       <span>Giá <b>{priceFmt(p.price)}</b></span>
       <span>{p.category === 'hold' ? 'Vùng kỹ thuật' : 'Vùng mua'} <b>{zoneText(p.buyZone)}</b></span>
@@ -90,9 +92,9 @@ function PickCard({ p, onOpen }: { p: Pick; onOpen?: OpenSetup }) {
   </div>;
 }
 
-function PickList({ picks, empty, onOpen }: { picks: Pick[]; empty: string; onOpen?: OpenSetup }) {
+function PickList({ picks, empty, onOpen, sectorContext, asOf }: { picks: Pick[]; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
   if (!picks.length) return <p className="rc-empty">{empty}</p>;
-  return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} onOpen={onOpen} />)}</div>;
+  return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>;
 }
 
 interface HoldSource {
@@ -137,18 +139,19 @@ function HoldComparison({report, companies, financials, applied, missing}: {
 }
 
 export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, onBacktest, onRelativeScanner,
-  active = true, scanning = false, auditInput, auditAvailable, scanStrength, participants }: {
+  active = true, scanning = false, auditInput, auditAvailable, scanStrength, participants, sectorContext }: {
   analyses: Analysis[]; feeds: Record<string, Feed>; settings: Settings; mode: 'live' | 'demo';
   apiKey?: string; onOpen?: OpenSetup; active?: boolean; scanning?: boolean;
   auditInput: BuyAuditInput; auditAvailable: boolean;
   participants: ParticipantHistoryClient;
+  sectorContext: SectorContext;
   scanStrength: ScanRelativeReport; onBacktest?: (s:string)=>void; onRelativeScanner?:(period?:ScanRelativePeriod)=>void;
 }) {
   const holdings=usePositions(mode);
   const [hydrated,setHydrated]=useState('');
   const [tab, setTab] = useState<Tab>('plan');
   const [holdView,setHoldView] = useState<'technical'|'combined'>('technical');
-  const [catalog, setCatalog] = useState<any[]>([]);
+  const {catalog}=sectorContext;
   const [companies, setCompanies] = useState<Record<string, any>>({});
   const [status, setStatus] = useState(''), [syncing, setSyncing] = useState(false);
   const request = useRef<AbortController | null>(null);
@@ -157,22 +160,19 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     if (scanning || mode !== 'live' || !scope) return;
     let alive = true;
     setHydrated(''); setCompanies({}); setStatus('');
-    Promise.all([readRecord('industry-catalog'), hydrateCompanies(scope.split(','))]).then(([catalog, data]) => {
-      if (alive) { setCatalog(catalog?.rows ?? []); setCompanies(data); setHydrated(scope); }
+    hydrateCompanies(scope.split(',')).then(data => {
+      if (alive) {setCompanies(data); setHydrated(scope); }
     });
     return () => { alive = false; request.current?.abort(); };
   }, [scanning, mode, scope]);
 
-  async function sync(onlyIndustries = false) {
-    if (request.current || (!onlyIndustries&&!scope)) return;
+  async function sync() {
+    if (request.current || !scope) return;
     const controller = new AbortController(), options = {signal:controller.signal, apiKey};
-    request.current = controller; setSyncing(true); setStatus('Đang tải phân ngành…');
+    request.current = controller; setSyncing(true); setStatus('Đang đồng bộ dữ liệu cơ bản…');
     try {
-      if (onlyIndustries || !catalog.length) {
-        try { const data = await loadIndustries(options); await writeRecord('industry-catalog', data); setCatalog(data.rows); setStatus('Đã tải phân ngành.'); }
-        catch (error) { if (onlyIndustries || options.signal.aborted) throw error; }
-      }
-      if (onlyIndustries) return;
+      if (!catalog.length) await sectorContext.syncIndustries();
+      if (options.signal.aborted) return;
       const data = await syncFundamentals(scope.split(','), companies, options, (n:number,total:number) => {
         if (!options.signal.aborted) { setStatus(`Đã xử lý ${n}/${total} mã`); }
       });
@@ -181,11 +181,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     finally { request.current = null; setSyncing(false); }
   }
 
-  const industryMap = useMemo(() => {
-    const live = industryMembership(catalog, '2');
-    const map = mode === 'demo' ? { ...live.map, ...demoIndustryMembership('2') } : live.map;
-    return map as Record<string, { id: string; name: string }>;
-  }, [catalog, mode]);
+  const industryMap = useMemo(()=>Object.fromEntries(Object.entries(sectorContext.membership).flatMap(([symbol,industry])=>
+    industry ? [[symbol,industry] as const] : [])),[sectorContext.membership]);
 
   const {financials, missing, applied} = useMemo(() => {
     const missing: Record<string,string> = {};
@@ -206,7 +203,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
 
   const tplusAudit=useMemo(()=>({...auditInput,recommendation:report?.tplusExecution}),[auditInput,report?.tplusExecution]);
   const rotation = useMemo(() => scanning ? null : sectorRotation(feeds,industryMap,auditInput.scope),[scanning,feeds,industryMap,auditInput.scope]);
-  const risingSectors = rotation?.sectors.filter(sector => sector.count>=3 && sector.share.changePp>0) ?? [];
+  const confirmedWaves=sectorContext.wave.rows.filter(sector=>sector.phase==='CONFIRMED');
   const spread=useMemo(()=>active&&tab==='sector'?sectorSpread(feeds,industryMap,analyses.map(a=>a.row.symbol)):{},[active,tab,feeds,industryMap,analyses]);
   const calendar = useMemo(()=>participantCalendar(participants.benchmark),[participants.benchmark]);
   const flowDay = tab==='sector' ? rotation?.asOf ?? report?.asOf : report?.asOf;
@@ -214,9 +211,15 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     ? participantHistory({rows:participants.rows,symbols:auditInput.scope,calendar,asOf:flowDay,industries:industryMap}) : null,
     [active,mode,tab,flowDay,participants.rows,auditInput.scope,calendar,industryMap]);
   const tabs=<div className="rc-tabs">{TABS.map(t=><button key={t.id} aria-pressed={tab===t.id} className={tab===t.id?'active':''} onClick={()=>setTab(t.id)}>{t.label}
-    {report&&t.id!=='plan'&&t.id!=='leaders'&&t.id!=='divergence'&&<span>{t.id==='sector'?risingSectors.length:t.id==='hold'?
+    {report&&t.id!=='plan'&&t.id!=='leaders'&&t.id!=='divergence'&&<span>{t.id==='sector'?confirmedWaves.length:t.id==='hold'?
       new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size:t.id==='strategy'?report.byStrategy.length:report[t.id].length}</span>}
   </button>)}</div>;
+  const sectors=tab==='sector'&&<>
+    {mode==='live' && <div><button type="button" className="button ghost" disabled={sectorContext.loadingIndustries} onClick={()=>void sectorContext.syncIndustries()}>
+      {sectorContext.loadingIndustries?'Đang tải phân ngành…':'Đồng bộ phân ngành'}</button> <span role="status">{sectorContext.industryError}</span></div>}
+    <SectorWaveBoard context={sectorContext} onOpen={onOpen}/>
+    {rotation && <SectorRotationView report={rotation} analyses={analyses} mode={mode} participants={participants} calendar={calendar} onOpen={onOpen} sectorContext={sectorContext}/>}
+  </>;
   if (tab==='divergence') return <section className="rc-screen">
     {tabs}
     <DivergenceRadar analyses={analyses} onOpen={onOpen}/>
@@ -225,14 +228,17 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     {tabs}
     <RelativeLeaders feeds={feeds} scope={auditInput.scope} relative={scanStrength} industry={industryMap}
       mode={mode} minValueM={settings.minValue} onOpen={onOpen} onScanner={onRelativeScanner}
-      onSyncIndustries={mode==='live'?()=>void sync(true):undefined} syncing={syncing} syncStatus={status}/>
+      sectorContext={sectorContext}
+      onSyncIndustries={mode==='live'?()=>void sectorContext.syncIndustries():undefined}
+      syncing={sectorContext.loadingIndustries} syncStatus={sectorContext.industryError}/>
   </section>;
   if (scanning) return <section className="panel rc-screen">{tabs}<p role="status">Đang quét và phân tích. Bảng tổng hợp sẽ cập nhật khi danh sách hoàn tất.</p></section>;
   if (!analyses.length && auditAvailable) return <section className="rc-screen">
     {tabs}
-    {tab==='sector' && rotation && <SectorRotationView report={rotation} analyses={analyses} mode={mode} participants={participants} calendar={calendar} onOpen={onOpen}/>}
-    <BuyAudit input={tplusAudit} expanded recommend />
+    {sectors}
+    <BuyAudit input={tplusAudit} expanded recommend sectorContext={sectorContext}/>
   </section>;
+  if (!analyses.length&&tab==='sector') return <section className="rc-screen">{tabs}{sectors}</section>;
   if (!analyses.length) return <section className="panel rc-screen">{tabs}<p className="rc-empty">Chưa có dữ liệu phân tích. Hãy bấm <b>Quét</b> hoặc <b>Thử Demo</b> ở màn T+ Scanner để nạp dữ liệu, rồi quay lại đây.</p></section>;
   if (!report) return <section className="panel rc-screen">{tabs}<p className="rc-empty">Chưa tạo được báo cáo. Kiểm tra trạng thái dữ liệu và quét lại.</p></section>;
 
@@ -240,6 +246,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   const structureRows = [...report.tplusExecution.values()].flatMap(read=>read.structure ? [read.structure] : []);
   const pendingStructure = structureRows.filter(row=>row.status!=='READY');
   const scannerWatch = report.watch.filter(p=>!p.structureSelected);
+  const pickContext={sectorContext,asOf:report.asOf};
   return <Positions value={holdings}><section className="rc-screen">
     {/* ---- Tóm tắt: Hôm nay nên làm gì ---- */}
     <div className={'rc-summary' + (s.strongBear ? ' bear' : '')}>
@@ -251,8 +258,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       {s.strongBear && <p className="rc-warn">⚠ Thị trường STRONG BEAR: danh sách vẫn hiển thị để theo dõi, nhưng ưu tiên nhóm <b>Vùng mua gom</b> / <b>Hold</b> có kỷ luật thay vì lướt T+.</p>}
       <div className="rc-summary-grid">
         <div><span>Tỷ trọng gợi ý</span><p>{s.exposure}</p></div>
-        <div><span>Ngành tăng tỷ trọng trong mẫu</span><p>{risingSectors.length ? risingSectors.slice(0,3).map(sector=>sector.name).join(' · ') :
-          rotation?.sectors.some(sector=>sector.count>=3) ? 'Chưa có ngành tăng trong nhóm đủ 3 mã.' : 'Cần dữ liệu cùng mẫu của ít nhất 3 mã/ngành.'}</p></div>
+        <div><span>Sóng ngành và nhóm vốn hóa{sectorContext.wave.asOf && <> · <time dateTime={sectorContext.wave.asOf}>{sectorContext.wave.asOf.split('-').reverse().join('/')}</time></>}</span><p>{confirmedWaves.length ? confirmedWaves.slice(0,3).map(sector=>sector.name).join(' · ') :
+          sectorContext.wave.rows.some(row=>row.phase!=='INSUFFICIENT') ? 'Chưa có nhóm đạt mức sóng lan tỏa.' : 'Chưa đủ dữ liệu để đọc sóng ngành.'}</p></div>
         <div><span>Top mã mỗi nhóm</span><p>T+: {s.topTplus.join(', ') || '—'}<br />Hold PTKT: {report.technicalHold.slice(0,3).map(p=>p.symbol).join(', ') || '—'}<br />Hold kết hợp: {s.topHold.join(', ') || '—'}<br />Gom: {s.topAccumulate.join(', ') || '—'}<br />Đảo chiều: {s.topReversal.join(', ') || '—'}</p></div>
       </div>
       <p className="rc-disclaimer">CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
@@ -264,11 +271,11 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
 
     {tab==='plan' && <OpportunityBoard analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
       attention={attention} participantHistory={flowHistory} corporateMonitor={<CorporateMonitor monitor={corporate} feeds={feeds} day={report.asOf} mode={mode}/>}
+      sectorContext={sectorContext}
       onOpen={onOpen} onBacktest={onBacktest} onScanner={onRelativeScanner}
       onHold={kind=>{setHoldView(kind);setTab('hold');}} onSector={()=>setTab('sector')} onLeaders={()=>setTab('leaders')} onTplus={()=>setTab('tplus')}/>}
 
-    {tab === 'sector' && mode === 'live' && <div><button className="button ghost" disabled={syncing} onClick={() => sync(true)}>Đồng bộ phân ngành</button> <span role="status">{status}</span></div>}
-    {tab === 'sector' && rotation && <SectorRotationView report={rotation} analyses={analyses} participants={participants} calendar={calendar} mode={mode} onOpen={onOpen}/>}
+    {sectors}
     {tab === 'sector' && <details className="panel sector-rotation-context" open={!rotation?.sectors.length || undefined}>
       <summary>CMF, sức mạnh tương đối và so hai phiên đầu–cuối</summary>
       {report.sectorFlow.length
@@ -295,11 +302,11 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     </details>}
 
     {tab === 'tplus' && <>
-      <BuyAudit input={tplusAudit} onOpen={onOpen} expanded={!report.tplus.length?true:undefined} recommend />
-      <PickList picks={report.tplus} onOpen={onOpen} empty="Chưa có ticket đủ điều kiện mua hoặc thăm dò tại giá phiên này." />
-      <StructureSetups rows={pendingStructure} onOpen={onOpen}/>
+      <BuyAudit input={tplusAudit} onOpen={onOpen} expanded={!report.tplus.length?true:undefined} recommend sectorContext={sectorContext}/>
+      <PickList picks={report.tplus} onOpen={onOpen} empty="Chưa có ticket đủ điều kiện mua hoặc thăm dò tại giá phiên này." {...pickContext}/>
+      <StructureSetups rows={pendingStructure} onOpen={onOpen} sectorContext={sectorContext}/>
       <details><summary>Chờ tín hiệu Scanner hoặc vùng giá · {scannerWatch.length} mã</summary>
-        <PickList picks={scannerWatch} onOpen={onOpen} empty="Chưa có ứng viên kỹ thuật đạt ngưỡng theo dõi." />
+        <PickList picks={scannerWatch} onOpen={onOpen} empty="Chưa có ứng viên kỹ thuật đạt ngưỡng theo dõi." {...pickContext}/>
       </details>
     </>}
     {tab === 'hold' && <>
@@ -309,30 +316,30 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       </div>
       {holdView==='technical' ? <>
         <p>Hai khung tuần và tháng đã đóng cùng giữ MA20. Xếp hạng theo xu hướng W/M, RS60, CMF20 và mẫu hình tuần. Mỗi mã có vùng test và điều kiện xem lại xu hướng.</p>
-        <PickList picks={report.technicalHold} onOpen={onOpen} empty="Chưa có mã giữ MA20 trên cả hai khung và đạt 55 điểm kỹ thuật. Cần tối thiểu 20 tháng giá." />
+        <PickList picks={report.technicalHold} onOpen={onOpen} empty="Chưa có mã giữ MA20 trên cả hai khung và đạt 55 điểm kỹ thuật. Cần tối thiểu 20 tháng giá." {...pickContext}/>
       </> : <>
         <p>{mode === 'demo' ? 'Demo chỉ có giá và khối lượng. Chuyển sang dữ liệu thật để đánh giá cơ bản.' :
           `Đủ dữ liệu kiểm tra chất lượng và định giá: ${report.covered}/${report.eligibleCount} mã đủ điều kiện về giá.`}</p>
         {mode === 'live' && <div><button className="button ghost" onClick={syncing ? () => request.current?.abort() : () => sync()}>
           {syncing ? 'Dừng đồng bộ' : 'Đồng bộ cơ bản danh sách đang quét'}</button> <span role="status">{status}</span></div>}
         {mode==='live' && <HoldComparison report={report} companies={companies} financials={financials} applied={applied} missing={missing} />}
-        <PickList picks={report.hold} onOpen={onOpen} empty="Chưa có mã đồng thời đạt Hold PTKT, chất lượng và định giá bằng hoặc dưới median." />
+        <PickList picks={report.hold} onOpen={onOpen} empty="Chưa có mã đồng thời đạt Hold PTKT, chất lượng và định giá bằng hoặc dưới median." {...pickContext}/>
         <details><summary>Gần vùng định giá · {report.holdWatch.length} mã</summary>
-          <PickList picks={report.holdWatch} onOpen={onOpen} empty="Chưa có mã đạt chất lượng và PTKT với multiple cao hơn median tối đa 6%." />
+          <PickList picks={report.holdWatch} onOpen={onOpen} empty="Chưa có mã đạt chất lượng và PTKT với multiple cao hơn median tối đa 6%." {...pickContext}/>
         </details>
         {mode==='live' && !!report.missingFinancials.length && <details><summary>Chưa đủ cơ bản hoặc lệch ngày giá · {report.missingFinancials.length} mã</summary><ul>{report.missingFinancials.map(symbol=><li key={symbol}>{symbol} · {missing[symbol] || 'Chưa đồng bộ cơ bản'}</li>)}</ul></details>}
       </>}
     </>}
-    {tab === 'accumulate' && <PickList picks={report.accumulate} onOpen={onOpen} empty="Chưa có mã nào ở vùng gom tốt theo tiêu chí nền/khô cung/hỗ trợ." />}
+    {tab === 'accumulate' && <PickList picks={report.accumulate} onOpen={onOpen} empty="Chưa có mã nào ở vùng gom tốt theo tiêu chí nền/khô cung/hỗ trợ." {...pickContext}/>}
     {tab === 'reversal' && <>
       <p className="rc-warn">⚠ Nhóm <b>rủi ro cao</b>: mã ở vùng giá thấp đang có dấu hiệu lực giảm yếu dần / mẫu hình đảo chiều. Trong xu hướng giảm, đây là <b>ỨNG VIÊN bắt đáy cần xác nhận</b>, KHÔNG phải tín hiệu mua chắc chắn — vào từng phần, tuân thủ cắt lỗ.</p>
-      <PickList picks={report.reversal} onOpen={onOpen} empty="Chưa có mã nào đạt tiêu chí đảo chiều từ đáy (vị thế thấp + lực giảm yếu dần + mẫu hình tăng)." />
+      <PickList picks={report.reversal} onOpen={onOpen} empty="Chưa có mã nào đạt tiêu chí đảo chiều từ đáy (vị thế thấp + lực giảm yếu dần + mẫu hình tăng)." {...pickContext}/>
     </>}
 
     {tab === 'strategy' && (report.byStrategy.length
       ? <div className="rc-strategies">{report.byStrategy.map(g => <div className="rc-strat" key={g.strategy}>
         <h4>{g.strategy} <span>{g.picks.length} mã</span></h4>
-        <PickList picks={g.picks} onOpen={onOpen} empty="—" />
+        <PickList picks={g.picks} onOpen={onOpen} empty="—" {...pickContext}/>
       </div>)}</div>
       : <p className="rc-empty">Chưa có mã nào được gán chiến thuật (cần có kết quả ở các nhóm trên).</p>)}
     <details className="panel session-plan-journal"><summary>Nhật ký, vị thế đang giữ và hậu kiểm</summary>
