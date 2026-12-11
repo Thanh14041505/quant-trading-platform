@@ -46,6 +46,7 @@ export function SymbolSectorWave({context,symbol,asOf,detail=false}: {
         {cap.reportDate && <> · <time dateTime={cap.reportDate}>{dateLabel(cap.reportDate)}</time></>}
         {' · '}Ngưỡng nhóm lớn {plain.format(cap.thresholdVnd/1e9)} tỷ đồng{cap.observation && <> · {cap.observation.source}</>}</p>}
       {read.property && <p>{REAL_ESTATE_LABELS[read.property.bucket]} · {read.property.evidence} <a href={read.property.source} target="_blank" rel="noreferrer">Hồ sơ doanh nghiệp</a></p>}
+      {read.industry.source && read.industry.source!==read.property?.source && <p>{read.industry.taxonomyVerified} <a href={read.industry.source} target="_blank" rel="noreferrer">Nguồn phân nhóm</a></p>}
     </div>}
   </div>;
 }

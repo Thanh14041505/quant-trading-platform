@@ -1,6 +1,6 @@
 import {recentTurns} from './turns';
 import type { Analysis } from './model';
-import {hasBullishDivergence} from './divergence-filter';
+import {hasBullishDivergence,parseConfirmedDivergenceView,readConfirmedDivergences} from './divergence-filter';
 import {isDivergenceWatch} from './quant/early-divergence';
 export const BASE_VIEWS=[
  {id:'accumulation',label:'Mọi nền gần đây',description:'Nền ngắn quanh MA9 và nền đáy Fib 0.618. Xem riêng giai đoạn chờ vượt và vừa rời nền.'},
@@ -60,6 +60,10 @@ export const VIEWS=[
  {id:'discount',label:'Discount',description:'Chỉ vị trí trong cấu trúc SMC, chưa phải tín hiệu mua.'},
 ] as const;
 export function matchesView(a:Analysis,id:string):boolean {
+ if(id.startsWith('divConfirm:')){
+  const divergence=parseConfirmedDivergenceView(id);
+  return divergence!=null&&readConfirmedDivergences(a,divergence).events.length>0;
+ }
  if(isBaseView(id))return matchesBase(a,id);
  if(id.startsWith('turn')){const kind=id.includes('Low')?'L':'H';return a.row.status==='OK'&&a.row.sessionLagDays>=0&&a.row.sessionLagDays<=3&&recentTurns(a.turns,'MAJOR',id.endsWith('Today')?0:10).some(e=>e.kind===kind);}
  switch(id){case 'all':return true;case 'divEarlyD':return a.research.frames.D.earlyDivergences?.some(d=>isDivergenceWatch(d.status))??false;case 'bullD':return hasBullishDivergence(a,'D');case 'bullW':return hasBullishDivergence(a,'W');case 'bullM':return hasBullishDivergence(a,'M');case 'buy':return a.decision==='BUY_NOW';case 'probe':return a.decision==='PROBE';case 'price':return a.decision==='WAIT_PRICE';case 'breakout':return a.decision==='WAIT_BREAKOUT';case 'confirm':return a.decision==='WAIT_CONFIRMATION';case 'setup':return a.decision==='WAIT_SETUP';case 'smc':return a.row.smc?.fresh==='BUY';case 'smcdiv':return a.smcDivergence;case 'rr':return a.decision==='LOW_RR'||a.decision==='LOW_REWARD';case 'extended':return a.decision==='EXTENDED';case 'blocked':return ['BLOCKED','NO_PLAN','COUNTERTREND_OFF'].includes(a.decision);case 'ichiD':case 'ichiW':case 'ichiM':return a.technical.levels.some(l=>(l.kind==='TENKAN'||l.kind==='KIJUN')&&l.frame===id.slice(-1)&&l.tested);case 'dgM':return a.technical.dgTest.includes('M');case 'dgW':return a.technical.dgTest.includes('W');case 'dgD':return a.technical.dgTest.includes('D');case 'dgRisk':return a.technical.dgBroken.length>0||!!a.technical.strongResistance;case 'maBase':return a.technical.bands.D.maBase;case 'bbD':return a.technical.bands.D.squeeze;case 'bbW':return a.technical.bands.W.squeeze;case 'bbM':return a.technical.bands.M.squeeze;case 'maLoss':return a.technical.bands.D.maLoss;case 'discount':return a.row.smc?.pd==='DISCOUNT';default:return false;}

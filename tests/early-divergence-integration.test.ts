@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import type {AnalysisReply, AnalysisRequest} from '../src/analysis-pipeline';
 import {analyze, defaults, type Feed} from '../src/model';
 import {vnDateFromUnix} from '../src/quant/dates';
-import {buildResearch, type Research} from '../src/research';
+import {buildResearch,prepareFrame,ruleAt,type Research} from '../src/research';
 import type {Candle} from '../src/quant/types';
 import {matchesView} from '../src/views';
 import {emptyResearchFilter,matchResearch} from '../src/ResearchPanel';
+import {confirmedDivergenceView,readConfirmedDivergences,type ConfirmedDivergenceFilter} from '../src/divergence-filter';
+import {smartMatches} from '../src/smart-filters';
+import {SmartFilters} from '../src/SmartFilters';
+import {DivergenceRadar} from '../src/DivergenceMonitor';
 
 const closeTime = (day:string) => Date.parse(`${day}T16:15:00+07:00`);
 const candleTime = (day:string) => Date.parse(`${day}T07:00:00+07:00`)/1000;
@@ -118,4 +124,55 @@ test('the scan worker preserves early research fields and the original pre-close
  }finally{
   Reflect.deleteProperty(globalThis,'self');
  }
+});
+
+test('scanner confirmed chips follow the matched frame, age and geometry independently of the strategy trigger and trading veto',()=>{
+ const active:ConfirmedDivergenceFilter={frame:'D',indicator:'RSI',age:'active'};
+ const fresh={...active,age:'fresh'} as const;
+ const read=(i:number,symbol:string,change?:(bar:Candle)=>Candle)=>{
+  const candles=reversalPrices().slice(0,i+1);
+  if(change)candles[i]=change(candles[i]);
+  const sessionDate=vnDateFromUnix(candles[i].time),fetchedAt=closeTime(sessionDate);
+  return analyze(symbol,{candles,sessionDate,fetchedAt,source:'TEST SYNTHETIC',cached:false,frequency:'D1'},undefined,defaults,false,false,fetchedAt);
+ };
+ const early=read(82,'EARLY');
+ assert.equal(matchesView(early,'divEarlyD'),true);
+ assert.equal(matchesView(early,confirmedDivergenceView(active)),false);
+
+ const confirmation=read(83,'CONFIRM',bar=>({...bar,open:bar.close+30}));
+ // Isolate the recovery-candle gate from the synthetic sample's 250-bar scanner requirement.
+ confirmation.row.status='OK';
+ const recovery=read(83,'RECOVERY');
+ assert.equal(ruleAt(prepareFrame(recovery.feed.candles,'D',defaults),83,'RSI',defaults).buy,true);
+ assert.equal(ruleAt(prepareFrame(confirmation.feed.candles,'D',defaults),83,'RSI',defaults).buy,false);
+ assert.equal(smartMatches(confirmation,'BASE_RSI','D','all'),false);
+ assert.equal(matchesView(confirmation,confirmedDivergenceView(fresh)),true);
+
+ const held=read(85,'HELD');
+ held.row.status='FILTERED';
+ assert.equal(matchesView(held,confirmedDivergenceView(active)),true);
+ assert.equal(matchesView(held,confirmedDivergenceView(fresh)),false);
+ assert.equal(matchesView(held,confirmedDivergenceView({...active,frame:'W'})),false);
+
+ const closedUnder=read(85,'UNDER',bar=>({...bar,close:7850,low:7800}));
+ const expired=read(87,'EXPIRED');
+ const bearish=structuredClone(confirmation);
+ const event=readConfirmedDivergences(confirmation,fresh).events.at(-1)!;
+ bearish.research.frames.D.divergences=[{...event,kind:'bear_reg'}];
+ const universe=[early,confirmation,held,closedUnder,expired,bearish];
+ assert.deepEqual(universe.filter(a=>matchesView(a,confirmedDivergenceView(active))).map(a=>a.row.symbol),['CONFIRM','HELD']);
+ assert.deepEqual(universe.filter(a=>matchesView(a,confirmedDivergenceView(fresh))).map(a=>a.row.symbol),['CONFIRM']);
+
+ const noop=()=>{};
+ const prop={rows:universe,divergenceScope:[held],value:'' as const,frame:'D' as const,timing:'new' as const,
+  onFrame:noop,onTiming:noop,onChange:noop,onViewChange:noop,onOpen:noop};
+ const scanner=renderToStaticMarkup(createElement(SmartFilters,{...prop,view:confirmedDivergenceView(active)}));
+ assert.match(scanner,/aria-pressed="true">PK RSI <b>1<\/b>/);
+ const scannerFresh=renderToStaticMarkup(createElement(SmartFilters,{...prop,view:confirmedDivergenceView(fresh)}));
+ assert.match(scannerFresh,/aria-pressed="true">PK RSI <b>0<\/b>/);
+ assert.match(scannerFresh,/Có 1 mã đã xác nhận ở nến trước và còn hiệu lực/);
+ const radar=renderToStaticMarkup(createElement(DivergenceRadar,{analyses:[held]}));
+ assert.match(radar,/1 mã có tín hiệu/);
+ assert.match(radar,/>HELD<\/th>/);
+ assert.match(radar,/>FILTERED<\/small>/);
 });

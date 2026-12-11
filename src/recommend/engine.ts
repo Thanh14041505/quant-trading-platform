@@ -24,6 +24,8 @@ import {
 import type { WeightSet } from './config';
 import { structureConfluence } from './structure-confluence';
 import type { StructureConfluenceRow } from './structure-confluence';
+import { rangeEntry, RANGE_ENTRY_LABEL } from './range-entry';
+import type { RangeEntry, Resistance } from './range-entry';
 
 export type Category = 'tplus' | 'hold' | 'accumulate' | 'reversal';
 
@@ -31,6 +33,11 @@ export interface Factor { label: string; points: number; max: number; detail: st
 export interface Pick {
   structure?: StructureConfluenceRow;
   structureSelected?: boolean;
+  rangeEntry?: RangeEntry;
+  targetSource?: string;
+  target1Projected?: boolean;
+  target2Kind?: 'conditional' | 'projected';
+  projectedTarget?: number;
   label?: string;
   sectorContext?: string;
   valueCeiling?: number;
@@ -45,7 +52,7 @@ export interface Pick {
   buyZone: [number, number] | null;  // vùng mua gợi ý (VNĐ)
   stop: number | null;       // mốc vô hiệu
   targets: number[];         // mục tiêu
-  rr: number | null;         // R:R ròng (nếu có ticket)
+  rr: number | null;         // R:R ròng tại giá phiên
   price: number;
   strategy: string;          // chiến thuật phù hợp nhất
   thesis: string;            // luận điểm ngắn (chiến thuật + mẫu hình + vị thế + động lượng)
@@ -256,7 +263,8 @@ function strategyFor(a: Analysis, cat: Category): string {
     const plan = a.playbooks?.find(p => p.id === a.primaryId);
     if (plan?.name) return plan.name;
   }
-  if (cat === 'accumulate' || acc === 'BASE') return 'Mua gom vùng nền (Wyckoff/VCP)';
+  if (cat === 'accumulate') return 'Theo dõi nền tích lũy (Wyckoff/VCP)';
+  if (acc === 'BASE') return 'Mua gom vùng nền (Wyckoff/VCP)';
   if (setup === 'MAJOR_REVERSAL' || setup === 'DOWNTREND_RELIEF_RALLY') return 'Bắt đáy đảo chiều (có xác nhận)';
   if (setup === 'UPTREND_BREAKOUT_CONTINUATION' || d === 'WAIT_BREAKOUT') return 'Mua breakout khỏi nền';
   if (d === 'WAIT_PRICE' || d === 'PROBE') return 'Mua pullback / retest';
@@ -293,13 +301,16 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
   if (b?.maLoss) risks.push('Đã có phiên đóng dưới MA9 — ưu tiên chờ lấy lại.');
   if (a.technical?.strongResistance) risks.push(`Sát kháng cự ${a.technical.strongResistance.label}: dễ bị chặn.`);
   if (!selected && focus?.exclusions?.length) risks.push(focus.exclusions[0]);
-  const t = recommendationTicket(a,execution);
+  const ticket = recommendationTicket(a,execution);
+  const t = ticket && ticket.state !== 'INVALIDATED' && ticket.state !== 'TARGET_PASSED' ? ticket : null;
   return {
     symbol: a.row.symbol, category: 'tplus', score, confidence: confidenceLabel(score), timeframe: 'Ngắn hạn · vài phiên → ~2 tuần',
     factors: bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
     buyZone: t && Math.min(t.high,t.maxBuyPrice) >= t.low ? [t.low, Math.min(t.high, t.maxBuyPrice)] : null,
-    stop: num(t?.sl), targets: [num(t?.tp1), num(t?.tp2)].filter((x): x is number => x != null),
-    rr: num(t?.netRR), price: a.row.price, strategy,
+    stop: num(t?.sl), targets: [num(t?.tp1), num(t?.tp2)].filter((x): x is number => x != null), targetSource: t?.targetSource,
+    target1Projected: !!t?.targetSource && !t.tp1Zone && (t.projectionSource === t.targetSource || /dự phóng/i.test(t.targetSource)),
+    target2Kind: t?.tp2Projected ? 'projected' : t?.tp2Conditional ? 'conditional' : undefined,
+    rr: num(t?.netRRNow), price: a.row.price, strategy,
     thesis: selected?.trigger ?? thesisFor(a, 'tplus', strategy, st), structure: execution.structure, structureSelected:!!selected,
   };
 }
@@ -357,7 +368,7 @@ function combinedHoldPick(technical: Pick, e: HoldEvidence): Pick {
     reasons:[quality,valuation,...technical.reasons]};
 }
 
-function buildAccumulate(a: Analysis, st: StructRead): Pick {
+function buildAccumulate(a: Analysis, st: StructRead, settings: Settings): Pick {
   const b = a.technical?.bands?.D, price = a.row.price, acc = a.accumulation;
   const sup = nearestSupport(a);
   const distPct = sup ? Math.abs(price / sup.level - 1) * 100 : 99;
@@ -370,23 +381,25 @@ function buildAccumulate(a: Analysis, st: StructRead): Pick {
   };
   const { score, bars } = scoreGroup(ACCUMULATE_WEIGHTS, factors);
   const reasons: string[] = [], risks: string[] = [];
-  if (acc?.state === 'BASE') reasons.push(`Đang giữ nền ${acc.days} phiên, khô cung — vùng gom dần hợp lý.`);
+  if (acc?.state === 'BASE') reasons.push(`Đang giữ nền ${acc.days} phiên.`);
   if (sup && distPct <= RECOMMEND_CONFIG.nearSupportPct) reasons.push(`Giá về sát ${sup.label}, biên rủi ro rõ ràng.`);
   if (a.rvol != null && a.rvol <= RECOMMEND_CONFIG.dryUpRvol) reasons.push(`Khối lượng cạn (RVOL ${a.rvol.toFixed(2)}): áp lực bán yếu.`);
   if (a.shortBase?.state === 'PREPARE') reasons.push('Nền ngắn đang hình thành, chờ cầu vào.');
   if (acc?.extended) risks.push('Giá đã giãn khỏi nền — không coi là vùng gom tốt nữa.');
-  if (a.cmf != null && a.cmf < 0) risks.push('Dòng tiền CMF âm — gom từng phần, chờ cầu xác nhận.');
-  risks.push('Mua gom từng phần; thủng đáy nền thì dừng và xem lại.');
+  if (a.cmf != null && a.cmf < 0) risks.push('Dòng tiền CMF âm · chờ cầu xác nhận.');
+  risks.push('Thủng đáy nền thì xem lại cấu trúc.');
   const short = acc?.state !== 'BASE' && a.shortBase?.state === 'PREPARE';
   const floor = short ? num(a.shortBase?.floor) : num(acc?.floor);
   const top = short ? num(a.shortBase?.ceiling) : num(acc?.fib618);
+  const ceiling = short ? num(a.shortBase?.ceiling) : num(acc?.ceiling);
+  const reference: [number,number] | null = floor != null && top != null && top >= floor ? [floor,top] : null;
+  const stop = floor == null ? null : floor * .97;
+  const read = rangeEntry(reference, stop, price, ceiling == null ? [] : [{price: ceiling, source: short ? 'Đỉnh nền ngắn' : 'Đỉnh nền tích lũy'}], settings);
   return {
-    symbol: a.row.symbol, category: 'accumulate', score, confidence: confidenceLabel(score), timeframe: 'Trung–dài hạn · gom dần theo vùng',
+    symbol: a.row.symbol, category: 'accumulate', score, confidence: confidenceLabel(score), timeframe: 'Trung–dài hạn · quan sát nền',
     factors: bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
-    buyZone: floor != null && top != null && top >= floor ? [floor, top] : null,
-    stop: floor != null ? floor * 0.97 : null,
-    targets: [num(acc?.ceiling)].filter((x): x is number => x != null),
-    rr: null, price, strategy: strategyFor(a, 'accumulate'),
+    buyZone: read.entry, stop, targets: [], rangeEntry:read, rr: read.economics?.netRR ?? null, price,
+    label: RANGE_ENTRY_LABEL[read.state], strategy: strategyFor(a, 'accumulate'),
     thesis: thesisFor(a, 'accumulate', strategyFor(a, 'accumulate'), st),
   };
 }
@@ -395,7 +408,7 @@ function buildAccumulate(a: Analysis, st: StructRead): Pick {
 // Nhóm ĐẢO CHIỀU / HỒI KỸ THUẬT TỪ ĐÁY (v1.70).
 // Mã ở vị thế giá thấp + lực giảm yếu dần + mẫu hình đảo chiều tăng.
 // --------------------------------------------------------------------------
-function buildReversal(a: Analysis, st: StructRead): Pick {
+function buildReversal(a: Analysis, st: StructRead, settings: Settings): Pick {
   const b = a.technical?.bands?.D, price = a.row.price, acc = a.accumulation;
   const c = a.feed.candles;
   const high120 = c.length ? c.slice(-120).reduce((m, x) => Math.max(m, x.high), 0) : price;
@@ -427,15 +440,14 @@ function buildReversal(a: Analysis, st: StructRead): Pick {
   const top = st.topBull;
   const buyLo = num(top?.stop) ?? (Number.isFinite(low10) ? low10 : null) ?? num(acc?.floor);
   const buyHi = top ? num(top.level) : (num(b?.ma20) ?? price);
-  const buyZone: [number, number] | null = buyLo != null && buyHi != null ? [Math.min(buyLo, buyHi), Math.max(buyLo, buyHi)] : null;
+  const reference: [number, number] | null = buyLo != null && buyHi != null ? [Math.min(buyLo, buyHi), Math.max(buyLo, buyHi)] : null;
   const stop = top?.stop != null ? top.stop * 0.98 : (Number.isFinite(low10) ? low10 * 0.97 : (acc?.floor ? acc.floor * 0.97 : null));
-  const rawTargets: number[] = [];
-  if (top?.target != null) rawTargets.push(top.target);
-  if (b?.ma50 && b.ma50 > price) rawTargets.push(b.ma50);
-  if (acc?.ceiling) rawTargets.push(acc.ceiling);
-  const targets = [...new Set(rawTargets.filter(t => t > price))].sort((x, y) => x - y).slice(0, 2);
-  const entry = buyZone ? (buyZone[0] + buyZone[1]) / 2 : price;
-  const rr = stop != null && targets.length && entry > stop ? Math.round(((targets[0] - entry) / (entry - stop)) * 100) / 100 : null;
+  const overhead: Resistance[] = [];
+  if (top && top.state !== 'Vừa xác nhận') overhead.push({price:top.level,source:`Mốc xác nhận ${top.name}`});
+  if (acc?.ceiling && acc.state === 'BASE') overhead.push({price:acc.ceiling,source:'Đỉnh nền tích lũy'});
+  if (a.shortBase?.ceiling && a.shortBase.state === 'PREPARE') overhead.push({price:a.shortBase.ceiling,source:'Đỉnh nền ngắn'});
+  if (b?.ma50 && b.ma50 > price) overhead.push({price:b.ma50,source:'MA50 ngày'});
+  const read = rangeEntry(reference, num(stop), price, overhead, settings);
 
   const reasons: string[] = [], risks: string[] = [];
   if (belowMa200) reasons.push('Giá ở vùng thấp (dưới MA200) — còn dư địa hồi phục kỹ thuật.');
@@ -452,7 +464,9 @@ function buildReversal(a: Analysis, st: StructRead): Pick {
   return {
     symbol: a.row.symbol, category: 'reversal', score, confidence: confidenceLabel(score), timeframe: 'Ngắn–trung hạn · hồi kỹ thuật từ đáy',
     factors: g.bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
-    buyZone, stop: num(stop), targets, rr, price, strategy,
+    buyZone:read.entry, stop:num(stop), targets:[], rangeEntry:read, rr:read.economics?.netRR ?? null, price, strategy,
+    label:RANGE_ENTRY_LABEL[read.state],
+    projectedTarget:top?.target != null && top.target > Math.max(price,read.resistance?.price ?? 0) ? top.target : undefined,
     thesis: thesisFor(a, 'reversal', strategy, st),
   };
 }
@@ -532,7 +546,6 @@ export function buildRecommendations(
     const p = buildTplus(a, f, st(a), execution);
     if (status==='READY'||status==='PROBE') {
       p.label = useStructure ? 'Đủ điều kiện T+ theo cấu trúc' : status === 'READY' ? 'Đủ điều kiện T+' : 'Thăm dò T+';
-      p.rr = num(recommendationTicket(a,execution)?.netRRNow);
       ready.push(p);
     } else if (source==='STRUCTURE' || p.score >= cfg.minScore.tplus && a.decision !== 'BLOCKED') {
       p.label = incomplete ? 'Chờ nến chốt phiên' : source==='STRUCTURE' ? 'Chờ · ' + structure!.reason
@@ -580,17 +593,14 @@ export function buildRecommendations(
   const allBase = pool.flatMap(a => {
     if (a.accumulation?.extended || a.accumulation?.state === 'BROKEN' ||
         !(a.accumulation?.state === 'BASE' || a.shortBase?.state === 'PREPARE')) return [];
-    const p = buildAccumulate(a, st(a)), z = p.buyZone;
+    const p = buildAccumulate(a, st(a), settings), z = p.rangeEntry?.reference;
     if (!z || !(z[0] > 0 && p.price >= z[0] && p.price <= z[1]*(1+cfg.nearSupportPct/100)) ||
         p.score < cfg.minScore.accumulate) return [];
-    p.label = p.price > z[1] ? `Chờ về vùng · cao hơn biên trên ${((p.price/z[1]-1)*100).toFixed(1)}%` :
-      a.cmf != null && a.cmf > 0 ? 'Trong vùng nền · CMF dương' : 'Trong vùng nền · chờ cầu';
-    p.reasons.unshift(p.price>z[1] ? 'Chờ giá về vùng nền rồi kiểm tra khả năng giữ đáy.' :
-      'Theo dõi giá giữ đáy nền và nến khối lượng xác nhận cầu khi test lại.');
+    if (p.buyZone) p.reasons.unshift('Kiểm tra giá giữ đáy nền và nến khối lượng xác nhận cầu khi test lại.');
     return [p];
   });
   const accumulate=ranked(allBase);
-  const reversal = pool.map(a => buildReversal(a, st(a)))
+  const reversal = pool.map(a => buildReversal(a, st(a), settings))
     .filter(p => p.score >= cfg.minScore.reversal).sort((x, y) => y.score - x.score).slice(0, cfg.perGroupLimit);
 
   // --- Dòng tiền ngành qua market-map ---
@@ -641,7 +651,7 @@ export function buildRecommendations(
       buy:trade?.label||'Chờ',held:tech ? tech.risks.join(' ')+' '+(f?.heldText||'') : f?.heldText||a.reason,
       entry:trade ? trade.strategy+' · '+(exec?.source==='STRUCTURE' ? exec.structure?.reason ?? '' : f?.buyText||'') : tech?.label||gom?.label||f?.trigger||a.reason,
       planId:trade?recommendationTicket(a,exec)?.planId:undefined,fundReceivedAt:e?.receivedAt,tech:!!tech,combined:combinedBy.has(sym),fund:e?JSON.stringify([e.metric,e.reference,e.roe,e.roa,e.quality,e.valueCeiling]):'',
-      valuation:e?.ratio??null,base:a.accumulation?.state==='BROKEN'?'Gãy nền':gom?.buyZone?(a.row.price<=gom.buyZone[1]?'Trong vùng gom':'Gần vùng gom'):'Chưa có vùng gom',
+      valuation:e?.ratio??null,base:a.accumulation?.state==='BROKEN'?'Gãy nền':gom?.label??'Chưa có vùng gom',
       holdZone:tech?.buyZone??null,gom:gom?.buyZone??null,ticket:trade?.buyZone??null,stop:trade?.stop??null,target:trade?.targets[0]??null,rr:trade?.rr??null};
   });
 
@@ -666,7 +676,7 @@ export function buildRecommendations(
       headline, marketText: focus.marketText, exposure, topSectors,
       topTplus: tplus.slice(0, 3).map(p => p.symbol),
       topHold: hold.slice(0, 3).map(p => p.symbol),
-      topAccumulate: accumulate.slice(0, 3).map(p => p.symbol),
+      topAccumulate: allBase.filter(p => p.rangeEntry?.state === 'IN_RANGE').slice(0, 3).map(p => p.symbol),
       topReversal: reversal.slice(0, 3).map(p => p.symbol),
       strongBear,
     },

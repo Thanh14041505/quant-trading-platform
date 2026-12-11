@@ -13,9 +13,13 @@ import {VSA_BEAR_RISK_ID} from './strategy-lab/vsa-bear-risk';
 import {profileLabel} from './strategy-profile';
 import {viewTone} from './ui-semantics';
 import {matchesView} from './views';
+import {DIVERGENCE_MAX_AGE} from './quant/divergence-policy';
+import {confirmedDivergenceView,defaultConfirmedDivergence,DIVERGENCE_FRAMES,DIVERGENCE_INDICATORS,parseConfirmedDivergenceView,readConfirmedDivergences,type DivergenceAge,type DivergenceIndicator} from './divergence-filter';
+import type {Frame} from './technical';
 
 interface Props {
   rows:Analysis[];
+  divergenceScope?:Analysis[];
   value:SmartId|'';
   frame:SmartFrame;
   timing:SmartTiming;
@@ -38,13 +42,6 @@ type RuleKind='all'|'watch'|'trigger';
 // Hàng lọc nhanh luôn hiển thị (ngoài accordion) — chip nhãn ngắn + số mã khớp.
 type QuickChip={id:SmartId;label:string};
 const QUICK_GROUPS:{label:string;chips:QuickChip[]}[]=[
-  {label:'Lọc nhanh · Động lượng sớm',chips:[
-    {id:'BASE_RSI',label:'PK RSI'},
-    {id:'BASE_MACD',label:'PK MACD'},
-    {id:'BASE_MFI',label:'PK MFI'},
-    {id:'BASE_CMF',label:'PK CMF'},
-    {id:'DIV_WATCH',label:'PK giảm chậm'},
-  ]},
   {label:'Tích lũy / Nền giá',chips:[
     {id:'QUIET_RANGE',label:'Wyckoff RVOL'},
     {id:'QUIET_FIB',label:'SMC/Fib RVOL'},
@@ -110,7 +107,62 @@ function RuleEvidence({preset,frame,matches,ready,total,onOpen,onBacktest,onFami
   </section>;
 }
 
-export function SmartFilters({rows,value,view,frame,timing,strategyLeads,smcSwingPct,onFrame,onTiming,onChange,onViewChange,onOpen,onBacktest,onFamilyBacktest}:Props) {
+function DivergenceQuickFilters({rows,scope,view,onViewChange}: {rows:Analysis[];scope:Analysis[];view?:string;onViewChange:(id:string)=>void}) {
+  const selection=parseConfirmedDivergenceView(view??'');
+  const [preference,setPreference]=useState(defaultConfirmedDivergence);
+  const {frame,age}=selection??preference;
+  const counts=useMemo(()=>{
+    const result={all:0,RSI:0,MACD:0,MFI:0,CMF:0};
+    let withBars=0;
+    for(const a of scope){
+      const read=readConfirmedDivergences(a,{frame,age,indicator:'all'});
+      if(read.asOf!=null)withBars++;
+      if(read.events.length)result.all++;
+      for(const indicator of new Set(read.events.map(event=>event.indicator)))result[indicator]++;
+    }
+    return {result,withBars};
+  },[scope,frame,age]);
+  const activeCount=selection&&age==='fresh'&&counts.result[selection.indicator]===0
+    ?scope.filter(a=>matchesView(a,confirmedDivergenceView({...selection,age:'active'}))).length:0;
+  const empty=scope.length===0?(rows.length?'Bộ lọc bổ sung đã loại toàn bộ mã.':'Chưa có mã đã phân tích.')
+    :counts.withBars===0?`Chưa có nến ${frame} đã đóng trong phạm vi này.`
+    :activeCount>0?`Có ${activeCount} mã đã xác nhận ở nến trước và còn hiệu lực. Chọn “Còn hiệu lực” để xem.`
+    :`Chưa thấy phân kỳ dương ${age==='fresh'?'mới ở nến đã đóng cuối của từng mã':'đạt chuẩn và còn hiệu lực'} trong phạm vi này.`;
+  function changeScope(change:{frame?:Frame;age?:DivergenceAge}) {
+    const next={...(selection??preference),...change};
+    setPreference(next);
+    if(selection)onViewChange(confirmedDivergenceView(next));
+  }
+  function toggle(indicator:DivergenceIndicator) {
+    const next={frame,age,indicator};
+    setPreference(next);
+    onViewChange(selection?.indicator===indicator?'all':confirmedDivergenceView(next));
+  }
+  return <div className="smart-divergence-filters" role="group" aria-label="Lọc nhanh phân kỳ dương">
+    <div className="smart-quick-group">
+      <span className="smart-quick-label">PK dương · đã xác nhận</span>
+      {DIVERGENCE_INDICATORS.map(indicator=><button key={indicator} type="button" className={`smart-quick-chip${selection?.indicator===indicator?' active':''}`}
+        aria-pressed={selection?.indicator===indicator} onClick={()=>toggle(indicator)}>{indicator==='all'?'Tất cả PK dương':`PK ${indicator}`} <b>{counts.result[indicator]}</b></button>)}
+      <select value={frame} aria-label="Khung lọc nhanh phân kỳ" onChange={event=>changeScope({frame:event.target.value as Frame})}>
+        {DIVERGENCE_FRAMES.map(tf=><option key={tf}>{tf}</option>)}
+      </select>
+      <select value={age} aria-label="Độ mới xác nhận phân kỳ" onChange={event=>changeScope({age:event.target.value as DivergenceAge})}>
+        <option value="active">Còn hiệu lực</option><option value="fresh">Mới xác nhận</option>
+      </select>
+    </div>
+    <div className="smart-quick-group">
+      <span className="smart-quick-label">Ứng viên sớm · dương/âm</span>
+      <button type="button" className={`smart-quick-chip${view==='divEarlyD'?' active':''}`} aria-pressed={view==='divEarlyD'}
+        onClick={()=>onViewChange(view==='divEarlyD'?'all':'divEarlyD')}>Phân kỳ sớm D <b>{scope.filter(a=>matchesView(a,'divEarlyD')).length}</b></button>
+    </div>
+    <small className="smart-divergence-scope">{counts.withBars}/{scope.length} mã có nến {frame} đã đóng · số đếm theo ô tìm và các lọc bổ sung.
+      {selection&&<> Xác nhận pivot · {age==='fresh'?'nến cuối của từng mã':`tối đa ${DIVERGENCE_MAX_AGE} nến sau xác nhận, còn giữ đáy B`} · xem quyền mua ở ticket.</>}
+    </small>
+    {(selection?counts.result[selection.indicator]===0:counts.result.all===0)&&<p className="scanner-rule-muted" role="status">{empty}</p>}
+  </div>;
+}
+
+export function SmartFilters({rows,divergenceScope=rows,value,view,frame,timing,strategyLeads,smcSwingPct,onFrame,onTiming,onChange,onViewChange,onOpen,onBacktest,onFamilyBacktest}:Props) {
   const [open,setOpen]=useState(false),[method,setMethod]=useState<ScannerMethod>('VSA');
   const [mode,setMode]=useState<Mode>('rules'),[query,setQuery]=useState(''),[hideZero,setHideZero]=useState(false);
   const [showLegacy,setShowLegacy]=useState(false);
@@ -118,16 +170,19 @@ export function SmartFilters({rows,value,view,frame,timing,strategyLeads,smcSwin
   const chartViewsEnabled=Boolean(onViewChange);
   const selected=SMART_PRESETS.find(p=>p.id===value);
   const selectedView=allChartViews.find(p=>p.id===view);
-  const activeName=selected?.name??selectedView?.label;
+  const activeName=selected?.name??selectedView?.label??(parseConfirmedDivergenceView(view??'')?'PK dương · đã xác nhận':undefined);
   const text=searchable(query.trim());
   const includes=(name:string)=>searchable(name).includes(text);
   const options=useMemo(()=>{
     if(!open)return {rules:[],views:[]};
     return {
       rules:SMART_PRESETS.filter(p=>prefers(p.id,method)&&supportsSmartFrame(p.id,frame)).map(p=>({p,matches:rows.filter(a=>smartMatches(a,p.id,frame,timing))})),
-      views:chartViewsEnabled?scannerChartViews(method).map(p=>({p,count:rows.filter(a=>matchesView(a,p.id)).length})):[],
+      views:chartViewsEnabled?scannerChartViews(method).map(p=>{
+        const scope=p.id==='divEarlyD'||parseConfirmedDivergenceView(p.id)?divergenceScope:rows;
+        return {p,count:scope.filter(a=>matchesView(a,p.id)).length};
+      }):[],
     };
-  },[open,method,frame,rows,timing,chartViewsEnabled]);
+  },[open,method,frame,rows,divergenceScope,timing,chartViewsEnabled]);
   const rules=options.rules.filter(({p})=>SMART_CONTEXT.has(p.id)===(mode==='context'));
   const views=mode==='context'?options.views.filter(({p})=>showLegacy||!isLegacySupportView(p.id)||p.id===view):[];
   const visibleRules=rules.filter(({p,matches})=>
@@ -164,14 +219,11 @@ export function SmartFilters({rows,value,view,frame,timing,strategyLeads,smcSwin
 
   return <>
     <div className="smart-quick-row" role="group" aria-label="Lọc nhanh động lượng và nền giá">
+      {onViewChange&&<DivergenceQuickFilters rows={rows} scope={divergenceScope} view={view} onViewChange={onViewChange}/>}
       {quickGroups.map(g=><div className="smart-quick-group" key={g.label}>
         <span className="smart-quick-label">{g.label}</span>
         {g.chips.map(c=><button type="button" key={c.id} className={`smart-quick-chip${value===c.id?' active':''}`}
           aria-pressed={value===c.id} onClick={()=>onChange(value===c.id?'':c.id)}>{c.label} <b>{c.count}</b></button>)}
-        {onViewChange&&g===quickGroups[0]&&<button type="button" className={`smart-quick-chip${view==='divEarlyD'?' active':''}`}
-          aria-pressed={view==='divEarlyD'} onClick={()=>onViewChange(view==='divEarlyD'?'all':'divEarlyD')}>
-          Phân kỳ sớm D <b>{rows.filter(a=>matchesView(a,'divEarlyD')).length}</b>
-        </button>}
       </div>)}
     </div>
     <details className="advanced-filters scanner-rule-pane" onToggle={event=>setOpen(event.currentTarget.open)}>
@@ -219,6 +271,7 @@ export function SmartFilters({rows,value,view,frame,timing,strategyLeads,smcSwin
       <details className="scanner-rule-help"><summary>Cách đọc kết quả</summary>
         <p><b>Bối cảnh</b> mô tả vị trí giá hoặc cấu trúc. <b>Chuẩn bị</b> có mốc để theo dõi. <b>Kích hoạt</b> là điều kiện kỹ thuật đã đạt. Quyền mua còn phụ thuộc vùng giá, thanh khoản và R:R ròng của ticket.</p>
         <p>Độ mới tính ở lần bắt đầu kích hoạt. Các điều kiện chuẩn bị hiển thị theo phiên đánh giá. Khung D/W dùng nến đã đóng tại lúc tải. Bộ lọc có ghi D/W/M trong tên dùng khung của chính điều kiện.</p>
+        <p>Quy tắc PK trong Strategy Lab yêu cầu nến phục hồi tại thời điểm xác nhận. Lọc nhanh PK dương ở trên đếm sự kiện xác nhận và có thể hiện cả mã bị chặn giao dịch.</p>
         <p>Họ chủ đạo · {profileLabel({strategyLeads})}. Ngưỡng swing SMC dùng chung · {smcSwingPercent({smcSwingPct})}%. <button type="button" className="button ghost" onClick={()=>{location.hash='scanner-confluence';}}>Xem chủ đạo & hợp lưu</button></p>
       </details>
     </div>}

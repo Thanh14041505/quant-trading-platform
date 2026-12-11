@@ -1,0 +1,59 @@
+.vsa-context {
+  min-width: 0;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+.vsa-context h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.vsa-context p, .vsa-context summary {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.vsa-context dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 10px 0;
+}
+
+.vsa-context dt {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.vsa-context dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vsa-context-events {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vsa-context-events li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.vsa-context-reaction {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+
+.vsa-context summary {
+  color: var(--muted);
+  cursor: pointer;
+}

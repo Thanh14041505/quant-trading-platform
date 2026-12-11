@@ -4,8 +4,9 @@ import type {Analysis} from './model';
 import type {Frame} from './technical';
 import {isDivergenceWatch} from './quant/early-divergence';
 import type {EarlyDivergenceRead} from './quant/early-divergence';
-import type {DivergenceKind, Oscillator} from './quant/divergence-policy';
+import {DIVERGENCE_MAX_AGE,type DivergenceKind,type Oscillator} from './quant/divergence-policy';
 import {vnDateFromUnix} from './quant/dates';
+import {defaultConfirmedDivergence,readConfirmedDivergences,type ConfirmedDivergenceFilter,type DivergenceAge,type DivergenceIndicator} from './divergence-filter';
 
 const FRAMES = ['D','W','M'] as const;
 const OSCILLATORS = ['RSI','MACD','MFI','CMF'] as const;
@@ -71,6 +72,18 @@ export function DivergenceCell({a,frame='D',kind='all',indicator='all',status='a
     {rows.length > 2 && <small>+{rows.length - 2} ứng viên trong chart</small>}
     {legacy && <small title="Composite theo bộ đọc đang dùng">RSI Composite (S6) · {legacy}</small>}
     {frame === 'D' && <small>RSI {fmt(a.rsi)}</small>}
+  </div>;
+}
+
+export function ConfirmedDivergenceCell({a,filter}: {a:Analysis;filter:ConfirmedDivergenceFilter}) {
+  const {events,bars,asOf}=readConfirmedDivergences(a,filter);
+  return <div className="early-div-cell">
+    {events.map(event=><div className="early-div-cell-row" key={event.indicator}>
+      <b>{event.indicator} · {SHORT_KIND_NAMES[event.kind]}</b>
+      <small>Xác nhận <SessionDate time={event.confirmationTime}/> · {bars-1-event.confirmedAt} nến {filter.frame} trước</small>
+      <small>Mất hiệu lực nếu đóng dưới {price(event.bPrice)}</small>
+    </div>)}
+    {asOf!=null&&<small>Nến đối chiếu <SessionDate time={asOf}/></small>}
   </div>;
 }
 
@@ -163,7 +176,71 @@ function matchingEpisode(row: EarlyDivergenceRead, {kind,indicator,status}: Omit
     && (status === 'all' || (status === 'active' && active(row)) || (status === 'watch' && isDivergenceWatch(row.status)) || row.status === status);
 }
 
-export function DivergenceRadar({analyses,onOpen}: {analyses: readonly Analysis[];onOpen?: (symbol: string) => void}) {
+type RadarProps={analyses:readonly Analysis[];onOpen?:(symbol:string)=>void};
+
+export function DivergenceRadar(props:RadarProps) {
+  const [mode,setMode]=useState<'confirmed'|'early'>('confirmed');
+  return <>
+    <div className="early-div-controls segmented" role="group" aria-label="Danh sách phân kỳ">
+      <button type="button" className={mode==='confirmed'?'active':undefined} aria-pressed={mode==='confirmed'} onClick={()=>setMode('confirmed')}>PK dương đã xác nhận</button>
+      <button type="button" className={mode==='early'?'active':undefined} aria-pressed={mode==='early'} onClick={()=>setMode('early')}>Radar sớm &amp; lịch sử</button>
+    </div>
+    {mode==='confirmed'?<ConfirmedDivergenceRadar {...props}/>:<EarlyDivergenceRadar {...props}/>}
+  </>;
+}
+
+function ConfirmedDivergenceRadar({analyses,onOpen}:RadarProps) {
+  const title=useId();
+  const [filter,setFilter]=useState(defaultConfirmedDivergence);
+  const [page,setPage]=useState(0);
+  const {frame,indicator,age}=filter;
+  const {entries,available}=useMemo(()=>{
+    let available=0;
+    const entries=analyses.map(a=>({a,...readConfirmedDivergences(a,filter)})).filter(row=>{
+      if(row.asOf!=null)available++;
+      return row.events.length>0;
+    });
+    entries.sort((a,b)=>b.events.at(-1)!.confirmationTime-a.events.at(-1)!.confirmationTime||a.a.row.symbol.localeCompare(b.a.row.symbol));
+    return {entries,available};
+  },[analyses,filter]);
+  const lastPage=Math.max(0,Math.ceil(entries.length/RADAR_PAGE_SIZE)-1);
+  const currentPage=Math.min(page,lastPage);
+  const displayed=entries.slice(currentPage*RADAR_PAGE_SIZE,(currentPage+1)*RADAR_PAGE_SIZE);
+  const update=(change:Partial<ConfirmedDivergenceFilter>)=>{setFilter({...filter,...change});setPage(0);};
+  return <section className="panel early-div-monitor early-div-radar" aria-labelledby={title}>
+    <header className="early-div-head"><div><h2 id={title}>Phân kỳ dương đã xác nhận</h2>
+      <p>Cùng chuẩn DIV-STRICT-1 với lọc nhanh Scanner. Đọc tín hiệu kỹ thuật của từng mã, gồm cả mã bị chặn giao dịch.</p></div>
+      <div className="segmented" role="group" aria-label="Khung phân kỳ xác nhận">
+        {FRAMES.map(tf=><button key={tf} type="button" aria-pressed={tf===frame} className={tf===frame?'active':undefined}
+          onClick={()=>update({frame:tf})}>{tf} · {FRAME_NAMES[tf]}</button>)}
+      </div>
+    </header>
+    <div className="early-div-controls">
+      <label>Chỉ báo<select value={indicator} onChange={event=>update({indicator:event.target.value as DivergenceIndicator})}>
+        <option value="all">Tất cả</option>{OSCILLATORS.map(name=><option key={name}>{name}</option>)}
+      </select></label>
+      <label>Độ mới<select value={age} onChange={event=>update({age:event.target.value as DivergenceAge})}>
+        <option value="active">Còn hiệu lực</option><option value="fresh">Mới xác nhận</option>
+      </select></label>
+    </div>
+    <p className="early-div-coverage" role="status">{entries.length} mã có tín hiệu · {available}/{analyses.length} mã có nến {frame} đã đóng.</p>
+    {displayed.length>0?<div className="table-scroll early-div-table"><table>
+      <thead><tr><th scope="col">Mã</th><th scope="col">Phân kỳ &amp; mốc xác nhận</th><th scope="col">Kế hoạch Scanner</th></tr></thead>
+      <tbody>{displayed.map(({a})=><tr key={a.row.symbol}>
+        <th scope="row">{onOpen?<button type="button" className="ticker" onClick={()=>onOpen(a.row.symbol)}>{a.row.symbol}</button>:a.row.symbol}</th>
+        <td><ConfirmedDivergenceCell a={a} filter={filter}/></td><td><b>{a.action}</b><small>{a.row.status}</small></td>
+      </tr>)}</tbody>
+    </table></div>:<p className="early-div-empty">{!analyses.length?'Chưa có mã đã phân tích.':!available?`Chưa có nến ${frame} hoàn tất.`:'Chưa thấy phân kỳ dương phù hợp với khung, chỉ báo và độ mới đã chọn.'}</p>}
+    {lastPage>0&&<nav className="early-div-controls" aria-label="Trang kết quả phân kỳ xác nhận">
+      <button type="button" className="button ghost" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>Trang trước</button>
+      <span>{currentPage+1}/{lastPage+1}</span>
+      <button type="button" className="button ghost" disabled={currentPage===lastPage} onClick={()=>setPage(currentPage+1)}>Trang sau</button>
+    </nav>}
+    <p className="early-div-muted">{age==='fresh'?'Chỉ tính xác nhận tại nến đã đóng cuối của từng mã.':`Tối đa ${DIVERGENCE_MAX_AGE} nến sau xác nhận. Đóng thủng đáy B làm mất hiệu lực.`} Quyền mua xem ở ticket.</p>
+  </section>;
+}
+
+function EarlyDivergenceRadar({analyses,onOpen}:RadarProps) {
   const title = useId();
   const [filter,setFilter] = useState<RadarFilter>(initialFilter);
   const [page,setPage] = useState(0);

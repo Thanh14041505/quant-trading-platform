@@ -1,4 +1,8 @@
-# T+ Lab v1.84.0
+# T+ Lab v1.85.0
+
+**Khuyến nghị tổng hợp** cho thấy R:R ròng tới cản và giá tối đa để vùng gom đáng xét. **T+ Scanner** và tab **Phân kỳ** dùng chung trạng thái xác nhận. **Chi tiết mã** có chart kéo và zoom được, nhóm lớp hiển thị và bảng phản ứng VSA. Các workspace đọc chung phân nhóm ngành chi tiết hơn. [Phương pháp và kiểm chứng v1.85](docs/RELEASE-v1.85.md).
+
+## T+ Lab v1.84.0
 
 **Khuyến nghị tổng hợp → Dòng tiền ngành** và **Market Map → Sóng ngành** dùng chung phân nhóm BĐS, lớp vốn hóa ngân hàng/chứng khoán và số liệu độ lan tỏa qua hai cửa sổ 5 phiên. Xem nhóm của từng mã ngay trong kịch bản T+ và biểu đồ. [Danh sách mã, phương pháp và kiểm chứng v1.84](docs/RELEASE-v1.84.md).
 
