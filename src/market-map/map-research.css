@@ -15,7 +15,8 @@
 .map-research-origin p {margin:0;color:#becbdd;font-size:13px;line-height:1.55}
 .map-research-origin b {display:block;margin-bottom:3px;color:#e3eaf4}
 .map-research-update {padding:10px 14px;border:1px solid #65543a;border-radius:8px;color:var(--amber);background:#241f18}
-.stock-study > .chart {margin:0}
+.stock-study-chart {min-width:0}
+.stock-study-chart > .chart {margin:0}
 .map-research-empty {min-height:195px;padding:20px}
 .map-research-empty h2 {margin:0;font-size:18px}
 .map-research-empty p {color:var(--muted)}

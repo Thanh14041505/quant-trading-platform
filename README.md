@@ -1,4 +1,8 @@
-# T+ Lab v1.86.0
+# T+ Lab v1.87.0
+
+Chart D giải nghĩa màu VSA và phản ứng giá của từng nến. **Chi tiết mã → Wyckoff** có timeline pha A–E, mốc giá và ngày đủ bằng chứng, kèm lớp vẽ trên chart. **T+ Scanner** và **Khuyến nghị tổng hợp → Wyckoff** dùng chung kết quả phân pha. [Phương pháp và kiểm chứng v1.87](docs/RELEASE-v1.87.md).
+
+## T+ Lab v1.86.0
 
 **Money Flow Intelligence** cho thấy mã nào có dấu hiệu cầu duy trì, cầu mới và mã nào phụ thuộc vào một phiên. Mở từng mã để so bằng chứng OHLCV với GTGD khớp lệnh, sức mạnh 5/10/20 so rổ và ngành, số ròng của khối ngoại/tự doanh và kế hoạch Scanner. [Phương pháp và kiểm chứng v1.86](docs/RELEASE-v1.86.md).
 

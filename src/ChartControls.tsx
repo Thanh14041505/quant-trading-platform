@@ -7,7 +7,8 @@ import {DEFAULT_CHART_WINDOW,MIN_CHART_WINDOW} from './chart-viewport';
 const OVERLAYS = {
   'Cấu trúc': {
     major:'SMC swing lớn', trend:'Trendline từ pivot đã chốt', darvas:'Hộp Darvas', channel:'Kênh song song',
-    formations:'Mẫu hình giá', patterns:'Mẫu nến đã chốt', wyckoff:'Biên và sự kiện Wyckoff',
+    formations:'Mẫu hình giá', patterns:'Mẫu nến đã chốt', wyckoff:'Biên swing và sự kiện Wyckoff',
+    wyckoffPhase:'Vùng và pha Wyckoff A–E',
   },
   'Chỉ báo': {
     ichi:'Tenkan/Kijun · khung đang xem', kumo:'Kumo lịch sử', ma:'MA9/20/50/200', bb:'BB20×2σ',
@@ -92,7 +93,7 @@ export function ChartControls({name,frame,total,count,offset,expanded,setExpande
           key={g} onClick={()=>setGroup(g)}>{g}</button>)}
       </div>
       {(Object.keys(OVERLAYS) as Group[]).map(g => <div className="price-chart-layer-options" key={g} hidden={g!==group}>
-        {(Object.entries(OVERLAYS[g]) as [Layer,string][]).filter(([layer])=>frame==='D'||(layer!=='vsaSequence'&&layer!=='vsaVolume')).map(([layer,label])=>
+        {(Object.entries(OVERLAYS[g]) as [Layer,string][]).filter(([layer])=>frame==='D'||!['vsaSequence','vsaVolume','wyckoffPhase'].includes(layer)).map(([layer,label])=>
           <label key={layer}><input type="checkbox" checked={layers[layer]} onChange={()=>toggle(layer)}/>{label}</label>)}
         {g==='Cấu trúc'&&<div className="price-chart-scale">
           <label>Quy mô Wyckoff <select value={scale} onChange={e=>setScale(e.target.value as Scale)}>
@@ -101,7 +102,6 @@ export function ChartControls({name,frame,total,count,offset,expanded,setExpande
           {fitWyckoff&&<button type="button" className="price-chart-button" onClick={fitWyckoff}>Xem trọn vùng Wyckoff</button>}
         </div>}
         {g==='Chỉ báo'&&<small>{indicatorNote}</small>}
-        {g==='Vùng giá & VSA'&&frame==='D'&&layers.vsaVolume&&<small>Màu khối lượng so với trung vị 20 nến D đã chốt trước đó. Xanh lam ≤0,75× · vàng từ 1,25× đến dưới 1,80× · hồng ≥1,80×.</small>}
       </div>)}
     </details>
   </header>;

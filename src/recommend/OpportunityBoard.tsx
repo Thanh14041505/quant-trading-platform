@@ -91,7 +91,7 @@ function HoldCard({pick,review,onOpen,sectorContext,asOf}: {pick:Pick;review?:st
   </article>;
 }
 
-export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus,participantHistory,sectorContext}: {
+export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus,onWyckoff,participantHistory,sectorContext}: {
   analyses: Analysis[];
   feeds: Record<string,Feed>;
   settings:Settings;
@@ -110,6 +110,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
   onSector:()=>void;
   onLeaders:()=>void;
   onTplus:()=>void;
+  onWyckoff?:()=>void;
 }) {
   const [query,setQuery] = useState('');
   const [holdKind,setHoldKind] = useState<'technical'|'combined'>('technical');
@@ -168,6 +169,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
         <button type="button" className="button ghost" onClick={onLeaders}>Xem top 10 sức mạnh</button>
         {onScanner && <button type="button" className="button ghost" onClick={onScanner}>So toàn bộ mã trong Scanner</button>}
         <button type="button" className="button ghost" onClick={onSector}>Dòng tiền ngành</button>
+        {onWyckoff&&<button type="button" className="button ghost" onClick={onWyckoff}>Theo dõi nền Wyckoff</button>}
       </div>
     </header>
     <div className="session-plan-metrics" aria-label="Trạng thái T+ trong mẫu">

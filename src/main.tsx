@@ -6,4 +6,5 @@ import './ui-polish.css';
 import './scanner-filters.css';
 import './price-chart.css';
 import './strategy-lab/vsa-context.css';
+import './strategy-lab/wyckoff-phase.css';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);

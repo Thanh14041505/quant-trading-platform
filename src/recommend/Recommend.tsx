@@ -27,14 +27,17 @@ import type {OpenSetup} from './StructureSetups';
 import type {SectorContext} from '../workspace/sector-context';
 import {SectorWaveBoard,SymbolSectorWave} from './SectorWaveRead';
 import {RangeEntryDetails} from './RangeEntryDetails';
+import {WyckoffWatch} from './WyckoffWatch';
+import {buildWyckoffWatch} from './wyckoff-watch';
 import './recommend.css';
 import './sector-wave.css';
 
-type Tab = 'plan' | 'divergence' | 'leaders' | 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
+type Tab = 'plan' | 'divergence' | 'wyckoff' | 'leaders' | 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'plan', label: 'Kế hoạch phiên tới' },
   { id: 'leaders', label: 'Dẫn đầu 5/10/20' },
   { id: 'divergence', label: 'Phân kỳ' },
+  { id: 'wyckoff', label: 'Wyckoff' },
   { id: 'sector', label: 'Dòng tiền ngành' },
   { id: 'tplus', label: 'Mua T+' },
   { id: 'hold', label: 'Hold dài hạn' },
@@ -216,9 +219,19 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   const flowHistory=useMemo(()=>active&&mode==='live'&&(tab==='sector'||tab==='plan')&&flowDay
     ? participantHistory({rows:participants.rows,symbols:auditInput.scope,calendar,asOf:flowDay,industries:industryMap}) : null,
     [active,mode,tab,flowDay,participants.rows,auditInput.scope,calendar,industryMap]);
+  const wyckoffRows=useMemo(()=>report ? buildWyckoffWatch(analyses,report,mode,settings.minRR) : [],
+    [analyses,report,mode,settings.minRR]);
+  const tabCounts:Partial<Record<Tab,number>>=report ? {
+    wyckoff:wyckoffRows.filter(row=>row.focus).length,
+    sector:confirmedWaves.length,
+    tplus:report.tplus.length,
+    hold:new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size,
+    accumulate:report.accumulate.length,
+    reversal:report.reversal.length,
+    strategy:report.byStrategy.length,
+  } : {};
   const tabs=<div className="rc-tabs">{TABS.map(t=><button key={t.id} aria-pressed={tab===t.id} className={tab===t.id?'active':''} onClick={()=>setTab(t.id)}>{t.label}
-    {report&&t.id!=='plan'&&t.id!=='leaders'&&t.id!=='divergence'&&<span>{t.id==='sector'?confirmedWaves.length:t.id==='hold'?
-      new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size:t.id==='strategy'?report.byStrategy.length:report[t.id].length}</span>}
+    {tabCounts[t.id]!=null&&<span>{tabCounts[t.id]}</span>}
   </button>)}</div>;
   const sectors=tab==='sector'&&<>
     {mode==='live' && <div><button type="button" className="button ghost" disabled={sectorContext.loadingIndustries} onClick={()=>void sectorContext.syncIndustries()}>
@@ -280,7 +293,10 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       attention={attention} participantHistory={flowHistory} corporateMonitor={<CorporateMonitor monitor={corporate} feeds={feeds} day={report.asOf} mode={mode}/>}
       sectorContext={sectorContext}
       onOpen={onOpen} onBacktest={onBacktest} onScanner={onRelativeScanner}
-      onHold={kind=>{setHoldView(kind);setTab('hold');}} onSector={()=>setTab('sector')} onLeaders={()=>setTab('leaders')} onTplus={()=>setTab('tplus')}/>}
+      onHold={kind=>{setHoldView(kind);setTab('hold');}} onSector={()=>setTab('sector')} onLeaders={()=>setTab('leaders')} onTplus={()=>setTab('tplus')}
+      onWyckoff={()=>setTab('wyckoff')}/>}
+
+    {tab==='wyckoff' && <WyckoffWatch rows={wyckoffRows} scanned={analyses.length} onOpen={onOpen}/>}
 
     {sectors}
     {tab === 'sector' && <details className="panel sector-rotation-context" open={!rotation?.sectors.length || undefined}>
