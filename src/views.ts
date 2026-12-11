@@ -1,6 +1,8 @@
 import {recentTurns} from './turns';
 import type { Analysis } from './model';
 import {hasBullishDivergence,parseConfirmedDivergenceView,readConfirmedDivergences} from './divergence-filter';
+import {isWyckoffView,matchesWyckoffView} from './strategy-lab/wyckoff-display';
+import {vnDateFromUnix} from './quant/dates';
 import {isDivergenceWatch} from './quant/early-divergence';
 export const BASE_VIEWS=[
  {id:'accumulation',label:'Mọi nền gần đây',description:'Nền ngắn quanh MA9 và nền đáy Fib 0.618. Xem riêng giai đoạn chờ vượt và vừa rời nền.'},
@@ -60,6 +62,14 @@ export const VIEWS=[
  {id:'discount',label:'Discount',description:'Chỉ vị trí trong cấu trúc SMC, chưa phải tín hiệu mua.'},
 ] as const;
 export function matchesView(a:Analysis,id:string):boolean {
+ if(isWyckoffView(id)){
+  const phase=a.wyckoffPhase,basis=a.priceBasis;
+  if(!phase?.asOf||basis?.provisional||basis?.needsRefresh||basis?.benchmarkNeedsRefresh)return false;
+  const day=vnDateFromUnix(phase.asOf);
+  if(day!==a.feed.sessionDate||basis?.lastClosedSession&&day!==basis.lastClosedSession
+      ||basis?.benchmarkSession&&day!==basis.benchmarkSession)return false;
+  return matchesWyckoffView(phase,id);
+ }
  if(id.startsWith('divConfirm:')){
   const divergence=parseConfirmedDivergenceView(id);
   return divergence!=null&&readConfirmedDivergences(a,divergence).events.length>0;

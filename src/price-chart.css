@@ -106,6 +106,42 @@
 .price-chart-panel .price-chart-ohlc { gap: 3px 10px; margin: 0; padding: 3px 1px 5px; }
 .price-chart-panel .chart-range-status { margin: 4px 0; }
 
+.price-chart-vsa-guide {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 7px;
+  padding: 7px 9px;
+  background: #111e2d;
+  border: 1px solid #25394f;
+  border-radius: 7px;
+  color: #acbcd0;
+  font-size: 11px;
+}
+.price-chart-vsa-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.price-chart-vsa-key li { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.price-chart-vsa-key i { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 2px; }
+.price-chart-vsa-key b,.price-chart-vsa-read strong { color: #e2ebf6; }
+.price-chart-panel .price-chart-vsa-guide p { margin: 0; font-size: inherit; line-height: 1.45; }
+.price-chart-vsa-reference { color: #9fb2ca; }
+.price-chart-vsa-read {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  border-top: 1px solid #2a3b50;
+  padding-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.price-chart-vsa-current { font-weight: 700; }
+.price-chart-vsa-read p { flex: 1 1 260px; }
+
 .price-chart-panel .price-chart {
   display: block;
   width: 100%;
@@ -119,6 +155,7 @@
 }
 .price-chart-panel .price-chart.is-dragging { cursor: grabbing; }
 .price-chart-panel.is-expanded .price-chart { height: max(380px, calc(100dvh - 183px)); touch-action: none; }
+.price-chart-panel.is-expanded:has(.price-chart-vsa-guide) .price-chart { height: max(380px, calc(100dvh - 248px)); }
 .price-chart-plot-bg { fill: #0e1825; }
 .price-chart-grid { stroke: #243447; }
 .price-chart-axis-label { fill: #94a9bf; font-size: 11px; }
@@ -141,4 +178,5 @@
   .price-chart-toolbar .price-chart-button,.price-chart-toolbar select,.price-chart-toolset button { min-height: 40px; }
   .price-chart-panel .price-chart { height: max(375px, 52vh); }
   .price-chart-panel.is-expanded .price-chart { height: max(340px, calc(100dvh - 220px)); }
+  .price-chart-panel.is-expanded:has(.price-chart-vsa-guide) .price-chart { height: max(340px, calc(100dvh - 320px)); }
 }

@@ -1,9 +1,18 @@
 {
   "name": "tplus-lab",
-  "version": "1.86.0",
+  "version": "1.87.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.87.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Chart D giải thích màu VSA ngay cạnh biểu đồ và đọc giá–khối lượng của nến đang xem.",
+        "Chi tiết mã ghi pha Wyckoff A–E, bằng chứng, biên nền và ngày có thể xác nhận. Có lớp vẽ pha trên chart.",
+        "Scanner và Khuyến nghị tổng hợp đọc chung pha. Danh sách theo dõi nêu điều kiện chờ và đối chiếu ticket T+ hiện hành."
+      ]
+    },
     {
       "version": "1.86.0",
       "date": "2026-12-11",

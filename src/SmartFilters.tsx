@@ -16,6 +16,7 @@ import {matchesView} from './views';
 import {DIVERGENCE_MAX_AGE} from './quant/divergence-policy';
 import {confirmedDivergenceView,defaultConfirmedDivergence,DIVERGENCE_FRAMES,DIVERGENCE_INDICATORS,parseConfirmedDivergenceView,readConfirmedDivergences,type DivergenceAge,type DivergenceIndicator} from './divergence-filter';
 import type {Frame} from './technical';
+import {isWyckoffView,WYCKOFF_PHASES,WYCKOFF_PHASE_LABELS,WYCKOFF_SCANNER_CHIPS} from './strategy-lab/wyckoff-display';
 
 interface Props {
   rows:Analysis[];
@@ -162,6 +163,31 @@ function DivergenceQuickFilters({rows,scope,view,onViewChange}: {rows:Analysis[]
   </div>;
 }
 
+function WyckoffQuickFilters({scope,view,onViewChange}: {scope:Analysis[];view?:string;onViewChange:(id:string)=>void}){
+  const active=view&&isWyckoffView(view)?view:'';
+  const options=WYCKOFF_PHASES.map(phase=>({id:`wyckoff:${phase}`,label:`Pha ${phase} · ${WYCKOFF_PHASE_LABELS[phase]}`}));
+  const count=(id:string)=>scope.filter(a=>matchesView(a,id)).length;
+  const activeCount=active?count(active):0;
+  return <div className="smart-divergence-filters wy-phase-scan" role="group" aria-label="Lọc pha Wyckoff D">
+    <div className="smart-quick-group">
+      <span className="smart-quick-label">Wyckoff · nến D</span>
+      {WYCKOFF_SCANNER_CHIPS.map(({id,label})=><button type="button" key={id}
+        className={`smart-quick-chip${active===id?' active':''}`} aria-pressed={active===id}
+        onClick={()=>onViewChange(active===id?'all':id)}>{label} <b>{count(id)}</b></button>)}
+      <select aria-label="Lọc pha Wyckoff" value={options.some(option=>option.id===active)?active:''}
+        onChange={e=>onViewChange(e.target.value||'all')}>
+        <option value="">{active&&!options.some(option=>option.id===active)?'Đang dùng lọc nhanh':'Chọn pha A–E'}</option>
+        {options.map(({id,label})=><option key={id} value={id}>{label} · {count(id)}</option>)}
+      </select>
+      {active&&<button type="button" className="smart-quick-chip" onClick={()=>onViewChange('all')}>Bỏ lọc pha</button>}
+    </div>
+    {active&&<small className="smart-divergence-scope" role="status">
+      {activeCount? `${activeCount} mã còn hiệu lực trong phạm vi đang lọc.`:'Chưa có mã còn hiệu lực ở pha này trong phạm vi đang lọc.'}
+      {' '}Xem điều kiện mở vị thế ở ticket.
+    </small>}
+  </div>;
+}
+
 export function SmartFilters({rows,divergenceScope=rows,value,view,frame,timing,strategyLeads,smcSwingPct,onFrame,onTiming,onChange,onViewChange,onOpen,onBacktest,onFamilyBacktest}:Props) {
   const [open,setOpen]=useState(false),[method,setMethod]=useState<ScannerMethod>('VSA');
   const [mode,setMode]=useState<Mode>('rules'),[query,setQuery]=useState(''),[hideZero,setHideZero]=useState(false);
@@ -170,7 +196,7 @@ export function SmartFilters({rows,divergenceScope=rows,value,view,frame,timing,
   const chartViewsEnabled=Boolean(onViewChange);
   const selected=SMART_PRESETS.find(p=>p.id===value);
   const selectedView=allChartViews.find(p=>p.id===view);
-  const activeName=selected?.name??selectedView?.label??(parseConfirmedDivergenceView(view??'')?'PK dương · đã xác nhận':undefined);
+  const activeName=selected?.name??selectedView?.label??(parseConfirmedDivergenceView(view??'')?'PK dương · đã xác nhận':isWyckoffView(view??'')?'Pha Wyckoff D':undefined);
   const text=searchable(query.trim());
   const includes=(name:string)=>searchable(name).includes(text);
   const options=useMemo(()=>{
@@ -220,6 +246,7 @@ export function SmartFilters({rows,divergenceScope=rows,value,view,frame,timing,
   return <>
     <div className="smart-quick-row" role="group" aria-label="Lọc nhanh động lượng và nền giá">
       {onViewChange&&<DivergenceQuickFilters rows={rows} scope={divergenceScope} view={view} onViewChange={onViewChange}/>}
+      {onViewChange&&<WyckoffQuickFilters scope={divergenceScope} view={view} onViewChange={onViewChange}/>}
       {quickGroups.map(g=><div className="smart-quick-group" key={g.label}>
         <span className="smart-quick-label">{g.label}</span>
         {g.chips.map(c=><button type="button" key={c.id} className={`smart-quick-chip${value===c.id?' active':''}`}

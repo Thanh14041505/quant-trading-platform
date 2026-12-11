@@ -7,11 +7,13 @@ export const VSA_VOLUME = {low: .75, high: 1.25, ultra: 1.8} as const;
 export const VSA_FOLLOW_THROUGH = 5;
 export const VSA_REACTION_LOOKBACK = 10;
 export type VsaVolumeTier = 'LOW' | 'NORMAL' | 'HIGH' | 'ULTRA';
-export const VSA_VOLUME_COLORS: Partial<Record<VsaVolumeTier, string>> = {
+export const VSA_VOLUME_COLORS: Record<VsaVolumeTier, string> = {
   LOW: '#38bdf8',
+  NORMAL: '#a0b4d0',
   HIGH: '#f59e0b',
   ULTRA: '#e879a8',
 };
+export const VSA_UNRATED_VOLUME_COLOR = '#56677e';
 
 function volumeTier(ratio: number): VsaVolumeTier {
   if (ratio >= VSA_VOLUME.ultra) return 'ULTRA';
@@ -59,8 +61,7 @@ export interface VsaReaction extends Reaction {
 const closeStrength = (stats: VsaBarStats, side: Side) =>
   side === 'SUPPORT' ? stats.closeLocation >= .65 : stats.closeLocation <= .35;
 
-function reactionAt(bars: Candle[], i: number): Reaction | null {
-  const stats = vsaBarStatsAt(bars, i);
+function reactionAt(bars: readonly Candle[], i: number, stats = vsaBarStatsAt(bars, i)): Reaction | null {
   if (!stats || stats.rvol < VSA_VOLUME.high) return null;
   const bar = bars[i], previous = bars[i - 1];
   const prior = bars.slice(i - VSA_BASE_SESSIONS, i);
@@ -88,6 +89,16 @@ function reactionAt(bars: Candle[], i: number): Reaction | null {
     };
   }
   return null;
+}
+
+/** Describe a single closed candle with the evidence available at that candle. */
+export function readVsaCandle(bars: readonly Candle[], i: number) {
+  const stats = vsaBarStatsAt(bars, i);
+  const rvol = stats?.rvol ?? vsaRelativeVolume(bars, i);
+  return {
+    stats, rvol, tier: rvol == null ? null : volumeTier(rvol),
+    reaction: reactionAt(bars, i, stats),
+  };
 }
 
 function outcome(bars: Candle[], i: number, reaction: Reaction): VsaReaction {

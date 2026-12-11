@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type {Candle} from '../src/quant/types';
-import {readVsaContext, vsaVolumeTiers} from '../src/strategy-lab/vsa-context';
+import {readVsaCandle, readVsaContext, vsaVolumeTiers} from '../src/strategy-lab/vsa-context';
 
 const candle = (i: number, close: number, extras: Partial<Candle> = {}): Candle => ({
   time: Date.UTC(2026, 0, i + 1) / 1000, open: close, high: close + 100,
@@ -44,6 +44,14 @@ test('visible support evidence freezes its prior floor and waits for follow-thro
   assert.equal(confirmed.resolvedAt, followThrough.time);
   assert.equal(confirmed.breakLevel, reaction.high);
   assert.equal(confirmed.confirmedStats?.rvol, 1.4);
+});
+
+test('an inspected historical VSA candle only describes its evidence at observation', () => {
+  const inspected = readVsaCandle([...base, reaction, followThrough], 20);
+  assert.deepEqual(inspected, readVsaCandle([...base, reaction], 20));
+  assert.equal(inspected.tier, 'ULTRA');
+  assert.equal(inspected.reaction?.breakLevel, reaction.high);
+  assert.equal(readVsaCandle([...base, reaction], 19).tier, null);
 });
 
 test('VSA distinguishes limited progress, resistance and heavy volume away from an edge', () => {

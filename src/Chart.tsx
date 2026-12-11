@@ -19,8 +19,10 @@ import {resample} from './quant/indicators';
 import {significantZigZag} from './quant/smc';
 import {prepareFrame,wyckoffAt} from './research';
 import type {Frame} from './technical';
+import {WyckoffPlot} from './strategy-lab/WyckoffPlot';
 import type {SmartReadResult} from './strategy-lab/rules';
-import {vsaVolumeTiers,VSA_VOLUME_COLORS} from './strategy-lab/vsa-context';
+import {readVsaCandle,vsaVolumeTiers,VSA_UNRATED_VOLUME_COLOR,VSA_VOLUME_COLORS} from './strategy-lab/vsa-context';
+import {VsaVolumeGuide} from './strategy-lab/VsaVolumeGuide';
 import {DIV_NAMES,PHASE_NAMES} from './ResearchPanel';
 import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import {ChartControls,type ChartLayers} from './ChartControls';
@@ -38,7 +40,7 @@ const VSA_SEQUENCES = {
   VSA_STOP_TEST_SOS:'Stopping Volume',VSA_PULLBACK_NS:'Pullback',WYCKOFF_SPRING_TEST:'Spring',VSA_BREAKOUT_RETEST:'Phá nền',
 } as const;
 export function Spark({values}:{values:number[]}) {if(values.length<2)return <span>—</span>;const lo=Math.min(...values),span=Math.max(...values)-lo||1;const points=values.map((v,i)=>`${i*86/(values.length-1)},${28-(v-lo)/span*24}`).join(' ');const up=values.at(-1)!>=values[0];return <svg width="88" height="34" viewBox="0 0 88 34" aria-label="Giá đóng cửa 20 phiên"><polyline points={points} fill="none" stroke={up?'#4dd6a6':'#f17c88'} strokeWidth="1.6"/></svg>;}
-export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=a.ticket,formationId,formationBreakoutAt,structureLayer,supportZone}:{a:Analysis;planTicket?:Analysis['ticket'];resistance?:ResistanceRead[];resistanceWindow?:20|40;methodLevels?:readonly {label:string;value:number;frame:Frame}[];formationId?:string;formationBreakoutAt?:string;structureLayer?:'channel'|'darvas'|'wyckoff';supportZone?:'OB'|'FVG'}) {
+export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=a.ticket,formationId,formationBreakoutAt,structureLayer,supportZone,phaseOnChart,onPhaseLayerChange}:{a:Analysis;planTicket?:Analysis['ticket'];resistance?:ResistanceRead[];resistanceWindow?:20|40;methodLevels?:readonly {label:string;value:number;frame:Frame}[];formationId?:string;formationBreakoutAt?:string;structureLayer?:'channel'|'darvas'|'wyckoff';supportZone?:'OB'|'FVG';phaseOnChart?:boolean;onPhaseLayerChange?:(visible:boolean)=>void}) {
  const [frame,setFrame]=useState<Frame>('D');
  const series=useMemo(()=>frame==='D'?a.feed.candles:resample(a.feed.candles,frame==='W'?'week':'month'),[a.feed.candles,frame]);
  const pack=useMemo(()=>prepareFrame(series,frame,a.technical.config),[a.technical.config,frame,series]);
@@ -74,7 +76,9 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  const rangeContext=useMemo(()=>rangeContextAt(series,series.length-1,wyckoffScale),[series,wyckoffScale]);
  const wyckoffEvents=useMemo(()=>series.slice(-countSafe()).map((b,j)=>({b,w:wyckoffAt(series,Math.max(0,series.length-countSafe())+j,40,wyckoffScale)})),[series,wyckoffScale]);
  function countSafe(){return Math.min(series.length,250);}
- const [layers,setLayers]=useState<ChartLayers>({major:true,fib:true,plan:true,pivots:false,ichi:true,tkD:false,tkW:false,tkM:false,dgD:false,dgW:false,dgM:false,kumo:false,ma:false,bb:false,wyckoff:structureLayer==='wyckoff',divergence:false,ob:supportZone==='OB',fvg:supportZone==='FVG',patterns:true,trend:true,volumeArea:false,vsaSequence:false,vsaVolume:false,darvas:structureLayer==='darvas',channel:structureLayer==='channel',formations:!!formationId});
+ const [layers,setLayers]=useState<ChartLayers>({major:true,fib:true,plan:true,pivots:false,ichi:true,tkD:false,tkW:false,tkM:false,dgD:false,dgW:false,dgM:false,kumo:false,ma:false,bb:false,wyckoff:structureLayer==='wyckoff',wyckoffPhase:false,divergence:false,ob:supportZone==='OB',fvg:supportZone==='FVG',patterns:true,trend:true,volumeArea:false,vsaSequence:false,vsaVolume:true,darvas:structureLayer==='darvas',channel:structureLayer==='channel',formations:!!formationId});
+ const showPhaseLayer=phaseOnChart??layers.wyckoffPhase;
+ useEffect(()=>{if(phaseOnChart)setFrame('D');},[phaseOnChart]);
  const [formationChoice,setFormationChoice]=useState(formationId??'');
  useEffect(()=>{
   if(!formationId&&!structureLayer&&!supportZone)return;
@@ -152,6 +156,8 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  const maxVol=Math.max(...c.map(x=>x.volume),1),barW=Math.max(.45,Math.min(30,pw/c.length*.68));
  const hovered=navigation.cursor?Math.min(navigation.cursor.index,c.length-1):null;
  const hoverIndex=offset+(hovered??c.length-1),at=series[hoverIndex],values=chartValues(series,hoverIndex);
+ const vsaIndex=volumeTiers?closed.bars.findIndex(bar=>bar.time===at.time):-1;
+ const vsaRead=vsaIndex>=0?readVsaCandle(closed.bars,vsaIndex):null;
  const cursorY=navigation.cursor&&navigation.cursor.y>=T&&navigation.cursor.y<=H-B?navigation.cursor.y:null;
  const lines:{label:string;value:number;color:string;tip?:string}[]=[];
  if(layers.fib&&smc){for(const [label,value] of [['0.236',smc.fib236],['0.382',smc.fib382],['0.500',smc.fib500],['0.618',smc.fib618],['0.786',smc.fib786]] as [string,number|null][])if(value!=null)lines.push({label,value,color:'#a9a0d9'});}
@@ -196,7 +202,10 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
   <ChartControls name={a.row.symbol} frame={frame} total={series.length} count={count} offset={barsBehind}
    expanded={expanded} setExpanded={()=>setExpanded(value=>!value)} setFrame={setFrame} pickCount={count=>navigation.choose({count,offset:0})}
    pan={navigation.pan} zoom={navigation.zoom} latest={()=>navigation.choose({count:DEFAULT_CHART_WINDOW,offset:0})}
-   layers={layers} toggle={layer=>setLayers(current=>({...current,[layer]:!current[layer]}))} scale={wyckoffScale} setScale={setWyckoffScale}
+   layers={{...layers,wyckoffPhase:showPhaseLayer}} toggle={layer=>{
+    if(layer==='wyckoffPhase'&&onPhaseLayerChange)onPhaseLayerChange(!showPhaseLayer);
+    else setLayers(current=>({...current,[layer]:!current[layer]}));
+   }} scale={wyckoffScale} setScale={setWyckoffScale}
    fitWyckoff={rangeIndex<0?undefined:()=>{setLayers(current=>({...current,wyckoff:true}));navigation.choose(fitChart(series.length,rangeIndex,series.length-1,10));}}
    indicatorNote={<>Tenkan{a.technical.config.tenkanPeriod} / Kijun{a.technical.config.kijunPeriod} không dịch 26 nến. W/M cuối có thể đang hình thành. BB {frame} {a.research.frames[frame].bbSqueeze?'đang bóp':'chưa bóp'}.</>}/>
   <div className="price-chart-window" aria-live="polite">
@@ -210,10 +219,12 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
    {layers.ma&&([9,20,50,200] as const).map((period,i)=><span key={period} style={{color:['#74b2e8','#ce9d79','#bca9e2','#f4d46d'][i]}}>MA{period} {price(values.ma[period])}</span>)}
    {layers.bb&&<><span style={{color:'#9dbdaf'}}>BB trên {price(values.bb.upper)}</span><span style={{color:'#9dbdaf'}}>BB giữa {price(values.bb.mid)}</span><span style={{color:'#9dbdaf'}}>BB dưới {price(values.bb.lower)}</span></>}
   </div>
+  {volumeTiers&&<VsaVolumeGuide time={at.time} read={vsaRead}/>}
   {selectedShape&&(shapes.length>1||fitShape)&&<div className="formation-chart-actions">
    <FormationPicker shapes={shapes} selected={selectedShape} onChange={setFormationChoice}/>
    {fitShape&&<button type="button" className="price-chart-button" onClick={fitShape}>Xem trọn mẫu hình</button>}
   </div>}
+  {frame==='D'&&showPhaseLayer&&<p className="chart-range-status">{!latest?'Dải pha của chu kỳ đã ghi nhận · bắt đầu vào phiên đủ bằng chứng.':a.wyckoffPhase?.phase?`Wyckoff pha ${a.wyckoffPhase.phase} · ${a.wyckoffPhase.summary}`:'Chưa đủ bằng chứng để vẽ pha Wyckoff.'}</p>}
   {latest&&layers.wyckoff&&<p className="chart-range-status">{rangeContext?rangeContext.confirmedRange?'Trading range đã đủ quy tắc.':'Khung swing tham chiếu · chưa xác nhận trading range.':'Chưa đủ swing được xác nhận ở quy mô này. Thử quy mô khác hoặc khung D/W.'} {rangeContext&&`${price(rangeContext.low)}–${price(rangeContext.high)} nghìn VNĐ. `}{rangeContext?.reason}</p>}
   <svg ref={navigation.svgRef} viewBox={`0 0 ${W} ${H}`} className={`price-chart${navigation.dragging?' is-dragging':''}`}
    role="img" tabIndex={0} aria-label={`Biểu đồ nến ${a.row.symbol} ${frame} và khối lượng`} aria-describedby={plotHelpId} {...navigation.svgEvents}>
@@ -245,12 +256,14 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
   <text x={end+7} y={(labelPositions.get(ln.label)??y(ln.value))+4} fill={ln.color} fontSize={W<520?9:10}>{label} {price(ln.value)}</text>
  </g>;})}
  {c.map((v,i)=>{
-  const color=v.close>=v.open?'#4dd6a6':'#f17c88',tier=volumeTiers?.get(v.time),volumeColor=tier?VSA_VOLUME_COLORS[tier]:null;
+  const color=v.close>=v.open?'#4dd6a6':'#f17c88',tier=volumeTiers?.get(v.time);
+  const volumeColor=tier?VSA_VOLUME_COLORS[tier]:volumeTiers?VSA_UNRATED_VOLUME_COLOR:null;
   const volHeight=v.volume/maxVol*48;
   return <g key={v.time}>
    <line x1={x(i)} x2={x(i)} y1={y(v.high)} y2={y(v.low)} stroke={color}/>
    <rect x={x(i)-barW/2} y={Math.min(y(v.close),y(v.open))} width={barW} height={Math.max(1,Math.abs(y(v.close)-y(v.open)))} fill={color}/>
-   <rect x={x(i)-barW/2} y={volumeBaseline-volHeight} width={barW} height={volHeight} fill={volumeColor??color} opacity={volumeColor ? .85 : .4}/>
+   <rect x={x(i)-barW/2} y={volumeBaseline-volHeight} width={barW} height={volHeight} fill={volumeColor??color}
+    opacity={volumeColor ? .85 : .4} data-vsa-volume={volumeTiers?tier??'UNRATED':undefined}/>
   </g>;
  })}
  {latest&&box&&<rect clipPath={clipPlot} x={x(Math.max(0,box.startIndex-offset))} y={y(box.high)} width={Math.max(0,x(closed.bars.length-1-offset)-x(Math.max(0,box.startIndex-offset)))} height={y(box.low)-y(box.high)} fill="#e4af4b18" stroke="#e4af4b"><title>{`Darvas ${price(box.low)} – ${price(box.high)} · xác lập ${sessionDate(closed.knownAt[box.knownAt])}`}</title></rect>}
@@ -305,6 +318,7 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  })}
  {layers.kumo&&[pack.cloudTop,pack.cloudBot].map((values,j)=><polyline key={j} clipPath={clipPlot} points={c.flatMap((_,i)=>values[offset+i]!=null?[`${x(i)},${y(values[offset+i]!)}`]:[]).join(' ')} fill="none" stroke={j?'#b98e8e':'#7eaa8b'} strokeWidth="1.2"/>)}
  {latest&&layers.wyckoff&&rangeContext&&<g clipPath={clipPlot}><rect x={x(Math.max(0,rangeIndex-offset))} y={y(rangeContext.high)} width={Math.max(1,end-x(Math.max(0,rangeIndex-offset)))} height={Math.max(1,y(rangeContext.low)-y(rangeContext.high))} fill={rangeContext.confirmedRange?'#c7b775':'#8ea3bd'} fillOpacity=".06" stroke={rangeContext.confirmedRange?'#c7b775':'#8ea3bd'} strokeDasharray={rangeContext.confirmedRange?'6 4':'2 6'}/><text x={L+5} y={T+18} fill={rangeContext.confirmedRange?'#c7b775':'#a4b7ce'} fontSize="11">{rangeContext.confirmedRange?`Wyckoff ${PHASE_NAMES[wyckoff.phase]} · ${wyckoff.event}`:'Biên swing tham chiếu · chưa đủ trading range'} · {SCALE_NAMES[wyckoffScale]}</text></g>}
+ {frame==='D'&&showPhaseLayer&&a.wyckoffPhase&&<WyckoffPlot read={a.wyckoffPhase} bars={c} left={L} right={end} top={T} y={y} clip={clipPlot}/>}
  {layers.wyckoff&&wyckoffEvents.filter(v=>visible.has(v.b.time)).map(({b,w})=>{const i=visible.get(b.time)!;return w.event==='NONE'?null:<text key={b.time} x={x(i)} y={y(w.event==='SPRING_CANDIDATE'||w.event==='SOW'?b.low:b.high)+(w.event==='SPRING_CANDIDATE'||w.event==='SOW'?25:-20)} fill="#c7b775" fontSize="8" textAnchor="middle"><title>{w.reason}</title>{w.event==='SPRING_CANDIDATE'?'Spring?':w.event==='UPTHRUST_CANDIDATE'?'Upthrust?':w.event}</text>;})}
  {chartDivergences.filter(d=>visible.has(d.confirmationTime)&&visible.has(d.aTime)&&visible.has(d.bTime)).slice(-20).map((d,i)=><g key={i}><line x1={x(visible.get(d.aTime)!)} y1={y(d.aPrice)} x2={x(visible.get(d.bTime)!)} y2={y(d.bPrice)} stroke={d.kind.startsWith('bull')?'#4dd6a6':'#f17c88'} strokeDasharray="3 3"/><text x={x(visible.get(d.confirmationTime)!)} y={y(c[visible.get(d.confirmationTime)!].close)+(i%3)*12} fill="#bca9e2" fontSize="8"><title>{`${d.indicator} · ${DIV_NAMES[d.kind]} · xác nhận ${trendEventDate(d.confirmationTime)} · ${d.qualityReason??''}`}</title>{d.indicator} ✓</text></g>)}
  {layers.divergence&&a.research.frames[frame].earlyDivergences?.map((d)=>{

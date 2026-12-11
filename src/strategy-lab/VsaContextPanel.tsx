@@ -1,10 +1,10 @@
 import {useId, useMemo} from 'react';
 import {fmt, price, type Analysis} from '../model';
 import {formatVnSession} from '../quant/dates';
-import {readVsaContext, VSA_FOLLOW_THROUGH, VSA_REACTION_LOOKBACK, VSA_VOLUME, VSA_VOLUME_COLORS, type VsaReaction, type VsaVolumeTier} from './vsa-context';
+import {readVsaContext, VSA_FOLLOW_THROUGH, VSA_REACTION_LOOKBACK, VSA_VOLUME, VSA_VOLUME_COLORS, type VsaReaction} from './vsa-context';
+import {VSA_VOLUME_LABELS} from './VsaVolumeGuide';
 import {VSA_BASE_SESSIONS} from './vsa-bar';
 
-const TIER_LABEL: Record<VsaVolumeTier, string> = {LOW: 'Thấp', NORMAL: 'Thông thường', HIGH: 'Cao', ULTRA: 'Rất cao'};
 const PHASE_LABEL: Record<VsaReaction['phase'], string> = {
   WATCH: 'Chờ xác nhận', CONFIRMED: 'Đã xác nhận', INVALIDATED: 'Mất hiệu lực', EXPIRED: 'Hết cửa sổ',
 };
@@ -40,7 +40,7 @@ export function VsaContextPanel({a}: {a: Analysis}) {
     <p className="muted">{source} · {time ? `D1 chốt ${formatVnSession(time)}` : 'Chưa có nến D1 đã chốt'}{excluded && ' · Bỏ qua nến chưa chốt hoặc sau mốc xem'}</p>
     {rvol != null && tier
       ? <dl>
-        <div><dt>Khối lượng</dt><dd><span style={{color: VSA_VOLUME_COLORS[tier]}}>{TIER_LABEL[tier]}</span> · {multiple(rvol, 3)}</dd></div>
+        <div><dt>Khối lượng so nền</dt><dd><span style={{color: VSA_VOLUME_COLORS[tier]}}>{VSA_VOLUME_LABELS[tier]}</span> · {multiple(rvol, 3)}</dd></div>
         {stats && <div><dt>Biên độ đỉnh–đáy</dt><dd>{multiple(stats.spreadRatio)}</dd></div>}
         {stats && <div><dt>Vị trí đóng trong nến</dt><dd>{fmt(stats.closeLocation * 100, 0)}% từ đáy</dd></div>}
       </dl>
