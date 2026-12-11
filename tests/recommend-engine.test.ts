@@ -62,9 +62,26 @@ test('Demo never assigns a long-term valuation or upgrades WAIT into a T+ entry'
   assert.equal(rep.tplus.length,0);
   assert.equal(rep.hold.length,0);
   for (const p of rep.accumulate) {
-    const z = p.buyZone!;
+    const z = p.rangeEntry?.reference;
     assert.ok(z && z[0] <= p.price && p.price <= z[1]*1.06);
+    if (p.buyZone) assert.ok(p.buyZone[0] >= z[0] && p.buyZone[1] <= z[1]);
   }
+});
+
+test('A strong base with thin reward remains visible without producing an accumulation signal',()=>{
+  const a=analyses.find(candidate=>candidate.row.status==='OK')!;
+  assert.ok(a);
+  const candidate:Analysis={...a, row:{...a.row,symbol:'BVB',price:10400}, cmf:.47, rvol:.6,
+    accumulation:{...a.accumulation,state:'BASE',extended:false,floor:10250,ceiling:10650,fib618:10570.07},
+    technical:{...a.technical,bands:{...a.technical.bands,D:{...a.technical.bands.D,maLoss:false,ma50:10400}}},
+  };
+  const rep=buildRecommendations([candidate],{BVB:candidate.feed,VNINDEX:feeds.VNINDEX},defaults,undefined,'demo');
+  assert.equal(rep.accumulate[0]?.rangeEntry?.state,'THIN_REWARD');
+  assert.equal(rep.accumulate[0]?.buyZone,null);
+  assert.equal(rep.accumulate[0]?.targets.length,0);
+  assert.equal(rep.decisions[0].base,'Biên mỏng · không có vùng vào');
+  assert.equal(rep.decisions[0].gom,null);
+  assert.deepEqual(rep.summary.topAccumulate,[]);
 });
 
 test('Strong weekly/monthly trends qualify for technical Hold without financials, while the combined list requires both',t=>{

@@ -228,3 +228,8 @@
   color:#9fb6cd;
 }
 .smart-quick-chip.active b {color:#a6f0d6}
+.smart-divergence-filters {display:grid;gap:6px;padding-bottom:8px;border-bottom:1px solid #243547}
+.smart-divergence-filters :is(select,button) {min-height:27px}
+.smart-divergence-filters select {min-width:0;padding:3px 6px;border:1px solid #31445a;border-radius:5px;background:#142235;color:#c4d6ea;font:inherit;font-size:11px}
+.smart-divergence-scope {color:var(--muted);font-size:.75rem}
+.smart-divergence-filters p {margin:0}

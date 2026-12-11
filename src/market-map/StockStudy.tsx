@@ -6,6 +6,7 @@ import {ResistanceWorkspace} from '../ResistanceWorkspace';
 import {ResearchMethods, researchMethodLeaders, researchMethodLevels} from './ResearchMethods';
 import {readTicket, ResearchTicket} from './ResearchTicket';
 import {SymbolSectorWave} from '../recommend/SectorWaveRead';
+import {VsaContextPanel} from '../strategy-lab/VsaContextPanel';
 import type {SectorContext} from '../workspace/sector-context';
 
 type TicketProps = ComponentProps<typeof ResearchTicket>;
@@ -39,17 +40,14 @@ export function StockStudy({
   };
 
   const overview = (evidence?: ChartEvidence) => <>
-    <div className="map-research-grid">
-      {a
-        ? <Chart a={a} {...evidence} methodLevels={researchMethodLevels(a)} formationId={formationId} formationBreakoutAt={formationBreakoutAt} structureLayer={structureLayer} supportZone={supportZone}
-          planTicket={planTicketOverride === undefined ? execution.ticket : planTicketOverride}/>
-        : chartEmpty}
-      <div className="map-research-sidebar">
-        <ResearchMethods a={a} profile={profile} profileError={profileError} loading={loading} missing={missing}/>
-      </div>
-    </div>
+    {a
+      ? <Chart a={a} {...evidence} methodLevels={researchMethodLevels(a)} formationId={formationId} formationBreakoutAt={formationBreakoutAt} structureLayer={structureLayer} supportZone={supportZone}
+        planTicket={planTicketOverride === undefined ? execution.ticket : planTicketOverride}/>
+      : chartEmpty}
     <ResearchTicket a={a} settings={settings} symbol={symbol} sectionRef={ticketRef}
       loading={loading} missing={missing} fitPlans={fitPlans} basisLabel={replay ? 'Mốc mô phỏng Replay' : undefined}/>
+    {a&&<VsaContextPanel a={a}/>}
+    <ResearchMethods a={a} profile={profile} profileError={profileError} loading={loading} missing={missing}/>
     {a&&<AccumulationPanel a={a}/>}
   </>;
 

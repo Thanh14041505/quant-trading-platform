@@ -8,6 +8,7 @@ import {vnDateFromUnix} from '../quant/dates';
 import {demoIndustryMembership} from '../market-map/demo-industry.mjs';
 import {loadMarketCaps,marketCapTiers,type CapSector,type MarketCapObservation,type MarketCapTierRead} from './market-caps';
 import {PROPERTY_CLASSIFICATIONS,type PropertyClassification} from './property-classification';
+import {refineTradingSector} from './sector-refinements';
 import {sectorWave,type SectorWaveGroup,type SectorWaveReport,type SectorWaveRow} from './sector-wave';
 
 export interface IndustryCatalogRow {
@@ -78,6 +79,9 @@ export function tradingIndustryMembership(catalog:IndustryCatalogRow[],level='2'
         taxonomyVerified:PROPERTY_SCOPE,parentId:PROPERTY,source:item?.source};
     } else if(base?.id==='8700'&&leaf[symbol]?.id===BROKER){
       map[symbol]={...leaf[symbol],id:BROKER,name:BROKER_NAME,level,taxonomy:'VNDIRECT'};
+    } else if(base&&raw&&leaf[symbol]!==null){
+      const refined=refineTradingSector(symbol,base.id,leaf[symbol]?.id);
+      if(refined)map[symbol]={...refined,parentId:base.id,level,taxonomy:'Finlens'};
     }
   }
   if(BANK_BY_LEVEL[level])map.PCB={id:BANK_BY_LEVEL[level],name:'Ngân hàng',level,taxonomy:'HNX',

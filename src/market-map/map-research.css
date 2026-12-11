@@ -15,17 +15,12 @@
 .map-research-origin p {margin:0;color:#becbdd;font-size:13px;line-height:1.55}
 .map-research-origin b {display:block;margin-bottom:3px;color:#e3eaf4}
 .map-research-update {padding:10px 14px;border:1px solid #65543a;border-radius:8px;color:var(--amber);background:#241f18}
-.map-research-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,31%);gap:16px;align-items:start}
-.map-research-grid>* {min-width:0;margin:0}
-.map-research-grid .chart {margin:0}
+.stock-study > .chart {margin:0}
 .map-research-empty {min-height:195px;padding:20px}
 .map-research-empty h2 {margin:0;font-size:18px}
 .map-research-empty p {color:var(--muted)}
 .map-research :focus-visible,.stock-study :focus-visible {outline:2px solid #8fc8ef;outline-offset:3px}
 .stock-study #map-research-ticket {scroll-margin-top:85px}
-@media(max-width:1000px) {
-  .map-research-grid {grid-template-columns:minmax(0,1fr)}
-}
 @media(max-width:550px) {
   .map-research-origin {grid-template-columns:minmax(0,1fr)}
   .map-research-source span+span {border-left:0;padding-left:0}

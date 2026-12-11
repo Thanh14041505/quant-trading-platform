@@ -9,22 +9,44 @@ export interface VsaBarStats {
 }
 
 const cache=new WeakMap<FramePack,(VsaBarStats|null|undefined)[]>();
-const median20=(values:number[])=>{const sorted=values.sort((a,b)=>a-b);return (sorted[9]+sorted[10])/2;};
+export const VSA_BASE_SESSIONS=20;
+const median20=(values:number[])=>{
+  const sorted=values.sort((a,b)=>a-b), middle=VSA_BASE_SESSIONS/2;
+  return (sorted[middle-1]+sorted[middle])/2;
+};
 
-export function validVsaBar(b:Candle) {
-  return [b.high,b.low,b.open,b.close,b.volume].every(Number.isFinite)&&b.volume>0&&b.low>0&&
+export function validVsaBar(b:Candle|undefined):b is Candle {
+  return !!b&&[b.high,b.low,b.open,b.close,b.volume].every(Number.isFinite)&&b.volume>0&&b.low>0&&
     b.low<=b.open&&b.open<=b.high&&b.low<=b.close&&b.close<=b.high;
 }
 
+function referenceBars(c:readonly Candle[],i:number) {
+  const bar=c[i];
+  if(i<VSA_BASE_SESSIONS||!validVsaBar(bar))return null;
+  const prior=c.slice(i-VSA_BASE_SESSIONS,i);
+  return prior.every(validVsaBar)?{bar,prior}:null;
+}
+
+/** A one-price session still measures activity, even when spread has no meaning. */
+export function vsaRelativeVolume(c:readonly Candle[],i:number):number|null {
+  const reference=referenceBars(c,i);
+  return reference?reference.bar.volume/median20(reference.prior.map(bar=>bar.volume)):null;
+}
+
 /** Reference windows contain only the 20 completed observations preceding the event. */
+export function vsaBarStatsAt(c:readonly Candle[],i:number):VsaBarStats|null {
+  const reference=referenceBars(c,i);
+  if(!reference)return null;
+  const {bar,prior}=reference;
+  const spread=bar.high-bar.low,medianSpread=median20(prior.map(x=>x.high-x.low));
+  if(spread<=0||medianSpread<=0)return null;
+  return {rvol:bar.volume/median20(prior.map(x=>x.volume)),spreadRatio:spread/medianSpread,
+    closeLocation:(bar.close-bar.low)/spread,medianSpread};
+}
+
 export function vsaBarStats(p:FramePack,i:number):VsaBarStats|null {
   let reads=cache.get(p);
   if(!reads){reads=[];cache.set(p,reads);}
   if(reads[i]!==undefined)return reads[i];
-  const c=p.candles,b=c[i],prior=c.slice(i-20,i);
-  if(!b||prior.length<20||!validVsaBar(b)||!prior.every(validVsaBar)||b.high<=b.low)return reads[i]=null;
-  const spread=b.high-b.low,medianSpread=median20(prior.map(x=>x.high-x.low));
-  if(medianSpread<=0)return reads[i]=null;
-  return reads[i]={rvol:b.volume/median20(prior.map(x=>x.volume)),spreadRatio:spread/medianSpread,
-    closeLocation:(b.close-b.low)/spread,medianSpread};
+  return reads[i]=vsaBarStatsAt(p.candles,i);
 }

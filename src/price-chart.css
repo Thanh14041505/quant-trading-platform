@@ -1,0 +1,144 @@
+.price-chart-panel {
+  min-width: 0;
+  padding: 14px;
+}
+
+.price-chart-panel.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #101923;
+  border-radius: 0;
+}
+
+.price-chart-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.price-chart-toolbar-row,
+.price-chart-toolbar-actions,
+.price-chart-toolset,
+.price-chart-layer-groups,
+.price-chart-scale {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.price-chart-toolbar-row:first-child { grid-column: 1 / -1; }
+.price-chart-toolbar-actions { margin-left: auto; }
+.price-chart-panel .price-chart-toolbar h3 {
+  margin: 0 8px 0 0;
+  color: #e6edf5;
+  font-size: 18px;
+  letter-spacing: .025em;
+}
+.price-chart-panel .price-chart-toolbar h3 span { margin-left: 4px; }
+
+.price-chart-button,
+.price-chart-toolset button,
+.price-chart-toolbar select,
+.price-chart-panel .price-chart-layers summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 35px;
+  padding: 5px 9px;
+  border: 1px solid #30445a;
+  border-radius: 7px;
+  background: #132132;
+  color: #c9d8e8;
+  text-align: left;
+  font-size: 12px;
+}
+
+.price-chart-button,
+.price-chart-toolset button,
+.price-chart-panel .price-chart-layers summary { cursor: pointer; }
+.price-chart-button:hover,
+.price-chart-toolset button:hover:not(:disabled),
+.price-chart-layers summary:hover,
+.price-chart-button[aria-pressed=true] {
+  border-color: #56829d;
+  background: #1c3447;
+  color: #ecf4fb;
+}
+
+.price-chart-toolset { gap: 0; flex-wrap: nowrap; }
+.price-chart-toolset button { min-width: 37px; }
+.price-chart-toolset button:first-child { border-radius: 7px 0 0 7px; }
+.price-chart-toolset button:last-child { border-radius: 0 7px 7px 0; margin-left: -1px; }
+.price-chart-toolset button:disabled { opacity: .4; cursor: default; }
+.price-chart-toolbar select { color-scheme: dark; }
+.price-chart-layers[open] { grid-column: 1 / -1; }
+.price-chart-layer-groups { margin: 9px 0; }
+.price-chart-layer-options:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 9px 14px;
+  padding: 5px 0 2px;
+}
+.price-chart-layer-options > label,
+.price-chart-scale > label { display: flex; align-items: center; gap: 6px; color: #c3d0e0; font-size: 12px; }
+.price-chart-layer-options input { accent-color: #79d9bb; }
+.price-chart-scale,
+.price-chart-layer-options small { grid-column: 1 / -1; color: #9eb1c8; }
+.price-chart-window {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 8px 1px 2px;
+  color: #9fb4ca;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.price-chart-panel .price-chart-ohlc { gap: 3px 10px; margin: 0; padding: 3px 1px 5px; }
+.price-chart-panel .chart-range-status { margin: 4px 0; }
+
+.price-chart-panel .price-chart {
+  display: block;
+  width: 100%;
+  height: clamp(420px, 64vh, 740px);
+  min-height: 0;
+  border: 1px solid #233347;
+  border-radius: 8px;
+  background: #0c1521;
+  touch-action: pan-y;
+  user-select: none;
+}
+.price-chart-panel .price-chart.is-dragging { cursor: grabbing; }
+.price-chart-panel.is-expanded .price-chart { height: max(380px, calc(100dvh - 183px)); touch-action: none; }
+.price-chart-plot-bg { fill: #0e1825; }
+.price-chart-grid { stroke: #243447; }
+.price-chart-axis-label { fill: #94a9bf; font-size: 11px; }
+.price-chart-crosshair { pointer-events: none; }
+.price-chart-crosshair-line { stroke: #a8bdd5; stroke-dasharray: 3 4; }
+.price-chart-crosshair rect { fill: #304963; }
+.price-chart-crosshair circle { fill: #edf5ff; stroke: #0c1521; }
+.price-chart-crosshair text { fill: #f6faff; font-size: 11px; font-weight: 600; }
+.price-chart-help { margin: 6px 0 10px; color: #99afc6; font-size: 11px; line-height: 1.55; }
+.price-chart-help > span { color: var(--amber); }
+.price-chart-panel details.chart-foot > summary { cursor: pointer; }
+
+@media (max-width: 560px) {
+  .price-chart-panel { padding: 10px; }
+  .price-chart-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .price-chart-toolbar h3 > span { display: block; margin-left: 0; }
+  .price-chart-toolbar-row { gap: 5px; }
+  .price-chart-toolset button { min-width: 32px; padding-inline: 5px; }
+  .price-chart-toolbar .price-chart-button,.price-chart-toolbar select { padding-inline: 6px; }
+  .price-chart-toolbar .price-chart-button,.price-chart-toolbar select,.price-chart-toolset button { min-height: 40px; }
+  .price-chart-panel .price-chart { height: max(375px, 52vh); }
+  .price-chart-panel.is-expanded .price-chart { height: max(340px, calc(100dvh - 220px)); }
+}

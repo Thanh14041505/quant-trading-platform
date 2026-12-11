@@ -25,6 +25,7 @@ import {StructureEvidence, StructureSetups} from './StructureSetups';
 import type {OpenSetup} from './StructureSetups';
 import type {SectorContext} from '../workspace/sector-context';
 import {SectorWaveBoard,SymbolSectorWave} from './SectorWaveRead';
+import {RangeEntryDetails} from './RangeEntryDetails';
 import './recommend.css';
 import './sector-wave.css';
 
@@ -56,7 +57,9 @@ function ScoreBars({ p }: { p: Pick }) {
 function PickCard({ p, onOpen, sectorContext, asOf }: { p: Pick; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
   const [open, setOpen] = useState(false);
   const showChart = () => onOpen?.(p.symbol,p.structureSelected ? p.structure : undefined);
+  const entry = p.rangeEntry;
   return <div className="rc-card">
+    {entry && <p className={'rc-entry-status' + (entry.state === 'IN_RANGE' ? ' in-range' : '')}>{p.label}</p>}
     <div className="rc-card-top" onClick={() => setOpen(o => !o)}>
       <div className="rc-sym">
         <button className="rc-ticker" onClick={e => { e.stopPropagation(); showChart(); }}>{p.symbol}</button>
@@ -64,20 +67,22 @@ function PickCard({ p, onOpen, sectorContext, asOf }: { p: Pick; onOpen?: OpenSe
       </div>
       <div className="rc-score">
         <div className={'rc-score-num ' + confClass(p.confidence)}>{p.score}<em>/100</em></div>
-        <span className={'rc-conf ' + confClass(p.confidence)}>Khớp tiêu chí · {p.confidence}</span>
+        <span className={'rc-conf ' + confClass(p.confidence)}>{entry ? 'Điểm kỹ thuật' : 'Khớp tiêu chí'} · {p.confidence}</span>
       </div>
     </div>
     <SymbolSectorWave context={sectorContext} symbol={p.symbol} asOf={asOf} detail={open}/>
     <div className="rc-meta">
       <span>Giá <b>{priceFmt(p.price)}</b></span>
-      <span>{p.category === 'hold' ? 'Vùng kỹ thuật' : 'Vùng mua'} <b>{zoneText(p.buyZone)}</b></span>
+      {!entry && <span>{p.category === 'hold' ? 'Vùng kỹ thuật' : 'Vùng theo ticket'} <b>{zoneText(p.buyZone)}</b></span>}
       {p.valueCeiling != null && <span>Giá tại median <b>{priceFmt(p.valueCeiling)}</b></span>}
-      <span>{p.category === 'hold' ? 'Mốc xem lại' : 'Stop'} <b>{p.stop != null ? priceFmt(p.stop) : '—'}</b></span>
-      {p.targets.length > 0 && <span>Mục tiêu <b>{p.targets.map(t => priceFmt(t)).join(' · ')}</b></span>}
-      {p.rr != null && <span>{p.category === 'reversal' ? 'R:R gộp' : 'R:R ròng'} <b>{fmt(p.rr, 2)}</b></span>}
+      {!entry && <span>{p.category === 'hold' ? 'Mốc xem lại' : 'Stop'} <b>{p.stop != null ? priceFmt(p.stop) : '—'}</b></span>}
+      {!!p.targets.length && <span title={p.targetSource}>{p.target1Projected ? 'TP1 dự phóng' : 'TP1'} <b>{priceFmt(p.targets[0])}</b></span>}
+      {p.targets[1] != null && <span>{p.target2Kind === 'projected' ? 'TP2 dự phóng' : p.target2Kind === 'conditional' ? 'TP2 sau khi vượt cản' : 'TP2'} <b>{priceFmt(p.targets[1])}</b></span>}
+      {!entry && p.rr != null && <span>R:R ròng tại giá phiên <b>{fmt(p.rr, 2)}×</b></span>}
       <span className="rc-tf">{p.timeframe}</span>
     </div>
-    {p.label && <p className="rc-thesis"><b>{p.label}</b></p>}
+    {entry && <RangeEntryDetails read={entry} stop={p.stop} projectedTarget={p.projectedTarget}/>}
+    {!entry && p.label && <p className="rc-thesis"><b>{p.label}</b></p>}
     <MarkHeld symbol={p.symbol}/>
     {p.thesis && <p className="rc-thesis">💡 {p.thesis}</p>}
     {open && <div className="rc-detail">
@@ -260,7 +265,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         <div><span>Tỷ trọng gợi ý</span><p>{s.exposure}</p></div>
         <div><span>Sóng ngành và nhóm vốn hóa{sectorContext.wave.asOf && <> · <time dateTime={sectorContext.wave.asOf}>{sectorContext.wave.asOf.split('-').reverse().join('/')}</time></>}</span><p>{confirmedWaves.length ? confirmedWaves.slice(0,3).map(sector=>sector.name).join(' · ') :
           sectorContext.wave.rows.some(row=>row.phase!=='INSUFFICIENT') ? 'Chưa có nhóm đạt mức sóng lan tỏa.' : 'Chưa đủ dữ liệu để đọc sóng ngành.'}</p></div>
-        <div><span>Top mã mỗi nhóm</span><p>T+: {s.topTplus.join(', ') || '—'}<br />Hold PTKT: {report.technicalHold.slice(0,3).map(p=>p.symbol).join(', ') || '—'}<br />Hold kết hợp: {s.topHold.join(', ') || '—'}<br />Gom: {s.topAccumulate.join(', ') || '—'}<br />Đảo chiều: {s.topReversal.join(', ') || '—'}</p></div>
+        <div><span>Top mã mỗi nhóm</span><p>T+: {s.topTplus.join(', ') || '—'}<br />Hold PTKT: {report.technicalHold.slice(0,3).map(p=>p.symbol).join(', ') || '—'}<br />Hold kết hợp: {s.topHold.join(', ') || '—'}<br />Nền đủ biên, chờ xác nhận: {s.topAccumulate.join(', ') || '—'}<br />Đảo chiều: {s.topReversal.join(', ') || '—'}</p></div>
       </div>
       <p className="rc-disclaimer">CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
       {!!report.excluded && <details><summary>Lý do loại mã khỏi danh sách</summary>{Object.entries(report.exclusionReasons).map(([why,n])=><p key={why}>{why} · {n} mã</p>)}</details>}
@@ -330,7 +335,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         {mode==='live' && !!report.missingFinancials.length && <details><summary>Chưa đủ cơ bản hoặc lệch ngày giá · {report.missingFinancials.length} mã</summary><ul>{report.missingFinancials.map(symbol=><li key={symbol}>{symbol} · {missing[symbol] || 'Chưa đồng bộ cơ bản'}</li>)}</ul></details>}
       </>}
     </>}
-    {tab === 'accumulate' && <PickList picks={report.accumulate} onOpen={onOpen} empty="Chưa có mã nào ở vùng gom tốt theo tiêu chí nền/khô cung/hỗ trợ." {...pickContext}/>}
+    {tab === 'accumulate' && <PickList picks={report.accumulate} onOpen={onOpen} empty="Chưa có mã nào ở gần nền đủ tiêu chí cấu trúc và thanh khoản." {...pickContext}/>}
     {tab === 'reversal' && <>
       <p className="rc-warn">⚠ Nhóm <b>rủi ro cao</b>: mã ở vùng giá thấp đang có dấu hiệu lực giảm yếu dần / mẫu hình đảo chiều. Trong xu hướng giảm, đây là <b>ỨNG VIÊN bắt đáy cần xác nhận</b>, KHÔNG phải tín hiệu mua chắc chắn — vào từng phần, tuân thủ cắt lỗ.</p>
       <PickList picks={report.reversal} onOpen={onOpen} empty="Chưa có mã nào đạt tiêu chí đảo chiều từ đáy (vị thế thấp + lực giảm yếu dần + mẫu hình tăng)." {...pickContext}/>

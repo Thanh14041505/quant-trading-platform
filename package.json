@@ -1,9 +1,19 @@
 {
   "name": "tplus-lab",
-  "version": "1.84.0",
+  "version": "1.85.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.85.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Khuyến nghị tách cản gần khỏi mục tiêu và kiểm tra dư địa, R:R ròng trong vùng nền.",
+        "Scanner và Khuyến nghị dùng chung tín hiệu phân kỳ còn hiệu lực hoặc mới xác nhận trên D/W/M.",
+        "Biểu đồ chi tiết rộng hơn, có kéo, zoom, chế độ tập trung và nhóm lớp hiển thị. VSA ghi mốc phản ứng và xác nhận dựa trên OHLCV.",
+        "Chia lại các rổ ngành còn rộng và dùng chung kết quả trong Money Flow, Market Map và Khuyến nghị."
+      ]
+    },
     {
       "version": "1.84.0",
       "date": "2026-12-05",

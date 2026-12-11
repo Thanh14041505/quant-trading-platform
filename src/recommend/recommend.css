@@ -36,6 +36,12 @@
 .c-low{color:#f0a9b2}.rc-conf.c-low{border-color:#7a3b45;background:#2a1519}
 .rc-meta{display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 15px 13px;font-size:11.5px;color:#90a6b8}
 .rc-meta b{color:#dce8f2;font-family:'IBM Plex Mono',monospace}
+.rc-entry-status{margin:0;padding:7px 15px;border-bottom:1px solid #58462e;background:#211d19;color:#efcb91;font-size:12px;font-weight:650}
+.rc-entry-status.in-range{border-color:#295548;background:#132820;color:#a0e5cd}
+.rc-entry-details{margin:0 15px 13px;padding:9px 10px;border:1px solid #243547;border-radius:6px;font-size:11.5px;line-height:1.55;color:#a8bed2}
+.rc-entry-levels{display:flex;flex-wrap:wrap;gap:2px 12px}
+.rc-entry-details b{color:#e4eef8;font-variant-numeric:tabular-nums}
+.rc-entry-details p{margin:5px 0 0}
 .rc-tf{flex-basis:100%;color:#7f93a6;font-style:italic}
 .rc-thesis{margin:0 15px 13px;padding:8px 10px;font-size:11.5px;line-height:1.55;color:#bcd0e0;background:#0e1b27;border-left:3px solid #3f6b96;border-radius:0 6px 6px 0}
 .rc-detail{border-top:1px solid #1a2634;padding:14px 15px;display:flex;flex-direction:column;gap:14px}
