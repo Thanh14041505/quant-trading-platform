@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type {Feed} from '../src/model';
+import {flowContinuity} from '../src/money-flow/continuity';
 import {relativeLeaderReport, type RelativeLeaderOptions} from '../src/recommend/relative-leaders';
+import {createScanPeerGroups} from '../src/workspace/scan-peer-groups';
 import {scanRelative} from '../src/workspace/scan-relative';
+import {sectorWave} from '../src/workspace/sector-wave';
 
 const allDates = Array.from({length: 70}, (_, i) => new Date(Date.UTC(2026, 8, 1 + i)))
   .filter(day => ![0, 6].includes(day.getUTCDay()))
@@ -105,6 +108,49 @@ test('a sector cannot substitute its own missing-date calendar or mixed mode', (
   assert.deepEqual(month.rows, []);
   feeds.BBB.source = 'DEMO';
   assert.equal(report(feeds, {sectorId: 'bank'}).coverage.priceEligible, 2);
+});
+
+test('Money Flow and Relative Leaders reuse identical sector readings and coverage on one scan day', () => {
+  const feeds=data();
+  feeds.BBB=feed(11_000,allDates.filter(date=>date!==allDates.at(-15)));
+  const scan=scanRelative(feeds,names);
+  const peerGroups=createScanPeerGroups(feeds,[...names,' AAA ','VNINDEX'],scan,sector);
+  assert.equal(peerGroups.scope.length,names.length);
+  assert.equal(peerGroups.reportFor('unknown'),undefined);
+  assert.strictEqual(peerGroups.reportFor('bank'),peerGroups.reportFor('bank'));
+
+  const wave=sectorWave(feeds,names,[{...sector.AAA,symbols:['AAA','BBB','CCC']}]);
+  const industry={...sector.AAA,taxonomy:'Finlens',level:'2'};
+  const sectorContext={wave,bySymbol:{AAA:{industry,sector:wave.byGroup.bank}}};
+  const first=relativeLeaderReport(feeds,names,scan,sector,{period:5,minimumValue:0},peerGroups).rows[0];
+  const flow=flowContinuity({symbol:'AAA',asOf:feeds.AAA.candles.at(-1)!.time,scan,peerGroups,sectorContext});
+  assert.strictEqual(flow.horizons[5].market?.read,first.market?.read);
+  assert.strictEqual(flow.horizons[5].industry?.read,first.industry?.read);
+  assert.equal(flow.horizons[5].industry?.peers,2);
+  assert.equal(flow.horizons[20].industry?.peers,1);
+  assert.equal(flow.horizons[20].industryCoverage?.count,2);
+  assert.equal(flow.horizons[20].industryCoverage?.requested,3);
+  assert.equal(flow.horizons[20].marketCoverage?.count,6);
+  assert.equal(flow.horizons[20].marketCoverage?.requested,7);
+  assert.strictEqual(flow.industryWave,wave.byGroup.bank);
+});
+
+test('Money Flow refuses to attach newer context to stale candles and preserves missing sector coverage', () => {
+  const feeds=data();
+  const scan=scanRelative(feeds,names);
+  const peerGroups=createScanPeerGroups(feeds,names,scan,sector);
+  const wave=sectorWave(feeds,names,[{...sector.AAA,symbols:['AAA','BBB','CCC']}]);
+  const industry={...sector.AAA,taxonomy:'Finlens',level:'2'};
+  const sectorContext={wave,bySymbol:{AAA:{industry,sector:wave.byGroup.bank}}};
+  const older=flowContinuity({symbol:'AAA',asOf:feeds.AAA.candles.at(-2)!.time,scan,peerGroups,sectorContext});
+  assert.strictEqual(older.industry,industry);
+  assert.equal(older.industryWave,null);
+  assert.equal(older.horizons[5].market,null);
+  assert.equal(older.horizons[20].industryCoverage,null);
+  const unclassified=flowContinuity({symbol:'GGG',asOf:feeds.GGG.candles.at(-1)!.time,scan,peerGroups,sectorContext});
+  assert.equal(unclassified.industry,null);
+  assert.ok(unclassified.horizons[10].market);
+  assert.equal(unclassified.horizons[10].industry,null);
 });
 
 test('top 10 keeps stable price ties and original ranks after a cash or source filter', () => {

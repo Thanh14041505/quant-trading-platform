@@ -4,10 +4,10 @@ import {closedDaily} from '../money-flow/pack';
 import {sessionIndex, vnDateFromUnix} from '../quant/dates';
 import type {Candle} from '../quant/types';
 import {matchedMetric, matchedRows} from '../workspace/matched-activity';
+import {type ScanRelativeCoverage, type ScanRelativePeriod, type ScanRelativeReport} from '../workspace/scan-relative';
 import {
-  scanRelativeInCalendar,
-  type ScanRelativeCoverage, type ScanRelativeHorizon, type ScanRelativePeriod, type ScanRelativeReport,
-} from '../workspace/scan-relative';
+  createScanPeerGroups, scanPeerComparison, type ScanPeerComparison, type ScanPeerGroups, type ScanPeerMembership,
+} from '../workspace/scan-peer-groups';
 
 const PERIODS = [5, 10, 20] as const;
 const LIMIT = 10;
@@ -16,7 +16,7 @@ const MIN_TRADE_FRACTION = 0.8;
 const MIN_SECTOR_MEMBERS = 3;
 
 interface Sector {id: string; name: string}
-interface Comparison {read: ScanRelativeHorizon; peers: number}
+type Comparison = ScanPeerComparison;
 type Comparisons = Partial<Record<ScanRelativePeriod, Comparison>>;
 type LiquidityBasis = 'MATCHED' | 'ESTIMATED';
 type VolumeContext = 'LOW' | 'NORMAL' | 'HIGH';
@@ -152,12 +152,9 @@ function liquidity(feed: Feed, sessions: string[], minimumValue: number): Relati
 
 function comparisons(report: ScanRelativeReport | undefined, symbol: string): Comparisons {
   const result: Comparisons = {};
-  const row = report?.rows[symbol];
-  if (!row) return result;
   for (const period of PERIODS) {
-    const read = row.horizons[period];
-    const peers = period === 20 ? row.horizons[20]?.peers : row.peers;
-    if (read && peers && Number.isFinite(read.excessPp)) result[period] = {read, peers};
+    const comparison=scanPeerComparison(report,symbol,period);
+    if (comparison) result[period]=comparison;
   }
   return result;
 }
@@ -170,34 +167,18 @@ export function relativeLeaderReport(
   feeds: Record<string, Feed>,
   scope: readonly string[],
   scan: ScanRelativeReport,
-  membership: Record<string, Sector | null | undefined>,
+  membership: ScanPeerMembership,
   {period, sectorId: requestedSector, minimumValue, liquidityFilter = 'ALL', applyFloor = false, volumeFilter = 'ALL'}: RelativeLeaderOptions,
+  peerGroups:ScanPeerGroups=createScanPeerGroups(feeds,scope,scan,membership),
 ): RelativeLeaderReport {
   const sectorId = requestedSector?.trim() || null;
   const floor = nonnegative(minimumValue) ? minimumValue : 0;
-  const symbols = [...new Set(scope.map(symbol => symbol.trim().toUpperCase()))]
-    .filter(symbol => symbol && symbol !== 'VNINDEX' && symbol !== 'VN30');
-  const groups = new Map<string, {sector: Sector; symbols: string[]}>();
-  for (const symbol of symbols) {
-    const sector = membership[symbol];
-    if (!sector) continue;
-    const group = groups.get(sector.id);
-    if (group) group.symbols.push(symbol);
-    else groups.set(sector.id, {sector, symbols: [symbol]});
-  }
+  const {scope:symbols,groups,reportFor}=peerGroups;
   const selected = sectorId === null ? null : groups.get(sectorId);
   const inScope = sectorId === null ? symbols : selected?.symbols ?? [];
-  const sectorReports = new Map<string, ScanRelativeReport>();
-  function industryReport(id: string): ScanRelativeReport {
-    const stored = sectorReports.get(id);
-    if (stored) return stored;
-    const report = scanRelativeInCalendar(feeds, groups.get(id)?.symbols ?? [], scan);
-    sectorReports.set(id, report);
-    return report;
-  }
 
   const reference = scan.horizonCoverage[period];
-  const coverage = selected ? industryReport(selected.sector.id).horizonCoverage[period] : reference;
+  const coverage = sectorId===null ? reference : reportFor(sectorId)?.horizonCoverage[period] ?? reference;
   const eligible = new Set(coverage.eligibleSymbols);
   const priceEligible = inScope.filter(symbol => eligible.has(symbol)).length;
   const status = sectorId !== null && !selected ? 'unknown-sector'
@@ -206,7 +187,7 @@ export function relativeLeaderReport(
   const candidates = status === 'ready' ? inScope.flatMap(symbol => {
     const sector = membership[symbol] ?? null;
     const marketHorizons = comparisons(scan, symbol);
-    const industryHorizons = comparisons(sector ? industryReport(sector.id) : undefined, symbol);
+    const industryHorizons = comparisons(sector ? reportFor(sector.id) : undefined, symbol);
     const market = marketHorizons[period] ?? null;
     const industry = industryHorizons[period] ?? null;
     const excess = (selected ? industry : market)?.read.excessPp;

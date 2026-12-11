@@ -1,4 +1,8 @@
-# T+ Lab v1.85.0
+# T+ Lab v1.86.0
+
+**Money Flow Intelligence** cho thấy mã nào có dấu hiệu cầu duy trì, cầu mới và mã nào phụ thuộc vào một phiên. Mở từng mã để so bằng chứng OHLCV với GTGD khớp lệnh, sức mạnh 5/10/20 so rổ và ngành, số ròng của khối ngoại/tự doanh và kế hoạch Scanner. [Phương pháp và kiểm chứng v1.86](docs/RELEASE-v1.86.md).
+
+## T+ Lab v1.85.0
 
 **Khuyến nghị tổng hợp** cho thấy R:R ròng tới cản và giá tối đa để vùng gom đáng xét. **T+ Scanner** và tab **Phân kỳ** dùng chung trạng thái xác nhận. **Chi tiết mã** có chart kéo và zoom được, nhóm lớp hiển thị và bảng phản ứng VSA. Các workspace đọc chung phân nhóm ngành chi tiết hơn. [Phương pháp và kiểm chứng v1.85](docs/RELEASE-v1.85.md).
 

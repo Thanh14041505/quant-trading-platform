@@ -1,9 +1,18 @@
 {
   "name": "tplus-lab",
-  "version": "1.85.0",
+  "version": "1.86.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.86.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Money Flow Intelligence xếp nhóm độ bền của cầu OHLCV, kiểm tra phiên chi phối và đối chiếu GTGD khớp lệnh trên cùng rổ.",
+        "Nối sức mạnh 5/10/20 phiên, sóng ngành, ngoại/tự doanh và kế hoạch Scanner vào bằng chứng từng mã.",
+        "Gỡ bảng Order flow/CVD cần nạp tay và hiển thị giá bình quân phiên từ tổng khớp lệnh VNDirect khi có."
+      ]
+    },
     {
       "version": "1.85.0",
       "date": "2026-12-11",

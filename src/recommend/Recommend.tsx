@@ -14,6 +14,7 @@ import {OpportunityBoard} from './OpportunityBoard';
 import {useAttentionWorkspace} from './use-attention';
 import {CorporateMonitor,useCorporateAttention} from './CorporateMonitor';
 import {RelativeLeaders} from './RelativeLeaders';
+import type {ScanPeerGroups} from '../workspace/scan-peer-groups';
 import {DivergenceRadar} from '../DivergenceMonitor';
 import type {ScanRelativePeriod,ScanRelativeReport} from '../workspace/scan-relative';
 import type {ParticipantHistoryClient} from '../institutional/client';
@@ -144,13 +145,13 @@ function HoldComparison({report, companies, financials, applied, missing}: {
 }
 
 export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, onBacktest, onRelativeScanner,
-  active = true, scanning = false, auditInput, auditAvailable, scanStrength, participants, sectorContext }: {
+  active = true, scanning = false, auditInput, auditAvailable, scanStrength, peerGroups, participants, sectorContext }: {
   analyses: Analysis[]; feeds: Record<string, Feed>; settings: Settings; mode: 'live' | 'demo';
   apiKey?: string; onOpen?: OpenSetup; active?: boolean; scanning?: boolean;
   auditInput: BuyAuditInput; auditAvailable: boolean;
   participants: ParticipantHistoryClient;
   sectorContext: SectorContext;
-  scanStrength: ScanRelativeReport; onBacktest?: (s:string)=>void; onRelativeScanner?:(period?:ScanRelativePeriod)=>void;
+  scanStrength: ScanRelativeReport; peerGroups?: ScanPeerGroups; onBacktest?: (s:string)=>void; onRelativeScanner?:(period?:ScanRelativePeriod)=>void;
 }) {
   const holdings=usePositions(mode);
   const [hydrated,setHydrated]=useState('');
@@ -223,6 +224,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     {mode==='live' && <div><button type="button" className="button ghost" disabled={sectorContext.loadingIndustries} onClick={()=>void sectorContext.syncIndustries()}>
       {sectorContext.loadingIndustries?'Đang tải phân ngành…':'Đồng bộ phân ngành'}</button> <span role="status">{sectorContext.industryError}</span></div>}
     <SectorWaveBoard context={sectorContext} onOpen={onOpen}/>
+    <a className="button ghost" href="#money-flow">Xem độ bền dòng tiền từng mã</a>
     {rotation && <SectorRotationView report={rotation} analyses={analyses} mode={mode} participants={participants} calendar={calendar} onOpen={onOpen} sectorContext={sectorContext}/>}
   </>;
   if (tab==='divergence') return <section className="rc-screen">
@@ -231,7 +233,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   </section>;
   if (tab==='leaders') return <section className="rc-screen">
     {tabs}
-    <RelativeLeaders feeds={feeds} scope={auditInput.scope} relative={scanStrength} industry={industryMap}
+    <RelativeLeaders feeds={feeds} scope={auditInput.scope} relative={scanStrength} industry={industryMap} peerGroups={peerGroups}
       mode={mode} minValueM={settings.minValue} onOpen={onOpen} onScanner={onRelativeScanner}
       sectorContext={sectorContext}
       onSyncIndustries={mode==='live'?()=>void sectorContext.syncIndustries():undefined}
