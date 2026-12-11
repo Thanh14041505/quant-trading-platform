@@ -1,6 +1,7 @@
 import {useId, useMemo, useState} from 'react';
 import type {Feed} from '../model';
 import type {ScanRelativeHorizon, ScanRelativeReport} from '../workspace/scan-relative';
+import type {ScanPeerGroups, ScanPeerMembership} from '../workspace/scan-peer-groups';
 import type {SectorContext} from '../workspace/sector-context';
 import {relativeLeaderReport} from './relative-leaders';
 import {SymbolSectorWave} from './SectorWaveRead';
@@ -10,7 +11,6 @@ const PERIODS = [5, 10, 20] as const;
 type Period = typeof PERIODS[number];
 type LiquidityFilter = 'ALL' | 'MATCHED' | 'ESTIMATED';
 type VolumeFilter = 'ALL' | 'LOW' | 'NORMAL' | 'HIGH';
-type Membership = Record<string, {id: string; name: string} | null | undefined>;
 type LeaderReport = ReturnType<typeof relativeLeaderReport>;
 type Leader = LeaderReport['rows'][number];
 type Read = {read: ScanRelativeHorizon; peers: number};
@@ -30,7 +30,8 @@ interface Props {
   feeds: Record<string, Feed>;
   scope: readonly string[];
   relative: ScanRelativeReport;
-  industry: Membership;
+  industry: ScanPeerMembership;
+  peerGroups?: ScanPeerGroups;
   mode: 'live' | 'demo';
   minValueM: number;
   onOpen?: (symbol: string) => void;
@@ -122,7 +123,7 @@ function EmptyResult({report, minimumValue, volume}: {report: LeaderReport; mini
   return <p className="relative-empty">Chưa có mã phù hợp bộ lọc đang chọn{minimumValue > 0 ? ` · GTGD từ ${amount(minimumValue)}/phiên` : ''}{volume !== 'ALL' ? ` · khối lượng ${volumeLabels[volume].toLowerCase()} so nền` : ''}.</p>;
 }
 
-export function RelativeLeaders({feeds, scope, relative, industry, mode, minValueM, onOpen,
+export function RelativeLeaders({feeds, scope, relative, industry, peerGroups, mode, minValueM, onOpen,
   onSyncIndustries, syncing = false, syncStatus, onScanner, sectorContext}: Props) {
   const title = useId();
   const [period, setPeriod] = useState<Period>(5);
@@ -136,8 +137,9 @@ export function RelativeLeaders({feeds, scope, relative, industry, mode, minValu
   const enteredMin = manualMin == null || manualMin.trim() === '' ? NaN : Number(manualMin) * 1e9;
   const invalidMin = manualMin != null && manualMin.trim() !== '' && (!Number.isFinite(enteredMin) || enteredMin < 0);
   const minimumValue = Number.isFinite(enteredMin) && enteredMin >= 0 ? enteredMin : defaultMin;
-  const report = useMemo(() => relativeLeaderReport(feeds, scope, relative, industry, {period,sectorId:activeSector || null,minimumValue,liquidityFilter:basis,applyFloor,volumeFilter:volume}),
-    [feeds, scope, relative, industry, period, activeSector, minimumValue, basis, applyFloor, volume]);
+  const report = useMemo(() => relativeLeaderReport(feeds, scope, relative, industry,
+    {period,sectorId:activeSector || null,minimumValue,liquidityFilter:basis,applyFloor,volumeFilter:volume},peerGroups),
+    [feeds, scope, relative, industry, period, activeSector, minimumValue, basis, applyFloor, volume, peerGroups]);
   const {coverage, rows, sectors} = report;
   const missingSector = Math.max(0, relative.requested - sectors.reduce((total, sector) => total + sector.requested, 0));
   const leading = report.comparison === 'SECTOR' ? 'ngành' : 'rổ';
