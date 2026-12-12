@@ -1,4 +1,8 @@
-# T+ Lab v1.88.0
+# T+ Lab v1.89.0
+
+Đối chiếu quyết định và chi phí giao dịch. [Chi tiết v1.89](docs/RELEASE-v1.89.md).
+
+## T+ Lab v1.88.0
 
 Cơ sở giá và đồng hồ phiên. [Chi tiết v1.88](docs/RELEASE-v1.88.md).
 

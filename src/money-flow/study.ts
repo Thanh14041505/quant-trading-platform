@@ -1,3 +1,4 @@
+import {tradingCosts} from '../trading-costs';
 import type {Candle} from '../quant/types';
 import type {Settings} from '../model';
 import {computeFeatures} from '../quant/indicators';
@@ -12,7 +13,7 @@ export function eventStudy(c:Candle[],bench:Candle[],cfg:StudyConfig,onProgress?
  if(![20,60,120].includes(cfg.horizon)||cfg.split<=.2||cfg.split>=.9||![cfg.capital,cfg.maxPosition,cfg.participation,cfg.buyFee,cfg.sellFee,cfg.sellTax,cfg.slippage].every(Number.isFinite)||cfg.capital<=0||cfg.maxPosition<=0||cfg.maxPosition>100||cfg.participation<=0||cfg.participation>10||Math.min(cfg.buyFee,cfg.sellFee,cfg.sellTax,cfg.slippage)<0||Math.max(cfg.buyFee,cfg.sellFee,cfg.sellTax,cfg.slippage)>5)throw Error('Cấu hình nghiên cứu không hợp lệ');
  const splitIndex=Math.floor(c.length*cfg.split),f=computeFeatures(c),bm=new Map(bench.map(b=>[day(b.time),b])),observations:Observation[]=[],skipped={liquidity:0,zeroVolume:0,splitPurged:0,censored:0};
  let lastSignal=-100,lastControl=-100,signals=0;
- const buyFactor=1+(cfg.buyFee+cfg.slippage)/100,sellFactor=1-(cfg.sellFee+cfg.sellTax+cfg.slippage)/100;
+ const {buyFactor,sellFactor}=tradingCosts(cfg);
  for(let i=Math.max(60,cfg.horizon+5);i<c.length-1;i++){
   if(i%25===0)onProgress?.(i,c.length);
   const read=flowAt(c,bench,cfg.horizon,cfg.horizon===20?'SHORT':cfg.horizon===60?'MEDIUM':'LARGE',i,f),signal=read.tags.includes(cfg.tag);

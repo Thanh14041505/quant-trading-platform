@@ -1,3 +1,4 @@
+import {frozenCosts} from '../trading-costs';
 import {version as appVersion} from '../../package.json';
 import {validLongLevels} from '../execution';
 import type {BuyGate, DecisionCode, Playbook} from '../execution';
@@ -277,7 +278,7 @@ export function captureSessionPlan(input: CaptureInput): FrozenSessionPlan {
     id: planKey(day, mode, scope, settingsKey, SESSION_RULE), version: SCHEMA, ruleVersion: SESSION_RULE,
     ledgerVersion: DESK_VERSION, day, mode, scope, settingsKey, recordedAt, phase, nextSession, captureTiming,
     descriptive: input.descriptive === true,
-    fees: {buy: (buyFee + slippage) / 100, sell: (sellFee + sellTax + slippage) / 100},
+    fees: frozenCosts(input.settings),
     relative: relative ? {asOf: relative.asOf, requested: relative.requested, count: relative.count, calendarSource: relative.calendarSource} : null,
     rows,
   };

@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.88.0",
+  "version": "1.89.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.89.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Mở chi tiết mã để đối chiếu Scanner với bộ lọc Focus hoặc ticket cấu trúc. Thử giá vào trên 100 cổ phiếu và xem rủi ro ròng.",
+        "Phí và thuế tính trên giá khớp sau trượt giá. Vùng vào được chặn tại giá tối đa của ticket."
+      ]
+    },
     {
       "version": "1.88.0",
       "date": "2026-12-12",

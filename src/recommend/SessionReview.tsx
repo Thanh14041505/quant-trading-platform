@@ -1,3 +1,4 @@
+import {COST_VERSION} from '../trading-costs';
 import {createContext,useContext,useEffect,useMemo,useState} from 'react';
 import {price, type Feed,type Settings} from '../model';
 import {settingsKey} from '../desk/settings-key';
@@ -50,7 +51,7 @@ function Audit({days,feeds}:{days:SavedDay[];feeds:Record<string,Feed>}){
 export function SessionReview({report,feeds,settings,mode,hydrated,onOpen}:{report:RecommendReport;feeds:Record<string,Feed>;settings:Settings;mode:string;hydrated:boolean;onOpen?:(s:string)=>void}){
  const {symbols}=useContext(positions),[days,setDays]=useState<SavedDay[]>([]),[error,fail]=useState(''),[audit,showAudit]=useState(false);
  const [query,search]=useState(''),[limit,more]=useState(10),[view,choose]=useState('Thay đổi');
- const rules=settingsKey(settings);
+ const rules=COST_VERSION+':'+settingsKey(settings);
  useEffect(()=>{
   let live=true;
   if(mode!=='live'){setDays([]);return;}

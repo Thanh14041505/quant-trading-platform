@@ -1,3 +1,4 @@
+import {ticketEntry} from '../execution';
 // ===========================================================================
 // ENGINE "KHUYẾN NGHỊ TỔNG HỢP"
 // Tái sử dụng các engine sẵn có (focus.ts, strength, accumulation, ticket,
@@ -302,11 +303,12 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
   if (a.technical?.strongResistance) risks.push(`Sát kháng cự ${a.technical.strongResistance.label}: dễ bị chặn.`);
   if (!selected && focus?.exclusions?.length) risks.push(focus.exclusions[0]);
   const ticket = recommendationTicket(a,execution);
+  const zone=ticketEntry(ticket);
   const t = ticket && ticket.state !== 'INVALIDATED' && ticket.state !== 'TARGET_PASSED' ? ticket : null;
   return {
     symbol: a.row.symbol, category: 'tplus', score, confidence: confidenceLabel(score), timeframe: 'Ngắn hạn · vài phiên → ~2 tuần',
     factors: bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
-    buyZone: t && Math.min(t.high,t.maxBuyPrice) >= t.low ? [t.low, Math.min(t.high, t.maxBuyPrice)] : null,
+    buyZone: zone ? [zone.low,zone.high] : null,
     stop: num(t?.sl), targets: [num(t?.tp1), num(t?.tp2)].filter((x): x is number => x != null), targetSource: t?.targetSource,
     target1Projected: !!t?.targetSource && !t.tp1Zone && (t.projectionSource === t.targetSource || /dự phóng/i.test(t.targetSource)),
     target2Kind: t?.tp2Projected ? 'projected' : t?.tp2Conditional ? 'conditional' : undefined,

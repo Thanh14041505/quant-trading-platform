@@ -1,3 +1,4 @@
+import {ticketEntry} from '../execution';
 import type {Analysis, Feed} from '../model';
 import type {Observation} from './engine';
 import type {Candle} from '../quant/types';
@@ -18,8 +19,7 @@ export function freezeSetup(a:Analysis,recordedDate:string):FrozenSetup|undefine
   if (!t || !p?.candidate || a.row.status!=='OK' ||
       !['WAIT_PRICE','WAIT_CONFIRMATION','WAIT_BREAKOUT','BUY_NOW','PROBE'].includes(a.decision) ||
       t.state==='INVALIDATED' || t.state==='TARGET_PASSED') return;
-  const cap=Math.min(t.high,t.maxBuyPrice);
-  if (![t.low,cap,t.sl,t.tp1].every(Number.isFinite) || !(t.sl>0 && t.sl<t.low && t.low<=cap && cap<t.tp1)) return;
+  if (!ticketEntry(t)) return;
   return {recordedDate,name:p.name, key:t.planId??p.id, trigger:p.trigger, invalidation:t.invalidation,
     remaining:t.validForBars==null?null:Math.max(0,t.validForBars-(t.ageBars??0))};
 }

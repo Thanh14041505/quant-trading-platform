@@ -1,5 +1,5 @@
-import type {Analysis, Ticket} from '../model';
-import {validLongLevels} from '../execution';
+import type {Analysis} from '../model';
+import {ticketEntry as sessionEntry} from '../execution';
 import type {ScanRelativeRow} from '../workspace/scan-relative';
 import type {TplusExecution} from './engine';
 import {isStructureWatch} from './engine';
@@ -16,12 +16,7 @@ export interface SessionOpportunity {
   priority: SessionPriority;
 }
 
-export function sessionEntry(ticket: Ticket | null) {
-  if (!ticket || ticket.state==='INVALIDATED' || ticket.state==='TARGET_PASSED' ||
-      !validLongLevels(ticket.low,ticket.high,ticket.sl,ticket.tp1,ticket.tp2)) return null;
-  const high = Math.min(ticket.high,ticket.maxBuyPrice);
-  return Number.isFinite(high) && high>=ticket.low ? {low:ticket.low,high} : null;
-}
+export {sessionEntry};
 
 const watchDecisions = new Set(['WAIT_PRICE','WAIT_BREAKOUT','WAIT_CONFIRMATION']);
 function sessionPriority(a: Analysis, radar?: ShortRadarRead, relative?: ScanRelativeRow, execution?: TplusExecution): SessionPriority {
