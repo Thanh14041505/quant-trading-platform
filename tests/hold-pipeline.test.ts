@@ -4,3 +4,22 @@ test('latest inputs coalesce, stale results do not replace latest rows, same-ref
 test('worker failure is visible and disposal ignores late replies',()=>{const states:any[]=[],p=createHoldPipeline({postMessage:()=>{throw Error('clone failed');}},(s:any)=>states.push(s));p.update({feeds:{},companies:{A:{}},membership:{},weights:{}});assert.ok(states.at(-1).error.includes('clone failed'));p.dispose();const n=states.length;p.receive({job:1,result:{records:[],sectors:[]}});assert.equal(states.length,n);});
 import {technicalHold} from '../src/hold/engine.mjs';
 test('valuation matrix RS direction uses66 aligned observations and never invents historical valuation motion',()=>{const c=Array.from({length:80},(_,i)=>({time:Date.parse('2026-07-01')/1000+i*86400,open:100+i,high:102+i,low:98+i,close:100+i,volume:1e5})),bm=c.map((b,i)=>({...b,close:100+i*.5})),asOf=new Date(c.at(-1)!.time*1000).toISOString().slice(0,10),r=technicalHold({candles:c},{candles:bm},null,asOf);const old=(c[74].close/c[14].close/(bm[74].close/bm[14].close)-1)*100;assert.ok(Math.abs(r.rsChange5!-(r.rs60!-old))<1e-9);const missing=c.filter((_,i)=>i!==60);assert.equal(technicalHold({candles:missing},{candles:bm},null,asOf).rsChange5,null);});
+
+test('Hold sends each company history only on change and keeps the input order after removals',()=>{
+ const sent:any[]=[],companies:Record<string,any>={};
+ for(let i=0;i<35;i++)companies['S'+i]={symbol:'S'+i,history:{pe:{series:{dates:['2026-12-11'],values:[1]}}}};
+ const pipe=createHoldPipeline({postMessage:(msg:any)=>sent.push(msg)},()=>{});
+ let index=0;
+ const input={feeds:{},companies,membership:{},weights:{}};
+ const drain=()=>{while(index<sent.length)pipe.receive({job:sent[index++].job});};
+ pipe.update(input);drain();
+ assert.deepEqual(sent.map(m=>Object.keys(m.companyDelta).length),[10,10,10,5]);
+ assert.ok(sent.slice(0,-1).every(m=>!m.analyze));
+ const {S0,...next}=companies;
+ next.S1={...next.S1,history:{}};
+ pipe.update({...input,companies:next});drain();
+ assert.deepEqual(sent.at(-1).removeCompanies,['S0']);
+ assert.deepEqual(Object.keys(sent.at(-1).companyDelta),['S1']);
+ assert.deepEqual(sent.at(-1).order,Object.keys(next));
+ assert.equal(sent.at(-1).companies,undefined);
+});

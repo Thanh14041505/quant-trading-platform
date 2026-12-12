@@ -4,7 +4,8 @@ import {metricAvailability,returnCoverage} from './availability.mjs';
 const number=(value,digits=2)=>Number.isFinite(value)?value.toLocaleString('vi-VN',{minimumFractionDigits:digits,maximumFractionDigits:digits}):'N/A';
 const metricNames={pe:'P/E',pb:'P/B'};
 const completionLabels={
- 'window-covered':'Đã lấy qua đầu cửa sổ 5 năm',
+ 'window-covered':'Đã lấy qua đầu cửa sổ',
+ 'date-range':'Đã tải theo khoảng ngày',
  'source-end':'Đã tới cuối dữ liệu nguồn',
  'page-limit':'Đã đạt giới hạn trang của một lượt tải',
  interrupted:'Lượt tải bị ngắt',
