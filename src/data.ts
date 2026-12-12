@@ -1,13 +1,14 @@
+import {createMarketReader} from './market-feed';
+import {needsVndirectBasis} from './provider-prices.mjs';
 import {needsCloseRefresh} from './session-clock.mjs';
 import type { Feed } from './model';
 import {readRecord} from './hold/storage.mjs';
-import {browserSnapshotAdapter,createSnapshotRepository,snapshotOf,validateLiveFeed} from './snapshots';
+import {browserSnapshotAdapter,createSnapshotRepository,snapshotOf} from './snapshots';
 import type {SavedSnapshot} from './snapshots';
 // Pre-1.88 quotes may contain a mixture of raw and adjusted rows. Keep the backup intact.
 export function assertSnapshotBasis(feeds:Record<string,Feed>){
  for (const [symbol,f] of Object.entries(feeds)) {
-  if (f.source==='VNDirect' && !['VNINDEX','VN30'].includes(symbol) &&
-      f.priceBasis!=='ADJUSTED_OHLC' && f.priceBasis!=='RAW_OHLC')
+  if (needsVndirectBasis(symbol,f))
     throw Error(symbol+' · Snapshot VNDirect cũ chưa xác minh cơ sở giá. Hãy quét lại để dùng dữ liệu nhất quán.');
  }
 }
@@ -31,20 +32,22 @@ export async function saveFeeds(feeds:Record<string,Feed>,options:Parameters<typ
  try{localStorage.setItem('tplus.snapshot',JSON.stringify({version:3,savedAt:meta.savedAt,count:meta.symbols.length}));}catch{/* IndexedDB commit is authoritative, pointer is optional. */}
  return meta;
 }
-export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:AbortSignal,onProgress:(done:number,total:number,series:Record<string,Feed>,errors:Record<string,string>)=>void, previous?:{feeds:Record<string,Feed>;errors:Record<string,string>}) {
+export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:AbortSignal,onProgress:(done:number,total:number,series:Record<string,Feed>,errors:Record<string,string>)=>void, previous?:{feeds:Record<string,Feed>;errors:Record<string,string>},onLegacy?:()=>void) {
+ const readFeed=createMarketReader(bars,key,signal,onLegacy);
  // Discard expired / different-history caches before a new scan. They must not retain old full universes indefinitely.
  for(const [id,feed] of memory)if(Date.now()-feed.fetchedAt>=TTL||!id.endsWith(':'+bars))memory.delete(id);
  const scope=[...new Set(['VNINDEX',...symbols])];
  const series:Record<string,Feed>={},errors:Record<string,string>={};
  for(const s of scope){
-   if(previous?.feeds[s]&&!needsCloseRefresh(previous.feeds[s],Date.now()))series[s]=previous.feeds[s];
+   if(previous?.feeds[s]&&!needsVndirectBasis(s,previous.feeds[s])&&!needsCloseRefresh(previous.feeds[s],Date.now()))series[s]=previous.feeds[s];
    else if(previous?.errors[s])errors[s]=previous.errors[s];
  }
  const uniq=scope.filter(s=>!series[s]);let done=scope.length-uniq.length;
  // Three symbols + VNINDEX fit a single bounded request. Sequential batches keep pressure predictable.
  for(let i=0;i<uniq.length;i+=4) {
   signal.throwIfAborted();
-  const batch=uniq.slice(i,i+4),missing=batch.filter(s=>{const hit=memory.get(`${s}:${bars}`);if(hit&&!needsCloseRefresh(hit,Date.now())&&Date.now()-hit.fetchedAt<TTL){series[s]={...hit,cached:true};return false;}return true;});
+  const batch=uniq.slice(i,i+4),missing=batch.filter(s=>{const hit=memory.get(`${s}:${bars}`);if(hit&&!needsVndirectBasis(s,hit)&&!needsCloseRefresh(hit,Date.now())&&Date.now()-hit.fetchedAt<TTL){series[s]={...hit,cached:true};return false;}return true;});
+  let blocked:unknown;
   if(missing.length){try{
     const timeout=AbortSignal.timeout(27_000),response=await fetch(`/api/market?symbols=${missing.join(',')}&bars=${bars}`,{headers:key?{'x-market-key':key}:{},signal:AbortSignal.any([signal,timeout])});
     const payload=await response.json();
@@ -52,18 +55,23 @@ export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:
     for(const s of missing){
       try{
         if(payload.errors?.[s])throw Error(String(payload.errors[s]));
-        const f=payload.series?.[s] as Feed;
-        if(!f)throw Error('API thiếu kết quả cho '+s);
-        validateLiveFeed(s,f);
-        assertSnapshotBasis({[s]:f});
+        if(!payload.series?.[s])throw Error('API thiếu kết quả cho '+s);
+        const f=await readFeed(s,payload.series[s]);
         series[s]=f;memory.set(s+':'+bars,f);
         if(memory.size>400)memory.delete(memory.keys().next().value!);
-      }catch(e){errors[s]=e instanceof Error?e.message:String(e);}
+      }catch(e){
+        signal.throwIfAborted();
+        // The reader stops requesting history on auth/throttle errors. Keep valid
+        // quotes already delivered by /api/market before stopping the next batch.
+        if((e as {fatal?:boolean}).fatal)blocked=e;
+        errors[s]=e instanceof Error?e.message:String(e);
+      }
     }
    }catch(e){if(signal.aborted || (e as {fatal?:boolean}).fatal)throw e;for(const s of missing)errors[s]=e instanceof Error?e.message:String(e);}
   }
   for(const s of batch)if(series[s])delete errors[s];
   done+=batch.length;onProgress(done,scope.length,{...series},{...errors});
+  if(blocked)throw blocked;
  }
  return {series,errors};
 }

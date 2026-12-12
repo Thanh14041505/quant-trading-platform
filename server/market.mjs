@@ -1,4 +1,4 @@
-import {normalizeProviderPrices} from '../src/provider-prices.mjs';
+import {needsVndirectBasis,scannerPrices} from '../src/provider-prices.mjs';
 import {priceCacheValid,readPriceCache,writePriceCache} from './price-cache.mjs';
 // Price/volume only. No fundamentals, no SDK, no API key sent upstream.
 
@@ -44,7 +44,7 @@ async function getJson(url, provider, fetcher, timeout=10_000) {
   if (!response.ok) throw new Error(`${provider} HTTP ${response.status}`);
   return response.json();
 }
-export async function fromVndirect(symbol, bars, fetcher=fetch, observe=null) {
+async function loadVndirect(symbol,bars,fetcher,observe=null) {
   const path = index(symbol) ? 'vnmarket_prices' : 'stock_prices';
   const all=[],size=Math.min(bars,1000),deadline=Date.now()+16_000;
   for(let page=1;page<=Math.ceil(bars/size);page++){
@@ -56,10 +56,12 @@ export async function fromVndirect(symbol, bars, fetcher=fetch, observe=null) {
       if(Date.now()>=deadline)break;
     }catch(e){if(e.wrongSymbol||!all.length)throw e;break;}
   }
-  const normalized=normalizeProviderPrices(symbol, all.map(r=>({...r,code:r.code??symbol})),
-    vnDate(Date.now()/1000), {allowRaw:true,maxAge:7});
-  if(observe)observe(all,normalized.priceBasis);
-  return normalized.candles.slice(-bars);
+  const prices=scannerPrices(symbol,all.map(r=>({...r,code:r.code??symbol})),bars,vnDate(Date.now()/1000),Date.now());
+  if(observe)observe(all,prices.priceBasis);
+  return prices;
+}
+export async function fromVndirect(symbol,bars,fetcher=fetch,observe=null) {
+  return (await loadVndirect(symbol,bars,fetcher,observe)).candles;
 }
 export async function fromVps(symbol,bars,fetcher=fetch) {
   const to=Math.floor(Date.now()/1000), from=to-Math.ceil(bars*1.8)*86400;
@@ -74,19 +76,22 @@ async function limited(fn) {
 }
 export async function loadOne(symbol,bars=800) {
   const key=`${symbol}:${bars}`, hit=cache.get(key);
-  if(hit && priceCacheValid(hit)) return {...hit, cached:true};
+  if(hit?.priceBasis && !needsVndirectBasis(symbol,hit) && priceCacheValid(hit)) return {...hit, cached:true};
   if(inflight.has(key)) return inflight.get(key);
   const task=limited(async()=>{
     const disk=await readPriceCache(process.env.MARKET_CACHE_DIR,symbol,bars);
-    if(disk?.priceBasis){cache.set(key,disk);return disk;}
+    if(disk?.priceBasis&&!needsVndirectBasis(symbol,disk)){cache.set(key,disk);return disk;}
     const failures=[];
-    for(const [source,loader] of [['VNDirect',fromVndirect],['VPS',fromVps]]) {
+    for(const source of ['VNDirect','VPS']) {
       try {
         const fetchedAt=Date.now();
-        let activity,priceBasis=index(symbol)?'INDEX_RAW':'UNVERIFIED';
-        const candles=await loader(symbol,bars,fetch,(rows,basis)=>{priceBasis=basis;const numeric=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;activity={source:'VNDirect stock_prices',fetchedAt:Date.now(),rows:rows.filter(r=>r.code===symbol&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)).slice(0,60).map(r=>({date:r.date,time:r.time,matchedVolume:numeric(r.nmVolume),matchedValue:numeric(r.nmValue),putThroughVolume:numeric(r.ptVolume),putThroughValue:numeric(r.ptValue)}))};});
+        const prices=source==='VNDirect' ? await loadVndirect(symbol,bars,fetch) : {
+          candles:await fromVps(symbol,bars),priceBasis:index(symbol)?'INDEX_RAW':'UNVERIFIED',
+          unit:index(symbol)?'INDEX_POINTS':'VND',
+        };
+        const {candles}=prices;
         const jumps=index(symbol)?[]:candles.filter((c,i)=>i>0&&Math.abs(c.close/candles[i-1].close-1)>.20).map(c=>vnDate(c.time));
-        const result={candles,source,priceBasis,unit:index(symbol)?'INDEX_POINTS':'VND',jumps,...(activity?{activity}:{}),fetchedAt,sessionDate:vnDate(candles.at(-1).time),cached:false,frequency:'D1',requestedBars:bars,receivedBars:candles.length,historyPartial:candles.length<bars,quoteType:'latest available daily bar',fallbackReason:failures.join('; ') || null};
+        const result={...prices,source,jumps,fetchedAt,sessionDate:vnDate(candles.at(-1).time),cached:false,frequency:'D1',requestedBars:bars,receivedBars:candles.length,historyPartial:candles.length<bars,quoteType:'latest available daily bar',fallbackReason:failures.join('; ') || null};
         if(cache.size>=1000) cache.delete(cache.keys().next().value);
         cache.set(key,result); await writePriceCache(process.env.MARKET_CACHE_DIR,symbol,bars,result); return result;
       } catch(e) { failures.push(String(e.message)); }

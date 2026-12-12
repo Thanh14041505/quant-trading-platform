@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.96.0",
+  "version": "1.96.1",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.96.1",
+      "date": "2026-12-12",
+      "changes": [
+        "Scanner và Backtest tự kiểm tra lại lịch sử VNDirect khi API cũ thiếu cơ sở giá.",
+        "Bỏ qua cache giá VNDirect chưa xác minh và phân biệt lỗi API với lỗi khôi phục snapshot."
+      ]
+    },
     {
       "version": "1.96.0",
       "date": "2026-12-12",
