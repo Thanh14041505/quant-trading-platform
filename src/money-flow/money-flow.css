@@ -82,3 +82,11 @@
   .mfd-filters label input:not([type=checkbox]) { width:min(175px,46vw); }
   .mfd-evidence-grid > div { padding:9px; }
 }
+.flow-intelligence {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.flow-intelligence details,.flow-intelligence .table-scroll {margin-top:12px}
+.flow-intelligence .table-scroll {max-width:100%;overflow:auto}
+.flow-intelligence table {width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flow-intelligence td button {background:transparent;color:#7edbc8;cursor:pointer;border:0}
+.flow-intelligence td button:hover {text-decoration:underline}
+.flow-intelligence :is(th,td) {padding:10px 12px;font-size:12px}
+.flow-intelligence :is(label,select) {min-width:0;max-width:100%}

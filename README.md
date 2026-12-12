@@ -1,4 +1,8 @@
-# T+ Lab v1.91.0
+# T+ Lab v1.92.0
+
+Money Flow Intelligence nâng cao. [Chi tiết v1.92](docs/RELEASE-v1.92.md).
+
+## T+ Lab v1.91.0
 
 Wyckoff và VSA theo từng phiên. [Chi tiết v1.91](docs/RELEASE-v1.91.md).
 
