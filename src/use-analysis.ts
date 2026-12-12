@@ -7,7 +7,9 @@ export function useAnalysis(input:AnalysisInput,selected:string|null){
  const [state,setState]=useState(empty),[retry,setRetry]=useState(0),[paused,setPaused]=useState(false);
  const latest=useRef({input,selected});latest.current={input,selected};
  const pipe=useRef<ReturnType<typeof createAnalysisPipeline>|null>(null);
+ const hasInput=input.symbols.some(symbol=>!!input.feeds[symbol]);
  useEffect(()=>{
+  if(!hasInput){setState(empty);setPaused(false);return;}
   let w:Worker;
   try{w=new Worker(new URL('./analysis.worker.ts',import.meta.url),{type:'module'});}catch(e){setState({...empty,failure:'Không khởi động được worker: '+String(e)});return;}
   const p=createAnalysisPipeline(w,setState);pipe.current=p;
@@ -35,7 +37,7 @@ export function useAnalysis(input:AnalysisInput,selected:string|null){
    window.removeEventListener('pageshow',checkClock);
    document.removeEventListener('visibilitychange',checkClock);
    p.dispose();w.terminate();pipe.current=null;};
- },[retry]);
+ },[retry,hasInput]);
  useEffect(()=>{pipe.current?.update(input);pipe.current?.requestDetail(selected);},[input.feeds,input.settings,input.symbols,input.mode,selected]);
  return {...state,paused,pause:()=>{pipe.current?.pause();setPaused(true);},resume:()=>{pipe.current?.resume();setPaused(false);},retry:()=>{setPaused(false);setRetry(v=>v+1);}};
 }

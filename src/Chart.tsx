@@ -10,7 +10,7 @@ import {approximateVolumeZone, closedChartFrame, trendLines, VOLUME_ZONE_MIN, VO
 import {matchResistance,RESISTANCE_LABELS} from './resistance';
 import type {ResistanceRead} from './resistance';
 import {smcSwingFraction,smcSwingPercent} from './quant/smc-config';
-import {chartValues} from './chart-values';
+import {chartValues,measureMove} from './chart-values';
 import {rangeContextAt} from './money-flow/range-context';
 import {SCALE_NAMES} from './money-flow/range';
 import type {Scale} from './money-flow/range';
@@ -39,7 +39,7 @@ const PATTERN_LOOKBACK = 20;
 const VSA_SEQUENCES = {
   VSA_STOP_TEST_SOS:'Stopping Volume',VSA_PULLBACK_NS:'Pullback',WYCKOFF_SPRING_TEST:'Spring',VSA_BREAKOUT_RETEST:'Phá nền',
 } as const;
-export function Spark({values}:{values:number[]}) {if(values.length<2)return <span>—</span>;const lo=Math.min(...values),span=Math.max(...values)-lo||1;const points=values.map((v,i)=>`${i*86/(values.length-1)},${28-(v-lo)/span*24}`).join(' ');const up=values.at(-1)!>=values[0];return <svg width="88" height="34" viewBox="0 0 88 34" aria-label="Giá đóng cửa 20 phiên"><polyline points={points} fill="none" stroke={up?'#4dd6a6':'#f17c88'} strokeWidth="1.6"/></svg>;}
+export {Spark} from './Spark';
 export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=a.ticket,formationId,formationBreakoutAt,structureLayer,supportZone,phaseOnChart,onPhaseLayerChange}:{a:Analysis;planTicket?:Analysis['ticket'];resistance?:ResistanceRead[];resistanceWindow?:20|40;methodLevels?:readonly {label:string;value:number;frame:Frame}[];formationId?:string;formationBreakoutAt?:string;structureLayer?:'channel'|'darvas'|'wyckoff';supportZone?:'OB'|'FVG';phaseOnChart?:boolean;onPhaseLayerChange?:(visible:boolean)=>void}) {
  const [frame,setFrame]=useState<Frame>('D');
  const series=useMemo(()=>frame==='D'?a.feed.candles:resample(a.feed.candles,frame==='W'?'week':'month'),[a.feed.candles,frame]);
@@ -47,6 +47,8 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  const navigation=useChartViewport(series.length,resistance?.length&&frame==='D'?158:123,`${a.row.symbol}-${frame}`);
  const {start:offset,end:windowEnd,count,offset:barsBehind}=navigation.range;
  const latest=barsBehind===0;
+ const [measurement,setMeasurement]=useState<number|'pick'|null>(null);
+ useEffect(()=>setMeasurement(null),[frame,a.feed,a.row.symbol]);
  const [expanded,setExpanded]=useState(false);
  const chartRef=useRef<HTMLElement>(null);
  useEffect(()=>{
@@ -74,14 +76,19 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  const [wyckoffScale,setWyckoffScale]=useState<Scale>(structureLayer==='wyckoff'?'SHORT':'MEDIUM');
  const wyckoff=useMemo(()=>wyckoffAt(series,series.length-1,40,wyckoffScale),[series,wyckoffScale]);
  const rangeContext=useMemo(()=>rangeContextAt(series,series.length-1,wyckoffScale),[series,wyckoffScale]);
- const wyckoffEvents=useMemo(()=>series.slice(-countSafe()).map((b,j)=>({b,w:wyckoffAt(series,Math.max(0,series.length-countSafe())+j,40,wyckoffScale)})),[series,wyckoffScale]);
  function countSafe(){return Math.min(series.length,250);}
- const [layers,setLayers]=useState<ChartLayers>({major:true,fib:true,plan:true,pivots:false,ichi:true,tkD:false,tkW:false,tkM:false,dgD:false,dgW:false,dgM:false,kumo:false,ma:false,bb:false,wyckoff:structureLayer==='wyckoff',wyckoffPhase:false,divergence:false,ob:supportZone==='OB',fvg:supportZone==='FVG',patterns:true,trend:true,volumeArea:false,vsaSequence:false,vsaVolume:true,darvas:structureLayer==='darvas',channel:structureLayer==='channel',formations:!!formationId});
- const showPhaseLayer=phaseOnChart??layers.wyckoffPhase;
- useEffect(()=>{if(phaseOnChart)setFrame('D');},[phaseOnChart]);
+ const [configured,setLayers]=useState<ChartLayers>({major:true,fib:true,plan:true,pivots:false,ichi:true,tkD:false,tkW:false,tkM:false,dgD:false,dgW:false,dgM:false,kumo:false,ma:false,bb:false,wyckoff:structureLayer==='wyckoff',wyckoffPhase:false,divergence:false,ob:supportZone==='OB',fvg:supportZone==='FVG',patterns:true,trend:true,volumeArea:false,vsaSequence:false,vsaVolume:true,darvas:structureLayer==='darvas',channel:structureLayer==='channel',formations:!!formationId});
+ const [priceOnly,setPriceOnly]=useState(false);
+ const layers=useMemo(()=>priceOnly
+  ? Object.fromEntries(Object.keys(configured).map(key=>[key,false])) as ChartLayers
+  : configured,[configured,priceOnly]);
+ const showPhaseLayer=!priceOnly&&(phaseOnChart??layers.wyckoffPhase);
+ const wyckoffEvents=useMemo(()=>!layers.wyckoff?[]:series.slice(-countSafe()).map((b,j)=>({b,w:wyckoffAt(series,Math.max(0,series.length-countSafe())+j,40,wyckoffScale)})),[series,wyckoffScale,layers.wyckoff]);
+ useEffect(()=>{if(phaseOnChart){setPriceOnly(false);setFrame('D');}},[phaseOnChart]);
  const [formationChoice,setFormationChoice]=useState(formationId??'');
  useEffect(()=>{
   if(!formationId&&!structureLayer&&!supportZone)return;
+  setPriceOnly(false);
   setFrame('D');
   navigation.choose({count:DEFAULT_CHART_WINDOW,offset:0});
   if(formationId)setFormationChoice(formationId);
@@ -97,11 +104,11 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
   if(!layers.divergence)return [];
   return closed.pending?prepareFrame(closed.bars,frame,a.technical.config).divergences:pack.divergences;
  },[layers.divergence,closed,frame,a.technical.config,pack]);
- const patterns=useMemo(()=>closed.bars.slice(-PATTERN_LOOKBACK).flatMap((_,index,window)=>{
+ const patterns=useMemo(()=>!layers.patterns?[]:closed.bars.slice(-PATTERN_LOOKBACK).flatMap((_,index,window)=>{
   const at=closed.bars.length-window.length+index;
   return candlePatternsAt(closed.bars,at).map(pattern=>({...pattern,known:closed.knownAt[at]}));
- }),[closed]);
- const trends=useMemo(()=>trendLines(closed.bars),[closed]);
+ }),[closed,layers.patterns]);
+ const trends=useMemo(()=>layers.trend?trendLines(closed.bars):[],[closed,layers.trend]);
  const box=useMemo(()=>layers.darvas?darvasAt(closed.bars,{SHORT:20,MEDIUM:60,LARGE:120}[wyckoffScale]):null,[closed,layers.darvas,wyckoffScale]);
  const priceChannel=useMemo(()=>layers.channel?channel(closed.bars,closed.knownAt):null,[closed,layers.channel]);
  const currentShapes=useMemo<ChartFormation[]>(()=>layers.formations&&closed.bars.length>=6?formations(closed.bars,structurePivots(closed.bars.slice(0,-1)),closed.knownAt) as ChartFormation[]:[],[closed,layers.formations]);
@@ -119,7 +126,7 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  const showingFrozen=!!frozenShape&&selectedShape===frozenShape;
  const missingRequestedShape=layers.formations&&formationId!=null&&formationChoice===formationId&&!requestedShape;
  const shapeStart=selectedShape?formationStart(selectedShape):null;
- const volumeArea=useMemo(()=>approximateVolumeZone(closed.bars),[closed]);
+ const volumeArea=useMemo(()=>layers.volumeArea?approximateVolumeZone(closed.bars):null,[closed,layers.volumeArea]);
  const allZones=useMemo(()=>layers.ob||layers.fvg?chartZones(a.feed.candles,frame,a.feed.fetchedAt,smcSwingFraction(a.technical.config)):[],[a,frame,layers.ob,layers.fvg]);
  const shownZones=allZones.filter(z=>z.kind==='OB'?layers.ob:layers.fvg);
  const volumeTiers=useMemo(()=>frame==='D'&&layers.vsaVolume?vsaVolumeTiers(a.feed.candles,a.feed.fetchedAt):null,[a.feed,frame,layers.vsaVolume]);
@@ -156,6 +163,9 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  const maxVol=Math.max(...c.map(x=>x.volume),1),barW=Math.max(.45,Math.min(30,pw/c.length*.68));
  const hovered=navigation.cursor?Math.min(navigation.cursor.index,c.length-1):null;
  const hoverIndex=offset+(hovered??c.length-1),at=series[hoverIndex],values=chartValues(series,hoverIndex);
+ const move=typeof measurement==='number'?measureMove(series,measurement,hoverIndex):null;
+ const previous=series[hoverIndex-1];
+ const change=previous?.close>0?100*(at.close/previous.close-1):null;
  const vsaIndex=volumeTiers?closed.bars.findIndex(bar=>bar.time===at.time):-1;
  const vsaRead=vsaIndex>=0?readVsaCandle(closed.bars,vsaIndex):null;
  const cursorY=navigation.cursor&&navigation.cursor.y>=T&&navigation.cursor.y<=H-B?navigation.cursor.y:null;
@@ -165,7 +175,7 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  if(layers.plan&&t?.obstacles){for(const [i,z] of t.obstacles.slice(0,3).entries()){const e=matchResistance(resistance,z),retired=e&&(e.status==='ABOVE'||e.status==='RETIRED'),badge=!e?'':retired?' · Đã vượt':e.grade==='STRONG'?' · Mạnh':e.grade==='MODERATE'?' · Có phản ứng':e.grade==='UNTESTED'?' · Chưa test':e.grade==='INSUFFICIENT'?' · N/A':' · Ít chứng cứ';lines.push({label:`Cản ${i+1}${badge}`,value:z.low,color:retired?'#a2b1c3':e?.grade==='STRONG'?'#f092a3':'#d9a569',tip:e?`${resistanceWindow}D · ${RESISTANCE_LABELS[e.grade]} · ${e.reason} ${e.against.join(' ')}`:`Cản ${i+1}`});}}
  if(latest&&(layers.tkD||layers.tkW||layers.tkM))for(const level of a.technical.levels){if((level.kind==='TENKAN'||level.kind==='KIJUN')&&layers[('tk'+level.frame) as 'tkD'|'tkW'|'tkM'])lines.push({label:level.label+' hiện tại'+(level.frame==='D'?'':' · đã đóng'),value:level.value,color:level.kind==='TENKAN'?'#5ccebc':'#d6a1ed'});}
  if(latest&&(layers.dgD||layers.dgW||layers.dgM)){const pool=[...a.technical.levels].sort((a,b)=>b.strength-a.strength);for(const l of pool){if((l.kind!=='DG65'&&l.kind!=='DG129')||!layers[('dg'+l.frame) as 'dgD'|'dgW'|'dgM']||l.value<lo||l.value>hi)continue;if(lines.some(x=>Math.abs(x.value/l.value-1)<.002))continue;lines.push({label:l.label,value:l.value,color:l.role==='SUPPORT'?'#5faacc':'#d9a569'});}}
- for(const level of latest?methodLevels??[]:[]){
+ for(const level of latest&&!priceOnly?methodLevels??[]:[]){
   if(level.frame!==frame||lines.some(line=>line.label===level.label&&line.value===level.value))continue;
   lines.push({label:level.label,value:level.value,color:'#8ec8f3',tip:'Mốc cấu trúc · '+level.label});
  }
@@ -199,7 +209,7 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
   ?()=>navigation.choose(fitChart(series.length,shapeStart,showingFrozen?shapeEnd:series.length-1,8)):undefined;
  return <section ref={chartRef} className={`chart panel price-chart-panel${expanded?' is-expanded':''}`}
   role={expanded?'dialog':undefined} aria-modal={expanded||undefined} aria-label={`Biểu đồ ${a.row.symbol}`}>
-  <ChartControls name={a.row.symbol} frame={frame} total={series.length} count={count} offset={barsBehind}
+  <ChartControls priceOnly={priceOnly} name={a.row.symbol} frame={frame} total={series.length} count={count} offset={barsBehind}
    expanded={expanded} setExpanded={()=>setExpanded(value=>!value)} setFrame={setFrame} pickCount={count=>navigation.choose({count,offset:0})}
    pan={navigation.pan} zoom={navigation.zoom} latest={()=>navigation.choose({count:DEFAULT_CHART_WINDOW,offset:0})}
    layers={{...layers,wyckoffPhase:showPhaseLayer}} toggle={layer=>{
@@ -209,12 +219,25 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
    fitWyckoff={rangeIndex<0?undefined:()=>{setLayers(current=>({...current,wyckoff:true}));navigation.choose(fitChart(series.length,rangeIndex,series.length-1,10));}}
    indicatorNote={<>Tenkan{a.technical.config.tenkanPeriod} / Kijun{a.technical.config.kijunPeriod} không dịch 26 nến. W/M cuối có thể đang hình thành. BB {frame} {a.research.frames[frame].bbSqueeze?'đang bóp':'chưa bóp'}.</>}/>
   <div className="price-chart-window" aria-live="polite">
+   <button type="button" className="price-chart-button" aria-pressed={priceOnly}
+    onClick={()=>setPriceOnly(value=>!value)}>{priceOnly?'Khôi phục các lớp':'Chỉ giá và khối lượng'}</button>
+   <button type="button" className="price-chart-button measure-toggle" aria-pressed={measurement!==null}
+    onClick={()=>setMeasurement(measurement===null?'pick':null)}>
+    {measurement===null?'Đo biến động':measurement==='pick'?'Hủy đo':'Xóa mốc'}</button>
+   {measurement==='pick'&&<span role="status">Chọn nến làm mốc, sau đó rê hoặc chạm vào nến khác.</span>}
+   {move&&<span className="move-read" role="status">
+    {formatVnSession(move.from.time)} → {formatVnSession(move.to.time)} · {move.bars} khoảng nến ·
+    <b className={move.change>=0?'positive':'negative'}> {move.change>0?'+':''}{fmt(move.change,2)}%</b> theo giá đóng
+    {closed.pending&&move.end===series.length-1?' · Tạm tính':''}
+   </span>}
    <b className={latest?'positive':'amber-text'}>{latest?'Phiên mới nhất':'Đang xem lịch sử'}</b>
    <span>{formatVnSession(c[0].time)} – {lastDate} · {count} nến</span>
   </div>
   <div className="ohlc price-chart-ohlc">
    <b>{formatVnSession(at.time)}</b><span>O {price(at.open)}</span><span>H {price(at.high)}</span><span>L {price(at.low)}</span>
-   <span>C <b className={at.close>=at.open?'positive':'negative'}>{price(at.close)}</b></span><span>KL {fmt(at.volume/1e6,2)} triệu</span>
+   <span>C <b className={at.close>=at.open?'positive':'negative'}>{price(at.close)}</b></span>
+   {change!=null&&<b className={change>=0?'positive':'negative'}>Δ {change>0?'+':''}{fmt(change,2)}%</b>}
+   <span>KL {fmt(at.volume/1e6,2)} triệu</span>
    {layers.ichi&&<><span style={{color:'#5ccebc'}}>Tenkan {price(pack.tenkan[hoverIndex])}</span><span style={{color:'#d6a1ed'}}>Kijun {price(pack.kijun[hoverIndex])}</span></>}
    {layers.ma&&([9,20,50,200] as const).map((period,i)=><span key={period} style={{color:['#74b2e8','#ce9d79','#bca9e2','#f4d46d'][i]}}>MA{period} {price(values.ma[period])}</span>)}
    {layers.bb&&<><span style={{color:'#9dbdaf'}}>BB trên {price(values.bb.upper)}</span><span style={{color:'#9dbdaf'}}>BB giữa {price(values.bb.mid)}</span><span style={{color:'#9dbdaf'}}>BB dưới {price(values.bb.lower)}</span></>}
@@ -227,7 +250,20 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
   {frame==='D'&&showPhaseLayer&&<p className="chart-range-status">{!latest?'Dải pha của chu kỳ đã ghi nhận · bắt đầu vào phiên đủ bằng chứng.':a.wyckoffPhase?.phase?`Wyckoff pha ${a.wyckoffPhase.phase} · ${a.wyckoffPhase.summary}`:'Chưa đủ bằng chứng để vẽ pha Wyckoff.'}</p>}
   {latest&&layers.wyckoff&&<p className="chart-range-status">{rangeContext?rangeContext.confirmedRange?'Trading range đã đủ quy tắc.':'Khung swing tham chiếu · chưa xác nhận trading range.':'Chưa đủ swing được xác nhận ở quy mô này. Thử quy mô khác hoặc khung D/W.'} {rangeContext&&`${price(rangeContext.low)}–${price(rangeContext.high)} nghìn VNĐ. `}{rangeContext?.reason}</p>}
   <svg ref={navigation.svgRef} viewBox={`0 0 ${W} ${H}`} className={`price-chart${navigation.dragging?' is-dragging':''}`}
-   role="img" tabIndex={0} aria-label={`Biểu đồ nến ${a.row.symbol} ${frame} và khối lượng`} aria-describedby={plotHelpId} {...navigation.svgEvents}>
+   role="img" tabIndex={0} aria-label={`Biểu đồ nến ${a.row.symbol} ${frame} và khối lượng`} aria-describedby={plotHelpId} {...navigation.svgEvents}
+   onKeyDown={event=>{
+    if(event.key==='Enter'){
+     event.preventDefault();
+     setMeasurement(move?null:hoverIndex);
+    }else navigation.svgEvents.onKeyDown(event);
+   }}
+   onPointerDown={event=>{
+    navigation.svgEvents.onPointerDown(event);
+    if(measurement!=='pick'||event.button!==0||!event.isPrimary)return;
+    const rect=event.currentTarget.getBoundingClientRect();
+    const position=((event.clientX-rect.left)/rect.width*W-L)/pw;
+    if(position>=0&&position<=1)setMeasurement(offset+Math.min(c.length-1,Math.floor(position*c.length)));
+   }}>
  <defs><clipPath id={plotId}><rect x={L} y={T} width={pw} height={ph}/></clipPath></defs>
  <rect x={L} y={T} width={pw} height={volumeBaseline-T} className="price-chart-plot-bg"/>
  {[0,.25,.5,.75,1].map(f=>{const row=T+f*ph;return <g key={f}>
@@ -330,6 +366,11 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
    </circle>;
  })}
  {dateTicks.map(i=><text key={i} x={Math.max(L+21,Math.min(end-21,x(i)))} y={H-8} textAnchor="middle" className="price-chart-axis-label">{tickText(c[i].time)}</text>)}
+ {move&&typeof measurement==='number'&&<g clipPath={clipPlot} pointerEvents="none">
+   <rect x={x(move.start-offset)} width={x(move.end-offset)-x(move.start-offset)} y={T} height={ph} fill="#a296ff" opacity=".09"/>
+   <line x1={x(move.start-offset)} x2={x(move.end-offset)} y1={y(move.from.close)} y2={y(move.to.close)} stroke="#c2baff" strokeDasharray="5 3" strokeWidth="2"/>
+   <circle cx={x(measurement-offset)} cy={y(series[measurement].close)} r="5" fill="#b4a7ff" stroke="#f6f7ff"/>
+ </g>}
  {hovered!=null&&<g className="price-chart-crosshair">
   <line x1={x(hovered)} x2={x(hovered)} y1={T} y2={volumeBaseline} className="price-chart-crosshair-line"/>
   {cursorY!=null&&<>
@@ -342,7 +383,7 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
   <text x={Math.max(L+41,Math.min(end-41,x(hovered)))} y={H-8} textAnchor="middle">{formatVnSession(at.time)}</text>
  </g>}
  </svg>
- <p className="price-chart-help" id={plotHelpId}>Kéo ngang để lướt · Cuộn để zoom · Phím ← →, +/−, Home/End.
+ <p className="price-chart-help" id={plotHelpId}>Kéo ngang để lướt · Cuộn để zoom · Phím ← →, +/−, Home/End. Dùng ↓ và ↑ để đọc từng nến, Enter để ghim hoặc xóa mốc đo.
   {!latest&&<span> Lớp chỉ có ở phiên mới nhất, như kế hoạch T+, tạm ẩn.</span>}
  </p>
  <details className="chart-foot chart-structure">

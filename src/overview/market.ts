@@ -1,0 +1,71 @@
+import type {Feed} from '../model';
+import type {Candle} from '../quant/types';
+import {closedDaily} from '../money-flow/pack';
+import {vnDateFromUnix} from '../quant/dates';
+import {detectRegime} from '../quant/regime';
+import type {TradingMembership} from '../workspace/sector-context';
+
+export interface Quote {
+  symbol:string;
+  price:number;
+  change:number;
+  volume:number;
+  industry:string | null;
+  closes:number[];
+}
+
+function daily(feed:Feed|undefined,demo:boolean) {
+  if (!feed || !Array.isArray(feed.candles) || /demo/i.test(feed.source)!==demo ||
+      (feed.frequency && !/^(?:D1?|1D)$/i.test(feed.frequency)) ||
+      !(feed.fetchedAt>0 && feed.fetchedAt<8.64e15-86400000)) return [];
+  const last=feed.candles.at(-1);
+  if (!last || !(last.time>0 && last.time<8.64e12-86400) ||
+      vnDateFromUnix(last.time)>vnDateFromUnix(feed.fetchedAt/1000)) return [];
+  return closedDaily(feed.candles,feed.fetchedAt);
+}
+
+function valid(bars:Candle[]) {
+  return bars.every((bar,i)=>Number.isFinite(bar.close) && bar.close>0 && bar.time>0 && bar.time<8.64e12-86400 &&
+    (!i || vnDateFromUnix(bar.time)>vnDateFromUnix(bars[i-1].time)));
+}
+
+// Compare identical VN sessions. A suspended stock must not turn a multi-day move into a one-day return.
+export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],membership:TradingMembership,demo:boolean) {
+  const index=daily(feeds.VNINDEX,demo);
+  const benchmark=valid(index)?index:[];
+  const regime=benchmark.length>=200?detectRegime(benchmark):null;
+  const asOf=vnDateFromUnix(benchmark.at(-1)?.time??0);
+  const previous=vnDateFromUnix(benchmark.at(-2)?.time??0);
+  const scope=[...new Set(symbols)].filter(s=>s!=='VNINDEX' && s!=='VN30');
+  const quotes:Quote[]=[];
+  const excluded:string[]=[];
+  for (const symbol of scope) {
+    const bars=daily(feeds[symbol],demo).slice(-20);
+    const last=bars.at(-1), prior=bars.at(-2);
+    if (!previous || !last || !prior || !valid(bars) || !Number.isFinite(last.volume) || last.volume<0 ||
+        vnDateFromUnix(last.time)!==asOf || vnDateFromUnix(prior.time)!==previous) {
+      excluded.push(symbol);
+      continue;
+    }
+    quotes.push({symbol,price:last.close,change:(last.close/prior.close-1)*100,volume:last.volume,
+      industry:membership[symbol]?.name||null,closes:bars.map(b=>b.close)});
+  }
+  const up=quotes.filter(q=>q.change>0).length;
+  const down=quotes.filter(q=>q.change<0).length;
+  const groups=new Map<string,Quote[]>();
+  for (const q of quotes) {
+    if(!q.industry)continue;
+    if(!groups.has(q.industry))groups.set(q.industry,[]);
+    groups.get(q.industry)!.push(q);
+  }
+  const sectors=Array.from(groups,([name,rows])=>({
+    name,count:rows.length,change:rows.reduce((n,r)=>n+r.change,0)/rows.length,
+    up:rows.filter(q=>q.change>0).length,down:rows.filter(q=>q.change<0).length,
+  })).sort((a,b)=>b.change-a.change||a.name.localeCompare(b.name,'vi'));
+  return {benchmark,regime,asOf,quotes,excluded,requested:scope.length,up,down,flat:quotes.length-up-down,sectors};
+}
+
+export function linePoints(values:number[],width:number,height:number){
+  const min=Math.min(...values),max=Math.max(...values);
+  return values.map((v,i)=>({x:i*width/Math.max(1,values.length-1),y:max===min?height/2:(max-v)/(max-min)*height}));
+}

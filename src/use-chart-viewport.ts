@@ -146,6 +146,11 @@ export function useChartViewport(total:number, axisWidth:number, chartKey:string
   function onKeyDown(event:KeyboardEvent<SVGSVGElement>) {
     const bars = event.shiftKey ? Math.max(1,Math.round(range.count / 4)) : 1;
     switch (event.key) {
+      case 'ArrowUp': case 'ArrowDown': {
+        const direction=event.key==='ArrowUp'?1:-1;
+        setCursor(previous=>({index:Math.max(0,Math.min(range.count-1,(previous?.index??range.count-1)+direction)),y:-1}));
+        break;
+      }
       case 'ArrowLeft': pan(bars); break;
       case 'ArrowRight': pan(-bars); break;
       case 'Home': choose({count:range.count, offset:total - range.count}); break;

@@ -1,9 +1,25 @@
 {
   "name": "tplus-lab",
-  "version": "1.94.0",
+  "version": "1.96.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.96.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Tách các màn hình, giữ bộ lọc khi chuyển tab, chỉ khởi động worker phân tích khi có giá.",
+        "Kiểm tra kích thước tải đầu, chạy Playwright desktop và mobile, đóng gói ứng dụng kèm SHA-256 trên GitHub Actions."
+      ]
+    },
+    {
+      "version": "1.95.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Đọc VNINDEX, trạng thái, độ rộng và nhóm ngành theo danh sách khớp phiên. Lọc, sắp xếp và mở từng mã.",
+        "Ghim một nến để đo biến động giá tới nến khác trên biểu đồ ngày, tuần hoặc tháng."
+      ]
+    },
     {
       "version": "1.94.0",
       "date": "2026-12-12",
@@ -243,7 +259,10 @@
     "audit:resistance": "node --import tsx scripts/audit-resistance.ts",
     "audit:profile": "node --import tsx scripts/audit-profile.ts",
     "audit:exits": "node --import tsx scripts/audit-exits.ts",
-    "audit:entry143": "node --import tsx scripts/audit-entry-v143.ts"
+    "audit:entry143": "node --import tsx scripts/audit-entry-v143.ts",
+    "test:ui": "playwright test",
+    "check:size": "node scripts/check-bundle.mjs",
+    "package:release": "bash scripts/package-release.sh"
   },
   "dependencies": {
     "lucide-react": "^0.510.0",
@@ -251,6 +270,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.16.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
