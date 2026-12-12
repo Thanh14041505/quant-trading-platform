@@ -5,7 +5,7 @@ import type {ParticipantSubjectWindow} from '../institutional/participant-histor
 import {matchedMetric,matchedRows} from '../workspace/matched-activity';
 
 export const flowStates={
- CONFIRMED:'Cầu và thị phần cùng tăng',EARLY:'Cầu đi trước giá',DIVERGING:'Giá tăng, cầu yếu',
+ CONFIRMED:'Cầu mới hoặc bền, thị phần tăng',EARLY:'Cầu đi trước giá',DIVERGING:'Giá tăng, cầu yếu',
  FRAGILE:'Phụ thuộc phiên đỉnh',SUPPLY:'Áp lực bán',WATCH:'Cần thêm bằng chứng',UNKNOWN:'Thiếu lịch sử',
 };
 export interface Evidence {

@@ -1,4 +1,8 @@
-# T+ Lab v1.93.0
+# T+ Lab v1.94.0
+
+Backtest toàn bộ Scanner và danh mục chung vốn. [Chi tiết v1.94](docs/RELEASE-v1.94.md) · [Kết quả kiểm tra 12 mã qua 500 phiên](docs/REVIEW-v1.91-1.94.md).
+
+## T+ Lab v1.93.0
 
 Đánh giá chiến thuật theo Market Regime. [Chi tiết v1.93](docs/RELEASE-v1.93.md).
 

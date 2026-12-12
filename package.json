@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.93.0",
+  "version": "1.94.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.94.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Chạy lại Scanner từng phiên, cố định ticket, so sánh Scanner và bộ lọc T+ theo cấu hình đã chọn.",
+        "Đọc lệnh khớp hoặc bị bỏ qua, đường vốn, số tiền chờ về, vị thế mở và đối chứng VNINDEX trong hai kịch bản chi phí."
+      ]
+    },
     {
       "version": "1.93.0",
       "date": "2026-12-12",

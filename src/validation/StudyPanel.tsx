@@ -1,3 +1,6 @@
+import {scannerLabels} from '../portfolio/scanner-labels';
+import {AccountControls,ScannerPanel} from '../portfolio/ScannerPanel';
+import {scannerDefaults} from '../portfolio/scanner';
 import {RegimePanel} from './RegimePanel';
 import {PhaseResults} from './PhaseResults';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -44,6 +47,7 @@ export function StudyResults({report:r}:{report:StudyReport}){
   </details>
   {r.sources.some(f=>f.symbol!=='VNINDEX'&&f.basis!=='ADJUSTED_OHLC')&&
    <p className="validation-note">Có giá thô hoặc chưa xác minh điều chỉnh. Chỉ dùng để khảo sát.</p>}
+  {r.portfolio?<ScannerPanel report={r.portfolio}/>:<p>Danh mục Scanner cần bước 1 và tối đa 400 mã.</p>}
   <div className="validation-fields">
    <label>Tập thời gian<select value={segment} onChange={e=>setSegment(e.target.value as Segment)}>
     {segments.map(id=><option key={id} value={id}>{segmentNames[id]}</option>)}</select></label>
@@ -79,6 +83,7 @@ export function StudyResults({report:r}:{report:StudyReport}){
 export function StudyPanel({feeds,settings,mode,membership,scanning}:{
  feeds:Record<string,Feed>;settings:Settings;mode:string;membership:TradingMembership;scanning:boolean;
 }){
+ const [labels,setLabels]=useState('');
  const [scope,setScope]=useState(''),[options,setOptions]=useState<StudyOptions>(defaultOptions);
  const [report,setReport]=useState<StudyReport|null>(null),[message,setMessage]=useState('');
  const [progress,setProgress]=useState<{done:number;total:number}|null>(null);
@@ -86,10 +91,11 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
  useEffect(()=>()=>{worker.current?.terminate();worker.current=null},[]);
  const codes=Object.keys(feeds).filter(s=>s!=='VNINDEX'&&s!=='VN30');
  const stop=(msg:string)=>{worker.current?.terminate();worker.current=null;setProgress(null);setMessage(msg);};
- const run=()=>{
+ const run=(whole=false)=>{
   if(worker.current||mode!=='live'||scanning)return;
   try{
    const symbols=scope.trim()?parseWatchlist(scope):codes;
+   if(whole&&symbols.length>400)throw Error('Chọn tối đa 400 mã cho danh mục.');
    if(!symbols.length||!feeds.VNINDEX)throw Error('Quét giá thật gồm VNINDEX trước.');
    const subset:Record<string,Feed>={VNINDEX:feeds.VNINDEX},sectors:Record<string,string>={};
    for(const symbol of symbols){
@@ -98,6 +104,8 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
     const id=membership[symbol]?.id;
     if(id)sectors[symbol]=id;
    }
+   const manual=scannerLabels(labels,symbols);
+   Object.assign(sectors,manual.sectors);
    const w=new Worker(new URL('./study.worker.ts',import.meta.url),{type:'module'});
    worker.current=w;setProgress({done:0,total:1});setMessage('Đang kiểm tra dữ liệu…');
    w.onmessage=({data})=>{
@@ -108,7 +116,9 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
    };
    w.onerror=e=>{if(worker.current===w)stop(e.message||'Không chạy được worker.')};
    w.onmessageerror=()=>{if(worker.current===w)stop('Không đọc được kết quả.')};
-   w.postMessage({feeds:subset,sectors,settings,options});
+   const captured=whole?{...options,stride:1}:options;
+   if(whole)setOptions(captured);
+   w.postMessage({feeds:subset,sectors,exchanges:manual.exchanges,settings,options:captured});
   }catch(e){stop(e instanceof Error?e.message:String(e));}
  };
  return <section className="panel validation">
@@ -116,7 +126,7 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
   <h2>Kiểm định tín hiệu và trọng số</h2>
   <p>Đo biến động sau tín hiệu trên giá thực đã quét. So trọng số hiện hành với chia đều, giữ nguyên quy tắc chọn mã. Kết quả không tự thay đổi Scanner.</p>
   <details><summary>Phương pháp và giới hạn</summary>
-   <p>Đây là lợi suất sau khi xuất hiện tín hiệu. Mô hình không giả định đã khớp ticket, chạm dừng lỗ hoặc chốt lời. Một mã có thể xuất hiện nhiều ngày và thuộc nhiều nhóm.</p>
+   <p>Ngoài bảng danh mục, các bảng đo lợi suất sau khi xuất hiện tín hiệu. Phép đo này không giả định đã khớp ticket, chạm dừng lỗ hoặc chốt lời. Một mã có thể xuất hiện nhiều ngày và thuộc nhiều nhóm.</p>
    <p>Chỉ đọc nến đã đóng tới ngày xét. Chia 60% phát triển, 20% xác thực, 20% kiểm tra cuối theo lịch VNINDEX. Loại cửa sổ vượt ranh giới. Bước 1 xét từng phiên, bước lớn hơn có thể bỏ qua tín hiệu ngắn.</p>
    <p>Vào giả định tại mở cửa phiên kế, ra tại đóng cửa phiên thứ N, tính trượt giá rồi phí và thuế. Cột phí ×2 nhân đôi phí mua, bán và trượt giá, giữ thuế. MFE/MAE đo biên ròng tốt nhất và xấu nhất. Đây là nghiên cứu sự kiện, chưa xét khớp trong vùng, lệnh dừng, thanh toán hoặc danh mục. Kỳ 3 phiên có thể chưa bán được.</p>
    <p>So với VNINDEX cùng phí và trung bình ít nhất 2 mã cùng ngành hiện tại trong rổ, loại chính mã. Thống kê sụt giảm ghép các rổ đồng vốn đủ dữ liệu ở kỳ không chồng nhau, chỉ đo cuối kỳ. Wilson giả định độc lập nên có thể quá hẹp. Dữ liệu điều chỉnh có thể được sửa hồi tố và rổ hiện tại có thiên lệch sống sót. Hold kết hợp cần lịch sử công bố nên chỉ đánh giá Hold kỹ thuật.</p>
@@ -130,10 +140,18 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
    </div>
    <label><input type="checkbox" disabled={!!progress} checked={options.allowUnverified}
     onChange={e=>setOptions({...options,allowUnverified:e.target.checked})}/> Cho phép khảo sát cả giá thô hoặc chưa xác minh điều chỉnh</label>
+   <AccountControls options={options.scanner??scannerDefaults} disabled={!!progress} settings={settings}
+    update={scanner=>setOptions({...options,scanner})}/>
+   <details className="lab-extra"><summary>Sàn và ngành bổ sung cho rổ xét</summary>
+    <p>Tùy chọn. Mỗi dòng theo mẫu MÃ,SÀN,NGÀNH. Dùng HOSE, HNX hoặc UPCOM. Ngành tự điền từ ứng dụng khi để trống. Nếu sửa ngành, hãy dùng cùng nhãn cho toàn bộ mã cùng nhóm.</p>
+    <textarea aria-label="Sàn và ngành" rows={3} disabled={!!progress} value={labels}
+     placeholder={'HPG,HOSE,Thép\nHSG,HOSE,Thép'} onChange={e=>setLabels(e.target.value)}/>
+   </details>
    <p>Bước 1 mở thống kê chuyển pha Wyckoff và VSA. Rổ lớn có thể mất nhiều phút. Nên thử vài mã trước. Cần ít nhất 349 nến VNINDEX. Khi lịch sử ngắn, số phiên xét tự giảm để dành 249 phiên khởi tạo.</p>
   </>}
   {progress?<><progress value={progress.done} max={progress.total}/><button className="button stop" onClick={()=>stop('Đã hủy lượt chạy.')}>Hủy kiểm định</button></>:
-   mode==='live'&&<button className="button primary" disabled={scanning} onClick={run}>Chạy kiểm định</button>}
+   mode==='live'&&<><button className="button primary" disabled={scanning} onClick={()=>run()}>Chạy kiểm định</button>{' '}
+    <button className="button ghost" disabled={scanning} onClick={()=>run(true)}>Backtest Scanner từng phiên</button></>}
   <span role="status" aria-live="polite">{message}</span>
   {report&&<StudyResults report={report}/>}
  </section>;
