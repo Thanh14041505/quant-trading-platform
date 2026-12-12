@@ -23,10 +23,10 @@ export async function pages(input,options={},maxPages=3,until){
  }return {rows:out,responses,truncated};
 }
 const latest=(rows,code,ratio)=>{const sorted=rows.filter(r=>r.code===code&&(!ratio||r.ratioCode===ratio)).sort((a,b)=>(b.reportDate||b.date||'').localeCompare(a.reportDate||a.date||'')),first=sorted[0];if(!first)return null;if(ratio&&new Set(sorted.filter(r=>r.reportDate===first.reportDate).map(r=>r.value)).size>1)return null;return first;};
-const evidence=(responses,symbol)=>responses.map(r=>({source:r.source,sourceUrl:r.sourceUrl,fetchedAt:r.fetchedAt,cached:r.cached||r.clientCached||false,currentPage:r.currentPage,totalElements:r.totalElements,totalPages:r.totalPages,rejected:r.rejected,scopeSubset:true,usedRows:r.data.filter(x=>x.code===symbol)}));
+export const evidence=(responses,symbol)=>responses.map(r=>({source:r.source,sourceUrl:r.sourceUrl,fetchedAt:r.fetchedAt,cached:r.cached||r.clientCached||false,currentPage:r.currentPage,totalElements:r.totalElements,totalPages:r.totalPages,rejected:r.rejected,scopeSubset:true,usedRows:r.data.filter(x=>x.code===symbol)}));
 const ratioFields=['pe','pb','eps','bvps','roe','roa'];
 const returnFields=['roe','roa'];
-function ratioRead(result,symbol,metric){
+export function ratioRead(result,symbol,metric){
  const [ratioCode,,unit]=METRICS[metric];
  const rows=result.rows.filter(r=>r.code===symbol&&r.ratioCode===ratioCode&&isIsoDay(r.reportDate)&&Number.isFinite(r.value));
  const date=rows.reduce((most,r)=>r.reportDate>most?r.reportDate:most,'');
@@ -178,7 +178,7 @@ export async function loadHoldFeeds(symbols,bars,options,onProgress=()=>{}){
  return all;
 }
 
-export const fiscalFields=['nim','npl','llr','roic','ebitdaGrowth','revenue','profit','revenueGrowth','profitGrowth','margin','debtEquity','cfo','cfoSales'];
+export const fiscalFields=['inventoryTurnover','cfoTTM','nim','npl','llr','roic','ebitdaGrowth','revenue','profit','revenueGrowth','profitGrowth','margin','debtEquity','cfo','cfoSales'];
 export async function loadFiscalDetails(bundle,options){
  if(!bundle.fiscalDate)throw Error('Chưa có ngày kỳ tài chính để đối chiếu.');
  const result=await pages({action:'ratios',symbols:bundle.symbol,date:bundle.fiscalDate},options,8);

@@ -50,11 +50,12 @@ export function ValuationHistoryOverview({bundle,valuation}) {
      <b>{current!=null?number(current)+'×':'N/A'}</b>
      <small>{latest.date||latest.label}</small>
      {!(current>0)&&<small>{current!=null?'Multiple hiện tại không dương':latest.label}</small>}
-    </td>{[3,5].map(years=><td key={years}><MultipleWindow stats={coverage?.[years]} current={current} loaded={!!status}/></td>)}</tr>;
+    </td>{[3,5].map(years=><td key={years}><MultipleWindow stats={coverage?.[years]} current={current} loaded={!!status||!!coverage?.[years]?.ready}/></td>)}</tr>;
    })}</tbody>
   </table></div>
   {['pe','pb'].map(metric=>{
    const history=bundle.history?.[metric];
+   if(!history&&valuation?.stats[metric]?.[3]?.ready)return <p key={metric}>{metricNames[metric]} · đã có thống kê 3 năm từ lượt đồng bộ cơ bản. Tải lịch sử để xem đồ thị.</p>;
    if(!history)return null;
    const latest=history.attempt||history,completion=completionLabels[latest.completion],pages=latest.pages??history.responses?.length??0;
    return <p key={metric}><b>{metricNames[metric]}</b> · {completion||'Lịch sử đã lưu'} · {pages} trang{history.attempt?' · giữ mẫu đã lưu từ lượt trước':''}{history.error?' · '+history.error:''}</p>;

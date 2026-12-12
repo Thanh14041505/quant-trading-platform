@@ -1,0 +1,150 @@
+import {DAILY_FIELDS,FISCAL_FIELDS,METRICS,today} from './catalog.mjs';
+import {historyStats} from './history.mjs';
+import {evidence,pages,ratioRead,syncFundamentals} from './client.mjs';
+import {readRecord,writeRecord} from './storage.mjs';
+import {livePolicy} from './sector-evidence.mjs';
+import {classifyForm} from './engine.mjs';
+import {needsCloseRefresh} from '../session-clock.mjs';
+
+const empty={rows:[],responses:[],truncated:false};
+const coreQuarter=['eps','roe','roa','roe4','roa4','profit'].map(k=>METRICS[k][0]);
+const fatal=(err,options)=>options.signal?.aborted||[401,403,429].includes(err.status);
+
+async function batch(input,options){
+  try{
+    const result=await pages(input,options,3);
+    if(result.truncated)throw Error('Thiếu trang dữ liệu.');
+    return result;
+  }catch(err){
+    if(fatal(err,options))throw err;
+    if(err.status===400&&/action không hợp lệ/i.test(err.message))throw err;
+    return {...empty,truncated:true,error:err.message};
+  }
+}
+
+function scannerQuote(feed,day){
+  if(!feed||feed.source!=='VNDirect'||feed.activity?.source!=='VNDirect stock_prices'||
+    feed.sessionDate!==day||needsCloseRefresh(feed,Date.now())||!Number.isFinite(feed.fetchedAt)||
+    Date.now()<feed.fetchedAt||Date.now()-feed.fetchedAt>6*3600000)return null;
+  const raw=feed.activity.rows?.find(r=>r.date===day);
+  if(!(raw?.rawCloseVnd>0))return null;
+  return {date:day,price:raw.rawCloseVnd,unit:'VND',basis:'UNADJUSTED_CLOSE',raw,source:'VNDirect stock_prices',fetchedAt:feed.fetchedAt};
+}
+
+function quarterlyPeriods(rows){
+  const dates=new Map();
+  for(const r of rows){
+    if(!dates.has(r.reportDate))dates.set(r.reportDate,[]);
+    dates.get(r.reportDate).push(r);
+  }
+  return [...dates].sort(([a],[b])=>b.localeCompare(a))
+    .filter(([,items])=>items.some(r=>coreQuarter.includes(r.ratioCode)))
+    .map(([date,items])=>{
+      const values={},conflicts=[];
+      for(const field of FISCAL_FIELDS){
+        const hits=items.filter(r=>r.ratioCode===METRICS[field][0]);
+        if(new Set(hits.map(r=>r.value)).size>1)conflicts.push(field);
+        else if(hits.length)values[field]=hits[0].value;
+      }
+      return {date,values,conflicts};
+    });
+}
+
+// Only retain the prior distribution, not thousands of raw daily rows in every
+// worker message. Full chart history remains an explicit, separate operation.
+async function references(bundles,membership,asOf,options){
+  for(const metric of ['pe','pb']){
+    const group=bundles.filter(b=>{
+      const industry=membership[b.symbol];
+      const policy=livePolicy(b.symbol,industry?.name,classifyForm(b,industry));
+      const ref=b.referenceStats?.[metric],current=b.ratios[metric];
+      const age=Date.now()-ref?.fetchedAt;
+      if(ref?.ready&&ref.asOf===current?.date&&ref.current===current?.value&&age>=0&&age<6*3600000)return false;
+      return policy?.metric===metric&&current?.value>0&&current.date===b.quote?.date;
+    });
+    for(let i=0;i<group.length;i+=10){
+      const part=group.slice(i,i+10);
+      const result=await batch({action:'fundamentals',group:metric,asOf,symbols:part.map(b=>b.symbol).join(',')},{...options,persist:false});
+      for(const bundle of part){
+        const current=bundle.ratios[metric];
+        if(result.error){bundle.warnings.push(metric+' · '+result.error);continue;}
+        const own=result.rows.filter(r=>r.code===bundle.symbol);
+        const stats=historyStats(own,bundle.symbol,metric,current.value,3,current.date);
+        bundle.referenceStats={[metric]:{...stats,current:current.value,sourceUrl:result.responses[0]?.sourceUrl,
+          fetchedAt:result.responses[0]?.fetchedAt}};
+      }
+    }
+  }
+}
+
+/** @param {string[]} symbols
+ * @param {Record<string,any>} existing
+ * @param {{signal?:AbortSignal,apiKey?:string,feeds?:Record<string,any>,membership?:Record<string,any>}} options
+ * @param {(done:number,total:number,companies:Record<string,any>)=>void} [onProgress]
+ */
+export async function syncFundamentalBoard(symbols,existing,options,onProgress=()=>{}){
+  const out={...existing},asOf=today(),ids=[...new Set(symbols)],membership=options.membership??{};
+  for(let offset=0;offset<ids.length;offset+=20){
+    options.signal?.throwIfAborted();
+    const group=ids.slice(offset,offset+20),codes=group.join(',');
+    let daily;
+    try{daily=await batch({action:'fundamentals',group:'daily',symbols:codes,asOf},options);}
+    catch(e){
+      if(offset===0&&e.status===400&&/action không hợp lệ/i.test(e.message))
+        return syncFundamentals(ids,existing,options,onProgress);
+      throw e;
+    }
+    const quarter=await batch({action:'fundamentals',group:'quarter',symbols:codes,asOf},options);
+    const profiles=await batch({action:'profiles',symbols:codes},options);
+    const reused=new Map(group.map(s=>{
+      const day=daily.rows.filter(r=>r.code===s).map(r=>r.reportDate).sort().at(-1);
+      return [s,scannerQuote(options.feeds?.[s],day)];
+    }));
+    const missing=group.filter(s=>!reused.get(s));
+    const quotes=missing.length?await batch({action:'quote',asOf,symbols:missing.join(',')},options):empty;
+    const bundles=[];
+    for(const symbol of group){
+      const old=out[symbol]??await readRecord('company:'+symbol);
+      const warnings=[daily,quarter,profiles,...(reused.get(symbol)?[]:[quotes])].flatMap(b=>b.error?[b.error]:[]);
+      const quarterRows=quarter.rows.filter(r=>r.code===symbol);
+      const periods=quarterlyPeriods(quarterRows);
+      const fiscalDate=periods[0]?.date??null;
+      const latest={...quarter,rows:quarterRows.filter(r=>r.reportDate===fiscalDate)};
+      const ratios={},ratioAudit={},provenance={daily:{},quarter:evidence(quarter.responses,symbol),
+        profile:evidence(profiles.responses,symbol),quote:evidence(quotes.responses,symbol)};
+      for(const key of [...DAILY_FIELDS,'eps','roe','roa']){
+        const packet=DAILY_FIELDS.includes(key)?daily:latest;
+        const preferred=ratioRead(packet,symbol,key),attempts=[preferred.audit];
+        let item=preferred.item;
+        if(!item&&(key==='roe'||key==='roa')&&preferred.audit.state!=='conflict'){
+          const alternate=ratioRead(packet,symbol,key+'4');
+          item=alternate.item;attempts.push(alternate.audit);
+        }
+        ratios[key]=item;ratioAudit[key]={attempts,state:item?'found':attempts.at(-1).state};
+        provenance.daily[key]=packet===latest?provenance.quarter:evidence(daily.responses,symbol);
+        if(packet.error&&old?.ratios?.[key]){
+          ratios[key]=old.ratios[key];ratioAudit[key].state='retained';
+          provenance.daily[key]=old.provenance?.daily?.[key]??[];
+        }
+      }
+      const quoteRows=quotes.rows.filter(r=>r.code===symbol).sort((a,b)=>b.date.localeCompare(a.date));
+      const raw=quoteRows[0];
+      const agrees=raw&&quoteRows.every(r=>r.date!==raw.date||r.close===raw.close);
+      const quote=reused.get(symbol)??(agrees?{date:raw.date,price:raw.close*1000,unit:'VND',basis:'UNADJUSTED_CLOSE',raw}
+        :quotes.error?old?.quote:null);
+      if(reused.get(symbol))provenance.quote=[{source:quote.source,fetchedAt:quote.fetchedAt,usedRows:[quote.raw]}];
+      const matches=profiles.rows.filter(r=>r.code===symbol);
+      const profile=matches.length===1?matches[0]:profiles.error?old?.profile:null;
+      const fiscalDetails=periods.length?{schema:2,...periods[0],provenance:provenance.quarter}:quarter.error?old?.fiscalDetails:null;
+      bundles.push({...old,schema:1,symbol,profile,quote,asOf,ratios,ratioAudit,provenance:{...provenance,seed:provenance.quarter},
+        fiscalDate:fiscalDate??fiscalDetails?.date??null,fiscalDetails,fiscalPeriods:quarter.error?old?.fiscalPeriods:periods,
+        fetchedAt:Date.now(),pointInTime:false,warnings,partial:Boolean(quarter.error||daily.error||(!reused.get(symbol)&&quotes.error))});
+    }
+    await references(bundles,membership,asOf,options);
+    options.signal?.throwIfAborted();
+    for(const b of bundles)out[b.symbol]=b;
+    await Promise.all(bundles.map(b=>writeRecord('company:'+b.symbol,b)));
+    onProgress(offset+group.length,ids.length,{...out});
+  }
+  return out;
+}

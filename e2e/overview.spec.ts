@@ -193,3 +193,53 @@ test('a legacy snapshot and market response recover through live scan, worker an
   expect(requested).toHaveLength(9);
   expect(recovered).toEqual(['FPT']);
 });
+
+test('combined Hold explains a steel margin peak despite low multiples and missing returns',async({page})=>{
+  const {demoSeries}=await import('../src/quant/demo-data');
+  const day='2026-12-11',fetchedAt=Date.parse(day+'T16:15:00+07:00');
+  const series=(s:string)=>demoSeries(s,400,fetchedAt);
+  const price=series('HPG').at(-1)!.close;
+  await page.route(/\/api\/market\?/,route=>{
+    const ids=new URL(route.request().url()).searchParams.get('symbols')!.split(',');
+    return route.fulfill({json:{series:Object.fromEntries(ids.map(s=>[s,{
+      source:'VNDirect',sessionDate:day,fetchedAt,cached:false,
+      priceBasis:s==='VNINDEX'?'INDEX_RAW':'ADJUSTED_OHLC',candles:series(s)
+    }]))}});
+  });
+  const calls:string[]=[];
+  await page.route(/\/api\/finfo\?/,route=>{
+    const q=new URL(route.request().url()).searchParams;
+    const group=q.get('group')??q.get('action')!;
+    const packet=(data:object[])=>route.fulfill({json:{schema:1,complete:true,currentPage:1,data,fetchedAt,expiresAt:fetchedAt+3600000}});
+    const ratio=(ratioCode:string,value:number,offset=0)=>({code:'HPG',ratioCode,value,reportDate:new Date(Date.parse(day)-offset*864e5).toISOString().slice(0,10)});
+    if(group==='industries')return packet([
+      {industryLevel:2,industryCode:'1700',vietnameseName:'Tài nguyên',codeList:'HPG'},
+      {industryLevel:4,industryCode:'1757',vietnameseName:'Thép',codeList:'HPG'}
+    ]);
+    if(q.get('action')==='fundamentals')calls.push(group);
+    if(group==='daily')return packet([ratio('PRICE_TO_EARNINGS',5),ratio('PRICE_TO_BOOK',1),ratio('BVPS_CR',price)]);
+    if(group==='quarter')return packet([ratio('DEBT_TO_EQUITY_AQ',.5,72),ratio('NET_PROFIT_TR_GRYOY',.2,72),
+      ratio('OPERATING_EBITDA_TR_GRYOY',.3,72),...[.12,.05,.07,.06,.08].flatMap((v,i)=>[
+        ratio('NET_MARGIN_TR',v,72+i*91),ratio('EPS_TR',price/5,72+i*91)])]);
+    if(group==='quote')return packet([{date:day,code:'HPG',close:price/1000}]);
+    if(group==='pb')return packet(Array.from({length:1095},(_,i)=>ratio('PRICE_TO_BOOK',i%5===0?.9:1.4,i+1)));
+    return packet([]);
+  });
+  await page.goto('/#scanner-list');
+  await page.getByRole('button',{name:'Quét 8 mã',exact:true}).click();
+  await expect(page.locator('main .analysis-status').filter({hasText:'Giá đã tải'})).toContainText('Phân tích xong: 8');
+  await page.goto('/#recommend');
+  await page.getByRole('button',{name:/^Hold dài hạn/}).click();
+  await page.getByRole('button',{name:/^PTKT \+ cơ bản/}).click();
+  await page.getByRole('button',{name:'Đồng bộ cơ bản danh sách đang quét'}).click();
+  const board=page.locator('.position-board').filter({visible:true});
+  await expect(board).toContainText('Biên gần đỉnh');
+  await board.getByRole('textbox').fill('HPG');
+  await expect(board.locator('tbody tr')).toHaveCount(1);
+  await expect(board).toContainText('Thép');
+  await expect(board).toContainText('ROE N/A');
+  await expect(board).toContainText('P25 3 năm');
+  await expect(board.locator('.position-price')).toHaveCount(0);
+  expect(calls).toEqual(['daily','quarter','pb']);
+  await noOverflow(page);
+});

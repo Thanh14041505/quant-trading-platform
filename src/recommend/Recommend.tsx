@@ -1,9 +1,13 @@
+import {PositionBoard} from '../hold/PositionBoard.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Analysis, Feed, Settings } from '../model';
 import { price as priceFmt, fmt } from '../model';
 import { buildRecommendations } from './engine';
 import type { HoldEvidence, Pick, RecommendReport } from './engine';
-import { hydrateCompanies, syncFundamentals } from '../hold/client.mjs';
+import { hydrateCompanies } from '../hold/client.mjs';
+import { syncFundamentalBoard } from '../hold/fundamental-batch.mjs';
+import { tradingIndustryMembership } from '../workspace/industries';
+import { readRecord } from '../hold/storage.mjs';
 import { holdEvidence } from './fundamentals.mjs';
 import {SessionReview,Positions,MarkHeld,usePositions} from './SessionReview';
 import {sectorSpread} from './sector-spread';
@@ -77,7 +81,7 @@ function PickCard({ p, onOpen, sectorContext, asOf }: { p: Pick; onOpen?: OpenSe
     <div className="rc-meta">
       <span>Giá <b>{priceFmt(p.price)}</b></span>
       {!entry && <span>{p.category === 'hold' ? 'Vùng kỹ thuật' : 'Vùng theo ticket'} <b>{zoneText(p.buyZone)}</b></span>}
-      {p.valueCeiling != null && <span>Giá tại median <b>{priceFmt(p.valueCeiling)}</b></span>}
+      {p.valueCeiling != null && <span>Trần định giá <b>{priceFmt(p.valueCeiling)}</b></span>}
       {!entry && <span>{p.category === 'hold' ? 'Mốc xem lại' : 'Stop'} <b>{p.stop != null ? priceFmt(p.stop) : '—'}</b></span>}
       {!!p.targets.length && <span title={p.targetSource}>{p.target1Projected ? 'TP1 dự phóng' : 'TP1'} <b>{priceFmt(p.targets[0])}</b></span>}
       {p.targets[1] != null && <span>{p.target2Kind === 'projected' ? 'TP2 dự phóng' : p.target2Kind === 'conditional' ? 'TP2 sau khi vượt cản' : 'TP2'} <b>{priceFmt(p.targets[1])}</b></span>}
@@ -110,7 +114,7 @@ function PickList({ picks, empty, onOpen, sectorContext, asOf }: { picks: Pick[]
 }
 
 interface HoldSource {
-  ratios?: Partial<Record<'pe'|'pb'|'roe',{value:number;date:string}>>;
+  ratios?: Partial<Record<'pe'|'pb'|'roe'|'roa',{value:number;date:string}>>;
   quote?: {date:string};
 }
 
@@ -128,19 +132,19 @@ function HoldComparison({report, companies, financials, applied, missing}: {
     <div className="table-scroll buy-audit-body">
       <p className="buy-audit-context">Giá quét phiên {report.asOf}. P/E hoặc P/B dùng theo ngành và cần trùng phiên giá. ROE dùng kỳ báo cáo còn hiệu lực, tối đa 200 ngày.</p>
       <table>
-        <thead><tr><th>Mã</th><th>P/E</th><th>P/B</th><th>ROE</th><th>Kết quả kết hợp</th></tr></thead>
+        <thead><tr><th>Mã</th><th>P/E</th><th>P/B</th><th>ROE</th><th>ROA</th><th>Kết quả kết hợp</th></tr></thead>
         <tbody>{rows.map(({symbol}) => {
           const bundle = companies[symbol], evidence = financials[symbol];
-          const value = (key: 'pe'|'pb'|'roe') => {
+          const value = (key: 'pe'|'pb'|'roe'|'roa') => {
             const metric = bundle?.ratios?.[key];
             if (!metric) return <>Thiếu dữ liệu</>;
-            const roe = key==='roe';
+            const roe = key==='roe'||key==='roa';
             return <>{roe ? fmt(metric.value*100,1)+'%' : fmt(metric.value,2)+'x'}<small>{metric.date}
               {!roe && applied[symbol] && (applied[symbol]===key ? ' · dùng để xét' : ' · tham khảo')}
-              {roe && ' · ngưỡng ≥ 15%'}</small></>;
+              </small></>;
           };
           return <tr key={symbol}><th scope="row">{symbol}<small>Giá Finfo {bundle?.quote?.date ?? 'chưa có'}</small></th>
-            <td>{value('pe')}</td><td>{value('pb')}</td><td>{value('roe')}</td>
+            <td>{value('pe')}</td><td>{value('pb')}</td><td>{value('roe')}</td><td>{value('roa')}</td>
             <td>{report.holdReview.get(symbol) || missing[symbol] || 'Chưa đồng bộ cơ bản'}
               {evidence && <small>{evidence.metric.toUpperCase()} {fmt(evidence.multiple,2)}x · {evidence.basis} {fmt(evidence.reference,2)}x</small>}
             </td></tr>;
@@ -185,8 +189,9 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     try {
       if (!catalog.length) await sectorContext.syncIndustries();
       if (options.signal.aborted) return;
-      const data = await syncFundamentals(scope.split(','), companies, options, (n:number,total:number) => {
-        if (!options.signal.aborted) { setStatus(`Đã xử lý ${n}/${total} mã`); }
+      const membership=catalog.length ? industryMap : tradingIndustryMembership((await readRecord('industry-catalog'))?.rows??[]).map;
+      const data = await syncFundamentalBoard(scope.split(','), companies, {...options,feeds,membership}, (n,total,completed) => {
+        if (!options.signal.aborted) { setCompanies(completed); setStatus(`Đã xử lý ${n}/${total} mã`); }
       });
       if (!options.signal.aborted) setCompanies(data);
     } catch (error) { setStatus(options.signal.aborted ? 'Đã dừng đồng bộ.' : String(error)); }
@@ -345,13 +350,14 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         <PickList picks={report.technicalHold} onOpen={onOpen} empty="Chưa có mã giữ MA20 trên cả hai khung và đạt 55 điểm kỹ thuật. Cần tối thiểu 20 tháng giá." {...pickContext}/>
       </> : <>
         <p>{mode === 'demo' ? 'Demo chỉ có giá và khối lượng. Chuyển sang dữ liệu thật để đánh giá cơ bản.' :
-          `Đủ dữ liệu kiểm tra chất lượng và định giá: ${report.covered}/${report.eligibleCount} mã đủ điều kiện về giá.`}</p>
+          `Đã đối chiếu định giá theo ngành: ${report.covered}/${report.eligibleCount} mã đủ điều kiện về giá.`}</p>
         {mode === 'live' && <div><button className="button ghost" onClick={syncing ? () => request.current?.abort() : () => sync()}>
           {syncing ? 'Dừng đồng bộ' : 'Đồng bộ cơ bản danh sách đang quét'}</button> <span role="status">{status}</span></div>}
+        {mode==='live' && !!Object.keys(companies).length && <PositionBoard symbols={scope.split(',')} feeds={feeds} financials={financials} missing={missing}/>}
         {mode==='live' && <HoldComparison report={report} companies={companies} financials={financials} applied={applied} missing={missing} />}
-        <PickList picks={report.hold} onOpen={onOpen} empty="Chưa có mã đồng thời đạt Hold PTKT, chất lượng và định giá bằng hoặc dưới median." {...pickContext}/>
+        <PickList picks={report.hold} onOpen={onOpen} empty="Chưa có mã đồng thời đạt Hold PTKT, chất lượng và định giá bằng hoặc dưới tham chiếu." {...pickContext}/>
         <details><summary>Gần vùng định giá · {report.holdWatch.length} mã</summary>
-          <PickList picks={report.holdWatch} onOpen={onOpen} empty="Chưa có mã đạt chất lượng và PTKT với multiple cao hơn median tối đa 6%." {...pickContext}/>
+          <PickList picks={report.holdWatch} onOpen={onOpen} empty="Chưa có mã đạt chất lượng và PTKT với multiple cao hơn tham chiếu tối đa 6%." {...pickContext}/>
         </details>
         {mode==='live' && !!report.missingFinancials.length && <details><summary>Chưa đủ cơ bản hoặc lệch ngày giá · {report.missingFinancials.length} mã</summary><ul>{report.missingFinancials.map(symbol=><li key={symbol}>{symbol} · {missing[symbol] || 'Chưa đồng bộ cơ bản'}</li>)}</ul></details>}
       </>}

@@ -1,3 +1,4 @@
+import {intersectZone} from '../hold/position-plan.mjs';
 import {ticketEntry,longTradeEconomics} from '../execution';
 // ===========================================================================
 // ENGINE "KHUYẾN NGHỊ TỔNG HỢP"
@@ -326,7 +327,8 @@ export interface HoldEvidence {
   receivedAt?:number;
   qualityFailures?:string[];
   quality: boolean; ratio: number; metric: string; multiple: number; reference: number;
-  basis: string; roe: number; roa: number; day: string; valueCeiling: number;
+  basis: string; roe: number|null; roa: number|null; day: string; valueCeiling: number|null;
+  sectorName?:string; cycle?:string; qualityText?:string;
 }
 function trendFrame(a: Analysis, frame: 'W'|'M') {
   const {bars} = closedChartFrame(a.feed.candles, frame, a.feed.fetchedAt);
@@ -363,14 +365,18 @@ function technicalHoldPick(a: Analysis, st: StructRead): Pick | null {
 }
 
 function combinedHoldPick(technical: Pick, e: HoldEvidence): Pick {
-  const quality = `ROE ${(100*e.roe).toFixed(1)}% · ROA ${(100*e.roa).toFixed(1)}%`;
+  const display=(value:number|null)=>value==null?'N/A':(100*value).toFixed(1)+'%';
+  const quality = [e.sectorName,`ROE ${display(e.roe)} · ROA ${display(e.roa)}`,e.qualityText,e.cycle].filter(Boolean).join(' · ');
   const valuation = `${e.metric.toUpperCase()} ${e.multiple.toFixed(2)} so với ${e.reference.toFixed(2)} (${e.basis})`;
   const {score,bars} = scoreGroup(HOLD_WEIGHTS,{
     technical:{v:technical.score/100,label:'Hold theo PTKT',detail:technical.thesis},
     quality:{v:e.quality?1:0,label:'Chất lượng doanh nghiệp',detail:quality},
     valuation:{v:norm(1.2-e.ratio,0,.4),label:'Định giá tương đối',detail:valuation},
   });
-  return {...technical, score, confidence:confidenceLabel(score), valueCeiling:e.valueCeiling,
+  const band=technical.buyZone&&intersectZone(technical.buyZone[0],e.valueCeiling);
+  const buyZone:[number,number]|null=band?[band[0],band[1]]:null;
+  const label=buyZone&&technical.price>buyZone[1]?'Chờ giá về vùng giao giữa MA20 và định giá':technical.label;
+  return {...technical, score, buyZone, label, confidence:confidenceLabel(score), valueCeiling:e.valueCeiling??undefined,
     strategy:'Hold theo PTKT + cơ bản', factors:bars, thesis:valuation+' · '+quality+'.',
     reasons:[quality,valuation,...technical.reasons]};
 }
@@ -591,12 +597,16 @@ export function buildRecommendations(
       continue;
     }
     const p = combinedHoldPick(tech,e);
+    if (!p.buyZone) {
+      holdReview.set(a.row.symbol,'Vùng test MA20 nằm trên trần định giá.');
+      continue;
+    }
     if (p.score < cfg.minScore.hold) {
       holdReview.set(a.row.symbol,`Điểm kết hợp ${p.score}/100 · cần ≥ ${cfg.minScore.hold}.`);
       continue;
     }
     if (e.ratio > 1) {
-      p.label = `Chờ định giá · multiple cao hơn median ${((e.ratio-1)*100).toFixed(1)}%`;
+      p.label = `Chờ định giá · multiple cao hơn tham chiếu ${((e.ratio-1)*100).toFixed(1)}%`;
       holdReview.set(a.row.symbol,p.label);
       nearValue.push(p);
     } else {

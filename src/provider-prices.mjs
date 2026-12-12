@@ -37,7 +37,7 @@ export function scannerPrices(symbol,rows,bars,asOf,fetchedAt) {
   const activity={
     source:'VNDirect stock_prices',fetchedAt,
     rows:rows.filter(r=>r.code===symbol&&isIsoDay(r.date)&&r.date<=asOf).slice(0,60).map(r=>({
-      date:r.date,time:r.time,matchedVolume:numeric(r.nmVolume),matchedValue:numeric(r.nmValue),
+      date:r.date,time:r.time,rawCloseVnd:!isIndex(symbol)&&r.close>0&&Number.isFinite(r.close)?r.close*1000:null,matchedVolume:numeric(r.nmVolume),matchedValue:numeric(r.nmValue),
       putThroughVolume:numeric(r.ptVolume),putThroughValue:numeric(r.ptValue),
     })),
   };
