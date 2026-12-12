@@ -29,3 +29,13 @@ test('page repetition, cancellation and provider rate limits are propagated with
 test('price API rejects future records and incomplete close records before returning page evidence',()=>{
  const q=buildFinfoQuery({action:'pricehistory',symbols:'FPT'}),r=validateFinfoPayload({data:[raw(0),{...raw(1),date:'2099-01-01'},{...raw(2),close:NaN}],currentPage:1,totalElements:3,totalPages:1},q);assert.equal(r.data.length,1);assert.equal(r.rejected,2);
 });
+
+test('Hold asks for one full window, validates the bound and can reuse adjusted Scanner prices',async t=>{
+ const {loadHoldFeeds}=await import('../src/hold/client.mjs');
+ assert.equal(buildFinfoQuery({action:'pricehistory',symbols:'FPT',bars:'3000'}).size,3000);
+ assert.throws(()=>buildFinfoQuery({action:'pricehistory',symbols:'FPT',bars:'9000'}));
+ const f={...normalizeHoldPrices('FPT',page(1).data),source:'VNDirect',fetchedAt:Date.now(),cached:false};
+ const request=t.mock.method(globalThis,'fetch',async()=>{throw Error('unexpected request');});
+ const got=await loadHoldFeeds(['FPT'],400,{feeds:{FPT:f}});
+ assert.equal(got.FPT,f);assert.equal(request.mock.callCount(),0);
+});

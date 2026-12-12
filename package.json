@@ -238,7 +238,7 @@
     }
   ],
   "scripts": {
-    "dev": "node --env-file-if-exists=.env.local server/local.mjs",
+    "dev": "node --watch --env-file-if-exists=.env.local server/local.mjs",
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env.local server/local.mjs --production",
     "test": "node --import tsx --test tests/*.test.ts tests/*.test.tsx",

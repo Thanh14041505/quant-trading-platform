@@ -158,14 +158,14 @@ test('a legacy snapshot and market response recover through live scan, worker an
     requested.push(...symbols);
     return route.fulfill({json:{series:Object.fromEntries(symbols.map(s=>[s,packet(s)]))}});
   });
-  await page.route(/\/api\/finfo\?.*action=pricehistory/,route=>{
-    const code=new URL(route.request().url()).searchParams.get('symbols')!;
+  await page.route('https://api-finfo.vndirect.com.vn/v4/stock_prices?*',route=>{
+    const code=new URL(route.request().url()).searchParams.get('q')!.slice(5);
     recovered.push(code);
     const data=packet(code).candles.reverse().map(c=>({
       date:new Date(c.time*1000).toISOString().slice(0,10),code,nmVolume:c.volume,
       adOpen:c.open/1000,adHigh:c.high/1000,adLow:c.low/1000,adClose:c.close/1000,
     }));
-    return route.fulfill({json:{schema:1,source:'VNDirect Finfo',action:'pricehistory',fetchedAt,currentPage:1,complete:true,data}});
+    return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{currentPage:1,totalPages:1,data}});
   });
   await page.goto('/#scanner-list');
   const snapshot=page.locator('.snapshot-bar');

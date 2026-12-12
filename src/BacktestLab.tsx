@@ -61,7 +61,7 @@ export function BacktestLab({settings,feeds,apiKey,mode,initialSymbol,initialFam
    if(dataMode==='demo'){feed=feed ?? demoFeeds([ticker],settings.bars)[ticker];}
    else if(!feed||needsVndirectBasis(ticker,feed)||Date.now()-feed.fetchedAt>90000||feed.candles.length<Math.min(settings.bars,1000)){
     const res=await fetch(`/api/market?symbols=${ticker}&bars=${settings.bars}`,{headers:apiKey?{'x-market-key':apiKey}:{},signal:AbortSignal.any([abort.signal,AbortSignal.timeout(27000)])});const payload=await res.json();feed=payload.series?.[ticker];if(!feed)throw Error(payload.errors?.[ticker]||payload.error||'Nguồn giá không có dữ liệu.');
-    feed=await createMarketReader(settings.bars,apiKey,abort.signal)(ticker,feed);
+    feed=await createMarketReader(settings.bars,abort.signal)(ticker,feed);
    }
    if(abort.signal.aborted)return;
    if(!feed?.candles.length)throw Error('Chưa có dữ liệu cho mã này.');

@@ -1,4 +1,4 @@
-import {needsVndirectBasis,scannerPrices} from '../src/provider-prices.mjs';
+import {needsVndirectBasis,scannerPrices,vndirectPriceUrl} from '../src/provider-prices.mjs';
 import {priceCacheValid,readPriceCache,writePriceCache} from './price-cache.mjs';
 // Price/volume only. No fundamentals, no SDK, no API key sent upstream.
 
@@ -45,15 +45,18 @@ async function getJson(url, provider, fetcher, timeout=10_000) {
   return response.json();
 }
 async function loadVndirect(symbol,bars,fetcher,observe=null) {
-  const path = index(symbol) ? 'vnmarket_prices' : 'stock_prices';
-  const all=[],size=Math.min(bars,1000),deadline=Date.now()+16_000;
-  for(let page=1;page<=Math.ceil(bars/size);page++){
+  // VNDirect accepts up to the whole Scanner window. Only paginate when the
+  // provider explicitly reports a smaller page than requested.
+  const all=[],deadline=Date.now()+16_000;
+  for(let page=1;page<=8&&all.length<bars;page++){
     try {
-      const data=await getJson(`https://api-finfo.vndirect.com.vn/v4/${path}?q=${encodeURIComponent('code:'+symbol)}&sort=date:desc&size=${size}&page=${page}`,'VNDirect',fetcher,Math.max(1,Math.min(8000,deadline-Date.now())));
-      if(!Array.isArray(data.data))throw new Error('Invalid VNDirect response');
+      const data=await getJson(vndirectPriceUrl(symbol,bars,page),'VNDirect',fetcher,Math.max(1,deadline-Date.now()));
+      if(!Array.isArray(data.data)||data.currentPage!=null&&Number(data.currentPage)!==page)
+        throw new Error('Invalid VNDirect response');
       if(data.data.some(row=>row?.code!=null&&row.code!==symbol))throw Object.assign(Error('VNDirect trả sai mã so với yêu cầu '+symbol),{wrongSymbol:true});
-      all.push(...data.data);if(data.data.length<size)break;
-      if(Date.now()>=deadline)break;
+      if(page>1&&data.data[0]?.date>=all.at(-1)?.date)throw Error('Trang VNDirect trùng dữ liệu.');
+      all.push(...data.data);
+      if(!data.data.length||!(Number(data.totalPages)>page)||Date.now()>=deadline)break;
     }catch(e){if(e.wrongSymbol||!all.length)throw e;break;}
   }
   const prices=scannerPrices(symbol,all.map(r=>({...r,code:r.code??symbol})),bars,vnDate(Date.now()/1000),Date.now());

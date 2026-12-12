@@ -1,4 +1,4 @@
-import {createMarketReader} from './market-feed';
+import {createMarketReader,localRecoveryAllowed} from './market-feed';
 import {needsVndirectBasis} from './provider-prices.mjs';
 import {needsCloseRefresh} from './session-clock.mjs';
 import type { Feed } from './model';
@@ -33,7 +33,8 @@ export async function saveFeeds(feeds:Record<string,Feed>,options:Parameters<typ
  return meta;
 }
 export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:AbortSignal,onProgress:(done:number,total:number,series:Record<string,Feed>,errors:Record<string,string>)=>void, previous?:{feeds:Record<string,Feed>;errors:Record<string,string>},onLegacy?:()=>void) {
- const readFeed=createMarketReader(bars,key,signal,onLegacy);
+ const readFeed=createMarketReader(bars,signal,onLegacy);
+ let legacyLocal=false;
  // Discard expired / different-history caches before a new scan. They must not retain old full universes indefinitely.
  for(const [id,feed] of memory)if(Date.now()-feed.fetchedAt>=TTL||!id.endsWith(':'+bars))memory.delete(id);
  const scope=[...new Set(['VNINDEX',...symbols])];
@@ -48,26 +49,44 @@ export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:
   signal.throwIfAborted();
   const batch=uniq.slice(i,i+4),missing=batch.filter(s=>{const hit=memory.get(`${s}:${bars}`);if(hit&&!needsVndirectBasis(s,hit)&&!needsCloseRefresh(hit,Date.now())&&Date.now()-hit.fetchedAt<TTL){series[s]={...hit,cached:true};return false;}return true;});
   let blocked:unknown;
-  if(missing.length){try{
-    const timeout=AbortSignal.timeout(27_000),response=await fetch(`/api/market?symbols=${missing.join(',')}&bars=${bars}`,{headers:key?{'x-market-key':key}:{},signal:AbortSignal.any([signal,timeout])});
-    const payload=await response.json();
-    if(!response.ok && !payload.errors) {const error=new Error(payload.error || `HTTP ${response.status}`);if([401,403].includes(response.status))Object.assign(error,{fatal:true});throw error;}
-    for(const s of missing){
-      try{
-        if(payload.errors?.[s])throw Error(String(payload.errors[s]));
-        if(!payload.series?.[s])throw Error('API thiếu kết quả cho '+s);
-        const f=await readFeed(s,payload.series[s]);
-        series[s]=f;memory.set(s+':'+bars,f);
-        if(memory.size>400)memory.delete(memory.keys().next().value!);
-      }catch(e){
-        signal.throwIfAborted();
-        // The reader stops requesting history on auth/throttle errors. Keep valid
-        // quotes already delivered by /api/market before stopping the next batch.
-        if((e as {fatal?:boolean}).fatal)blocked=e;
-        errors[s]=e instanceof Error?e.message:String(e);
+  if(missing.length){
+    try{
+      const direct=legacyLocal && !missing.some(s=>s==='VNINDEX'||s==='VN30');
+      let payload:{series?:Record<string,Feed>;errors?:Record<string,string>;error?:string}={};
+      if(!direct){
+        const response=await fetch(`/api/market?symbols=${missing.join(',')}&bars=${bars}`,{
+          headers:key?{'x-market-key':key}:{},signal:AbortSignal.any([signal,AbortSignal.timeout(27_000)]),
+        });
+        payload=await response.json();
+        if([401,403,429].includes(response.status))throw Object.assign(Error(payload.error||'HTTP '+response.status),{fatal:true});
+        if(!response.ok&&!payload.errors)throw Error(payload.error||'HTTP '+response.status);
       }
+      const accept=async(s:string)=>{
+        try{
+          if(payload.errors?.[s])throw Error(String(payload.errors[s]));
+          if(!direct&&!payload.series?.[s])throw Error('API thiếu kết quả cho '+s);
+          const f=await readFeed(s,payload.series?.[s]);
+          series[s]=f;memory.set(s+':'+bars,f);
+          if(memory.size>400)memory.delete(memory.keys().next().value!);
+        }catch(e){
+          signal.throwIfAborted();
+          if((e as {fatal?:boolean}).fatal)blocked=e;
+          errors[s]=e instanceof Error?e.message:String(e);
+        }
+      };
+      if(direct)await Promise.all(missing.map(accept));
+      else {
+        for(const s of missing)await accept(s);
+        // Only an entirely pre-1.88 response on an unkeyed local installation
+        // can switch subsequent batches. Never double download the universe.
+        const stocks=missing.filter(s=>s!=='VNINDEX'&&s!=='VN30');
+        if(!key&&localRecoveryAllowed()&&payload.series?.VNINDEX&&!payload.series.VNINDEX.priceBasis&&
+           stocks.length>0&&stocks.every(s=>needsVndirectBasis(s,payload.series?.[s])&&series[s]))legacyLocal=true;
+      }
+    }catch(e){
+      if(signal.aborted||(e as {fatal?:boolean}).fatal)throw e;
+      for(const s of missing)errors[s]=e instanceof Error?e.message:String(e);
     }
-   }catch(e){if(signal.aborted || (e as {fatal?:boolean}).fatal)throw e;for(const s of missing)errors[s]=e instanceof Error?e.message:String(e);}
   }
   for(const s of batch)if(series[s])delete errors[s];
   done+=batch.length;onProgress(done,scope.length,{...series},{...errors});

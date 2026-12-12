@@ -165,9 +165,12 @@ export async function loadHoldFeeds(symbols,bars,options,onProgress=()=>{}){
  const all={},errors={};let done=0;
  for(const symbol of [...new Set(symbols)]){
   options.signal?.throwIfAborted();const cached=await hydrateHoldFeeds([symbol]);
+  const inherited=options.feeds?.[symbol];
+  if(hasRequestedHistory(inherited,bars)&&inherited.priceBasis===(['VNINDEX','VN30'].includes(symbol)?'INDEX_RAW':'ADJUSTED_OHLC')&&
+     (!hasRequestedHistory(cached[symbol],bars)||inherited.fetchedAt>=cached[symbol].fetchedAt))cached[symbol]=inherited;
   if(hasRequestedHistory(cached[symbol],bars)){all[symbol]=cached[symbol];done++;onProgress(done,symbols.length,{...all},{...errors});continue;}
   try{
-   const feed=await readHoldPriceHistory(symbol,bars,input=>resource(input,options),detail=>onProgress(done,symbols.length,{...all},{...errors},detail),options.signal);
+   const feed=await readHoldPriceHistory(symbol,bars,input=>resource(input,{...options,persist:false}),detail=>onProgress(done,symbols.length,{...all},{...errors},detail),options.signal);
    all[symbol]=feed;await writeRecord('holdprice:'+symbol,{symbol,feed});if(feed.historyError)errors[symbol]=feed.historyError;
   }catch(e){if(options.signal?.aborted||[401,403,429].includes(e.status))throw e;errors[symbol]=e.message;}
   done++;onProgress(done,symbols.length,{...all},{...errors});

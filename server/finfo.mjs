@@ -22,7 +22,7 @@ export function buildFinfoQuery(input){
     q+='~reportDate:gte:'+from+'~reportDate:lte:'+asOf;expected.from=from;expected.asOf=asOf;
    }
    params.set('sort','reportDate:desc,code:asc');
-  }else if(action==='pricehistory'){if(symbols.length!==1)throw Error('Price history chỉ tải từng mã.');path=['VNINDEX','VN30'].includes(symbols[0])?'vnmarket_prices':'stock_prices';size=400;ttl=6*3600000;params.set('sort','date:desc');}
+  }else if(action==='pricehistory'){if(symbols.length!==1)throw Error('Price history chỉ tải từng mã.');path=['VNINDEX','VN30'].includes(symbols[0])?'vnmarket_prices':'stock_prices';size=Number(input.bars??400);if(![400,800,1000,2000,3000].includes(size))throw Error('Số nến không hợp lệ.');ttl=6*3600000;params.set('sort','date:desc');}
   else if(action==='quote'){path='stock_prices';params.set('sort','date:desc,code:asc');ttl=6*3600000;}
   else if(action==='profiles'){path='company_profiles';ttl=7*DAY;size=100;}
   else {if(symbols.length!==1)throw Error('BCTC chỉ tải từng mã.');path='financial_statements';const report=input.reportType||'QUARTER';if(!['QUARTER','ANNUAL'].includes(report))throw Error('Chỉ nhận BCTC QUARTER/ANNUAL thực tế.');q+='~reportType:'+report;expected.reportType=report;params.set('sort','fiscalDate:desc,modelType:asc,itemCode:asc');}
@@ -86,6 +86,10 @@ export async function finfoHandler(req,res){
  if(req.method!=='GET'){res.statusCode=405;res.setHeader('Allow','GET');return res.end(JSON.stringify({error:'Method not allowed'}));}
  if(process.env.MARKET_API_KEY&&req.headers['x-market-key']!==process.env.MARKET_API_KEY){res.statusCode=401;return res.end(JSON.stringify({error:'Unauthorized'}));}
  try{const url=new URL(req.url,'http://localhost'),input=Object.fromEntries(url.searchParams);let query;try{query=buildFinfoQuery(input);}catch(e){res.statusCode=400;return res.end(JSON.stringify({error:e.message}));}
-  const value=await loadFinfo(input);res.statusCode=200;res.end(JSON.stringify({...value,action:query.action}));
+  const value=await loadFinfo(input);
+  // Prices and batch metrics already carry the validated rows. Avoid sending a second copy.
+  const {raw,...packet}=value;
+  const compact=query.action==='pricehistory'||query.action==='fundamentals';
+  res.statusCode=200;res.end(JSON.stringify({...compact?packet:value,action:query.action}));
  }catch(e){res.statusCode=e.status||502;if(e.retryAfter)res.setHeader('Retry-After',String(e.retryAfter));res.end(JSON.stringify({error:e.message,retryAfter:e.retryAfter||0,source:'VNDirect Finfo',unavailable:true}));}
 }
