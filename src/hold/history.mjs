@@ -77,3 +77,26 @@ export async function readValuationHistory(symbol,metric,asOf,readPage,signal=un
  const fetchedAt=stamps.length?Math.min(...stamps):null;
  return {rows,responses,asOf,from,completion,error,fetchedAt,truncated:completion==='interrupted'||completion==='page-limit'};
 }
+
+// Historical snapshots before 1.97.1 store a full object per observation.
+// Keep new series compact in IndexedDB and in messages to the Hold worker.
+export function historyRows(history,symbol,metric){
+ const series=history?.series;
+ if(!series)return history?.rows??[];
+ const ratioCode=METRICS[metric][0];
+ return series.dates.map((reportDate,i)=>({code:symbol,ratioCode,reportDate,value:series.values[i]}));
+}
+
+// History objects are immutable snapshots. A changed company, price, cutoff
+// or history reference must not inherit stats from an earlier observation.
+const windows=new WeakMap();
+export function valuationWindows(history,symbol,metric,current,cutoff){
+ const cached=history&&windows.get(history);
+ if(cached?.symbol===symbol&&cached.metric===metric&&cached.current===current&&cached.cutoff===cutoff)
+  return {...cached.stats};
+ const rows=historyRows(history,symbol,metric);
+ const clean=cleanHistory(rows,symbol,METRICS[metric][0]);
+ const stats=Object.fromEntries([1,3,5,10].map(years=>[years,historyStats(rows,symbol,metric,current,years,cutoff,clean)]));
+ if(history)windows.set(history,{symbol,metric,current,cutoff,stats});
+ return {...stats};
+}

@@ -1,5 +1,5 @@
 import {DAILY_FIELDS,FISCAL_FIELDS,METRICS,today} from './catalog.mjs';
-import {historyStats} from './history.mjs';
+import {historyStats,valuationWindows} from './history.mjs';
 import {evidence,pages,ratioRead,syncFundamentals} from './client.mjs';
 import {readRecord,writeRecord} from './storage.mjs';
 import {livePolicy} from './sector-evidence.mjs';
@@ -58,6 +58,9 @@ async function references(bundles,membership,asOf,options){
       const industry=membership[b.symbol];
       const policy=livePolicy(b.symbol,industry?.name,classifyForm(b,industry));
       const ref=b.referenceStats?.[metric],current=b.ratios[metric];
+      const saved=b.history?.[metric];
+      if(policy?.metric===metric&&current?.value>0&&saved?.asOf===current.date&&!saved.truncated&&!saved.error&&
+        valuationWindows(saved,b.symbol,metric,current.value,current.date)[3].ready)return false;
       const age=Date.now()-ref?.fetchedAt;
       if(ref?.ready&&ref.asOf===current?.date&&ref.current===current?.value&&age>=0&&age<6*3600000)return false;
       return policy?.metric===metric&&current?.value>0&&current.date===b.quote?.date;

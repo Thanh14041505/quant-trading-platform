@@ -1,8 +1,8 @@
-# T+ Lab v1.97.0
+# T+ Lab v1.97.1
 
 Ứng dụng nghiên cứu cổ phiếu Việt Nam. Scanner đọc OHLCV và tính tín hiệu trên trình duyệt. Khuyến nghị tổng hợp đối chiếu điểm vào, mức vô hiệu, kháng cự và chi phí. Fundamental & Hold bổ sung báo cáo doanh nghiệp, định giá theo ngành và vùng theo dõi trung, dài hạn.
 
-[Xem thay đổi v1.97, cách kiểm tra và nguồn dữ liệu](docs/RELEASE-v1.97.md) · [Ảnh giao diện](docs/preview-v1.96/README.md) · [Định dạng lịch sử chu kỳ](docs/CYCLE-DATA.md)
+[Tải tiếp lịch sử P/E và P/B ở v1.97.1](docs/RELEASE-v1.97.1.md) · [Thay đổi và nguồn dữ liệu v1.97](docs/RELEASE-v1.97.md) · [Ảnh giao diện](docs/preview-v1.96/README.md) · [Định dạng lịch sử chu kỳ](docs/CYCLE-DATA.md)
 
 ## Chạy trên máy cá nhân
 
@@ -16,6 +16,8 @@ npm run dev -- --port 8081
 Mở [localhost:8081](http://localhost:8081). Chọn **Quét** để lấy dữ liệu thật hoặc **Thử Demo** để xem dữ liệu mô phỏng.
 
 **Khi nâng cấp từ bản đang chạy**, dừng tiến trình cũ bằng Ctrl+C trước khi cập nhật. Chạy lại lệnh trên, mở đúng cổng và trình duyệt cũ, rồi quét lại. Không cần xóa dữ liệu trình duyệt. Nếu đổi địa chỉ, hãy tải bản sao JSON trước khi chuyển. Snapshot cũ thiếu cơ sở giá sẽ được giữ lại và yêu cầu quét mới.
+
+**Tải tiếp lịch sử Hold** trong **Fundamental & Hold → Tải lịch sử P/E, P/B cả danh sách**. Dùng cùng trình duyệt và địa chỉ để ứng dụng nhận lại các mã đã tải đủ cùng kỳ. Bấm **Đồng bộ cơ bản** trước nếu danh sách có mã mới chưa có dữ liệu doanh nghiệp.
 
 ## Đọc một phiên
 
@@ -55,6 +57,7 @@ Các kiểm thử tự động dùng dữ liệu cố định. Chạy `node --im
 | Chiến thuật, chi phí và mốc giá | `src/quant/`, `src/execution.ts`, `src/risk-levels.ts`, `src/recommend/range-plan.ts` |
 | Phân ngành và ngoại lệ có nguồn | `src/workspace/industries.ts`, `src/workspace/sector-refinements.ts` |
 | Dữ liệu doanh nghiệp | `server/finfo.mjs`, `src/hold/catalog.mjs`, `src/hold/fundamental-batch.mjs` |
+| Lịch sử định giá Hold và cập nhật worker | `src/hold/valuation-batch.mjs`, `src/hold/history.mjs`, `src/hold/analysis-pipeline.mjs` |
 | Phân tích cơ bản và kế hoạch | `src/hold/sector-evidence.mjs`, `src/hold/position-plan.mjs`, `src/recommend/fundamentals.mjs` |
 | Kiểm định lịch sử | `src/cycle/`, `src/bulk-backtest.ts`, `tests/`, `e2e/` |
 

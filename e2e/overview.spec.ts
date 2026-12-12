@@ -243,3 +243,59 @@ test('combined Hold explains a steel margin peak despite low multiples and missi
   expect(calls).toEqual(['daily','quarter','pb']);
   await noOverflow(page);
 });
+
+test('Hold resumes old PE/PB snapshots, displays history and reloads the completed list without a network request',async({page})=>{
+  const symbols=['FPT','GEX','FTS','HCM','TCB','SSI','ACB','MBB','MWG','VCB','VNM','HPG'];
+  const day='2026-12-11',calls:string[][]=[];
+  await page.route(/\/api\/finfo\?/,route=>{
+    const q=new URL(route.request().url()).searchParams,action=q.get('action');
+    if(action==='ratios')calls.push(['legacy']);
+    if(action!=='valuation')return route.fulfill({status:503,json:{error:'offline'}});
+    const batch=q.get('symbols')!.split(',');
+    calls.push(batch);
+    const dates=Array.from({length:1095},(_,i)=>new Date(Date.parse(day)-i*864e5).toISOString().slice(0,10));
+    const data=batch.flatMap(code=>['PRICE_TO_EARNINGS','PRICE_TO_BOOK'].map(ratioCode=>({
+      code,ratioCode,dates,values:dates.map(()=>ratioCode==='PRICE_TO_BOOK'?1.6:14)
+    })));
+    return route.fulfill({json:{schema:1,data,complete:true,currentPage:1,totalPages:1,
+      totalElements:dates.length*data.length,fetchedAt:Date.parse(day+'T16:00:00+07:00')}});
+  });
+  await page.goto('/');
+  await page.evaluate(async({symbols,day})=>{
+    localStorage.setItem('hold.watchlist',symbols.join(', '));
+    const db=await new Promise<IDBDatabase>((resolve,reject)=>{
+      const request=indexedDB.open('tplus-fundamental-v1',1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('records');
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    await new Promise<void>((resolve,reject)=>{
+      const tx=db.transaction('records','readwrite');
+      tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);
+      for(const symbol of symbols){
+        const history=symbol==='HPG'?Object.fromEntries(['pe','pb'].map(k=>[k,{
+          from:'2016-12-11',asOf:day,truncated:false,completion:'source-end',
+          rows:[{code:symbol,reportDate:day,ratioCode:k==='pe'?'PRICE_TO_EARNINGS':'PRICE_TO_BOOK',value:1}]
+        }])):undefined;
+        tx.objectStore('records').put({symbol,history,asOf:day,fetchedAt:Date.now(),warnings:[],
+          ratios:{pe:{date:day,value:10},pb:{date:day,value:1}}},'company:'+symbol);
+      }
+    });
+    db.close();
+  },{symbols,day});
+  await page.goto('/#hold');
+  const button=page.getByRole('button',{name:'Tải lịch sử P/E, P/B cả danh sách'});
+  const progress=page.locator('.hl-history-progress');
+  await button.click();
+  await expect(progress).toContainText('Đã kiểm tra · 12/12 mã');
+  await expect(progress).toContainText('Dùng lại 1 · Tải mới 11');
+  await expect(page.locator('.hl-history-overview')).toContainText('14,00× median');
+  expect(calls.flat().sort()).toEqual(symbols.filter(s=>s!=='HPG').sort());
+  expect(calls).toHaveLength(2);
+  await noOverflow(page);
+  await page.reload();
+  await button.click();
+  await expect(progress).toContainText('Dùng lại 12 · Tải mới 0');
+  await expect(progress).toContainText('0 lượt gọi');
+  await expect(page.locator('.hl-history-overview')).toContainText('14,00× median');
+  expect(calls).toHaveLength(2);
+});

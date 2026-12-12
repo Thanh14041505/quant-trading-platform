@@ -3,7 +3,7 @@ import {smcSwingPercent} from '../quant/smc-config';
 import {vnDateFromUnix} from '../quant/dates';
 import {holdFrameAnalysis,holdPlan} from './technical.mjs';
 import {METRICS,isIsoDay,today} from './catalog.mjs';
-import {cleanHistory,historyStats} from './history.mjs';
+import {valuationWindows} from './history.mjs';
 export {cleanHistory,historyStats} from './history.mjs';
 export const median=a=>{const x=a.filter(Number.isFinite).sort((a,b)=>a-b);return x.length?(x[Math.floor((x.length-1)/2)]+x[Math.ceil((x.length-1)/2)])/2:null;};
 const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
@@ -17,8 +17,7 @@ export function valuation(bundle,peers=[],asOf=today()){
  for(const metric of ['pe','pb']){
   const date=bundle.ratios?.[metric]?.date,cutoff=isIsoDay(date)&&date<=asOf?date:asOf;
   const current=metric==='pe'?pe:pb;
-  const clean=cleanHistory(bundle.history?.[metric]?.rows,bundle.symbol,METRICS[metric][0]);
-  stats[metric]=Object.fromEntries([1,3,5,10].map(years=>[years,historyStats(bundle.history?.[metric]?.rows,bundle.symbol,metric,current,years,cutoff,clean)]));
+  stats[metric]=valuationWindows(bundle.history?.[metric],bundle.symbol,metric,current,cutoff);
   const batch=bundle.referenceStats?.[metric];
   if(!stats[metric][3].ready&&batch?.ready&&batch.asOf===cutoff&&batch.current===current&&current>0)stats[metric][3]=batch;
  }

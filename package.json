@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.97.0",
+  "version": "1.97.1",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.97.1",
+      "date": "2026-12-12",
+      "changes": [
+        "Tải lịch sử P/E và P/B cùng lúc theo lô tối đa 10 mã. Bấm lại để tiếp tục từ các mã đã lưu.",
+        "Hold chỉ chuyển dữ liệu thay đổi tới worker và hiển thị riêng số mã đủ thông tin, thiếu chỉ tiêu và lỗi tải."
+      ]
+    },
     {
       "version": "1.97.0",
       "date": "2026-12-12",
