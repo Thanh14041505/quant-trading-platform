@@ -27,6 +27,7 @@ type Layer = {[G in Group]:keyof typeof OVERLAYS[G]}[Group];
 export type ChartLayers = Record<Layer,boolean>;
 
 interface Props {
+  priceOnly:boolean;
   name:string;
   frame:Frame;
   total:number;
@@ -47,7 +48,7 @@ interface Props {
   indicatorNote:ReactNode;
 }
 
-export function ChartControls({name,frame,total,count,offset,expanded,setExpanded,setFrame,pickCount,pan,zoom,latest,layers,toggle,scale,setScale,fitWyckoff,indicatorNote}:Props) {
+export function ChartControls({priceOnly,name,frame,total,count,offset,expanded,setExpanded,setFrame,pickCount,pan,zoom,latest,layers,toggle,scale,setScale,fitWyckoff,indicatorNote}:Props) {
   const [group,setGroup] = useState<Group>('Cấu trúc');
   const presets = [40, DEFAULT_CHART_WINDOW, 160, 250].filter(n => n < total);
   const step = Math.max(1,Math.round(count / 4));
@@ -86,7 +87,7 @@ export function ChartControls({name,frame,total,count,offset,expanded,setExpande
         <RotateCcw size={14}/><span>Về hiện tại</span>
       </button>
     </div>
-    <details className="price-chart-layers">
+    {!priceOnly&&<details className="price-chart-layers">
       <summary><Layers3 size={16}/> Lớp biểu đồ</summary>
       <div className="price-chart-layer-groups" aria-label="Nhóm lớp biểu đồ">
         {(Object.keys(OVERLAYS) as Group[]).map(g=><button type="button" className="price-chart-button" aria-pressed={g===group}
@@ -103,6 +104,6 @@ export function ChartControls({name,frame,total,count,offset,expanded,setExpande
         </div>}
         {g==='Chỉ báo'&&<small>{indicatorNote}</small>}
       </div>)}
-    </details>
+    </details>}
   </header>;
 }

@@ -5,3 +5,6 @@ dist/
 .vercel/
 
 .cache/
+playwright-report/
+test-results/
+release/

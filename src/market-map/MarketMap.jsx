@@ -10,7 +10,7 @@ import {useEffect,useMemo,useRef,useState,useId} from 'react';
 import {SectorWaveBoard,SymbolSectorWave,SECTOR_WAVE_PHASES} from '../recommend/SectorWaveRead';
 import {tradingIndustryMembership} from '../workspace/sector-context';
 import {marketCapLabel,marketCapLanes,waveForMembers} from './cap-lanes';
-import {Spark} from '../Chart';
+import {Spark} from '../Spark';
 import './map.css';
 import {supplyDirection} from './direction.mjs';
 import {INITIAL_VIEW,zoomView,panView} from './viewport.mjs';

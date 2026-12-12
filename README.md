@@ -1,4 +1,8 @@
-# T+ Lab v1.95.0
+# T+ Lab v1.96.0
+
+Tải theo màn hình, kiểm thử trình duyệt và CI/CD. [Chi tiết v1.96](docs/RELEASE-v1.96.md) · [Ảnh giao diện máy tính, điện thoại và biểu đồ](docs/preview-v1.96/).
+
+## T+ Lab v1.95.0
 
 Tổng quan thị trường và trải nghiệm biểu đồ. [Chi tiết v1.95](docs/RELEASE-v1.95.md).
 

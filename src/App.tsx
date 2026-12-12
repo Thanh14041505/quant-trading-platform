@@ -1,58 +1,42 @@
 import {Overview} from './overview/Overview';
-import {StudyPanel} from './validation/StudyPanel';
 import './validation/study.css';
 import './recommend/decision-trace.css';
-import {DecisionTrace} from './recommend/DecisionTrace';
-import {buildRecommendations} from './recommend/engine';
 import {sessionKey} from './session-clock.mjs';
 import {version as appVersion} from '../package.json';
 import {saveScanTurns} from './market-map/turn-journal.mjs';
-import {Institutional} from './institutional/Dashboard.jsx';
 import {useParticipantHistory} from './institutional/client';
-import {StructureModule} from './structure/StructurePanel.jsx';
-import {Recommend} from './recommend/Recommend';
-import {StructureCase} from './recommend/StructureSetups';
 import type {StructureConfluenceRow} from './recommend/structure-confluence';
 import {settingsKey} from './desk/settings-key';
 import {profileMatch,profileKey} from './strategy-lab/profiles';
 import {useProfiles} from './strategy-lab/profile-storage';
 import {SCENARIOS} from './market-context';
-import {MethodFitPanel} from './MethodFitPanel';
 import {STRATEGY_FAMILIES,FAMILY_LABELS,leadFamilies,allLeading,profileLabel,playbookIsLead} from './strategy-profile';
 import './resistance.css';
 import './market-map/map-research.css';
 import './market-map/research-ticket.css';
 import './market-map/research-methods.css';
-import {StockStudy} from './market-map/StockStudy';
 import {smcSwingPercent,SMC_SWING_MIN,SMC_SWING_MAX} from './quant/smc-config';
-import {WorkspaceSlot} from './workspace/WorkspaceSlot';
+import {ScreenBoundary,WorkspaceSlot} from './workspace/WorkspaceSlot';
 import {screenFromHash,savedScreen,savedScannerTab,writeUi} from './workspace/ui-state';
 import './signal-events/signal-events.css';
 import './strength.css';
 import {StrengthCell,StrengthPanel} from './StrengthPanel';
 import {strengthMatches} from './strength';
 import type {StrengthBand} from './strength';
-import {QuietBaseDetail} from './strategy-lab/QuietBaseDetail';
-import {TurnDetail} from './workspace/TurnBoard';
 import './workspace/workspace.css';
-import {ScanWorkspace} from './workspace/ScanWorkspace';
 import {scanRelative} from './workspace/scan-relative';
 import {createScanPeerGroups} from './workspace/scan-peer-groups';
 import type {ScanRelativePeriod} from './workspace/scan-relative';
-import {ScanRelativeCell,ScanRelativeEvidence} from './workspace/ScanRelativeEvidence';
+import {ScanRelativeCell} from './workspace/ScanRelativeEvidence';
 import {useSectorContext,type SectorContext} from './workspace/sector-context';
 import {SymbolSectorWave} from './recommend/SectorWaveRead';
 import {turnover20,sortAnalyses} from './scanner-sort';
 import './desk/desk.css';
-import {Desk} from './desk/Desk';
 import {useLedger} from './desk/useLedger';
 import {viewTone} from './ui-semantics';
 import './strategy-lab/strategy-lab.css';
-import {StrategyLab} from './strategy-lab/StrategyLab';
 import type {StrategyLaunch} from './strategy-lab/StrategyLab';
 import './money-flow/money-flow.css';
-import {MoneyFlow,FlowDetail} from './money-flow/MoneyFlow';
-import {SmartFilters} from './SmartFilters';
 import {smartMatches,smartRead} from './smart-filters';
 import type {Family} from './research';
 import type {SmartId,SmartFrame,SmartTiming} from './smart-filters';
@@ -64,26 +48,43 @@ import {snapshotOf,validateSnapshot} from './snapshots';
 import type {SnapshotMeta,SavedSnapshot} from './snapshots';
 import {FocusPanel} from './FocusPanel';
 import {buildFocusReport} from './focus';
-import MarketMap from './market-map/MarketMap.jsx';
-import {MapResearch, type MapOrigin, type MapPending} from './market-map/MapResearch';
-import HoldWorkspace from './hold/HoldWorkspace.jsx';
-import {BacktestLab} from './BacktestLab';
+import type {MapOrigin,MapPending} from './market-map/MapResearch';
 import {ResearchPanel, ResearchFilters, matchResearch, emptyResearchFilter} from './ResearchPanel';
 import {ConfirmedDivergenceCell,DivergenceCell,DivergenceMonitor} from './DivergenceMonitor';
 import {parseConfirmedDivergenceView} from './divergence-filter';
 import {isWyckoffView,wyckoffBiasLabel} from './strategy-lab/wyckoff-display';
 import './divergence-monitor.css';
-import { TradeGuidance, TechnicalPanel } from './Guidance';
-import {BuyAudit} from './recommend/BuyAudit';
 import { BASE_VIEWS, VIEWS, isBaseView, matchesView } from './views';
 import { DECISIONS } from './execution';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PanelsTopLeft, Activity, ArrowDownToLine, ArrowLeft, ArrowRight, BarChart3, Boxes, Check, ChevronRight, CircleHelp, Database, FlaskConical, LayoutDashboard, ListFilter, Play, Search, Settings2, ShieldCheck, Sparkles, Square, X } from 'lucide-react';
-import { analyze, defaults, demoFeeds, fmt, parseWatchlist, price, SETUPS } from './model';
+import { defaults, demoFeeds, fmt, parseWatchlist, price, SETUPS } from './model';
 import type { Analysis, Feed, Settings } from './model';
 import { FULL_WATCHLIST } from './quant/config';
-import { Spark } from './Chart';
+import {Spark} from './Spark';
 import { assertSnapshotBasis, fetchFeeds, restoreFeeds, restoreSavedSnapshot, saveFeeds } from './data';
+
+const StockScreen=lazy(()=>import('./workspace/StockScreen'));
+const BuyAudit=lazy(()=>import('./recommend/BuyAudit').then(m=>({default:m.BuyAudit})));
+const StudyPanel=lazy(()=>import('./validation/StudyPanel').then(m=>({default:m.StudyPanel})));
+const Institutional=lazy(()=>import('./institutional/Dashboard.jsx').then(m=>({default:m.Institutional})));
+const StructureModule=lazy(()=>import('./structure/StructurePanel.jsx').then(m=>({default:m.StructureModule})));
+const Recommend=lazy(()=>import('./recommend/Recommend').then(m=>({default:m.Recommend})));
+const QuietBaseDetail=lazy(()=>import('./strategy-lab/QuietBaseDetail').then(m=>({default:m.QuietBaseDetail})));
+const TurnDetail=lazy(()=>import('./workspace/TurnBoard').then(m=>({default:m.TurnDetail})));
+const ScanWorkspace=lazy(()=>import('./workspace/ScanWorkspace').then(m=>({default:m.ScanWorkspace})));
+const Desk=lazy(()=>import('./desk/Desk').then(m=>({default:m.Desk})));
+const StrategyLab=lazy(()=>import('./strategy-lab/StrategyLab').then(m=>({default:m.StrategyLab})));
+const MoneyFlow=lazy(()=>import('./money-flow/MoneyFlow').then(m=>({default:m.MoneyFlow})));
+const FlowDetail=lazy(()=>import('./money-flow/MoneyFlow').then(m=>({default:m.FlowDetail})));
+const MarketMap=lazy(()=>import('./market-map/MarketMap.jsx'));
+const MapResearch=lazy(()=>import('./market-map/MapResearch').then(m=>({default:m.MapResearch})));
+const HoldWorkspace=lazy(()=>import('./hold/HoldWorkspace.jsx'));
+const BacktestLab=lazy(()=>import('./BacktestLab').then(m=>({default:m.BacktestLab})));
+const MethodFitPanel=lazy(()=>import('./MethodFitPanel').then(m=>({default:m.MethodFitPanel})));
+const TradeGuidance=lazy(()=>import('./Guidance').then(m=>({default:m.TradeGuidance})));
+const TechnicalPanel=lazy(()=>import('./Guidance').then(m=>({default:m.TechnicalPanel})));
+const SmartFilters=lazy(()=>import('./SmartFilters').then(m=>({default:m.SmartFilters})));
 
 const numericRules:Record<string,[number,number]>={smcSwingPct:[SMC_SWING_MIN,SMC_SWING_MAX],bars:[400,3000],tenkanPeriod:[2,100],kijunPeriod:[2,200],spanBPeriod:[2,200],displacement:[0,100],dgTolerance:[1.5,2],minValue:[0,1e6],minVol:[0,1e10],minPrice:[0,1e9],minRR:[0,20],probeMinRR:[1,20],minProfitPct:[1,30],capital:[1e5,1e14],risk:[.01,10],maxPosition:[1,100],buyFee:[0,5],sellFee:[0,5],sellTax:[0,5],slippage:[0,5]};
 function loadSettings():Settings {try{const raw=JSON.parse(localStorage.getItem('tplus.settings')||'null');if(!raw)return defaults;const next={...defaults};for(const key of Object.keys(defaults) as (keyof Settings)[])if(typeof raw[key]===typeof defaults[key])Object.assign(next,{[key]:raw[key]});validateSettings(next);return next;}catch{return defaults;}}
@@ -143,15 +144,11 @@ export function App(){
  const auditInput=useMemo(()=>({scope:scanScope,analyses,feeds,quoteErrors:errors,analysisErrors,settings,scanIssue}),[scanScope,analyses,feeds,errors,analysisErrors,settings,scanIssue]);
  const auditAvailable=Boolean(analyses.length||scanIssue||Object.keys(errors).length||Object.keys(analysisErrors).length);
  const active=screen==='scanner'&&analysis.detail?.row.symbol===selected?analysis.detail:undefined;
- // The T+ gates are per symbol. Use the same engine and price inputs as the recommendation table.
- const activeExecution=useMemo(()=>active&&active.analysisSettingsKey===settingsKey(settings)&&active.feed===feeds[active.row.symbol]?buildRecommendations([active],feeds,settings,undefined,mode)
-  .tplusExecution.get(active.row.symbol):undefined,[active,feeds,settings,mode]);
  const setupInChart=useRef<{row:StructureConfluenceRow;fetchedAt?:number;settingsKey:string}|null>(null);
  const requestedSetup=setupInChart.current;
  const requestedChartSetup=active&&requestedSetup?.row.symbol===active.row.symbol
   &&requestedSetup.settingsKey===settingsKey(settings)&&!active.priceBasis?.needsRefresh&&!active.priceBasis?.benchmarkNeedsRefresh
   &&requestedSetup.row.asOf===active.feed.sessionDate&&requestedSetup.fetchedAt===active.feed.fetchedAt ? requestedSetup.row : undefined;
- const chartSetup=requestedChartSetup??(activeExecution?.source==='STRUCTURE'?activeExecution.structure:undefined);
  const waitingDetail=screen==='scanner'&&!!selected&&analyses.some(a=>a.row.symbol===selected)&&!active;
  const historyKey=profileKey(settings,mode),profiles=useProfiles(historyKey);
  const history=useMemo(()=>new Map(analyses.map(a=>[a.row.symbol,profileMatch(a,profiles.items[a.row.symbol],feeds.VNINDEX,historyKey,a.analysisSettingsKey===settingsKey(settings))])),[analyses,profiles.items,feeds.VNINDEX,historyKey]);
@@ -254,11 +251,12 @@ export function App(){
   <WorkspaceSlot name="institutional" active={screen==='institutional'}><Institutional mode={mode} participants={participants} scope={symbols} feeds={mode==='live'?feeds:{}} analyses={mode==='live'?analyses:[]} industries={sectorContext.membership} onOpen={select}/></WorkspaceSlot>
   <WorkspaceSlot name="desk"  active={screen==='desk'}><Desk working={busy||analysis.working||analysis.pending>0} analyses={analyses} feeds={feeds} settings={settings} mode={mode} runs={ledger.runs} ledgerStatus={ledger.status} onRestore={ledger.restore} apiKey={key} onOpen={select}/></WorkspaceSlot>
   <WorkspaceSlot name="strategy" active={screen==='strategy'}><StudyPanel feeds={feeds} settings={settings} mode={mode} membership={sectorContext.membership} scanning={scanWorking}/><StrategyLab analyses={analyses} feeds={feeds} settings={settings} mode={mode} launch={strategyLaunch} onOpen={select}/></WorkspaceSlot>
-  <div hidden={screen!=='recommend'} data-workspace="recommend"><Recommend participants={participants} sectorContext={sectorContext} scanning={scanWorking} apiKey={key} analyses={analyses} feeds={feeds} settings={settings} mode={mode} onOpen={openRecommended} onBacktest={symbol=>{setBtLaunch(null);openBacktest(symbol);}} onRelativeScanner={openRelativeScanner} scanStrength={scanStrength} peerGroups={scanPeerGroups} auditInput={auditInput} auditAvailable={auditAvailable} active={screen==='recommend'}/></div>
+  {/* Keep the background attention ledger running for completed live scans. */}
+  <WorkspaceSlot name="recommend" active={screen==='recommend'} background={mode==='live'&&!scanWorking&&analyses.length>0}><Recommend participants={participants} sectorContext={sectorContext} scanning={scanWorking} apiKey={key} analyses={analyses} feeds={feeds} settings={settings} mode={mode} onOpen={openRecommended} onBacktest={symbol=>{setBtLaunch(null);openBacktest(symbol);}} onRelativeScanner={openRelativeScanner} scanStrength={scanStrength} peerGroups={scanPeerGroups} auditInput={auditInput} auditAvailable={auditAvailable} active={screen==='recommend'}/></WorkspaceSlot>
   <WorkspaceSlot name="structure" active={screen==='structure'}><StructureModule feeds={feeds} settings={settings} onOpen={select}/></WorkspaceSlot>
   <WorkspaceSlot name="flow" active={screen==='flow'}><MoneyFlow sectorContext={sectorContext} paused={analysis.paused} onPause={analysis.pause} onResume={analysis.resume} analyses={analyses} feeds={feeds} scope={scanScope} settings={settings} onOpen={openFlowStock} working={scanWorking} pending={analysis.pending} demo={mode==='demo'} scanStrength={scanStrength} peerGroups={scanPeerGroups} participants={participants}/></WorkspaceSlot>
   <WorkspaceSlot name="map" active={screen==='map'&&!mapStudyOpen}><button className="button ghost" onClick={()=>{setScreen('institutional');setSelected(null);location.hash='institutional';}}>Ma trận ngoại × tự doanh</button><MarketMap sectorContext={sectorContext} participantRows={participants.rows} active={screen==='map'&&!mapStudyOpen} feeds={feeds} symbols={symbols} mode={mode} scanWorking={busy} onPendingChange={setMapPending} onOpenStock={(symbol:string,origin?:MapOrigin)=>{if(origin)openMapStock(symbol,origin);else if(analyses.some(a=>a.row.symbol===symbol))select(symbol);else setMessage(symbol+': chưa có phân tích T+ hợp lệ để mở chart. Kiểm tra lỗi mã hoặc chờ lượt phân tích hoàn tất.');}}/></WorkspaceSlot>
-  {mapStudyOpen&&<MapResearch key={mapStudyOpen.symbol} {...mapStudyOpen} pending={mapPending} onBack={backToMap}/>}
+  {mapStudyOpen&&<ScreenBoundary><MapResearch key={mapStudyOpen.symbol} {...mapStudyOpen} pending={mapPending} onBack={backToMap}/></ScreenBoundary>}
   <WorkspaceSlot name="hold" active={screen==='hold'}><HoldWorkspace sectorContext={mode==='live'?sectorContext:undefined} settings={settings} feeds={mode==='live'?feeds:{}} apiKey={key}/></WorkspaceSlot>
   <WorkspaceSlot name="backtest" active={screen==='backtest'}><BacktestLab onExactBacktest={(id,frame,symbol)=>{setStrategyLaunch({id,frame,symbols:[symbol],at:Date.now()});setScreen('strategy');setSelected(null);location.hash='strategy-lab';window.scrollTo(0,0);}} initialFamily={btLaunch?.family} initialFrame={btLaunch?.frame} key={btSymbol+String(btLaunch?.family)+String(btLaunch?.frame)} settings={settings} feeds={feeds} apiKey={key} mode={mode} initialSymbol={btSymbol}/></WorkspaceSlot>
   <WorkspaceSlot name="scanner" active={screen==='scanner'&&!selected}><ScanWorkspace analyses={analyses} feeds={feeds} settings={settings} scope={symbols} runs={ledger.runs} ledgerStatus={ledger.status} mode={mode} working={busy||analysis.working||analysis.pending>0} onOpen={select} onBacktest={(id,frame,symbol)=>{setStrategyLaunch({id,frame,symbols:[symbol],at:Date.now()});setScreen('strategy');setSelected(null);location.hash='strategy-lab';window.scrollTo(0,0);}}><div className="stats-grid"><Stat label="THỊ TRƯỜNG" value={<span className={tone(regime)==='up'?'positive':tone(regime)==='down'?'negative':''}>{regime.replaceAll('_',' ')}</span>} sub={benchmark?`VNINDEX ${fmt(benchmark.candles.at(-1)!.close,2)} · ${benchmark.sessionDate}`:'Chờ dữ liệu VNINDEX'}/><button className={'filter-stat '+(filter==='all'?'selected':'')} onClick={()=>setFilter('all')}><Stat label="ĐÃ PHÂN TÍCH" value={<>{analyses.length}<em> / {symbols.length}</em></>} sub={`${analyses.filter(a=>a.row.status==='OK').length} qua bộ lọc · bấm xem tất cả`}/></button>{VIEWS.filter(v=>['buy','probe','smc','price','accumulation'].includes(v.id)||(expandedCards&&['breakout','confirm','setup','smcdiv','rr','extended','blocked'].includes(v.id))).map(v=><button key={v.id} className={'filter-stat '+((v.id==='accumulation'?isBaseView(filter):filter===v.id)?'selected ':'')+(analyses.filter(a=>matchesView(a,v.id)).length===0?'zero':'')} onClick={()=>v.id==='accumulation'?activateAccumulation():setFilter(v.id)} data-tone={viewTone(v.id)} title={v.description} aria-pressed={v.id==='accumulation'?isBaseView(filter):filter===v.id}><Stat label={v.label.toUpperCase()} value={<span className={v.id==='buy'||v.id==='probe'||v.id==='smc'||v.id==='accumulation'?'positive':v.id==='blocked'?'negative':''}>{analyses.filter(a=>matchesView(a,v.id)).length.toString().padStart(2,'0')}</span>} sub={v.description}/></button>)}</div><div className="card-controls"><button className="button subtle" onClick={()=>setExpandedCards(!expandedCards)}>{expandedCards?'Thu gọn trạng thái':'Xem thêm trạng thái / bộ lọc'}</button><span>Ưu tiên kế hoạch mua; bộ lọc kỹ thuật chi tiết ở phần nâng cao.</span></div>{!scanWorking&&auditAvailable&&<BuyAudit input={auditInput} onOpen={select} expanded={filter==='buy'?true:undefined}/>}{filter==='focus'&&<FocusPanel strategyLeads={settings.strategyLeads} report={focus} view={focusView} onView={setFocusView} onOpen={select} demo={mode==='demo'}/>}<section className="panel scanner"><div className="panel-title"><div><span className="eyebrow">OPPORTUNITY WATCHLIST</span><h2>Đọc thị trường. Chọn điểm vào.</h2></div><button className="button subtle" disabled={!rows.length} onClick={exportCsv}><ArrowDownToLine size={15}/> Xuất CSV</button></div><div className="filter-row"><div className="tabs"><button className={filter==='focus'?'active focus-filter':'focus-filter'} onClick={activateFocus} aria-pressed={filter==='focus'} title="Kết hợp MA, BB, DG/SMC, phân kỳ, dòng tiền và thực thi; xóa bộ lọc cũ, tập trung tối đa10 mã">Ưu tiên theo dõi<span>{focus.shortlist.length}</span></button>{VIEWS.filter(v=>['all','buy','probe','price','breakout','confirm','setup','accumulation'].includes(v.id)).map(v=><button className={(v.id==='accumulation'?isBaseView(filter):filter===v.id)?'active':''} key={v.id} onClick={()=>v.id==='accumulation'?activateAccumulation():setFilter(v.id)} data-tone={viewTone(v.id)} title={v.description} aria-pressed={v.id==='accumulation'?isBaseView(filter):filter===v.id}>{v.label}<span>{analyses.filter(a=>matchesView(a,v.id)).length}</span></button>)}</div><div className="search"><Search size={15}/><input placeholder="Tìm mã…" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Tìm mã"/></div></div>{isBaseView(filter)&&<div className="filter-row base-phase-filters" role="group" aria-label="Giai đoạn nền giá">
@@ -272,16 +270,12 @@ export function App(){
         Fib · {ACCUMULATION_NAMES[a.accumulation.state]} · {a.accumulation.days} phiên
       </small>}
      </>}</td><td><Badge tone={tone(a.row.smc?.fresh ?? '')}>{a.row.smc?.fresh ?? '—'}</Badge><small>{a.row.smc?.pd ?? '—'}</small></td><td><span>{a.trend.replaceAll('_',' ')}</span></td><td><span className={tone(a.flow)==='up'?'positive':tone(a.flow)==='down'?'negative':''}>{a.flow}</span><small>CMF {fmt(a.cmf,2)} · {fmt(a.rvol)}x</small></td><td><span>{a.row.strategies.find(s=>s.shortId==='S2')?.extras.d1?'D1 trên mây':'D1 chưa trên mây'}</span><small>W1 {a.row.strategies.find(s=>s.shortId==='S2')?.extras.w1?'↑':'—'} · M1 {a.monthlyBars<settingsCloudRequired(a)?'N/A':'đủ dữ liệu'}</small></td><td>{a.vsa}</td>{wyckoffFilter&&<td title={a.wyckoffPhase?.summary}><b>{a.wyckoffPhase?.phase?`Pha ${a.wyckoffPhase.phase} · ${wyckoffBiasLabel(a.wyckoffPhase.bias)}`:'—'}</b><small>{a.wyckoffPhase?.range&&`Biên ${price(a.wyckoffPhase.range.low)}–${price(a.wyckoffPhase.range.high)}`}</small></td>}<td className="div-cell">{divergenceFilter?<ConfirmedDivergenceCell a={a} filter={divergenceFilter}/>:<DivergenceCell a={a} status={filter==='divEarlyD'?'watch':undefined}/>}</td><td className="mono">{a.ticket?<>{price(a.ticket.low)}<small>– {price(a.ticket.high)}</small><small className="positive">{a.ticket.maxBuyPrice>=a.ticket.low?'Mua ≤ '+price(Math.min(a.ticket.high,a.ticket.maxBuyPrice)):'R:R chưa phù hợp vùng'}</small></>:'—'}</td><td className="mono negative">{price(a.ticket?.sl)}</td><td className="mono">{price(a.ticket?.tp1)}<small>{price(a.ticket?.tp2)}</small></td><td className="mono"><b>{a.ticket?fmt(a.ticket.rr,2)+'x':'—'}</b><small className={(a.ticket?.netRRNow ?? a.ticket?.netRR ?? 0)>=(a.ticket?.requiredRR ?? settings.minRR)?'positive':'amber-text'}>{a.ticket?fmt(a.ticket.netRRNow ?? a.ticket.netRR,2)+'x net@C':'—'}</small></td></tr>)}</tbody></table></div>{!rows.length&&<div className="empty"><div className="empty-mark"><BarChart3 size={30}/></div><h3>{analyses.length?'Không có mã phù hợp bộ lọc':'Bắt đầu với danh sách của bạn'}</h3><p>{filter==='buy'&&auditAvailable?'Xem điều kiện xét mua phía trên. Nếu đã có mã mua, kiểm tra bộ lọc và ô tìm kiếm.':analyses.length?'Thử đổi bộ lọc hoặc tìm kiếm.':'Quét dữ liệu giá mới nhất hoặc dùng Demo để khám phá bàn giao dịch.'}</p>{!analyses.length&&<button className="button ghost" onClick={()=>setOpenSettings(true)}><Settings2 size={16}/> Cài danh sách mã</button>}</div>}<div className="table-footer"><span><span className="status-dot"/> {mode==='demo'?'DEMO':benchmark?'D1 · VNDirect / VPS':'Chưa có dữ liệu'} {sessions.length>0&&`· Phiên ${sessions[0]}${sessions.length>1?' → '+sessions.at(-1):''}`}</span><span>Click mã để mở chart & kế hoạch <ChevronRight size={12}/></span></div></section><div className="desk-notes"><div><Database size={19}/><p><b>Nguồn giá có dấu thời gian</b><span>Giá là nến ngày mới nhất nguồn trả về, chưa bảo đảm tick realtime. Cache 90 giây; dữ liệu lưu trước đó cần quét lại.</span></p></div><div><CircleHelp size={19}/><p><b>Sức mạnh khác quyền mua</b><span>RS so VNINDEX + xu hướng + giá–volume + giữ giá + thanh khoản, trừ kéo dài/cung. Click mã xem công thức. Checklist setup và điểm ưu tiên theo dõi là các thang riêng; điểm cao chưa phải lệnh mua.</span></p></div></div></ScanWorkspace></WorkspaceSlot>
-  {screen==='scanner'&&selected&&(waitingDetail?<section className="panel analysis-status">Đang dựng chi tiết {selected} từ giá đã tải…<button className="button ghost" onClick={returnFromChart}>Về bảng</button></section>:active?<><DecisionTrace key={active.row.symbol} a={active} execution={activeExecution} settings={settings} mode={mode}/><details className="panel scan-relative-chart"><summary>Sức mạnh so mẫu quét · 5, 10 và 20 phiên · {scanStrength.asOf ?? 'chưa có phiên đủ dữ liệu'}</summary><ScanRelativeEvidence row={scanStrength.rows[active.row.symbol]}/></details>{chartSetup&&<section className="panel session-plan" aria-label="Kịch bản cấu trúc đã chọn"><h3>Kịch bản cấu trúc đã chọn</h3><StructureCase row={chartSetup}/></section>}<StockStudy jumpToChart={chartReturn.current?.hash==='#overview'} key={active.row.symbol} a={active} settings={settings} symbol={active.row.symbol}
-      profile={{match:selectedProfile,cut:profiles.items[active.row.symbol]?.cut}} profileError={profiles.error} showResistance sectorContext={sectorContext}
-      formationId={chartSetup?.formation.kind==='PATTERN'?chartSetup.formation.id:undefined}
-      formationBreakoutAt={chartSetup?.formation.retest?.breakoutAt}
-      structureLayer={chartSetup?.formation.kind==='CHANNEL'?'channel':chartSetup?.formation.kind==='BOX'
-       ?chartSetup.formation.name==='Hộp Darvas'?'darvas':'wyckoff':undefined}
-      supportZone={chartSetup?.evidence.zone?.kind}
-      planTicketOverride={chartSetup?chartSetup.ticket:undefined}/>
+  {screen==='scanner'&&selected&&(waitingDetail?<section className="panel analysis-status">Đang dựng chi tiết {selected} từ giá đã tải…<button className="button ghost" onClick={returnFromChart}>Về bảng</button></section>:active?<ScreenBoundary><StockScreen active={active} feeds={feeds} settings={settings} mode={mode}
+    requestedChartSetup={requestedChartSetup} scanStrength={scanStrength}
+    profile={{match:selectedProfile,cut:profiles.items[active.row.symbol]?.cut}}
+    profileError={profiles.error} sectorContext={sectorContext} jumpToChart={chartReturn.current?.hash==='#overview'}/>
     <details className="panel stock-study-diagnostics"><summary>Phân kỳ đã xác nhận và tín hiệu sớm</summary><DivergenceMonitor key={active.row.symbol} a={active}/></details>
-    <button className="button ghost detail-backtest" onClick={()=>openBacktest(active.row.symbol)}>Backtest riêng {active.row.symbol}</button><Detail a={active} settings={settings} cohort={analyses} working={analysis.working||analysis.pending>0}/></>:<section className="panel analysis-status">{analysis.working||busy?`Đang chờ phân tích ${selected}.`:`${selected} · ${errors[selected]||analysisErrors[selected]||'Chưa có dữ liệu giá. Quét danh sách hoặc nạp snapshot có mã này.'}`}<button type="button" className="button ghost" onClick={()=>select(null)}>Về bảng Scanner</button></section>)}
+    <button className="button ghost detail-backtest" onClick={()=>openBacktest(active.row.symbol)}>Backtest riêng {active.row.symbol}</button><Detail a={active} settings={settings} cohort={analyses} working={analysis.working||analysis.pending>0}/></ScreenBoundary>:<section className="panel analysis-status">{analysis.working||busy?`Đang chờ phân tích ${selected}.`:`${selected} · ${errors[selected]||analysisErrors[selected]||'Chưa có dữ liệu giá. Quét danh sách hoặc nạp snapshot có mã này.'}`}<button type="button" className="button ghost" onClick={()=>select(null)}>Về bảng Scanner</button></section>)}
  <footer className="app-footer">T+ LAB <span>Price. Structure. Discipline.</span><span>T+ · Valuation · Hold research</span></footer></div></main>{openSettings&&<SettingsModal settings={settings} apiKey={key} onClose={()=>setOpenSettings(false)} onSave={(s,k)=>{localStorage.setItem('tplus.settings',JSON.stringify(s));setSettings(s);setKey(k);setOpenSettings(false);}}/>}</div>;
 }
 function Detail({a,settings,cohort,working}:{a:Analysis;settings:Settings;cohort:Analysis[];working:boolean}){

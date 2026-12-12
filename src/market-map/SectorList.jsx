@@ -1,6 +1,6 @@
 import {useId} from 'react';
 import {ArrowRight,ChevronDown} from 'lucide-react';
-import {Spark} from '../Chart';
+import {Spark} from '../Spark';
 import {GROUPS} from './presets.mjs';
 import {readGroupMember} from './group-read.mjs';
 import {RESEARCH_FILTERS,matchesResearchFilter,readResearchMember} from './research-filters.mjs';
