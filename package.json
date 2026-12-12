@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.94.0",
+  "version": "1.95.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.95.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Đọc VNINDEX, trạng thái, độ rộng và nhóm ngành theo danh sách khớp phiên. Lọc, sắp xếp và mở từng mã.",
+        "Ghim một nến để đo biến động giá tới nến khác trên biểu đồ ngày, tuần hoặc tháng."
+      ]
+    },
     {
       "version": "1.94.0",
       "date": "2026-12-12",

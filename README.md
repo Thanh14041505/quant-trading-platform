@@ -1,4 +1,8 @@
-# T+ Lab v1.94.0
+# T+ Lab v1.95.0
+
+Tổng quan thị trường và trải nghiệm biểu đồ. [Chi tiết v1.95](docs/RELEASE-v1.95.md).
+
+## T+ Lab v1.94.0
 
 Backtest toàn bộ Scanner và danh mục chung vốn. [Chi tiết v1.94](docs/RELEASE-v1.94.md) · [Kết quả kiểm tra 12 mã qua 500 phiên](docs/REVIEW-v1.91-1.94.md).
 

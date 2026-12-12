@@ -1,4 +1,4 @@
-import {useRef,useState,type ComponentProps,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type ComponentProps,type ReactNode} from 'react';
 import {ArrowDown} from 'lucide-react';
 import {Chart} from '../Chart';
 import {AccumulationPanel} from '../AccumulationPanel';
@@ -16,6 +16,7 @@ type ChartEvidence = Pick<ComponentProps<typeof Chart>, 'resistance' | 'resistan
 
 interface Props extends Pick<TicketProps, 'a' | 'settings' | 'symbol' | 'loading' | 'missing'>,
   Pick<MethodsProps, 'profile' | 'profileError'> {
+  jumpToChart?:boolean;
   chartEmpty?: ReactNode;
   showResistance?: boolean;
   replay?: boolean;
@@ -29,12 +30,15 @@ interface Props extends Pick<TicketProps, 'a' | 'settings' | 'symbol' | 'loading
 }
 
 export function StockStudy({
-  a, settings, symbol, loading, missing, profile, profileError, chartEmpty, showResistance, replay, sectorContext, sectorAsOf,
+  jumpToChart, a, settings, symbol, loading, missing, profile, profileError, chartEmpty, showResistance, replay, sectorContext, sectorAsOf,
   formationId, formationBreakoutAt, structureLayer, supportZone, planTicketOverride,
 }: Props) {
   const ticketRef = useRef<HTMLElement>(null);
   const chartRef=useRef<HTMLDivElement>(null);
   const [phaseOnChart,setPhaseOnChart]=useState(false);
+  useEffect(()=>{
+    if(jumpToChart)chartRef.current?.scrollIntoView({block:'start'});
+  },[jumpToChart,symbol]);
   const execution = readTicket(a);
   const fitPlans = researchMethodLeaders(a).filter(plan => plan.candidate);
   const showTicket = () => {
