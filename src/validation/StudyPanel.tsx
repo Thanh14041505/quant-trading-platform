@@ -1,3 +1,4 @@
+import {RegimePanel} from './RegimePanel';
 import {PhaseResults} from './PhaseResults';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {parseWatchlist,type Feed,type Settings} from '../model';
@@ -49,6 +50,7 @@ export function StudyResults({report:r}:{report:StudyReport}){
    <label>Thời gian theo dõi<select value={horizon} onChange={e=>setHorizon(+e.target.value as Horizon)}>
     {horizons.map(h=><option key={h} value={h}>{h} phiên</option>)}</select></label>
   </div>
+  <RegimePanel report={r} segment={segment} horizon={horizon}/>
   {r.phases?<PhaseResults data={r.phases} segment={segment} horizon={horizon}/>:
    <p>Chọn bước lấy mẫu 1 và chạy lại để xem chuyển pha Wyckoff và VSA.</p>}
   <p>Chọn tên nhóm để xem chi tiết. Dấu — chỉ dữ liệu chưa đủ. Kéo ngang để xem hết các cột. Các lượt cùng mã và cửa sổ chồng lấn có thể phụ thuộc nhau.</p>

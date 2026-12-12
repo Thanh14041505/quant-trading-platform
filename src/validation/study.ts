@@ -1,3 +1,4 @@
+import {triggered,horizonResult,type RegimeSignal} from './regime';
 import {phasePoint,phaseHistory,type PhaseTape} from './phase-history';
 import {version} from '../../package.json';
 import {analyze,type Analysis,type Feed,type Settings} from '../model';
@@ -124,16 +125,28 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
  const start=days.length-n;
  const observed:Observation[]=[],excluded:Exclusion[]=[];
  const scans:{day:string;eligible:number;missing:string[];regime:string}[]=[];
+ const regimeSignals:RegimeSignal[]=[];
  const tape:PhaseTape=new Map();
  const signals:{day:string;events:Event[]}[]=[];
  for(let i=0;i<n;i+=stride){
   const date=days[start+i],segment=partition(i,n);
   progress?.(scans.length,Math.ceil(n/stride),date);
-  const {events,...info}=eventsAt(input,days.slice(0,start+i+1),date,stride!==1?undefined:a=>{
+  const bySymbol=new Map<string,RegimeSignal>();
+  const addRules=(symbol:string,ids:string[])=>{
+   if(!ids.length)return;
+   if(!bySymbol.has(symbol))bySymbol.set(symbol,{symbol,date,index:i,segment,market:'UNKNOWN',ids:[],results:{}});
+   const row=bySymbol.get(symbol)!;
+   row.ids=[...new Set([...row.ids,...ids])];
+  };
+  const {events,...info}=eventsAt(input,days.slice(0,start+i+1),date,a=>{
+   addRules(a.row.symbol,triggered(a));
+   if(stride!==1)return;
    const s=a.row.symbol;
    if(!tape.has(s))tape.set(s,new Map());
    if(a.feed.candles.at(-1)!.volume>0)tape.get(s)!.set(i,phasePoint(a));
   });
+  for(const e of events)addRules(e.symbol,[e.group]);
+  for(const row of bySymbol.values()){row.market=info.regime;regimeSignals.push(row);}
   scans.push({day:date,...info});
   signals.push({day:date,events});
   for(const horizon of horizons){
@@ -142,6 +155,7 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
     if(!outcomes.has(symbol))outcomes.set(symbol,measure(input,symbol,date,horizon));
     return outcomes.get(symbol)!;
    };
+   for(const row of bySymbol.values())row.results[horizon]=horizonResult(i,n,horizon,()=>read(row.symbol));
    for(const {symbol,group,score,equal} of events){
     const common={day:date,symbol,group,segment,horizon};
     if(i+horizon>=n||partition(i+horizon,n)!==segment){
@@ -161,6 +175,6 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
   config:RECOMMEND_CONFIG,weights:{TPLUS_WEIGHTS,ACCUMULATE_WEIGHTS,TECH_HOLD_WEIGHTS,REVERSAL_WEIGHTS},
   dates:{first:days[start],validation:days[start+Math.floor(.6*n)],test:days[start+Math.floor(.8*n)],last:days.at(-1)!,sessions:n},
   phases:stride===1?phaseHistory(tape,days.slice(start),(s,d,h)=>measure(input,s,d,h)):null,
-  scans,signals,observed,excluded};
+  scans,signals,observed,excluded,regimeSignals};
 }
 export type StudyReport=ReturnType<typeof runStudy>;

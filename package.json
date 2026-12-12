@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.92.0",
+  "version": "1.93.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.93.0",
+      "date": "2026-12-12",
+      "changes": [
+        "So từng quy tắc D và nhóm tín hiệu ở năm trạng thái VNINDEX tại lúc kích hoạt.",
+        "Đối chiếu ba tập thời gian, chi phí tăng, số kỳ không chồng lấn và độ phủ từng nhóm."
+      ]
+    },
     {
       "version": "1.92.0",
       "date": "2026-12-12",

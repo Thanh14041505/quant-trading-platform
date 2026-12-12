@@ -1,4 +1,8 @@
-# T+ Lab v1.92.0
+# T+ Lab v1.93.0
+
+Đánh giá chiến thuật theo Market Regime. [Chi tiết v1.93](docs/RELEASE-v1.93.md).
+
+## T+ Lab v1.92.0
 
 Money Flow Intelligence nâng cao. [Chi tiết v1.92](docs/RELEASE-v1.92.md).
 
