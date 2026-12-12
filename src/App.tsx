@@ -1,3 +1,4 @@
+import {sessionKey} from './session-clock.mjs';
 import {version as appVersion} from '../package.json';
 import {saveScanTurns} from './market-map/turn-journal.mjs';
 import {Institutional} from './institutional/Dashboard.jsx';
@@ -76,7 +77,7 @@ import { analyze, defaults, demoFeeds, fmt, parseWatchlist, price, SETUPS } from
 import type { Analysis, Feed, Settings } from './model';
 import { FULL_WATCHLIST } from './quant/config';
 import { Spark } from './Chart';
-import { fetchFeeds, restoreFeeds, restoreSavedSnapshot, saveFeeds } from './data';
+import { assertSnapshotBasis, fetchFeeds, restoreFeeds, restoreSavedSnapshot, saveFeeds } from './data';
 
 const numericRules:Record<string,[number,number]>={smcSwingPct:[SMC_SWING_MIN,SMC_SWING_MAX],bars:[400,3000],tenkanPeriod:[2,100],kijunPeriod:[2,200],spanBPeriod:[2,200],displacement:[0,100],dgTolerance:[1.5,2],minValue:[0,1e6],minVol:[0,1e10],minPrice:[0,1e9],minRR:[0,20],probeMinRR:[1,20],minProfitPct:[1,30],capital:[1e5,1e14],risk:[.01,10],maxPosition:[1,100],buyFee:[0,5],sellFee:[0,5],sellTax:[0,5],slippage:[0,5]};
 function loadSettings():Settings {try{const raw=JSON.parse(localStorage.getItem('tplus.settings')||'null');if(!raw)return defaults;const next={...defaults};for(const key of Object.keys(defaults) as (keyof Settings)[])if(typeof raw[key]===typeof defaults[key])Object.assign(next,{[key]:raw[key]});validateSettings(next);return next;}catch{return defaults;}}
@@ -201,8 +202,8 @@ export function App(){
  };
  const restoreSnapshot=async()=>{if(busy)return;const generation=++sourceGeneration.current;feedsTouched.current=true;setSnapshotStatus('Đang khôi phục…');try{const saved=await restoreSavedSnapshot();if(generation!==sourceGeneration.current)return;if(!saved)throw Error('Chưa có snapshot.');setFeeds(saved.feeds);setMode('live');setErrors(saved.meta.errors||{});setSnapshotMeta(saved.meta);setSnapshotStatus('Đã khôi phục snapshot; ngày giá giữ nguyên.');setMessage('');}catch(e){setSnapshotStatus('Không khôi phục được: '+(e instanceof Error?e.message:String(e)));}};
  const downloadSnapshot=()=>{try{const saved=snapshotOf(feeds,{scope:symbols,bars:settings.bars,errors});const url=URL.createObjectURL(new Blob([JSON.stringify(saved)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='tplus-snapshot-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);}catch(e){setSnapshotStatus((e as Error).message);}};
- const importSnapshot=async(file:File|undefined)=>{if(!file||busy)return;const generation=++sourceGeneration.current;try{if(file.size>180*1024*1024)throw Error('Snapshot quá lớn (>180MB).');const saved=validateSnapshot(JSON.parse(await file.text()) as SavedSnapshot);if(generation!==sourceGeneration.current)return;feedsTouched.current=true;setMode('live');setFeeds(saved.feeds);setErrors(saved.meta.errors||{});setMessage('');const next={...settings,watchlist:saved.meta.scope.join(', ')};setSettings(next);try{localStorage.setItem('tplus.settings',JSON.stringify(next));}catch{}await persist(saved.feeds,saved.meta.partial,saved.meta.scope,saved.meta.errors);}catch(e){setSnapshotStatus('Không nạp được: '+(e as Error).message);}};
- const runScope=JSON.stringify([symbols,settings.bars,new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'})]);
+ const importSnapshot=async(file:File|undefined)=>{if(!file||busy)return;const generation=++sourceGeneration.current;try{if(file.size>180*1024*1024)throw Error('Snapshot quá lớn (>180MB).');const saved=validateSnapshot(JSON.parse(await file.text()) as SavedSnapshot);assertSnapshotBasis(saved.feeds);if(generation!==sourceGeneration.current)return;feedsTouched.current=true;setMode('live');setFeeds(saved.feeds);setErrors(saved.meta.errors||{});setMessage('');const next={...settings,watchlist:saved.meta.scope.join(', ')};setSettings(next);try{localStorage.setItem('tplus.settings',JSON.stringify(next));}catch{}await persist(saved.feeds,saved.meta.partial,saved.meta.scope,saved.meta.errors);}catch(e){setSnapshotStatus('Không nạp được: '+(e as Error).message);}};
+ const runScope=JSON.stringify([symbols,settings.bars,sessionKey(Date.now())]);
  const retryRun=useRef({scope:'',generation:-1});
  const missingCount=[...new Set(['VNINDEX',...symbols])].filter(s=>!feeds[s]).length;
  const mayRetry=mode==='live'&&retryRun.current.scope===runScope&&retryRun.current.generation===sourceGeneration.current&&missingCount>0;
@@ -219,6 +220,8 @@ export function App(){
  {mode==='demo'&&<div className="notice demo"><FlaskConical size={17}/><strong>DEMO</strong> Dữ liệu tổng hợp · Chỉ thử giao diện, không phải giá thị trường.</div>}
  {busy&&<div className="progress-wrap"><div><span>Đang tải OHLCV · {progress[0]}/{progress[1]}</span><span>Phân tích tại trình duyệt</span></div><progress value={progress[0]} max={progress[1]||1}/></div>}
  {message&&<div className="notice"><Activity size={16}/>{message}<button className="icon-button" aria-label="Đóng thông báo" onClick={()=>setMessage('')}><X size={14}/></button></div>}
+ {mode==='live'&&analyses.some(a=>a.priceBasis?.needsRefresh||a.priceBasis?.benchmarkNeedsRefresh)&&
+  <div role="status" className="notice">Giá trước 16 giờ chưa xác nhận đóng phiên. Quét lại để cập nhật cổ phiếu và VNINDEX.</div>}
  <section className="panel analysis-status" aria-live="polite"><span>Giá đã tải: {analysis.available}/{symbols.length} · Lỗi tải giá: {Object.keys(errors).length} · Lịch sử ngắn hơn yêu cầu: {symbols.filter(s=>feeds[s]&&feeds[s].candles.length<settings.bars).length} · Phân tích xong: {analyses.length} · Lỗi phân tích: {Object.keys(analysisErrors).length} · Chờ: {analysis.pending}{analysis.working?' · Đang xử lý từng nhóm nhỏ…':''}</span>{!busy&&mayRetry&&<button className="button ghost" onClick={()=>run(true)}>Tải lại phần còn thiếu ({missingCount})</button>}{analysis.failure&&<><p className="negative">{analysis.failure}</p><button className="button ghost" onClick={analysis.retry}>Thử lại phân tích · giữ giá đã tải</button></>}</section>
  {Object.keys({...errors,...analysisErrors}).length>0&&<details className="error-list" open><summary>{Object.keys({...errors,...analysisErrors}).length} nguồn/mã lỗi · Không có kết quả thay thế</summary>{Object.entries({...errors,...analysisErrors}).map(([s,e])=><p key={s}><b>{s}</b> {e}</p>)}</details>}
  </>}

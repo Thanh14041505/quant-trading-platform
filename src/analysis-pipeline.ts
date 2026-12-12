@@ -1,13 +1,15 @@
+import {sessionKey} from './session-clock.mjs';
 import {settingsKey} from './desk/settings-key';
 import type {Analysis,Feed,Settings} from './model';
 export type AnalysisWire=Omit<Analysis,'feed'>;
 export interface AnalysisInput {feeds:Record<string,Feed>;settings:Settings;symbols:string[];mode:string}
-export interface AnalysisRequest {job:number;epoch:number;detail:boolean;patch:Record<string,Feed>;benchmark?:Feed;settings:Settings;mode:string;research?:boolean}
+export interface AnalysisRequest {clock?:number;job:number;epoch:number;detail:boolean;patch:Record<string,Feed>;benchmark?:Feed;settings:Settings;mode:string;research?:boolean}
 export interface AnalysisReply {job:number;epoch:number;results:Record<string,AnalysisWire>;errors:Record<string,string>}
 export interface AnalysisState {analyses:Analysis[];detail:Analysis|null;errors:Record<string,string>;pending:number;available:number;working:boolean;failure:string}
 type Port={postMessage:(request:AnalysisRequest)=>void};
 /** One outstanding bounded batch. New input replaces a reference, never queues a message. */
-export function createAnalysisPipeline(port:Port,publish:(state:AnalysisState)=>void,batchSize=4){
+export function createAnalysisPipeline(port:Port,publish:(state:AnalysisState)=>void,batchSize=4,now=()=>Date.now()){
+ let clock=now();
  let input:AnalysisInput|undefined,signature='',epoch=0,job=0,selected:string|null=null,detail:Analysis|null=null,stopped=false,paused=false,failure='';
  let inFlight:{request:AnalysisRequest;feeds:Record<string,Feed>}|null=null;
  const records=new Map<string,{feed:Feed;analysis:Analysis}>(),errors=new Map<string,{feed:Feed;message:string}>();
@@ -21,14 +23,15 @@ export function createAnalysisPipeline(port:Port,publish:(state:AnalysisState)=>
   const symbols=needsDetail?[selected!]:pending().slice(0,Math.max(1,Math.min(8,batchSize)));
   if(!symbols.length)return;
   const patch=Object.fromEntries(symbols.map(s=>[s,input!.feeds[s]]));
-  const request:AnalysisRequest={job:++job,epoch,detail:!!needsDetail,...(needsDetail?{research:true}:{}),patch,benchmark:input.feeds.VNINDEX,settings:input.settings,mode:input.mode};
+  const request:AnalysisRequest={clock,job:++job,epoch,detail:!!needsDetail,...(needsDetail?{research:true}:{}),patch,benchmark:input.feeds.VNINDEX,settings:input.settings,mode:input.mode};
   inFlight={request,feeds:patch};
   try{port.postMessage(request);}catch(e){failure='Không gửi được dữ liệu phân tích: '+String(e);inFlight=null;}
  }
  function update(next:AnalysisInput){
   if(stopped)return;
   const {watchlist,...quant}=next.settings;
-  const key=JSON.stringify(quant)+':'+next.mode;
+  clock=now();
+  const key=JSON.stringify(quant)+':'+next.mode+':'+sessionKey(clock);
   const reset=key!==signature||next.feeds.VNINDEX!==input?.feeds.VNINDEX;
   input=next;
   if(reset){++epoch;signature=key;records.clear();errors.clear();detail=null;}
@@ -39,6 +42,7 @@ export function createAnalysisPipeline(port:Port,publish:(state:AnalysisState)=>
  }
  function receive(reply:AnalysisReply){
   if(stopped||!inFlight||reply.job!==inFlight.request.job)return;
+  if(input&&sessionKey(now())!==sessionKey(clock))update(input);
   const task=inFlight;inFlight=null;
   if(reply.epoch===epoch&&reply.epoch===task.request.epoch){
    for(const [s,wire] of Object.entries(reply.results)){

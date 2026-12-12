@@ -1,3 +1,4 @@
+import {forwardWindow} from './forward-window';
 import {settingsKey} from './settings-key';
 export {settingsKey} from './settings-key';
 import {freezeSetup, type FrozenSetup} from './next-session';
@@ -42,12 +43,10 @@ export function captureRun(analyses:Analysis[],feeds:Record<string,Feed>,s:Setti
 export interface ForwardResult {returnPct:number;mfe:number;mae:number;excess:number|null;entryDate:string;exitDate:string}
 /** Prospective only: enter next available session after RECORD date, never backfill from stale signal date. */
 export function forwardOutcome(run:LedgerRun,row:Observation,feed:Feed|undefined,bm:Feed|undefined,horizon:number):ForwardResult|null {
- if(!feed||/DEMO/i.test(feed.source)!==(run.mode==='demo')||!Number.isInteger(horizon)||horizon<1)return null;
- const c=closedDaily(feed.candles,feed.fetchedAt),i=c.findIndex(b=>day(b.time)>run.observedDate);if(i<0||i+horizon-1>=c.length)return null;
- // A replaced/truncated history cannot prove which session was next. Require recorded session still present.
- if(!c.some(b=>day(b.time)===row.session))return null;
- const w=c.slice(i,i+horizon),entry=w[0].open*(1+run.settings.slippage/100),cost=entry*(1+run.settings.buyFee/100),exit=w.at(-1)!.close*(1-run.settings.slippage/100)*(1-(run.settings.sellFee+run.settings.sellTax)/100);
- const benchmark=closedDaily(bm?.candles??[],bm?.fetchedAt),b0=benchmark.find(b=>day(b.time)===day(w[0].time)),b1=benchmark.find(b=>day(b.time)===day(w.at(-1)!.time));
+ const window=forwardWindow(feed,bm,run.mode,row.session,run.observedDate,horizon);
+ if(window.state!=='COMPLETE')return null;
+ const w=window.bars,entry=w[0].open*(1+run.settings.slippage/100),cost=entry*(1+run.settings.buyFee/100),exit=w.at(-1)!.close*(1-run.settings.slippage/100)*(1-(run.settings.sellFee+run.settings.sellTax)/100);
+ const b0=window.benchmark[0],b1=window.benchmark.at(-1)!;
  const ret=(exit/cost-1)*100;
  const bret=b0&&b1?(b1.close*(1-run.settings.slippage/100)*(1-(run.settings.sellFee+run.settings.sellTax)/100)/(b0.open*(1+run.settings.slippage/100)*(1+run.settings.buyFee/100))-1)*100:null;
  return {returnPct:ret,mfe:Math.max(0,(Math.max(...w.map(b=>b.high))/entry-1)*100),mae:Math.min(0,(Math.min(...w.map(b=>b.low))/entry-1)*100),excess:bret==null?null:ret-bret,entryDate:day(w[0].time),exitDate:day(w.at(-1)!.time)};

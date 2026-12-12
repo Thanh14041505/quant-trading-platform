@@ -1,6 +1,7 @@
+import {normalizeProviderPrices} from '../src/provider-prices.mjs';
 import {priceCacheValid,readPriceCache,writePriceCache} from './price-cache.mjs';
 // Price/volume only. No fundamentals, no SDK, no API key sent upstream.
-const TTL = 90_000;
+
 const cache = new Map();
 const inflight = new Map();
 let active = 0;
@@ -21,7 +22,11 @@ export function normalize(symbol, rows) {
     if (![c.time, c.open, c.high, c.low, c.close, c.volume].every(Number.isFinite) || c.time <= 0 || c.volume < 0 || c.low <= 0 || c.high < Math.max(c.open,c.close,c.low) || c.low > Math.min(c.open,c.close)) continue;
     if (c.time > Date.now()/1000 + 86400) continue;
     const factor = index(symbol) ? 1 : 1000;
-    days.set(vnDate(c.time), {...c, open:c.open*factor, high:c.high*factor, low:c.low*factor, close:c.close*factor});
+    const date=vnDate(c.time);
+    const previous=days.get(date);
+    if (previous && (previous.volume!==c.volume || ['open','high','low','close'].some(k=>previous[k]!==c[k]*factor)))
+      throw Error('OHLCV xung đột tại '+date);
+    days.set(date, {...c, open:c.open*factor, high:c.high*factor, low:c.low*factor, close:c.close*factor});
   }
   const candles = [...days.values()].sort((a,b)=>a.time-b.time);
   if (candles.length < 60) throw new Error('Insufficient valid OHLCV (<60 bars)');
@@ -51,11 +56,10 @@ export async function fromVndirect(symbol, bars, fetcher=fetch, observe=null) {
       if(Date.now()>=deadline)break;
     }catch(e){if(e.wrongSymbol||!all.length)throw e;break;}
   }
-  if(observe)observe(all);
-  return normalize(symbol,all.map(r=>{
-    const adjusted=[r.adOpen,r.adHigh,r.adLow,r.adClose].every(v=>Number.isFinite(v)&&v>0);
-    return {time:Date.parse(`${r.date}T07:00:00+07:00`)/1000,open:adjusted?r.adOpen:r.open,high:adjusted?r.adHigh:r.high,low:adjusted?r.adLow:r.low,close:adjusted?r.adClose:r.close,volume:r.nmVolume ?? r.accumulatedVol};
-  })).slice(-bars);
+  const normalized=normalizeProviderPrices(symbol, all.map(r=>({...r,code:r.code??symbol})),
+    vnDate(Date.now()/1000), {allowRaw:true,maxAge:7});
+  if(observe)observe(all,normalized.priceBasis);
+  return normalized.candles.slice(-bars);
 }
 export async function fromVps(symbol,bars,fetcher=fetch) {
   const to=Math.floor(Date.now()/1000), from=to-Math.ceil(bars*1.8)*86400;
@@ -74,13 +78,15 @@ export async function loadOne(symbol,bars=800) {
   if(inflight.has(key)) return inflight.get(key);
   const task=limited(async()=>{
     const disk=await readPriceCache(process.env.MARKET_CACHE_DIR,symbol,bars);
-    if(disk){cache.set(key,disk);return disk;}
+    if(disk?.priceBasis){cache.set(key,disk);return disk;}
     const failures=[];
     for(const [source,loader] of [['VNDirect',fromVndirect],['VPS',fromVps]]) {
       try {
-        let activity;
-        const candles=await loader(symbol,bars,fetch,rows=>{const numeric=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;activity={source:'VNDirect stock_prices',fetchedAt:Date.now(),rows:rows.filter(r=>r.code===symbol&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)).slice(0,60).map(r=>({date:r.date,time:r.time,matchedVolume:numeric(r.nmVolume),matchedValue:numeric(r.nmValue),putThroughVolume:numeric(r.ptVolume),putThroughValue:numeric(r.ptValue)}))};});
-        const result={candles,source,...(activity?{activity}:{}),fetchedAt:Date.now(),sessionDate:vnDate(candles.at(-1).time),cached:false,frequency:'D1',requestedBars:bars,receivedBars:candles.length,historyPartial:candles.length<bars,quoteType:'latest available daily bar',fallbackReason:failures.join('; ') || null};
+        const fetchedAt=Date.now();
+        let activity,priceBasis=index(symbol)?'INDEX_RAW':'UNVERIFIED';
+        const candles=await loader(symbol,bars,fetch,(rows,basis)=>{priceBasis=basis;const numeric=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;activity={source:'VNDirect stock_prices',fetchedAt:Date.now(),rows:rows.filter(r=>r.code===symbol&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)).slice(0,60).map(r=>({date:r.date,time:r.time,matchedVolume:numeric(r.nmVolume),matchedValue:numeric(r.nmValue),putThroughVolume:numeric(r.ptVolume),putThroughValue:numeric(r.ptValue)}))};});
+        const jumps=index(symbol)?[]:candles.filter((c,i)=>i>0&&Math.abs(c.close/candles[i-1].close-1)>.20).map(c=>vnDate(c.time));
+        const result={candles,source,priceBasis,unit:index(symbol)?'INDEX_POINTS':'VND',jumps,...(activity?{activity}:{}),fetchedAt,sessionDate:vnDate(candles.at(-1).time),cached:false,frequency:'D1',requestedBars:bars,receivedBars:candles.length,historyPartial:candles.length<bars,quoteType:'latest available daily bar',fallbackReason:failures.join('; ') || null};
         if(cache.size>=1000) cache.delete(cache.keys().next().value);
         cache.set(key,result); await writePriceCache(process.env.MARKET_CACHE_DIR,symbol,bars,result); return result;
       } catch(e) { failures.push(String(e.message)); }

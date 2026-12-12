@@ -1,9 +1,18 @@
 {
   "name": "tplus-lab",
-  "version": "1.87.0",
+  "version": "1.88.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.88.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Scanner và Hold dùng chung bộ chuẩn hóa VNDirect. Chuỗi thiếu một phần giá điều chỉnh bị loại. Khi chuyển nguồn, cả chuỗi được thay thế.",
+        "Scanner tính lại khi qua 16 giờ và nửa đêm giờ Việt Nam. Snapshot trước giờ chốt vẫn cần quét lại.",
+        "Nhật ký và Cohort so cùng các phiên VNINDEX. Portfolio giữ yêu cầu bán nếu thiếu phiên thực hiện."
+      ]
+    },
     {
       "version": "1.87.0",
       "date": "2026-12-11",

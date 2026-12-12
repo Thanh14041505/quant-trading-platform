@@ -1,18 +1,27 @@
+import {needsCloseRefresh} from './session-clock.mjs';
 import type { Feed } from './model';
 import {readRecord} from './hold/storage.mjs';
 import {browserSnapshotAdapter,createSnapshotRepository,snapshotOf,validateLiveFeed} from './snapshots';
 import type {SavedSnapshot} from './snapshots';
+// Pre-1.88 quotes may contain a mixture of raw and adjusted rows. Keep the backup intact.
+export function assertSnapshotBasis(feeds:Record<string,Feed>){
+ for (const [symbol,f] of Object.entries(feeds)) {
+  if (f.source==='VNDirect' && !['VNINDEX','VN30'].includes(symbol) &&
+      f.priceBasis!=='ADJUSTED_OHLC' && f.priceBasis!=='RAW_OHLC')
+    throw Error(symbol+' · Snapshot VNDirect cũ chưa xác minh cơ sở giá. Hãy quét lại để dùng dữ liệu nhất quán.');
+ }
+}
 const TTL=90_000;
 const memory=new Map<string,Feed>();
-export function restoreFeeds():Record<string,Feed> {try {const d=JSON.parse(localStorage.getItem('tplus.snapshot')||'null');if(d?.version!==1||typeof d.feeds!=='object'||Array.isArray(d.feeds))return {};return d.feeds;}catch{return {};}}
+export function restoreFeeds():Record<string,Feed> {try {const d=JSON.parse(localStorage.getItem('tplus.snapshot')||'null');if(d?.version!==1||typeof d.feeds!=='object'||Array.isArray(d.feeds))return {};assertSnapshotBasis(d.feeds);return d.feeds;}catch{return {};}}
 const repository=createSnapshotRepository(browserSnapshotAdapter());
 export async function restoreSavedSnapshot():Promise<SavedSnapshot|null> {
  let failure:unknown;
- try{const saved=await repository.restore();if(saved)return saved;}catch(e){failure=e;}
+ try{const saved=await repository.restore();if(saved){assertSnapshotBasis(saved.feeds);return saved;}}catch(e){failure=e;}
  // Migration does not require the old localStorage pointer. Preserve source
  // timestamps; loading a snapshot is never a market-data refresh.
  const old=await readRecord('tplus-scan-snapshot-v2');
- if(old?.feeds){const snapshot=snapshotOf(old.feeds);snapshot.meta.savedAt=old.savedAt;return snapshot;}
+ if(old?.feeds){assertSnapshotBasis(old.feeds);const snapshot=snapshotOf(old.feeds);snapshot.meta.savedAt=old.savedAt;return snapshot;}
  const legacy=restoreFeeds();if(Object.keys(legacy).length){const snapshot=snapshotOf(legacy);snapshot.meta.savedAt=Math.max(...Object.values(legacy).map(f=>f.fetchedAt));return snapshot;}
  if(failure)throw failure;return null;
 }
@@ -35,7 +44,7 @@ export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:
  // Three symbols + VNINDEX fit a single bounded request. Sequential batches keep pressure predictable.
  for(let i=0;i<uniq.length;i+=4) {
   signal.throwIfAborted();
-  const batch=uniq.slice(i,i+4),missing=batch.filter(s=>{const hit=memory.get(`${s}:${bars}`);if(hit&&Date.now()-hit.fetchedAt<TTL){series[s]={...hit,cached:true};return false;}return true;});
+  const batch=uniq.slice(i,i+4),missing=batch.filter(s=>{const hit=memory.get(`${s}:${bars}`);if(hit&&!needsCloseRefresh(hit,Date.now())&&Date.now()-hit.fetchedAt<TTL){series[s]={...hit,cached:true};return false;}return true;});
   if(missing.length){try{
     const timeout=AbortSignal.timeout(27_000),response=await fetch(`/api/market?symbols=${missing.join(',')}&bars=${bars}`,{headers:key?{'x-market-key':key}:{},signal:AbortSignal.any([signal,timeout])});
     const payload=await response.json();
