@@ -34,6 +34,7 @@ export function rangeEntry(reference: Zone | null, stop: number | null, quote: n
   const minimumRR = settings.minRR;
   const resistance = overhead.filter(level => Number.isFinite(level.price) && level.price > (reference?.[0] ?? 0))
     .sort((left, right) => left.price - right.price)[0] ?? null;
+  if(reference&&resistance&&reference[1]>resistance.price)reference=[reference[0],resistance.price];
   const read: RangeEntry = {state: 'NO_LEVELS', reference, resistance, entry: null, economics: null, maxEntry: null, minimumRR, minimumMovePct};
   if (!reference || stop == null || ![...reference,stop,quote].every(Number.isFinite) ||
       stop <= 0 || stop >= reference[0] || reference[0] > reference[1] || quote <= 0) return read;
