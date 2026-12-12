@@ -1,3 +1,4 @@
+import {IntelligencePanel} from './IntelligencePanel';
 import {useMemo,useState,type ReactNode} from 'react';
 import {ArrowUpRight,ChartCandlestick} from 'lucide-react';
 import type {Analysis,Feed,Settings} from '../model';
@@ -39,7 +40,7 @@ const date=(day:string|null|undefined)=>day?.split('-').reverse().join('/')??'�
 const billions=(v:number|null|undefined)=>v==null?'—':`${fmt(v/1e9,2)} tỷ`;
 const color=(n:number|null|undefined)=>n==null||n===0?'muted':n>0?'positive':'negative';
 
-interface DeskRow {
+export interface DeskRow {
   symbol:string;
   a:Analysis|undefined;
   flow:FlowPersistence;
@@ -222,6 +223,9 @@ export function FlowDesk({analyses,feeds,scope,settings,demo,working,paused,pend
         <p>Sức mạnh giá lấy cùng lịch phiên và loại chính mã đang xem khỏi nhóm so sánh. Giá trị giao dịch đo mức hoạt động. Dấu hiệu cầu và độ bền dựa trên OHLCV.</p>
       </details>
     </section>
+    <IntelligencePanel all={all} rows={rows} feeds={feeds} days={days} actors={participantRows} demo={demo}
+      onSector={id=>{setSector(id);setLimit(20);setQuery('');setStage('all');}}
+      onPick={s=>{setFocus(s);document.getElementById('money-flow-evidence')?.scrollIntoView({block:'start'});}}/>
     {leaders.length>0&&<section className="panel mfd-leaders"><h2>Ưu tiên theo dõi · {leaders.length} mã</h2>
       <div>{leaders.map(row=><button type="button" key={row.symbol} aria-pressed={row.symbol===chosen}
         onClick={()=>setFocus(row.symbol)}><b>{row.symbol}</b><StageLabel stage={row.flow.stage}/><small>

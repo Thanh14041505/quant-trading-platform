@@ -14,7 +14,7 @@ if(!input.feeds||input.meta?.mode==='demo')throw Error('Cần snapshot giá th�
 const feeds:Record<string,Feed>={...input.feeds};
 delete feeds.VN30;
 const report=runStudy({feeds,settings:{...defaults,watchlist:Object.keys(feeds).filter(s=>s!=='VNINDEX').join(', ')},
- sectors:input.sectors??{},options:{...defaultOptions,sessions:Number(count),stride:Number(step),
+ sectors:input.sectors??{},exchanges:input.exchanges,options:{...defaultOptions,scanner:input.scanner,sessions:Number(count),stride:Number(step),
  lookback:Number(bars),allowUnverified:optIn}},
  (done,total,d)=>{if(done%5===0||done===total)console.log(done+'/'+total,d);});
 const summary=segments.flatMap(segment=>horizons.flatMap(horizon=>groupIds.map(group=>{

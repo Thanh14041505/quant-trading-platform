@@ -18,3 +18,17 @@
 .validation td button {background:none;color:inherit;border:none;font-size:inherit;text-align:left;padding:3px}
 .validation td button:hover {text-decoration:underline}
 .validation .picked {color:var(--up);background:#13332f}
+.validation .lab-extra {margin:14px 0;border:1px solid #33445a;border-radius:10px;padding:12px 14px;min-width:0}
+.validation .lab-extra summary {color:#7edbc8;line-height:1.6;font-size:14px}
+.validation .lab-extra select {width:100%;min-width:0}
+.validation .lab-extra .table-scroll {margin:12px 0}
+.validation .lab-extra td button {color:#7edbc8;cursor:pointer}
+.validation .account-chart {margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:9px;color:#b5c4d7}
+.validation .account-chart svg {width:100%;max-height:240px;display:block}
+.validation .account-chart strong {color:#50dec1}
+.validation .account-chart span {color:#edb463}
+.validation .scanner-account summary {margin:6px 0}
+.validation .scanner-account tr>td:last-child {max-width:390px;white-space:normal;min-width:100px}
+.validation .scanner-account .table-scroll {max-height:410px}
+.validation .table-scroll thead th {position:sticky;top:0;z-index:1;background:#0e1928}
+.validation textarea {width:100%;max-width:500px;padding:10px;border:1px solid #34445a;border-radius:6px;background:#0d1522;color:inherit;resize:vertical}

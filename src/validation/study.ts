@@ -1,3 +1,7 @@
+import {accountOptions,freezeDecision,runAccounts,scannerDefaults,type ScanDecision,type ScannerOptions} from '../portfolio/scanner';
+import type {TplusExecution} from '../recommend/engine';
+import {triggered,horizonResult,type RegimeSignal} from './regime';
+import {phasePoint,phaseHistory,type PhaseTape} from './phase-history';
 import {version} from '../../package.json';
 import {analyze,type Analysis,type Feed,type Settings} from '../model';
 import {COST_VERSION,tradingCosts} from '../trading-costs';
@@ -13,10 +17,10 @@ import {feedFingerprint} from '../strategy-lab/backtest';
 import {horizons,partition,type Group,type Observation,type Exclusion} from './statistics';
 
 export interface StudyOptions {
- sessions:number; stride:number; lookback:number; allowUnverified:boolean;
+ sessions:number; stride:number; lookback:number; allowUnverified:boolean;scanner?:ScannerOptions;
 }
 export interface StudyInput {
- feeds:Record<string,Feed>; settings:Settings; options:StudyOptions; sectors:Record<string,string>;
+ feeds:Record<string,Feed>; settings:Settings; options:StudyOptions; sectors:Record<string,string>; exchanges?:Record<string,'HOSE'|'HNX'|'UPCOM'>;
 }
 export const defaultOptions:StudyOptions={sessions:300,stride:10,lookback:800,allowUnverified:false};
 export interface Event {group:Group;symbol:string;score:number|null;equal:number|null;factors?:number[]}
@@ -48,7 +52,7 @@ function scored(group:Group,p:Pick,penalty=0):Event {
  return {group,symbol:p.symbol,score:p.score,equal:Math.round(Math.max(0,raw-penalty)),factors};
 }
 
-export function eventsAt(input:StudyInput,calendar:string[],date:string){
+export function eventsAt(input:StudyInput,calendar:string[],date:string,onAnalysis?:(a:Analysis,execution?:TplusExecution)=>void){
  const {feeds,options,settings}=input,clock=replayClock(date);
  const benchmark=historicalFeed(feeds.VNINDEX,date,options.lookback);
  if(!benchmark)throw Error('VNINDEX cần ít nhất 250 nến tính tới '+date);
@@ -87,6 +91,7 @@ export function eventsAt(input:StudyInput,calendar:string[],date:string){
   for(const p of pool.technical)events.push(scored('TECH',p));
   for(const p of pool.reversals)events.push(scored('REVERSAL',p));
  });
+ if(onAnalysis)for(const a of analyses)onAnalysis(a,report.tplusExecution.get(a.row.symbol));
  return {events,missing,regime:report.regime,eligible:report.eligibleCount};
 }
 
@@ -122,11 +127,33 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
  const start=days.length-n;
  const observed:Observation[]=[],excluded:Exclusion[]=[];
  const scans:{day:string;eligible:number;missing:string[];regime:string}[]=[];
+ const regimeSignals:RegimeSignal[]=[];
+ const daily=stride===1&&symbols.length<=400;
+ const scanner=options.scanner??scannerDefaults;
+ if(daily)accountOptions(settings,scanner);
+ const decisions:ScanDecision[]=[];
+ const tape:PhaseTape=new Map();
  const signals:{day:string;events:Event[]}[]=[];
  for(let i=0;i<n;i+=stride){
   const date=days[start+i],segment=partition(i,n);
   progress?.(scans.length,Math.ceil(n/stride),date);
-  const {events,...info}=eventsAt(input,days.slice(0,start+i+1),date);
+  const bySymbol=new Map<string,RegimeSignal>();
+  const addRules=(symbol:string,ids:string[])=>{
+   if(!ids.length)return;
+   if(!bySymbol.has(symbol))bySymbol.set(symbol,{symbol,date,index:i,segment,market:'UNKNOWN',ids:[],results:{}});
+   const row=bySymbol.get(symbol)!;
+   row.ids=[...new Set([...row.ids,...ids])];
+  };
+  const {events,...info}=eventsAt(input,days.slice(0,start+i+1),date,(a,execution)=>{
+   if(daily)decisions.push(freezeDecision(a,execution,scanner,settings));
+   addRules(a.row.symbol,triggered(a));
+   if(stride!==1)return;
+   const s=a.row.symbol;
+   if(!tape.has(s))tape.set(s,new Map());
+   if(a.feed.candles.at(-1)!.volume>0)tape.get(s)!.set(i,phasePoint(a));
+  });
+  for(const e of events)addRules(e.symbol,[e.group]);
+  for(const row of bySymbol.values()){row.market=info.regime;regimeSignals.push(row);}
   scans.push({day:date,...info});
   signals.push({day:date,events});
   for(const horizon of horizons){
@@ -135,6 +162,7 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
     if(!outcomes.has(symbol))outcomes.set(symbol,measure(input,symbol,date,horizon));
     return outcomes.get(symbol)!;
    };
+   for(const row of bySymbol.values())row.results[horizon]=horizonResult(i,n,horizon,()=>read(row.symbol));
    for(const {symbol,group,score,equal} of events){
     const common={day:date,symbol,group,segment,horizon};
     if(i+horizon>=n||partition(i+horizon,n)!==segment){
@@ -153,6 +181,8 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
  return {version,cost:COST_VERSION,engine:STRATEGY_VERSION,protocol:'OOS-1',options,settings,sectors,sources,symbols,
   config:RECOMMEND_CONFIG,weights:{TPLUS_WEIGHTS,ACCUMULATE_WEIGHTS,TECH_HOLD_WEIGHTS,REVERSAL_WEIGHTS},
   dates:{first:days[start],validation:days[start+Math.floor(.6*n)],test:days[start+Math.floor(.8*n)],last:days.at(-1)!,sessions:n},
-  scans,signals,observed,excluded};
+  portfolio:daily?runAccounts(feeds,days.slice(start),decisions,settings,scanner,sectors,input.exchanges):null,
+  phases:stride===1?phaseHistory(tape,days.slice(start),(s,d,h)=>measure(input,s,d,h)):null,
+  scans,signals,observed,excluded,regimeSignals};
 }
 export type StudyReport=ReturnType<typeof runStudy>;

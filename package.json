@@ -1,9 +1,41 @@
 {
   "name": "tplus-lab",
-  "version": "1.90.0",
+  "version": "1.94.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.94.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Chạy lại Scanner từng phiên, cố định ticket, so sánh Scanner và bộ lọc T+ theo cấu hình đã chọn.",
+        "Đọc lệnh khớp hoặc bị bỏ qua, đường vốn, số tiền chờ về, vị thế mở và đối chứng VNINDEX trong hai kịch bản chi phí."
+      ]
+    },
+    {
+      "version": "1.93.0",
+      "date": "2026-12-12",
+      "changes": [
+        "So từng quy tắc D và nhóm tín hiệu ở năm trạng thái VNINDEX tại lúc kích hoạt.",
+        "Đối chiếu ba tập thời gian, chi phí tăng, số kỳ không chồng lấn và độ phủ từng nhóm."
+      ]
+    },
+    {
+      "version": "1.92.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Đọc thị phần GTGD khớp lệnh ngành qua hai kỳ 5 hoặc 10 phiên trên cùng rổ, độ lan tỏa và mức tập trung.",
+        "Đối chiếu biến động cầu, giá, sức mạnh so rổ và ngành, khối ngoại và tự doanh ở từng mã."
+      ]
+    },
+    {
+      "version": "1.91.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Trong Strategy Lab, đặt bước lấy mẫu bằng 1 để đọc thống kê chuyển pha A–E, Spring, Test, SOS, LPS và các nhánh phân phối.",
+        "Lọc khối lượng ở ngày xác nhận, xem thời gian tới mốc kế tiếp, tỷ lệ vô hiệu và lợi suất sau phí."
+      ]
+    },
     {
       "version": "1.90.0",
       "date": "2026-12-12",
