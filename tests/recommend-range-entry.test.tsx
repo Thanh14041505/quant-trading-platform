@@ -40,3 +40,47 @@ test('A feasible pullback is capped by the nearest known barrier and fees', () =
   assert.equal(rangeEntry(zone,9500,9400,overhead,defaults).state,'INVALIDATED');
   assert.equal(rangeEntry(zone,9500,10500,[],defaults).state,'NO_LEVELS');
 });
+
+import {rangePlan} from '../src/recommend/range-plan';
+import {heldRetest,retestStop,supportStop} from '../src/risk-levels';
+import type {Feed} from '../src/model';
+
+const quoteDate='2026-12-11',at=Date.parse(quoteDate+'T17:00:00+07:00');
+const sample:Feed={source:'VNDirect',sessionDate:quoteDate,cached:false,fetchedAt:at,
+ candles:Array.from({length:32},(_,i)=>({time:Date.parse(quoteDate)/1000-(31-i)*86400,
+   open:19800,low:19600,high:20000,close:19800,volume:1234}))};
+const settings={...defaults,minRR:1.25,minProfitPct:5.5};
+
+test('HPG-style range keeps TP1 and separates R:R on the actual pullback from R:R at the quote',()=>{
+ const plan=rangePlan({feed:sample,price:19800,reference:[19350,20478],settings,
+   barriers:[{price:20500,source:'base'},{price:21500,source:'swing'}],projection:21650});
+ assert.equal(plan.stop,19150);
+ const {read}=plan;
+ assert.equal(read.state,'WAIT_PULLBACK');
+ assert.equal(read.resistance?.price,20500);
+ assert.equal(read.next?.price,21500);
+ assert.deepEqual(read.entry,[19350,19431]);
+ assert.ok(read.economics!.netRR<1&&read.atEntry!.netRR>2);
+ const text=renderToStaticMarkup(<RangeEntryDetails read={read} stop={plan.stop}/>);
+ assert.match(text,/TP2 tham khảo/);assert.match(text,/Tại giá vào tối đa/);
+ const thin=rangePlan({feed:sample,price:19800,reference:[19350,20100],settings,
+   barriers:[{price:20100,source:'wall'}],projection:50000});
+ assert.equal(thin.read.state,'THIN_REWARD');assert.equal(thin.read.entry,null);
+ assert.equal(thin.stop,plan.stop);
+});
+
+test('a valid retest must hold from above and cannot lift a stop through its latest low',()=>{
+ const bars=structuredClone(sample.candles);
+ const last=bars.at(-1)!;
+ assert.equal(heldRetest(bars,19700,400),null);
+ last.close=20000;
+ assert.equal(heldRetest(bars,19700,400),19600);
+ assert.equal(retestStop(bars,19700,19650,400,18000),19400);
+ assert.equal(retestStop(bars,19700,19650,400,19200),19200);
+ bars.at(-2)!.close=19690;
+ assert.equal(retestStop(bars,19700,19650,400,18000),18000);
+ assert.ok(supportStop(19700,1200)<supportStop(19700,400));
+ const provisional=rangePlan({feed:{...sample,candles:bars,fetchedAt:at-7200000},price:20000,reference:[18000,19700],settings,
+   confirmedReclaim:19700,barriers:[{price:21000,source:'wall'}]});
+ assert.equal(provisional.read.reference![0],18000);
+});

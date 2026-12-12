@@ -1,4 +1,5 @@
-import {ticketEntry} from '../execution';
+import {intersectZone} from '../hold/position-plan.mjs';
+import {ticketEntry,longTradeEconomics} from '../execution';
 // ===========================================================================
 // ENGINE "KHUYẾN NGHỊ TỔNG HỢP"
 // Tái sử dụng các engine sẵn có (focus.ts, strength, accumulation, ticket,
@@ -25,7 +26,8 @@ import {
 import type { WeightSet } from './config';
 import { structureConfluence } from './structure-confluence';
 import type { StructureConfluenceRow } from './structure-confluence';
-import { rangeEntry, RANGE_ENTRY_LABEL } from './range-entry';
+import {rangePlan} from './range-plan';
+import { RANGE_ENTRY_LABEL } from './range-entry';
 import type { RangeEntry, Resistance } from './range-entry';
 
 export type Category = 'tplus' | 'hold' | 'accumulate' | 'reversal';
@@ -36,6 +38,8 @@ export interface Pick {
   structureSelected?: boolean;
   rangeEntry?: RangeEntry;
   targetSource?: string;
+  entryRR?:number;
+  stopBasis?:string;
   target1Projected?: boolean;
   target2Kind?: 'conditional' | 'projected';
   projectedTarget?: number;
@@ -276,7 +280,7 @@ function strategyFor(a: Analysis, cat: Category): string {
 // --------------------------------------------------------------------------
 // Dựng một Pick cho từng nhóm.
 // --------------------------------------------------------------------------
-function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, execution: TplusExecution): Pick {
+function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, execution: TplusExecution,settings:Settings): Pick {
   const b = a.technical?.bands?.D;
   const selected = execution.source==='STRUCTURE' ? execution.structure : undefined;
   const confirmed = execution.status==='READY' ? 1 : execution.status==='PROBE' ? .7
@@ -309,6 +313,8 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
     symbol: a.row.symbol, category: 'tplus', score, confidence: confidenceLabel(score), timeframe: 'Ngắn hạn · vài phiên → ~2 tuần',
     factors: bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
     buyZone: zone ? [zone.low,zone.high] : null,
+    entryRR:zone&&t?longTradeEconomics(zone.high,t.sl,t.tp1,settings)?.netRR:undefined,
+    stopBasis:t?.stopSource,
     stop: num(t?.sl), targets: [num(t?.tp1), num(t?.tp2)].filter((x): x is number => x != null), targetSource: t?.targetSource,
     target1Projected: !!t?.targetSource && !t.tp1Zone && (t.projectionSource === t.targetSource || /dự phóng/i.test(t.targetSource)),
     target2Kind: t?.tp2Projected ? 'projected' : t?.tp2Conditional ? 'conditional' : undefined,
@@ -321,7 +327,8 @@ export interface HoldEvidence {
   receivedAt?:number;
   qualityFailures?:string[];
   quality: boolean; ratio: number; metric: string; multiple: number; reference: number;
-  basis: string; roe: number; roa: number; day: string; valueCeiling: number;
+  basis: string; roe: number|null; roa: number|null; day: string; valueCeiling: number|null;
+  sectorName?:string; cycle?:string; qualityText?:string;
 }
 function trendFrame(a: Analysis, frame: 'W'|'M') {
   const {bars} = closedChartFrame(a.feed.candles, frame, a.feed.fetchedAt);
@@ -358,14 +365,18 @@ function technicalHoldPick(a: Analysis, st: StructRead): Pick | null {
 }
 
 function combinedHoldPick(technical: Pick, e: HoldEvidence): Pick {
-  const quality = `ROE ${(100*e.roe).toFixed(1)}% · ROA ${(100*e.roa).toFixed(1)}%`;
+  const display=(value:number|null)=>value==null?'N/A':(100*value).toFixed(1)+'%';
+  const quality = [e.sectorName,`ROE ${display(e.roe)} · ROA ${display(e.roa)}`,e.qualityText,e.cycle].filter(Boolean).join(' · ');
   const valuation = `${e.metric.toUpperCase()} ${e.multiple.toFixed(2)} so với ${e.reference.toFixed(2)} (${e.basis})`;
   const {score,bars} = scoreGroup(HOLD_WEIGHTS,{
     technical:{v:technical.score/100,label:'Hold theo PTKT',detail:technical.thesis},
     quality:{v:e.quality?1:0,label:'Chất lượng doanh nghiệp',detail:quality},
     valuation:{v:norm(1.2-e.ratio,0,.4),label:'Định giá tương đối',detail:valuation},
   });
-  return {...technical, score, confidence:confidenceLabel(score), valueCeiling:e.valueCeiling,
+  const band=technical.buyZone&&intersectZone(technical.buyZone[0],e.valueCeiling);
+  const buyZone:[number,number]|null=band?[band[0],band[1]]:null;
+  const label=buyZone&&technical.price>buyZone[1]?'Chờ giá về vùng giao giữa MA20 và định giá':technical.label;
+  return {...technical, score, buyZone, label, confidence:confidenceLabel(score), valueCeiling:e.valueCeiling??undefined,
     strategy:'Hold theo PTKT + cơ bản', factors:bars, thesis:valuation+' · '+quality+'.',
     reasons:[quality,valuation,...technical.reasons]};
 }
@@ -395,8 +406,11 @@ function buildAccumulate(a: Analysis, st: StructRead, settings: Settings): Pick 
   const top = short ? num(a.shortBase?.ceiling) : num(acc?.fib618);
   const ceiling = short ? num(a.shortBase?.ceiling) : num(acc?.ceiling);
   const reference: [number,number] | null = floor != null && top != null && top >= floor ? [floor,top] : null;
-  const stop = floor == null ? null : floor * .97;
-  const read = rangeEntry(reference, stop, price, ceiling == null ? [] : [{price: ceiling, source: short ? 'Đỉnh nền ngắn' : 'Đỉnh nền tích lũy'}], settings);
+  const {stop,read}=rangePlan({
+    reference,price,feed:a.feed,settings,
+    barriers:ceiling==null?[]:[{price:ceiling,source:short?'Đỉnh nền ngắn':'Đỉnh nền tích lũy'}],
+    projection:ceiling&&floor&&ceiling>floor?ceiling+(ceiling-floor):undefined,
+  });
   return {
     symbol: a.row.symbol, category: 'accumulate', score, confidence: confidenceLabel(score), timeframe: 'Trung–dài hạn · quan sát nền',
     factors: bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
@@ -443,13 +457,16 @@ function buildReversal(a: Analysis, st: StructRead, settings: Settings): Pick {
   const buyLo = num(top?.stop) ?? (Number.isFinite(low10) ? low10 : null) ?? num(acc?.floor);
   const buyHi = top ? num(top.level) : (num(b?.ma20) ?? price);
   const reference: [number, number] | null = buyLo != null && buyHi != null ? [Math.min(buyLo, buyHi), Math.max(buyLo, buyHi)] : null;
-  const stop = top?.stop != null ? top.stop * 0.98 : (Number.isFinite(low10) ? low10 * 0.97 : (acc?.floor ? acc.floor * 0.97 : null));
   const overhead: Resistance[] = [];
   if (top && top.state !== 'Vừa xác nhận') overhead.push({price:top.level,source:`Mốc xác nhận ${top.name}`});
   if (acc?.ceiling && acc.state === 'BASE') overhead.push({price:acc.ceiling,source:'Đỉnh nền tích lũy'});
   if (a.shortBase?.ceiling && a.shortBase.state === 'PREPARE') overhead.push({price:a.shortBase.ceiling,source:'Đỉnh nền ngắn'});
   if (b?.ma50 && b.ma50 > price) overhead.push({price:b.ma50,source:'MA50 ngày'});
-  const read = rangeEntry(reference, num(stop), price, overhead, settings);
+  const {read,stop}=rangePlan({
+    reference,price,feed:a.feed,settings,barriers:overhead,
+    confirmedReclaim:top?.state==='Vừa xác nhận'?top.level:undefined,
+    projection:top?.target??undefined,
+  });
 
   const reasons: string[] = [], risks: string[] = [];
   if (belowMa200) reasons.push('Giá ở vùng thấp (dưới MA200) — còn dư địa hồi phục kỹ thuật.');
@@ -468,7 +485,7 @@ function buildReversal(a: Analysis, st: StructRead, settings: Settings): Pick {
     factors: g.bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
     buyZone:read.entry, stop:num(stop), targets:[], rangeEntry:read, rr:read.economics?.netRR ?? null, price, strategy,
     label:RANGE_ENTRY_LABEL[read.state],
-    projectedTarget:top?.target != null && top.target > Math.max(price,read.resistance?.price ?? 0) ? top.target : undefined,
+
     thesis: thesisFor(a, 'reversal', strategy, st),
   };
 }
@@ -547,7 +564,7 @@ export function buildRecommendations(
     const execution:TplusExecution = {status,scannerStatus:scannerStatus(a),source,structure,
       gates: useStructure ? [] : source==='STRUCTURE' ? [...structure!.gates,...gates] : gates};
     tplusExecution.set(a.row.symbol,execution);
-    const p = buildTplus(a, f, st(a), execution);
+    const p = buildTplus(a, f, st(a), execution,settings);
     if (status==='READY'||status==='PROBE') {
       p.label = useStructure ? 'Đủ điều kiện T+ theo cấu trúc' : status === 'READY' ? 'Đủ điều kiện T+' : 'Thăm dò T+';
       ready.push(p);
@@ -580,12 +597,16 @@ export function buildRecommendations(
       continue;
     }
     const p = combinedHoldPick(tech,e);
+    if (!p.buyZone) {
+      holdReview.set(a.row.symbol,'Vùng test MA20 nằm trên trần định giá.');
+      continue;
+    }
     if (p.score < cfg.minScore.hold) {
       holdReview.set(a.row.symbol,`Điểm kết hợp ${p.score}/100 · cần ≥ ${cfg.minScore.hold}.`);
       continue;
     }
     if (e.ratio > 1) {
-      p.label = `Chờ định giá · multiple cao hơn median ${((e.ratio-1)*100).toFixed(1)}%`;
+      p.label = `Chờ định giá · multiple cao hơn tham chiếu ${((e.ratio-1)*100).toFixed(1)}%`;
       holdReview.set(a.row.symbol,p.label);
       nearValue.push(p);
     } else {

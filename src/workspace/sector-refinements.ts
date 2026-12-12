@@ -25,7 +25,29 @@ const water=specialistSector('7500:water','Cấp thoát nước','7500',CATALOG_
 
 // A few leaf codes span unrelated operating businesses. Apply audited company-level
 // refinements only when the broad code matches the catalog reviewed for that symbol.
+const steel=specialistSector('1757','Thép','1700',CATALOG_SOURCE,'VNDirect cấp 4 · Thép và tôn mạ');
+const coal=specialistSector('1771','Than đá','1700',CATALOG_SOURCE,'VNDirect cấp 4 · Than đá');
+const fuels=specialistSector('0537','Lọc và phân phối xăng dầu','0500',CATALOG_SOURCE,'VNDirect cấp 4 · Dầu khí tổng hợp');
+const reviewed=(symbol:string,parent:string,sector:RefinedSector):[string,RefinedSector,string]=>
+  [parent,{...sector,taxonomyVerified:'Hồ sơ hoạt động doanh nghiệp · VNDirect'},'https://api-finfo.vndirect.com.vn/v4/company_profiles?q=code:'+symbol];
+const issuers=(parent:string,suffix:string,name:string,symbols:string)=>{
+  const sector=specialistSector(parent+':'+suffix,name,parent,CATALOG_SOURCE,'Hồ sơ hoạt động doanh nghiệp');
+  return Object.fromEntries(symbols.split(' ').map(s=>[s,reviewed(s,parent,sector)]));
+};
+
 const byCompany:Readonly<Record<string,readonly [parentId:string,sector:RefinedSector,source?:string]>>={
+  GDA:reviewed('GDA','2300',steel),AAH:reviewed('AAH','1700',coal),
+  PAT:reviewed('PAT','0500',specialistSector('1300','Hóa chất','1300',CATALOG_SOURCE,'Phốt pho')),
+  PPT:reviewed('PPT','7500',fuels),GSP:reviewed('GSP','7500',marine),
+  BMP:reviewed('BMP','2300',plastics),NTP:reviewed('NTP','2300',plastics),SAS:reviewed('SAS','2700',airportServices),
+  KSB:reviewed('KSB','1700',specialistSector('2300:stone','Đá xây dựng','2300',CATALOG_SOURCE,'Khai thác đá')),
+  ...issuers('2300','stone','Đá xây dựng','DHA VLB'),
+  ...issuers('2300','cement','Xi măng','HT1 BCC BTS HOM'),
+  ...issuers('3500','seafood','Thủy sản','VHC ANV FMC IDI MPC SEA'),
+  ...issuers('3500','livestock','Chăn nuôi & thịt','DBC BAF MML HPA'),
+  ...issuers('3500','sugar','Mía đường','SBT SLS QNS'),
+  ...issuers('3500','milk','Sữa','VNM MCM'),
+  ...issuers('3500','crops','Nông sản','NAF HAG'),
   DPR:['1300',rubber],DRI:['1300',rubber],GVR:['1300',rubber],
   HRC:['1300',rubber,'https://dstock.vndirect.com.vn/tong-quan/HRC'],PHR:['1300',rubber],TRC:['1300',rubber],
   AAA:['2700',plastics,'https://anphatbioplastics.com/'],APH:['1300',plastics,'https://anphatholdings.vn/'],
@@ -40,6 +62,19 @@ const byCompany:Readonly<Record<string,readonly [parentId:string,sector:RefinedS
 };
 
 const byLeaf:Readonly<Record<string,RefinedSector>>={
+  '1757':steel,'1771':coal,'0537':fuels,
+  ...Object.fromEntries([
+    ['0500','0533','Khai thác dầu khí'],['0500','0573','Dịch vụ & thiết bị dầu khí'],
+    ['1700','1737','Giấy'],['1700','1755','Kim loại màu'],['1700','1775','Khai khoáng'],
+    ['2700','2771','Giao nhận & chuyển phát'],['2700','2777','Dịch vụ vận tải'],
+    ['3300','3353','Ô tô'],['3300','3357','Săm lốp'],
+    ['3500','3533','Sản xuất bia'],['3500','3537','Nước giải khát'],
+    ['3500','3573','Nông sản & thủy sản khác'],['3500','3577','Sản xuất thực phẩm'],
+    ['3700','3726','Nội thất'],['4500','4535','Thiết bị y tế'],['4500','4577','Dược phẩm'],
+    ['5300','5337','Bán lẻ thực phẩm'],['5300','5373','Bán lẻ tổng hợp'],
+    ['5700','5751','Hãng hàng không'],['5700','5753','Khách sạn'],['5700','5759','Du lịch'],
+    ['7500','7573','Khí & LPG'],['9500','9578','Thiết bị viễn thông'],
+  ].map(([parent,id,name])=>[id,specialistSector(id,name,parent,CATALOG_SOURCE,'VNDirect cấp 4 · '+id)])),
   '2353':specialistSector('2353','Vật liệu xây dựng','2300',CATALOG_SOURCE,'VNDirect cấp 4 nhóm 2353'),
   '2357':specialistSector('2357','Xây dựng công trình','2300',CATALOG_SOURCE,'VNDirect cấp 4 nhóm 2357'),
   '2723':packaging,'2733':industryEquipment,'2757':industryEquipment,

@@ -37,9 +37,17 @@ export function scannerPrices(symbol,rows,bars,asOf,fetchedAt) {
   const activity={
     source:'VNDirect stock_prices',fetchedAt,
     rows:rows.filter(r=>r.code===symbol&&isIsoDay(r.date)&&r.date<=asOf).slice(0,60).map(r=>({
-      date:r.date,time:r.time,matchedVolume:numeric(r.nmVolume),matchedValue:numeric(r.nmValue),
+      date:r.date,time:r.time,rawCloseVnd:!isIndex(symbol)&&r.close>0&&Number.isFinite(r.close)?r.close*1000:null,matchedVolume:numeric(r.nmVolume),matchedValue:numeric(r.nmValue),
       putThroughVolume:numeric(r.ptVolume),putThroughValue:numeric(r.ptValue),
     })),
   };
   return {candles:candles.slice(-bars),priceBasis,unit,sessionDate,activity};
+}
+
+export function vndirectPriceUrl(symbol,bars,page=1) {
+  if(!/^[A-Z][A-Z0-9]{1,7}$/.test(symbol)||!Number.isInteger(bars)||bars<1||bars>3000)
+    throw Error('Mã hoặc độ dài lịch sử không hợp lệ.');
+  const path=isIndex(symbol)?'vnmarket_prices':'stock_prices';
+  const params=new URLSearchParams({q:'code:'+symbol,sort:'date:desc',size:String(bars),page:String(page)});
+  return 'https://api-finfo.vndirect.com.vn/v4/'+path+'?'+params;
 }

@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {readRecord} from '../hold/storage.mjs';
-import {industryMembership} from '../hold/engine.mjs';
+import {tradingIndustryMembership as industryMembership} from '../workspace/industries';
 import {closedDaily} from '../money-flow/pack';
 import {hypotheses,hypothesisStudy} from './study.mjs';
 import {PARTICIPANT_PERIODS,participantCalendar,participantHistory} from './participant-history';

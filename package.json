@@ -1,9 +1,18 @@
 {
   "name": "tplus-lab",
-  "version": "1.96.1",
+  "version": "1.97.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.97.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Tải tối đa 3.000 nến VNDirect trong một lượt mỗi mã khi nguồn trả đủ. Dùng chung giá với Hold.",
+        "Đặt mốc vô hiệu theo hỗ trợ và ATR. Tách R:R ròng tại giá phiên và giá chờ, điều kiện TP2.",
+        "Tách Thép và các nhóm ngành chuyên biệt. Đối chiếu định giá, rủi ro chu kỳ và vùng kiểm định tuần, tháng."
+      ]
+    },
     {
       "version": "1.96.1",
       "date": "2026-12-12",
@@ -238,7 +247,7 @@
     }
   ],
   "scripts": {
-    "dev": "node --env-file-if-exists=.env.local server/local.mjs",
+    "dev": "node --watch --env-file-if-exists=.env.local server/local.mjs",
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env.local server/local.mjs --production",
     "test": "node --import tsx --test tests/*.test.ts tests/*.test.tsx",

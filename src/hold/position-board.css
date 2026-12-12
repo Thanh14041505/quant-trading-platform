@@ -1,0 +1,11 @@
+.position-board { padding: 1rem; min-width: 0; }
+.position-board h3 { margin: 0; }
+.position-board p, .position-board small { color: var(--muted, #99adc4); font-size: .82rem; line-height: 1.55; }
+.position-board small { display: block; font-weight: 400; }
+.position-board .table-scroll { overflow-x: auto; margin-block: .7rem; }
+.position-board table { width:100%; min-width: 775px; }
+.position-board :is(td,th) { white-space: normal; text-align: left; vertical-align: top; padding: .75rem; line-height:1.5; }
+.position-board td:nth-child(2) { width: 39%; }
+.position-board .position-price { color: var(--green, #5edeb8); }
+.position-board .position-warning { color: var(--amber, #ffd18a); }
+.position-board summary { cursor:pointer; font-size:.8rem; }

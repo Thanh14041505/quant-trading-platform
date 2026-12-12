@@ -1,4 +1,4 @@
-import {resolveSector,passesRule,ruleText,sectorSignal,snapshotInputs} from '../cycle/sector.mjs';
+import {livePolicy,sectorEvidence} from './sector-evidence.mjs';
 import {smcSwingPercent} from '../quant/smc-config';
 import {vnDateFromUnix} from '../quant/dates';
 import {holdFrameAnalysis,holdPlan} from './technical.mjs';
@@ -10,12 +10,7 @@ const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
 export const lagDays=(date,asOf=today())=>isIsoDay(date)?(Date.parse(asOf+'T12:00:00Z')-Date.parse(date+'T12:00:00Z'))/86400000:Infinity;
 export function metricValue(bundle,key,asOf=today()) {const m=bundle?.ratios?.[key];return m&&Number.isFinite(m.value)&&lagDays(m.date,asOf)>=0&&lagDays(m.date,asOf)<=(METRICS[key]?.[3]==='daily'?10:200)?m.value:null;}
 export function classifyForm(bundle,industry){if(bundle?.statementForm){if(bundle.statementForm==='BANK')return 'BANK';if(bundle.statementForm==='SECURITIES')return 'SECURITIES';if(bundle.statementForm.includes('INSURANCE'))return 'INSURANCE';if(bundle.statementForm==='NON_FINANCE')return 'NON_FINANCE';}const names=(industry?.name||'')+' '+(bundle?.profile?.vnName||'');if(/ngân hàng|banks/i.test(names))return 'BANK';if(/chứng khoán|securities/i.test(names))return 'SECURITIES';if(/bảo hiểm|insurance/i.test(names))return 'INSURANCE';return industry?'NON_FINANCE':'UNKNOWN';}
-export function industryMembership(rows,level='3'){
- const map={},ambiguous=[];for(const r of rows||[]){if(String(r.industryLevel)!==String(level))continue;for(const symbol of String(r.codeList||'').split(',').map(x=>x.trim()).filter(Boolean)){
-  const entry={id:String(r.industryCode),name:r.vietnameseName||r.englishName,level:String(level),taxonomy:'VNDIRECT',taxonomyVerified:'Provider classification; ICB version unverified'};
-  if(map[symbol]&&map[symbol].id!==entry.id){map[symbol]=null;ambiguous.push(symbol);}else if(!(symbol in map))map[symbol]=entry;
- }}return {map,ambiguous:[...new Set(ambiguous)]};
-}
+export {industryMembership} from './industry-catalog.mjs';
 export function valuation(bundle,peers=[],asOf=today()){
  const pe=metricValue(bundle,'pe',asOf),pb=metricValue(bundle,'pb',asOf),eps=metricValue(bundle,'eps',asOf),bvps=metricValue(bundle,'bvps',asOf),price=bundle?.quote&&lagDays(bundle.quote.date,asOf)>=0&&lagDays(bundle.quote.date,asOf)<=10?bundle.quote.price:null;
  const stats={};
@@ -24,8 +19,12 @@ export function valuation(bundle,peers=[],asOf=today()){
   const current=metric==='pe'?pe:pb;
   const clean=cleanHistory(bundle.history?.[metric]?.rows,bundle.symbol,METRICS[metric][0]);
   stats[metric]=Object.fromEntries([1,3,5,10].map(years=>[years,historyStats(bundle.history?.[metric]?.rows,bundle.symbol,metric,current,years,cutoff,clean)]));
+  const batch=bundle.referenceStats?.[metric];
+  if(!stats[metric][3].ready&&batch?.ready&&batch.asOf===cutoff&&batch.current===current&&current>0)stats[metric][3]=batch;
  }
- const group=peers.filter(p=>p.symbol!==bundle.symbol),pePeer=group.map(b=>metricValue(b,'pe',asOf)).filter(v=>v>0),pbPeer=group.map(b=>metricValue(b,'pb',asOf)).filter(v=>v>0);
+ const multiples=k=>peers.filter(p=>p.symbol!==bundle.symbol&&p.quote?.date===bundle.quote?.date&&p.ratios?.[k]?.date===bundle.quote?.date&&!p.partial)
+  .map(b=>metricValue(b,k,asOf)).filter(v=>v>0);
+ const pePeer=multiples('pe'),pbPeer=multiples('pb');
  const consistency=(multiple,denominator,key)=>{const q=bundle.quote,m=bundle.ratios?.[key],ok=price>0&&multiple>0&&denominator>0&&q?.date===m?.date;const calculated=price>0&&denominator>0?price/denominator:null,error=ok?Math.abs(calculated/multiple-1):null;return {ready:ok&&error<=.03,calculated,error,reason:!ok?'Thiếu giá/multiple cùng ngày hoặc mẫu số dương.':error>.03?'Giá / EPS hoặc BVPS lệch >3% so với multiple provider: khóa tự tính và giá hợp lý.':'Khớp trong dung sai 3%; là kiểm tra số học, không chứng minh chất lượng BCTC.'};};
  const peCheck=consistency(pe,eps,'pe'),pbCheck=consistency(pb,bvps,'pb'),ranges=[];
  for(const [m,denom,check] of [['pe',eps,peCheck],['pb',bvps,pbCheck]]){
@@ -78,18 +77,20 @@ export const DEFAULT_WEIGHTS={fundamental:35,technical:65,sector:0};
 const techCache=new WeakMap();
 function cachedTechnical(feed,benchmark,benchmarkMap,asOf,config){if(!feed)return technicalHold(feed,benchmark,benchmarkMap,asOf,config);const old=techCache.get(feed);if(old&&old.benchmark===benchmark&&old.asOf===asOf&&old.swing===smcSwingPercent(config))return old.result;const result=technicalHold(feed,benchmark,benchmarkMap,asOf,config);techCache.set(feed,{benchmark,asOf,swing:smcSwingPercent(config),result});return result;}
 function sectorFund(row,asOf){
- const profile=resolveSector(row.symbol,row.industry?.name,row.form);
+ const profile=livePolicy(row.symbol,row.industry?.name,row.form);
  if(!profile)return {...row.fund,score:null,coverage:0,items:[],missing:['Ngành tích sản'],scope:'Chưa xác định ngành tích sản.'};
- const data=snapshotInputs(row,asOf),key=profile.metric,val=row.val;
+ const key=profile.metric,val=row.val;
  const history=[5,3].map(y=>val.stats[key][y]).find(s=>s.ready&&s.percentile!=null);
- const signal=sectorSignal(profile,history?.percentile,data);
- const items=profile.rules.map(r=>[ruleText(r),passesRule(r,data[r.field]),50/profile.rules.length]);
+ const {signal,cycle,quality,items,failures,basis}=sectorEvidence(profile,row,asOf,history?.percentile);
+ const eligible=quality&&val[key+'Check']?.ready&&row.tech.asOf===row.bundle.quote?.date&&
+  Math.abs(row.tech.price/val.price-1)<=.03&&(!cycle||val[key]<=history?.p25);
  items.push(['Động lượng kinh doanh ngành dương',signal.m==null?null:signal.m>0,25],
-  [key.toUpperCase()+' dưới median lịch sử',history?val[key]<history.median:null,25]);
+  [key.toUpperCase()+(cycle?' đến P25':' dưới median lịch sử'),history?(cycle?val[key]<=history.p25:val[key]<history.median):null,25]);
  const covered=items.filter(x=>x[1]!=null),coverage=Math.round(covered.reduce((a,x)=>a+x[2],0));
  const score=covered.length===items.length?Math.round(items.reduce((a,x)=>a+(x[1]?x[2]:0),0)):null;
  return {...row.fund,score,coverage,items,missing:items.filter(x=>x[1]==null).map(x=>x[0]),scope:profile.name+' · '+profile.note,
-  sectorMetric:key,sectorState:signal.state,sectorQuality:signal.quality===true&&signal.m>0};
+  warnings:[...row.fund.warnings,...failures],cycle,qualityBasis:basis,
+  sectorMetric:key,sectorState:!eligible&&signal.state==='Accumulation candidate'?'Chưa xác nhận':signal.state,sectorQuality:eligible};
 }
 export function buildHold(companies,feeds,industryMap,weights=DEFAULT_WEIGHTS,config={}){
  for(const v of Object.values(weights))if(!Number.isFinite(v)||v<0||v>100)throw Error('Trọng số cần từ 0 đến 100.');const weightTotal=Object.values(weights).reduce((s,v)=>s+v,0);if(weightTotal<=0)throw Error('Tổng trọng số phải lớn hơn 0.');

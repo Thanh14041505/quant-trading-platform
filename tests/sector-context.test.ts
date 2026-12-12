@@ -55,8 +55,8 @@ test('groups operating peers by evidence and preserves native scopes where evide
   const ids=Object.fromEntries(Object.entries(map).map(([symbol,entry])=>[symbol,entry?.id??null]));
   assert.deepEqual(ids,{
     GVR:'1300:rubber',PHR:'1300:rubber',DGC:'1300',DCM:'1300:fertilizer',TDP:'2700:packaging',OTHER:'1300',
-    HII:'1300:plastics',HPG:'1700',CONFLICT:null,CTD:'2357',BMP:'2353',PCH:'1300:plastics',
-    GMD:'2700:marine',PVT:'2700:marine',VTP:'2700',ACV:'2700:airport-services',GEX:'2700:equipment',
+    HII:'1300:plastics',HPG:'1757',CONFLICT:null,CTD:'2357',BMP:'1300:plastics',PCH:'1300:plastics',
+    GMD:'2700:marine',PVT:'2700:marine',VTP:'2771',ACV:'2700:airport-services',GEX:'2700:equipment',
     TNG:'3700:textiles',POW:'7500:electricity',BWE:'7500:water',AMBIGUOUS:'7500',PCB:'8300',
   });
   assert.deepEqual(ambiguous,['CONFLICT']);
@@ -71,7 +71,7 @@ test('groups operating peers by evidence and preserves native scopes where evide
   const {groups}=groupSectorWaves([...Object.keys(ids),'GMD'],map,{});
   const members=Object.fromEntries(groups.map(group=>[group.id,group.symbols]));
   assert.deepEqual(members['2700:marine'],['GMD','PVT']);
-  assert.deepEqual(members['2700'],['VTP']);
+  assert.deepEqual(members['2771'],['VTP']);
   assert.deepEqual(members['1300'],['DGC','OTHER']);
   assert.equal(groups.flatMap(group=>group.symbols).length,new Set(groups.flatMap(group=>group.symbols)).size);
 });
@@ -95,4 +95,22 @@ test('bank and broker tiers are children, with missing caps kept in their parent
   assert.equal(caps.PCB.tier,'unknown');
   assert.equal(byId['8600:mixed'],undefined);
   assert.equal(byId['8600:unclassified'],undefined);
+});
+
+test('steel remains separate from paper, coal, ore and construction products across operating views',()=>{
+ const records=[
+  row(2,1700,'Tài nguyên','HPG,HSG,NKG,ABC,AAH,MSR,DHC'),
+  row(2,2300,'VLXD','GDA,HT1'),row(2,3500,'Thực phẩm','VHC,DBC,MPC'),
+  row(4,1757,'Thép','HPG,HSG,NKG,ABC'),row(4,1737,'Giấy','DHC'),
+  row(4,1775,'Khoáng sản','AAH,MSR'),row(4,2353,'VLXD','GDA,HT1'),
+  row(4,3573,'Nông nghiệp','VHC,DBC,MPC'),
+ ];
+ const {map}=tradingIndustryMembership(records);
+ assert.deepEqual(groupSectorWaves(Object.keys(map),map,{}).groups.find(g=>g.id==='1757')?.symbols.sort(),['ABC','GDA','HPG','HSG','NKG']);
+ assert.equal(map.HPG?.name,'Thép');assert.equal(map.AAH?.name,'Than đá');
+ assert.equal(map.DHC?.name,'Giấy');assert.equal(map.VHC?.name,'Thủy sản');
+ assert.equal(map.DBC?.name,'Chăn nuôi & thịt');
+ assert.match(map.GDA!.source!,/company_profiles/);
+ assert.equal((industryMembership(records,'4').map as TradingMembership).GDA?.id,'2353');
+ assert.equal(tradingIndustryMembership([row(2,8300,'Bank','GDA')]).map.GDA?.id,'8300');
 });

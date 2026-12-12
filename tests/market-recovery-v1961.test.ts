@@ -21,7 +21,7 @@ const feed:Feed={
   candles:Array.from({length:80},(_,i)=>({time:(end-(79-i)*day)/1000,open:11000,high:12000,low:10000,close:11000,volume:123})),
 };
 const page=(code:string,currentPage=1,count=400)=>({
-  schema:1,source:'VNDirect Finfo',action:'pricehistory',fetchedAt:now,currentPage,complete:false,
+  currentPage,totalElements:count,totalPages:1,
   data:Array.from({length:count},(_,i)=>digest(code,(currentPage-1)*400+i)),
 });
 const signal=()=>new AbortController().signal;
@@ -36,16 +36,20 @@ test('normal adjusted, raw, index and VPS data go straight to the scanner',async
   assert.equal(request.mock.callCount(),1);
 });
 
-test('legacy candles are replaced from all pages, never relabelled or restored as trusted data',async t=>{
+test('legacy candles are replaced in one request each, never relabelled or restored as trusted data',async t=>{
   const old={VNINDEX:feed,FPT:feed,HPG:{...feed,priceBasis:'UNVERIFIED' as const}};
   assert.throws(()=>assertSnapshotBasis(old),/Snapshot VNDirect cũ/);
   const calls:string[]=[];
   t.mock.method(globalThis,'fetch',async(url:string,options:RequestInit)=>{
-    assert.equal(new Headers(options.headers).get('x-market-key'),'test');
+    const header=new Headers(options.headers).get('x-market-key');
+    assert.equal(header,url.startsWith('/api/market?')?'test':null);
     calls.push(url);
     if(url.startsWith('/api/market?'))return Response.json({series:old});
     const q=new URL(url,'http://localhost').searchParams;
-    return Response.json(page(q.get('symbols')!,Number(q.get('page'))));
+    assert.equal(options.credentials,'omit');
+    assert.equal(options.referrerPolicy,'no-referrer');
+    assert.equal(q.get('size'),'800');
+    return Response.json(page(q.get('q')!.slice(5),1,800));
   });
   const notify=t.mock.fn();
   const result=await fetchFeeds(['FPT','HPG'],800,'test',signal(),(done,total,series)=>{
@@ -53,7 +57,7 @@ test('legacy candles are replaced from all pages, never relabelled or restored a
   },{feeds:old,errors:{}},notify);
   assert.deepEqual(result.errors,{});
   assert.equal(calls[0],'/api/market?symbols=FPT,HPG&bars=800');
-  assert.equal(calls.length,5);
+  assert.equal(calls.length,3);
   assert.equal(notify.mock.callCount(),1);
   assertSnapshotBasis(result.series);
   for(const symbol of ['FPT','HPG']){
@@ -73,34 +77,32 @@ test('bad or stale replacement prices cannot unlock analysis',async t=>{
   Reflect.deleteProperty(mixed.data[1],'adClose');
   let response:unknown;
   t.mock.method(globalThis,'fetch',async()=>Response.json(response));
-  const read=createMarketReader(400,'',signal());
+  const read=createMarketReader(400,signal());
   await assert.rejects(read('VCB',{...feed,candles:[]}),/API không hợp lệ/);
   for(const [body,reason] of [
     [mixed,/adjusted/],[page('HPG'),/sai mã/],
-    [{...rows,data:rows.data.slice(1),complete:true},/cũ hơn/],
-    [{...rows,fetchedAt:now-2*3600000},/chưa chốt/],
-    [page('VCB',1,80),/Thiếu trang/],[{...rows,source:'unknown'},/Nguồn/],
+    [{...rows,data:rows.data.slice(1),totalElements:399},/cũ hơn/],
+    [{...page('VCB',1,80),totalPages:5},/Thiếu trang/],[{...rows,currentPage:2},/Thiếu trang/],
   ] as const){
     response=body;
     await assert.rejects(read('VCB',feed),reason);
   }
 });
 
-test('an interrupted second page is not cached, retry completes only the missing symbol',async t=>{
+test('an interrupted recovery is not cached, retry completes only the missing symbol',async t=>{
   let fail=true;
   const calls:string[]=[];
   t.mock.method(globalThis,'fetch',async(url:string)=>{
     calls.push(url);
     if(url.startsWith('/api/market?'))return Response.json({series:{VNINDEX:feed,SSI:feed}});
-    const n=Number(new URL(url,'http://localhost').searchParams.get('page'));
-    return fail&&n===2?Response.json({error:'offline'},{status:502}):Response.json(page('SSI',n));
+    return fail?Response.json({error:'offline'},{status:502}):Response.json(page('SSI',1,1000));
   });
   const first=await fetchFeeds(['SSI'],1000,'',signal(),()=>{});
   assert.equal(first.series.SSI,undefined);
-  assert.match(first.errors.SSI,/offline/);
+  assert.match(first.errors.SSI,/502/);
   fail=false;
   const retry=await fetchFeeds(['SSI'],1000,'',signal(),()=>{},{feeds:first.series,errors:first.errors});
-  assert.equal(calls[3],'/api/market?symbols=SSI&bars=1000');
+  assert.equal(calls[2],'/api/market?symbols=SSI&bars=1000');
   assert.equal(retry.series.SSI.candles.length,1000);
   assert.deepEqual(retry.errors,{});
 });
@@ -152,4 +154,32 @@ test('server replaces an UNVERIFIED VNDirect disk record and caches the verified
     else process.env.MARKET_CACHE_DIR=previous;
     await rm(directory,{recursive:true,force:true});
   }
+});
+
+test('an entirely legacy local server is detected once, at most four public reads are in flight',async t=>{
+  const symbols=['RAA','RBB','RCC','RDD','REE','RFF','RGG','RHH','RII'];
+  let market=0,active=0,peak=0;
+  const reads:string[]=[];
+  t.mock.method(globalThis,'fetch',async(url:string)=>{
+    if(url.startsWith('/api/market?')){
+      market++;
+      return Response.json({series:{VNINDEX:feed,RAA:feed,RBB:feed,RCC:feed}});
+    }
+    const address=new URL(url);
+    assert.equal(address.hostname,'api-finfo.vndirect.com.vn');
+    const code=address.searchParams.get('q')!.slice(5);
+    reads.push(code);
+    peak=Math.max(peak,++active);
+    await new Promise(resolve=>setImmediate(resolve));
+    active--;
+    return Response.json(page(code,1,3000));
+  });
+  const first=await fetchFeeds(symbols,3000,'',signal(),()=>{});
+  assert.deepEqual(first.errors,{});
+  assert.deepEqual(reads,symbols);
+  assert.equal(peak,4);
+  assert.equal(market,1);
+  await fetchFeeds(symbols,3000,'',signal(),()=>{});
+  assert.equal(market,1);
+  assert.equal(reads.length,symbols.length);
 });

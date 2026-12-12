@@ -1,6 +1,6 @@
 import {turnBoard,sectorsFor} from './flow-turns.mjs';
 import {readRecord} from '../hold/storage.mjs';
-import {industryMembership} from '../hold/engine.mjs';
+import {tradingIndustryMembership as industryMembership} from '../workspace/industries';
 const eventName='tplus:turns-saved';
 let connection,channel,listeners=0;
 function updatesChannel(){

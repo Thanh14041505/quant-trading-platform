@@ -1,8 +1,6 @@
-> **Cập nhật v1.1:** tài liệu dưới đây ghi lại nghiên cứu ban đầu. Lớp thực thi mới đã có thêm dấu ấn từ Web ChatGPT/Grok/Live; xem [RELEASE-v1.1.md](RELEASE-v1.1.md) để biết thay đổi chính xác. Score bảng hiện là Evidence của playbook, consensus chỉ tham khảo.
+# Nguồn tham khảo ban đầu
 
-# Nguồn tham khảo và quyết định triển khai
-
-Đọc code từ cả 5 repository ngày 25/10/2026. Không sửa hoặc push vào repo nào. Đây là project độc lập.
+Các mã nguồn và phiên bản đối chiếu ngày 25/10/2026 được giữ để truy vết. Xem [hướng dẫn hiện tại](../README.md) và [thay đổi mới nhất](RELEASE-v1.97.md).
 
 | Repo / revision tham khảo | Code đã đối chiếu | Kế thừa và thay đổi |
 |---|---|---|

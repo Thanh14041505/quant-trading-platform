@@ -1,6 +1,8 @@
 // Only codes observed in VNDirect's live ratios response (2026-10-25).
 // Values stay in provider units; percentages are fractions, multiplied only in display.
 export const METRICS = {
+ cfoTTM:['CFO_TO_SALES_TR','CFO / doanh thu TTM','fraction','quarter'],
+ inventoryTurnover:['INVENTORY_TURNOVER_TR_AVG5Q','Vòng quay tồn kho TTM','x','quarter'],
  nim:['NET_INTEREST_MARGIN_TR_AVG5Q','NIM TTM','fraction','quarter'],npl:['BAD_LOANS_RATIO_AQ','Nợ xấu / dư nợ','fraction','quarter'],llr:['PROVISION_BAD_LOANS_AQ','Bao phủ nợ xấu','fraction','quarter'],
  roic:['ROIC_TR_AVG5Q','ROIC TTM','fraction','quarter'],ebitdaGrowth:['OPERATING_EBITDA_TR_GRYOY','EBITDA hoạt động TTM YoY','fraction','quarter'],
  roe4:['ROAE_TR_AVG4Q','ROE TTM / vốn bình quân 4 quý','fraction','quarter'],roa4:['ROAA_TR_AVG4Q','ROA TTM / TS bình quân 4 quý','fraction','quarter'],
@@ -12,3 +14,8 @@ export const SCHEMA=1;
 export function validSymbols(input,max=20){if(typeof input!=='string'||input.length>1000)throw Error('Danh sách mã không hợp lệ.');const out=[...new Set(input.toUpperCase().split(/[\s,;]+/).filter(Boolean))];if(!out.length||out.length>max||out.some(s=>! /^[A-Z][A-Z0-9]{1,7}$/.test(s)))throw Error(`Cần 1–${max} mã hợp lệ.`);return out;}
 export const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'});
 export function isIsoDay(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T12:00:00Z'))&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s;}
+
+// Fixed, audited metric groups for the batch endpoint. No caller-provided ratio expression.
+export const DAILY_FIELDS=['pe','pb','bvps'];
+export const FISCAL_FIELDS=['eps','roe','roe4','roa','roa4','roic','margin','debtEquity','profitGrowth','revenueGrowth',
+ 'ebitdaGrowth','nim','llr','npl','cfoSales','cfoTTM','inventoryTurnover','profit','revenue','cfo'];
