@@ -1,4 +1,12 @@
-# T+ Lab v1.96.0
+# T+ Lab v1.96.1
+
+### API có nến nhưng Scanner báo 0 mã đã phân tích
+
+Khi API cũ thiếu `priceBasis`, Scanner và Backtest lấy lại lịch sử qua VNDirect Finfo để kiểm tra giá điều chỉnh và giá gốc. Với 3.000 phiên, bước này có thể cần tới 8 yêu cầu bổ sung cho mỗi mã bị ảnh hưởng. API đã trả đủ thông tin sẽ bỏ qua bước này.
+
+Sau khi cập nhật mã nguồn, dừng tiến trình Node cũ bằng **Ctrl+C** và chạy lại `npm run dev -- --port 8081` (đổi 8081 thành cổng đang dùng). Nếu dùng bản production, chạy `npm run build` rồi `npm start -- --port 8081`. Mở lại đúng địa chỉ cũ và bấm **Quét**. Không cần xóa dữ liệu trình duyệt. Bản lưu cũ thiếu cơ sở giá vẫn bị chặn để tránh trộn hai loại giá.
+
+## T+ Lab v1.96.0
 
 Tải theo màn hình, kiểm thử trình duyệt và CI/CD. [Chi tiết v1.96](docs/RELEASE-v1.96.md) · [Ảnh giao diện máy tính, điện thoại và biểu đồ](docs/preview-v1.96/).
 

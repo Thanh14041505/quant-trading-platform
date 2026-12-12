@@ -20,5 +20,26 @@ export function normalizeProviderPrices(symbol,rows,asOf,{allowRaw=false,maxAge=
  if(candles.length<60)throw Error(`Chỉ có ${candles.length} nến OHLCV hợp lệ, cần ít nhất 60.`);
  const lastDate=new Date(candles.at(-1).time*1000).toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}),age=(Date.parse(asOf+'T12:00:00Z')-Date.parse(lastDate+'T12:00:00Z'))/86400000;
  if(age>maxAge||age<0)throw Error(`Giá ${symbol} không còn mới: ${lastDate}.`);
- return {candles,rejected,sessionDate:lastDate,priceBasis:index?'INDEX_RAW':raw?'RAW_OHLC':'ADJUSTED_OHLC',unit:index?'INDEX_POINTS':'VND',volumeUnit:'shares'};
+ return /** @type {const} */ ({candles,rejected,sessionDate:lastDate,priceBasis:index?'INDEX_RAW':raw?'RAW_OHLC':'ADJUSTED_OHLC',unit:index?'INDEX_POINTS':'VND',volumeUnit:'shares'});
+}
+
+// Legacy /api/market responses could switch between raw and adjusted OHLC by
+// day. The basis cannot be recovered from the scaled candles themselves.
+export function needsVndirectBasis(symbol,feed) {
+  return feed?.source==='VNDirect' && !isIndex(symbol) &&
+    !['ADJUSTED_OHLC','RAW_OHLC'].includes(feed.priceBasis);
+}
+
+/** Produce the candles and the evidence for their basis together on both transports. */
+export function scannerPrices(symbol,rows,bars,asOf,fetchedAt) {
+  const {candles,priceBasis,unit,sessionDate}=normalizeProviderPrices(symbol,rows,asOf,{allowRaw:true,maxAge:7});
+  const numeric=v=>Number.isFinite(v)&&v>=0?v:null;
+  const activity={
+    source:'VNDirect stock_prices',fetchedAt,
+    rows:rows.filter(r=>r.code===symbol&&isIsoDay(r.date)&&r.date<=asOf).slice(0,60).map(r=>({
+      date:r.date,time:r.time,matchedVolume:numeric(r.nmVolume),matchedValue:numeric(r.nmValue),
+      putThroughVolume:numeric(r.ptVolume),putThroughValue:numeric(r.ptValue),
+    })),
+  };
+  return {candles:candles.slice(-bars),priceBasis,unit,sessionDate,activity};
 }

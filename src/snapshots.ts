@@ -3,18 +3,18 @@ export interface SnapshotMeta {version:3;savedAt:number;revision:string;scope:st
 export interface SavedSnapshot {meta:SnapshotMeta;feeds:Record<string,Feed>}
 export interface SnapshotAdapter {read:(key:string)=>Promise<any>;readSnapshot?:()=>Promise<SavedSnapshot|null>;batch:(entries:[string,unknown][],remove:string[],all?:[string,unknown][],expectedRevision?:string)=>Promise<void>}
 const META='latest-live',validSymbol=(s:string)=>/^[A-Z][A-Z0-9]{1,7}$/.test(s);
-export function validateLiveFeed(s:string,f:Feed){
-  if(!validSymbol(s)||!f||typeof f.source!=='string'||/DEMO/i.test(f.source)||!Number.isFinite(f.fetchedAt)||!/^\d{4}-\d{2}-\d{2}$/.test(f.sessionDate)||!Array.isArray(f.candles)||!f.candles.length||f.candles.length>3000)throw Error('Feed snapshot không hợp lệ: '+s);
-  for(let i=0;i<f.candles.length;i++){const b=f.candles[i];if(![b.time,b.open,b.high,b.low,b.close,b.volume].every(Number.isFinite)||b.time<=0||b.time>8640000000000||b.low<=0||b.high<Math.max(b.open,b.close)||b.low>Math.min(b.open,b.close)||b.volume<0||(i>0&&(b.time<=f.candles[i-1].time||Math.floor((b.time+25200)/86400)===Math.floor((f.candles[i-1].time+25200)/86400))))throw Error('OHLCV snapshot lỗi: '+s);}
-  if(new Date((f.candles.at(-1)!.time+7*3600)*1000).toISOString().slice(0,10)!==f.sessionDate)throw Error('Ngày phiên snapshot không khớp: '+s);
+export function validateLiveFeed(s:string,f:Feed,origin:'API'|'snapshot'='API'){
+  if(!validSymbol(s)||!f||typeof f.source!=='string'||/DEMO/i.test(f.source)||!Number.isFinite(f.fetchedAt)||!/^\d{4}-\d{2}-\d{2}$/.test(f.sessionDate)||!Array.isArray(f.candles)||!f.candles.length||f.candles.length>3000)throw Error('Dữ liệu '+origin+' không hợp lệ: '+s);
+  for(let i=0;i<f.candles.length;i++){const b=f.candles[i];if(![b.time,b.open,b.high,b.low,b.close,b.volume].every(Number.isFinite)||b.time<=0||b.time>8640000000000||b.low<=0||b.high<Math.max(b.open,b.close)||b.low>Math.min(b.open,b.close)||b.volume<0||(i>0&&(b.time<=f.candles[i-1].time||Math.floor((b.time+25200)/86400)===Math.floor((f.candles[i-1].time+25200)/86400))))throw Error('OHLCV '+origin+' lỗi: '+s);}
+  if(new Date((f.candles.at(-1)!.time+7*3600)*1000).toISOString().slice(0,10)!==f.sessionDate)throw Error('Ngày phiên '+origin+' không khớp: '+s);
   const fetchedLocal=new Date(f.fetchedAt+7*3600*1000);
-  if(!Number.isFinite(fetchedLocal.getTime())||f.sessionDate>fetchedLocal.toISOString().slice(0,10))throw Error('Phiên giá sau ngày lấy snapshot: '+s);
+  if(!Number.isFinite(fetchedLocal.getTime())||f.sessionDate>fetchedLocal.toISOString().slice(0,10))throw Error('Phiên giá sau ngày lấy '+origin+': '+s);
 }
 export function validateSnapshot(snapshot:SavedSnapshot):SavedSnapshot {
  const {meta,feeds}=snapshot||{};if(meta?.version!==3||meta.mode!=='live'||!Number.isFinite(meta.savedAt)||typeof meta.revision!=='string'||!meta.revision||!meta.errors||typeof meta.errors!=='object'||Array.isArray(meta.errors)||Object.values(meta.errors).some(v=>typeof v!=='string')||!Array.isArray(meta.scope)||meta.scope.length>1000||!meta.scope.length||new Set(meta.scope).size!==meta.scope.length||meta.scope.some(s=>typeof s!=='string'||!validSymbol(s)||['VNINDEX','VN30'].includes(s))||!Array.isArray(meta.symbols)||!feeds||Array.isArray(feeds)||typeof feeds!=='object')throw Error('Snapshot không hợp lệ hoặc không phải dữ liệu live.');
  const symbols=Object.keys(feeds);if(symbols.length>1002||!symbols.includes('VNINDEX')||!symbols.some(s=>!['VNINDEX','VN30'].includes(s))||new Set(meta.symbols).size!==meta.symbols.length||meta.symbols.length!==symbols.length||meta.symbols.some(s=>!symbols.includes(s)))throw Error('Snapshot thiếu VNINDEX / cổ phiếu hoặc thiếu bản ghi giá.');
  for(const [s,f] of Object.entries(feeds)){
-  validateLiveFeed(s,f);
+  validateLiveFeed(s,f,'snapshot');
  }
  return snapshot;
 }
