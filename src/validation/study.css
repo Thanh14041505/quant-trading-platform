@@ -18,3 +18,8 @@
 .validation td button {background:none;color:inherit;border:none;font-size:inherit;text-align:left;padding:3px}
 .validation td button:hover {text-decoration:underline}
 .validation .picked {color:var(--up);background:#13332f}
+.validation .lab-extra {margin:14px 0;border:1px solid #33445a;border-radius:10px;padding:12px 14px;min-width:0}
+.validation .lab-extra summary {color:#7edbc8;line-height:1.6;font-size:14px}
+.validation .lab-extra select {width:100%;min-width:0}
+.validation .lab-extra .table-scroll {margin:12px 0}
+.validation .lab-extra td button {color:#7edbc8;cursor:pointer}

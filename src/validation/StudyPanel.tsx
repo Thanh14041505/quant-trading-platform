@@ -1,3 +1,4 @@
+import {PhaseResults} from './PhaseResults';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {parseWatchlist,type Feed,type Settings} from '../model';
 import type {TradingMembership} from '../workspace/sector-context';
@@ -48,6 +49,8 @@ export function StudyResults({report:r}:{report:StudyReport}){
    <label>Thời gian theo dõi<select value={horizon} onChange={e=>setHorizon(+e.target.value as Horizon)}>
     {horizons.map(h=><option key={h} value={h}>{h} phiên</option>)}</select></label>
   </div>
+  {r.phases?<PhaseResults data={r.phases} segment={segment} horizon={horizon}/>:
+   <p>Chọn bước lấy mẫu 1 và chạy lại để xem chuyển pha Wyckoff và VSA.</p>}
   <p>Chọn tên nhóm để xem chi tiết. Dấu — chỉ dữ liệu chưa đủ. Kéo ngang để xem hết các cột. Các lượt cùng mã và cửa sổ chồng lấn có thể phụ thuộc nhau.</p>
   <div className="table-scroll"><table><thead><tr><th>Nhóm</th><th>Mẫu / ngày</th><th>Thắng</th><th>TB ròng</th><th>Trung vị</th>
    <th>Vượt VNINDEX</th><th>MFE ròng</th><th>MAE ròng</th><th>Phí ×2</th></tr></thead><tbody>
@@ -125,7 +128,7 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
    </div>
    <label><input type="checkbox" disabled={!!progress} checked={options.allowUnverified}
     onChange={e=>setOptions({...options,allowUnverified:e.target.checked})}/> Cho phép khảo sát cả giá thô hoặc chưa xác minh điều chỉnh</label>
-   <p>Rổ lớn có thể mất nhiều phút. Nên thử vài mã trước. Cần ít nhất 349 nến VNINDEX. Khi lịch sử ngắn, số phiên xét tự giảm để dành 249 phiên khởi tạo.</p>
+   <p>Bước 1 mở thống kê chuyển pha Wyckoff và VSA. Rổ lớn có thể mất nhiều phút. Nên thử vài mã trước. Cần ít nhất 349 nến VNINDEX. Khi lịch sử ngắn, số phiên xét tự giảm để dành 249 phiên khởi tạo.</p>
   </>}
   {progress?<><progress value={progress.done} max={progress.total}/><button className="button stop" onClick={()=>stop('Đã hủy lượt chạy.')}>Hủy kiểm định</button></>:
    mode==='live'&&<button className="button primary" disabled={scanning} onClick={run}>Chạy kiểm định</button>}

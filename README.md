@@ -1,4 +1,8 @@
-# T+ Lab v1.90.0
+# T+ Lab v1.91.0
+
+Wyckoff và VSA theo từng phiên. [Chi tiết v1.91](docs/RELEASE-v1.91.md).
+
+## T+ Lab v1.90.0
 
 Kiểm định tín hiệu và trọng số trên giá lịch sử. [Chi tiết v1.90](docs/RELEASE-v1.90.md).
 

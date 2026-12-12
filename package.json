@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.91.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Trong Strategy Lab, đặt bước lấy mẫu bằng 1 để đọc thống kê chuyển pha A–E, Spring, Test, SOS, LPS và các nhánh phân phối.",
+        "Lọc khối lượng ở ngày xác nhận, xem thời gian tới mốc kế tiếp, tỷ lệ vô hiệu và lợi suất sau phí."
+      ]
+    },
     {
       "version": "1.90.0",
       "date": "2026-12-12",
