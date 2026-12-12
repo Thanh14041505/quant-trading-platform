@@ -85,6 +85,10 @@ function PickCard({ p, onOpen, sectorContext, asOf }: { p: Pick; onOpen?: OpenSe
       {!entry && p.rr != null && <span>R:R ròng tại giá phiên <b>{fmt(p.rr, 2)}×</b></span>}
       <span className="rc-tf">{p.timeframe}</span>
     </div>
+    {!entry&&p.category==='tplus'&&p.entryRR!=null&&p.buyZone&&<div className="rc-entry-details">
+      <p className="rc-at-entry">Tại giá vào tối đa <b>{priceFmt(p.buyZone[1])}</b> · R:R ròng tới TP1 <b>{fmt(p.entryRR,2)}×</b></p>
+      {p.stopBasis&&<p>SL · {p.stopBasis}</p>}
+    </div>}
     {entry && <RangeEntryDetails read={entry} stop={p.stop} projectedTarget={p.projectedTarget}/>}
     {!entry && p.label && <p className="rc-thesis"><b>{p.label}</b></p>}
     <MarkHeld symbol={p.symbol}/>

@@ -87,3 +87,4 @@
 .rc-wyckoff-watch td small,.rc-wyckoff-watch tbody th small{display:block;margin:3px 0;color:var(--muted)}
 .rc-wyckoff-watch td summary{margin:5px 0;cursor:pointer}
 .rc-wyckoff-watch td ul{margin:4px 0;padding-left:18px}
+.rc-entry-details .rc-at-entry,.rc-entry-details .rc-at-entry b{color:var(--accent,#68eac2);font-size:12px}

@@ -6,6 +6,10 @@ export interface Resistance { price: number; source: string }
 export type RangeEntryState = 'IN_RANGE' | 'WAIT_PULLBACK' | 'WAIT_RECLAIM' | 'THIN_REWARD' | 'NO_LEVELS' | 'TARGET_PASSED' | 'INVALIDATED';
 export interface RangeEntry {
   state: RangeEntryState;
+  stopBasis?:string;
+  atr?:number|null;
+  next?:Resistance;
+  atEntry?:ReturnType<typeof longTradeEconomics>;
   reference: Zone | null;
   entry: Zone | null;
   resistance: Resistance | null;
@@ -25,7 +29,7 @@ export const RANGE_ENTRY_LABEL: Record<RangeEntryState, string> = {
   INVALIDATED: 'Đã mất vùng tham chiếu',
 };
 
-export function rangeEntry(reference: Zone | null, stop: number | null, quote: number, overhead: Resistance[], settings: Settings): RangeEntry {
+export function rangeEntry(reference: Zone | null, stop: number | null, quote: number, overhead: Resistance[], settings: Settings,atr:number|null=null): RangeEntry {
   const minimumMovePct = settings.minProfitPct ?? 3;
   const minimumRR = settings.minRR;
   const resistance = overhead.filter(level => Number.isFinite(level.price) && level.price > (reference?.[0] ?? 0))
@@ -38,11 +42,11 @@ export function rangeEntry(reference: Zone | null, stop: number | null, quote: n
   if (quote >= resistance.price) return {...read, state: 'TARGET_PASSED'};
 
   const economics = longTradeEconomics(quote, stop, resistance.price, settings);
-  const maxEntry = Math.min(maxEntryAtNetRR(stop, resistance.price, minimumRR, settings), resistance.price / (1 + minimumMovePct / 100));
+  const maxEntry = Math.min(maxEntryAtNetRR(stop, resistance.price, minimumRR, settings), resistance.price / (1 + minimumMovePct / 100),resistance.price-(atr??0));
   if (!economics || !Number.isFinite(maxEntry)) return read;
   const floor = Math.ceil(reference[0]);
   const cap = Math.floor(Math.min(reference[1], maxEntry));
   if (cap < floor) return {...read, state: 'THIN_REWARD', economics, maxEntry};
   const state = quote < floor ? 'WAIT_RECLAIM' : quote > cap ? 'WAIT_PULLBACK' : 'IN_RANGE';
-  return {...read, state, economics, maxEntry, entry: [floor, cap]};
+  return {...read, state, economics, maxEntry, entry: [floor, cap],atEntry:longTradeEconomics(cap,stop,resistance.price,settings)};
 }
