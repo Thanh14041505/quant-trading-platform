@@ -37,5 +37,5 @@ test('Hold asks for one full window, validates the bound and can reuse adjusted 
  const f={...normalizeHoldPrices('FPT',page(1).data),source:'VNDirect',fetchedAt:Date.now(),cached:false};
  const request=t.mock.method(globalThis,'fetch',async()=>{throw Error('unexpected request');});
  const got=await loadHoldFeeds(['FPT'],400,{feeds:{FPT:f}});
- assert.equal(got.FPT,f);assert.equal(request.mock.callCount(),0);
+ assert.equal(Reflect.get(got,'FPT'),f);assert.equal(request.mock.callCount(),0);
 });

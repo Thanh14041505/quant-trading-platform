@@ -2,7 +2,8 @@ const groups=[
  ['bank','Ngân hàng',['ACB','BID','CTG','HDB','MBB','STB','TCB','VCB','VPB']],
  ['consumer','Hàng tiêu dùng và bán lẻ',['MSN','MWG','PNJ','VNM']],
  ['property','Bất động sản',['VIC','VHM','VRE']],
- ['materials','Vật liệu',['DGC','HPG']],
+ ['chemicals','Hóa chất',['DGC']],
+ ['steel','Thép',['HPG','HSG','NKG','GDA','TLH','TVN','POM','VGS','SMC']],
  ['energy','Năng lượng',['GAS']],
  ['tech','Công nghệ',['FPT']],
  ['securities','Chứng khoán',['SSI']]

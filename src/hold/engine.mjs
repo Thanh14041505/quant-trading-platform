@@ -10,12 +10,7 @@ const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
 export const lagDays=(date,asOf=today())=>isIsoDay(date)?(Date.parse(asOf+'T12:00:00Z')-Date.parse(date+'T12:00:00Z'))/86400000:Infinity;
 export function metricValue(bundle,key,asOf=today()) {const m=bundle?.ratios?.[key];return m&&Number.isFinite(m.value)&&lagDays(m.date,asOf)>=0&&lagDays(m.date,asOf)<=(METRICS[key]?.[3]==='daily'?10:200)?m.value:null;}
 export function classifyForm(bundle,industry){if(bundle?.statementForm){if(bundle.statementForm==='BANK')return 'BANK';if(bundle.statementForm==='SECURITIES')return 'SECURITIES';if(bundle.statementForm.includes('INSURANCE'))return 'INSURANCE';if(bundle.statementForm==='NON_FINANCE')return 'NON_FINANCE';}const names=(industry?.name||'')+' '+(bundle?.profile?.vnName||'');if(/ngân hàng|banks/i.test(names))return 'BANK';if(/chứng khoán|securities/i.test(names))return 'SECURITIES';if(/bảo hiểm|insurance/i.test(names))return 'INSURANCE';return industry?'NON_FINANCE':'UNKNOWN';}
-export function industryMembership(rows,level='3'){
- const map={},ambiguous=[];for(const r of rows||[]){if(String(r.industryLevel)!==String(level))continue;for(const symbol of String(r.codeList||'').split(',').map(x=>x.trim()).filter(Boolean)){
-  const entry={id:String(r.industryCode),name:r.vietnameseName||r.englishName,level:String(level),taxonomy:'VNDIRECT',taxonomyVerified:'Provider classification; ICB version unverified'};
-  if(map[symbol]&&map[symbol].id!==entry.id){map[symbol]=null;ambiguous.push(symbol);}else if(!(symbol in map))map[symbol]=entry;
- }}return {map,ambiguous:[...new Set(ambiguous)]};
-}
+export {industryMembership} from './industry-catalog.mjs';
 export function valuation(bundle,peers=[],asOf=today()){
  const pe=metricValue(bundle,'pe',asOf),pb=metricValue(bundle,'pb',asOf),eps=metricValue(bundle,'eps',asOf),bvps=metricValue(bundle,'bvps',asOf),price=bundle?.quote&&lagDays(bundle.quote.date,asOf)>=0&&lagDays(bundle.quote.date,asOf)<=10?bundle.quote.price:null;
  const stats={};

@@ -5,7 +5,7 @@ import type {Analysis,Feed,Settings} from '../model';
 import {fmt,price} from '../model';
 import type {SmartId,SmartFrame} from '../smart-filters';
 import {readRecord,writeRecord} from '../hold/storage.mjs';
-import {industryMembership} from '../hold/engine.mjs';
+import {tradingIndustryMembership as industryMembership} from '../workspace/industries';
 import {signalEventsCacheKey} from './cache';
 import type {TechnicalEvent,SignalEventPack,EventStage,EventState} from './types';
 import {SIGNAL_EVENTS_VERSION} from './types';

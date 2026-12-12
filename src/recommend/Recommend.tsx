@@ -3,7 +3,6 @@ import type { Analysis, Feed, Settings } from '../model';
 import { price as priceFmt, fmt } from '../model';
 import { buildRecommendations } from './engine';
 import type { HoldEvidence, Pick, RecommendReport } from './engine';
-import { industryMembership } from '../hold/engine.mjs';
 import { hydrateCompanies, syncFundamentals } from '../hold/client.mjs';
 import { holdEvidence } from './fundamentals.mjs';
 import {SessionReview,Positions,MarkHeld,usePositions} from './SessionReview';
@@ -201,9 +200,9 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     const missing: Record<string,string> = {};
     const applied: Record<string,'pe'|'pb'> = {};
     const financials = !scanning && mode === 'live'
-      ? holdEvidence(companies,industryMembership(catalog,'3').map,feeds,feeds.VNINDEX?.sessionDate,missing,applied) : {};
+      ? holdEvidence(companies,industryMap,feeds,feeds.VNINDEX?.sessionDate,missing,applied) : {};
     return {financials,missing,applied};
-  },[scanning,mode,companies,catalog,feeds]);
+  },[scanning,mode,companies,industryMap,feeds]);
   // Tính nặng → chỉ chạy khi màn đang mở và có dữ liệu.
   const report = useMemo<RecommendReport | null>(() => {
     if ((!active && mode==='demo') || scanning || !analyses.length) return null;
