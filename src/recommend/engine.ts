@@ -30,7 +30,7 @@ import type { RangeEntry, Resistance } from './range-entry';
 
 export type Category = 'tplus' | 'hold' | 'accumulate' | 'reversal';
 
-export interface Factor { label: string; points: number; max: number; detail: string }
+export interface Factor { normalized?:number; label: string; points: number; max: number; detail: string }
 export interface Pick {
   structure?: StructureConfluenceRow;
   structureSelected?: boolean;
@@ -144,7 +144,7 @@ function scoreGroup(weights: WeightSet, factors: Record<string, { v: number; lab
     const f = factors[key] ?? { v: 0, label: key, detail: '—' };
     const pts = w * clamp01(f.v) * 100;
     total += pts;
-    bars.push({ label: f.label, points: Math.round(pts * 10) / 10, max: Math.round(w * 100 * 10) / 10, detail: f.detail });
+    bars.push({ normalized:clamp01(f.v), label: f.label, points: Math.round(pts * 10) / 10, max: Math.round(w * 100 * 10) / 10, detail: f.detail });
   }
   return { score: round(total), bars };
 }
@@ -246,7 +246,7 @@ function thesisFor(a: Analysis, cat: Category, strategy: string, st: StructRead)
 }
 
 // Phạt khi giá giãn xa khỏi MA50/đáy nền (giảm thiên lệch chọn mã đã chạy xa).
-function extensionPenalty(a: Analysis): number {
+export function extensionPenalty(a: Analysis): number {
   const b = a.technical?.bands?.D, price = a.row.price;
   const ref = num(b?.ma50) ?? num(a.accumulation?.floor);
   if (!ref || ref <= 0) return 0;
@@ -485,10 +485,12 @@ function admissionGate(a: Analysis): BuyGate | null {
   return null;
 }
 
+// Optional observer for research. It sees the eligible rows before the presentation limit.
+export interface ResearchPicks {ready:Pick[];waiting:Pick[];technical:Pick[];bases:Pick[];reversals:Pick[]}
 export function buildRecommendations(
   analyses: Analysis[], feeds: Record<string, Feed>, settings: Settings,
   industryMap?: Record<string, { id: string; name: string }>, mode: 'live' | 'demo' = 'live', financials: Record<string, HoldEvidence> = {},
-  clock = Date.now(),
+  clock = Date.now(), observe?:(picks:ResearchPicks,execution:ReadonlyMap<string,TplusExecution>)=>void,
 ): RecommendReport {
   const benchmark = feeds.VNINDEX;
   const benchmarkClosed = benchmark ? closedDaily(benchmark.candles,benchmark.fetchedAt) : [];
@@ -602,8 +604,9 @@ export function buildRecommendations(
     return [p];
   });
   const accumulate=ranked(allBase);
-  const reversal = pool.map(a => buildReversal(a, st(a), settings))
-    .filter(p => p.score >= cfg.minScore.reversal).sort((x, y) => y.score - x.score).slice(0, cfg.perGroupLimit);
+  const reversals=pool.map(a=>buildReversal(a,st(a),settings)).filter(p=>p.score>=cfg.minScore.reversal);
+  const reversal=reversals.sort((x,y)=>y.score-x.score).slice(0,cfg.perGroupLimit);
+  observe?.({ready,waiting,technical:[...techBySymbol.values()],bases:allBase,reversals},tplusExecution);
 
   // --- Dòng tiền ngành qua market-map ---
   let sectorFlow: SectorFlow[] = [];

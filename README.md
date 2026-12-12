@@ -1,4 +1,8 @@
-# T+ Lab v1.89.0
+# T+ Lab v1.90.0
+
+Kiểm định tín hiệu và trọng số trên giá lịch sử. [Chi tiết v1.90](docs/RELEASE-v1.90.md).
+
+## T+ Lab v1.89.0
 
 Đối chiếu quyết định và chi phí giao dịch. [Chi tiết v1.89](docs/RELEASE-v1.89.md).
 

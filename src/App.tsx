@@ -1,3 +1,5 @@
+import {StudyPanel} from './validation/StudyPanel';
+import './validation/study.css';
 import './recommend/decision-trace.css';
 import {DecisionTrace} from './recommend/DecisionTrace';
 import {buildRecommendations} from './recommend/engine';
@@ -235,7 +237,7 @@ export function App(){
  </>}
   <WorkspaceSlot name="institutional" active={screen==='institutional'}><Institutional mode={mode} participants={participants} scope={symbols} feeds={mode==='live'?feeds:{}} analyses={mode==='live'?analyses:[]} industries={sectorContext.membership} onOpen={select}/></WorkspaceSlot>
   <WorkspaceSlot name="desk"  active={screen==='desk'}><Desk working={busy||analysis.working||analysis.pending>0} analyses={analyses} feeds={feeds} settings={settings} mode={mode} runs={ledger.runs} ledgerStatus={ledger.status} onRestore={ledger.restore} apiKey={key} onOpen={select}/></WorkspaceSlot>
-  <WorkspaceSlot name="strategy" active={screen==='strategy'}><StrategyLab analyses={analyses} feeds={feeds} settings={settings} mode={mode} launch={strategyLaunch} onOpen={select}/></WorkspaceSlot>
+  <WorkspaceSlot name="strategy" active={screen==='strategy'}><StudyPanel feeds={feeds} settings={settings} mode={mode} membership={sectorContext.membership} scanning={scanWorking}/><StrategyLab analyses={analyses} feeds={feeds} settings={settings} mode={mode} launch={strategyLaunch} onOpen={select}/></WorkspaceSlot>
   <div hidden={screen!=='recommend'} data-workspace="recommend"><Recommend participants={participants} sectorContext={sectorContext} scanning={scanWorking} apiKey={key} analyses={analyses} feeds={feeds} settings={settings} mode={mode} onOpen={openRecommended} onBacktest={symbol=>{setBtLaunch(null);openBacktest(symbol);}} onRelativeScanner={openRelativeScanner} scanStrength={scanStrength} peerGroups={scanPeerGroups} auditInput={auditInput} auditAvailable={auditAvailable} active={screen==='recommend'}/></div>
   <WorkspaceSlot name="structure" active={screen==='structure'}><StructureModule feeds={feeds} settings={settings} onOpen={select}/></WorkspaceSlot>
   <WorkspaceSlot name="flow" active={screen==='flow'}><MoneyFlow sectorContext={sectorContext} paused={analysis.paused} onPause={analysis.pause} onResume={analysis.resume} analyses={analyses} feeds={feeds} scope={scanScope} settings={settings} onOpen={openFlowStock} working={scanWorking} pending={analysis.pending} demo={mode==='demo'} scanStrength={scanStrength} peerGroups={scanPeerGroups} participants={participants}/></WorkspaceSlot>

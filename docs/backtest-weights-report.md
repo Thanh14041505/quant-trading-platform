@@ -1,5 +1,7 @@
 # Báo cáo backtest tối ưu trọng số — Khuyến nghị tổng hợp
 
+> Báo cáo mô phỏng lưu trữ. Từ v1.90, lệnh kiểm định dùng giá lịch sử thật và giữ nguyên trọng số. Xem [phương pháp và kết quả](RELEASE-v1.90.md).
+
 *Tạo lúc: 2026-11-29T12:33:23.069Z · Thời gian chạy: 14s*
 
 > ⚠️ **Cảnh báo dữ liệu:** backtest này dùng **dữ liệu tổng hợp (demoFeeds)** — chuỗi giá mô phỏng dạng sóng, **KHÔNG phải dữ liệu thị trường thật**. Kết quả chỉ dùng để kiểm tra **tính nhất quán** của mô hình trọng số (mã điểm cao có thực sự xếp hạng tốt theo lợi nhuận tương lai trong chính tập dữ liệu này không), **không phải bằng chứng hiệu quả giao dịch thật**.
@@ -86,4 +88,4 @@
 - **Vì sao một số factor quan trọng hơn:** factor có Spearman dương cao với lợi nhuận tương lai nghĩa là, trong tập dữ liệu, mã được factor đó chấm điểm cao thường tăng giá sau đó → nên giữ/nâng trọng số. Factor tương quan ~0 hoặc âm đóng góp ít (hoặc nhiễu) cho việc xếp hạng.
 - **Hạn chế dữ liệu tổng hợp:** chuỗi demo có cấu trúc sóng mượt, nên các factor bắt xu hướng/động lượng dễ tương quan cao một cách "nhân tạo". Con số tuyệt đối (Spearman, win rate) **không** chuyển trực tiếp sang thị trường thật.
 - **Khi có dữ liệu thật:** nên (1) thay `demoFeeds` bằng feed lịch sử thật (nguồn VNDirect/VPS) cho ≥ 100 mã, nhiều năm; (2) tách **train/validation theo thời gian** (tối ưu trên nửa đầu, kiểm tra trên nửa sau) để tránh overfit; (3) thêm chi phí giao dịch vào forward return; (4) kiểm định ổn định của trọng số qua nhiều giai đoạn thị trường (bull/bear/sideways) trước khi chốt.
-- **Cách tái chạy:** `node --import tsx scripts/backtest-recommend-weights.ts`. Điều chỉnh tham số ở đầu file (số mã, cửa sổ, số lượt random, ngưỡng áp dụng).
+- Phiên bản mô phỏng của script còn trong lịch sử Git ở v1.87. Lệnh hiện tại thực hiện quy trình kiểm định trên giá thật của v1.90.

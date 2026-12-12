@@ -4,7 +4,7 @@ import {fromVndirect} from '../server/market.mjs';
 import {priceCacheValid} from '../server/price-cache.mjs';
 import {createAnalysisPipeline,type AnalysisRequest,type AnalysisState} from '../src/analysis-pipeline';
 import {analyze,defaults,demoFeeds,type Feed} from '../src/model';
-import {assertSnapshotBasis} from '../src/data';
+import {assertSnapshotBasis,fetchFeeds} from '../src/data';
 import {forwardWindow} from '../src/desk/forward-window';
 import {nextBoundary} from '../src/session-clock.mjs';
 import {portfolioDefaults,simulatePortfolio,type PortfolioSeries} from '../src/portfolio/engine';
@@ -70,4 +70,23 @@ test('legacy portfolio keeps a rule exit pending when the next session is missin
  assert.equal(result.trades[0].exitDate,dates[6]);
  assert.equal(result.trades[0].reason,'RULE_EXIT');
  assert.equal(result.open.length,0);
+});
+
+test('a partial scan retried after close also fetches earlier pre-close successes',async t=>{
+ const closingDay=dates.at(-1)!;
+ const previous={...feed,source:'VNDirect',fetchedAt:Date.parse(closingDay+'T15:59:00+07:00')};
+ const after={...feed,source:'VNDirect',priceBasis:'ADJUSTED_OHLC' as const};
+ const bm={...feed,source:'VNDirect',priceBasis:'INDEX_RAW' as const};
+ t.mock.method(Date,'now',()=>Date.parse(closingDay+'T17:01:00+07:00'));
+ const requests:string[]=[];
+ t.mock.method(globalThis,'fetch',async (url:string)=>{
+  requests.push(url);
+  return Response.json({series:{AAA:after,BBB:after}});
+ });
+ const result=await fetchFeeds(['AAA','BBB'],500,'',new AbortController().signal,()=>{},
+  {feeds:{AAA:previous,VNINDEX:bm},errors:{BBB:'missing'}});
+ assert.equal(requests.length,1);
+ assert.match(requests[0],/symbols=AAA,BBB/);
+ assert.equal(result.series.AAA.fetchedAt,after.fetchedAt);
+ assert.deepEqual(result.errors,{});
 });

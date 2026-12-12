@@ -37,7 +37,7 @@ export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:
  const scope=[...new Set(['VNINDEX',...symbols])];
  const series:Record<string,Feed>={},errors:Record<string,string>={};
  for(const s of scope){
-   if(previous?.feeds[s])series[s]=previous.feeds[s];
+   if(previous?.feeds[s]&&!needsCloseRefresh(previous.feeds[s],Date.now()))series[s]=previous.feeds[s];
    else if(previous?.errors[s])errors[s]=previous.errors[s];
  }
  const uniq=scope.filter(s=>!series[s]);let done=scope.length-uniq.length;
@@ -55,6 +55,7 @@ export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:
         const f=payload.series?.[s] as Feed;
         if(!f)throw Error('API thiếu kết quả cho '+s);
         validateLiveFeed(s,f);
+        assertSnapshotBasis({[s]:f});
         series[s]=f;memory.set(s+':'+bars,f);
         if(memory.size>400)memory.delete(memory.keys().next().value!);
       }catch(e){errors[s]=e instanceof Error?e.message:String(e);}

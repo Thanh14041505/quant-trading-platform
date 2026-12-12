@@ -1,0 +1,20 @@
+.validation {padding:clamp(14px,2vw,24px);margin-bottom:18px;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
+.validation h2,.validation h3 {margin:8px 0}
+.validation p {margin:8px 0;color:#a8b9ce}
+.validation summary {cursor:pointer;font-weight:600}
+.validation-fields,.validation-header {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+.validation-fields label {display:grid;gap:5px;color:#a8b9ce;font-size:12px;min-width:0}
+.validation-fields input,.validation-fields select {min-width:0;max-width:100%;border:1px solid #34445a;border-radius:6px;background:#0d1522;color:inherit;padding:8px 11px}
+.validation-fields input[type=number]{width:130px}
+.validation-header {justify-content:space-between}
+.validation-result {border-top:1px solid var(--line);margin-top:16px}
+.validation .validation-note {color:var(--amber)}
+.validation progress {max-width:100%;margin-right:10px}
+.validation [role=status] {display:inline-block;padding:6px 12px}
+.validation .table-scroll {max-width:100%;overflow:auto}
+.validation table {font-variant-numeric:tabular-nums;width:100%;white-space:nowrap;border-collapse:collapse}
+.validation tr>* {text-align:right;padding:9px;font-size:12px;border-bottom:1px solid var(--line)}
+.validation tr>*:first-child {text-align:left}
+.validation td button {background:none;color:inherit;border:none;font-size:inherit;text-align:left;padding:3px}
+.validation td button:hover {text-decoration:underline}
+.validation .picked {color:var(--up);background:#13332f}
