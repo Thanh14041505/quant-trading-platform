@@ -1,3 +1,4 @@
+import {analysisWorkerCount,splitAnalysis} from './analysis-pool';
 import {nextBoundary,sessionKey} from './session-clock.mjs';
 import {useEffect,useRef,useState} from 'react';
 import {createAnalysisPipeline} from './analysis-pipeline';
@@ -10,12 +11,19 @@ export function useAnalysis(input:AnalysisInput,selected:string|null){
  const hasInput=input.symbols.some(symbol=>!!input.feeds[symbol]);
  useEffect(()=>{
   if(!hasInput){setState(empty);setPaused(false);return;}
-  let w:Worker;
-  try{w=new Worker(new URL('./analysis.worker.ts',import.meta.url),{type:'module'});}catch(e){setState({...empty,failure:'Không khởi động được worker: '+String(e)});return;}
-  const p=createAnalysisPipeline(w,setState);pipe.current=p;
-  w.onmessage=e=>p.receive(e.data);
-  w.onerror=e=>p.fail('Worker phân tích bị dừng: '+(e.message||'lỗi bộ nhớ / trình duyệt')+'. Có thể thử lại từ giá đã tải, không cần quét lại.');
-  w.onmessageerror=()=>p.fail('Không đọc được kết quả worker. Thử lại phân tích từ giá đã tải.');
+  const workers:Worker[]=[];
+  function start(){return new Worker(new URL('./analysis.worker.ts',import.meta.url),{type:'module'});}
+  try{workers.push(start());}catch(e){setState({...empty,failure:'Không khởi động được worker: '+String(e)});return;}
+  if(analysisWorkerCount(latest.current.input.symbols.length,navigator)>1){
+   try{workers.push(start());}catch{/* Worker quota reached. Keep the first worker. */}
+  }
+  const pool=splitAnalysis(workers,reply=>p.receive(reply));
+  const p=createAnalysisPipeline(pool,setState);pipe.current=p;
+  workers.forEach((w,i)=>{
+   w.onmessage=e=>pool.accept(i,e.data);
+   w.onerror=e=>p.fail('Worker phân tích bị dừng: '+(e.message||'lỗi bộ nhớ / trình duyệt')+'. Có thể thử lại từ giá đã tải, không cần quét lại.');
+   w.onmessageerror=()=>p.fail('Không đọc được kết quả worker. Thử lại phân tích từ giá đã tải.');
+  });
   p.update(latest.current.input);p.requestDetail(latest.current.selected);
   let timer:number, phase=sessionKey(Date.now());
   const checkClock=()=>{
@@ -36,7 +44,7 @@ export function useAnalysis(input:AnalysisInput,selected:string|null){
    window.removeEventListener('focus',checkClock);
    window.removeEventListener('pageshow',checkClock);
    document.removeEventListener('visibilitychange',checkClock);
-   p.dispose();w.terminate();pipe.current=null;};
+   p.dispose();workers.forEach(w=>w.terminate());pipe.current=null;};
  },[retry,hasInput]);
  useEffect(()=>{pipe.current?.update(input);pipe.current?.requestDetail(selected);},[input.feeds,input.settings,input.symbols,input.mode,selected]);
  return {...state,paused,pause:()=>{pipe.current?.pause();setPaused(true);},resume:()=>{pipe.current?.resume();setPaused(false);},retry:()=>{setPaused(false);setRetry(v=>v+1);}};
