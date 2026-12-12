@@ -1,9 +1,34 @@
 {
   "name": "tplus-lab",
-  "version": "1.87.0",
+  "version": "1.90.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.90.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Trong Strategy Lab, chọn Kiểm định tín hiệu để đọc hiệu quả sau phí theo nhóm, năm và trạng thái thị trường. Xuất JSON để kiểm tra lại từng quan sát.",
+        "So trọng số hiện hành với chia đều trên cùng các mã qua ba tập thời gian. Không tự điều chỉnh trọng số hoặc dùng giá demo."
+      ]
+    },
+    {
+      "version": "1.89.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Mở chi tiết mã để đối chiếu Scanner với bộ lọc Focus hoặc ticket cấu trúc. Thử giá vào trên 100 cổ phiếu và xem rủi ro ròng.",
+        "Phí và thuế tính trên giá khớp sau trượt giá. Vùng vào được chặn tại giá tối đa của ticket."
+      ]
+    },
+    {
+      "version": "1.88.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Scanner và Hold dùng chung bộ chuẩn hóa VNDirect. Chuỗi thiếu một phần giá điều chỉnh bị loại. Khi chuyển nguồn, cả chuỗi được thay thế.",
+        "Scanner tính lại khi qua 16 giờ và nửa đêm giờ Việt Nam. Snapshot trước giờ chốt vẫn cần quét lại.",
+        "Nhật ký và Cohort so cùng các phiên VNINDEX. Portfolio giữ yêu cầu bán nếu thiếu phiên thực hiện."
+      ]
+    },
     {
       "version": "1.87.0",
       "date": "2026-12-11",
@@ -161,6 +186,7 @@
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env.local server/local.mjs --production",
     "test": "node --import tsx --test tests/*.test.ts tests/*.test.tsx",
+    "audit:weights": "node --import tsx scripts/backtest-recommend-weights.ts",
     "audit:finfo": "node scripts/audit-finfo.mjs",
     "audit:prices": "node scripts/audit-hold-prices.mjs",
     "audit:hold": "node --import tsx scripts/audit-hold-wm.mjs",

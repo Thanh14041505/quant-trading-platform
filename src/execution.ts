@@ -1,3 +1,4 @@
+import {tradingCosts,type TransactionCosts} from './trading-costs';
 import {closedDaily} from './money-flow/pack';
 import {rankByMethodFit} from './method-fit';
 import {computeFeatures} from './quant/indicators';
@@ -33,13 +34,17 @@ export interface PlanSeed {structure?:TargetStructure;low:number;high:number;sl:
 export function validLongLevels(low:number,high:number,sl:number,tp1:number,tp2:number|null):boolean {
  return [low,high,sl,tp1].every(Number.isFinite)&&sl>0&&sl<low&&low<=high&&tp1>high&&(tp2===null||(Number.isFinite(tp2)&&tp2>tp1));
 }
-type TransactionCosts = Pick<Settings,'buyFee'|'sellFee'|'sellTax'|'slippage'>;
-const buyCostFactor = (s:TransactionCosts) => 1+(s.buyFee+s.slippage)/100;
-const sellProceedsFactor = (s:TransactionCosts) => 1-(s.sellFee+s.sellTax+s.slippage)/100;
+/** A technical interval may have no executable portion after costs. */
+export function ticketEntry(ticket:Ticket|null) {
+ if (!ticket || ticket.state==='INVALIDATED'||ticket.state==='TARGET_PASSED'||
+    !validLongLevels(ticket.low,ticket.high,ticket.sl,ticket.tp1,ticket.tp2))return null;
+ const high=Math.min(ticket.high,ticket.maxBuyPrice);
+ return Number.isFinite(high)&&high>=ticket.low?{low:ticket.low,high}:null;
+}
 
 export function longTradeEconomics(entry:number,sl:number,tp:number,s:TransactionCosts) {
  if(![entry,sl,tp].every(Number.isFinite)||sl<=0||sl>=entry||tp<=entry)return null;
- const buy=entry*buyCostFactor(s), factor=sellProceedsFactor(s);
+ const {buyFactor,sellFactor:factor}=tradingCosts(s),buy=entry*buyFactor;
  const gain=tp*factor-buy,loss=buy-sl*factor;
  return loss>0 ? {netRR:gain/loss,netGainPct:100*gain/buy,netLossPct:100*loss/buy} : null;
 }
@@ -49,8 +54,8 @@ export function netRewardRisk(entry:number,sl:number,tp:number,s:Settings):numbe
 }
 
 export function maxEntryAtNetRR(sl:number,tp:number,requiredRR:number,s:TransactionCosts):number {
- const proceeds=sellProceedsFactor(s);
- return (tp*proceeds+requiredRR*sl*proceeds)/(1+requiredRR)/buyCostFactor(s);
+ const {sellFactor:proceeds,buyFactor}=tradingCosts(s);
+ return (tp*proceeds+requiredRR*sl*proceeds)/(1+requiredRR)/buyFactor;
 }
 /** One long-only plan. Structured targets are anchored to the entry thesis; passed TP expires the plan in decide/create. */
 export function makeLongTicket(seed:PlanSeed,current:number,s:Settings):Ticket|null {
@@ -73,7 +78,7 @@ export function makeLongTicket(seed:PlanSeed,current:number,s:Settings):Ticket|n
  high=Math.min(high,tp1*(1-1e-6));
  if(!validLongLevels(low,high,sl,tp1,tp2))return null;
  const entry=(low+high)/2, state:Ticket['state']=current<=sl?'INVALIDATED':current>=tp1?'TARGET_PASSED':current>=low&&current<=high?'IN_ZONE':current>high?'WAIT_RETEST':'WAIT_BREAKOUT';
- const factor=1-(s.sellFee+s.sellTax+s.slippage)/100,buy=high*(1+(s.buyFee+s.slippage)/100),unitLoss=buy-sl*factor;
+ const {sellFactor:factor,buyFactor}=tradingCosts(s),buy=high*buyFactor,unitLoss=buy-sl*factor;
  if(!(unitLoss>0))return null;
  const maxProfitBuyPrice=seed.structure?Math.min(tp1/(1+seed.structure.minProfitPct/100),tp1-seed.structure.atr):undefined;
  const shares=Math.max(0,Math.floor(Math.min(s.capital*s.risk/100*(seed.riskMultiplier ?? 1)/unitLoss,s.capital*s.maxPosition/100/buy)/100)*100);
@@ -104,7 +109,7 @@ export function sanitizeSmcLong(smc:SmcSummary|null):SmcSummary|null {
 }
 /** Recompute size and executable cap together; never alter entry/SL/targets to improve R:R. */
 export function ticketPolicy(t:Ticket,s:Settings,requiredRR=s.minRR,riskMultiplier=t.riskMultiplier):Ticket {
- const factor=1-(s.sellFee+s.sellTax+s.slippage)/100,buy=t.high*(1+(s.buyFee+s.slippage)/100),unitLoss=buy-t.sl*factor;
+ const {sellFactor:factor,buyFactor}=tradingCosts(s),buy=t.high*buyFactor,unitLoss=buy-t.sl*factor;
  const shares=unitLoss>0?Math.max(0,Math.floor(Math.min(s.capital*s.risk/100*riskMultiplier/unitLoss,s.capital*s.maxPosition/100/buy)/100)*100):0;
  return {...t,requiredRR,riskMultiplier,shares,position:shares*t.high,loss:shares*unitLoss,maxBuyPrice:Math.min(maxEntryAtNetRR(t.sl,t.tp1,requiredRR,s),t.maxProfitBuyPrice ?? Infinity)};
 }

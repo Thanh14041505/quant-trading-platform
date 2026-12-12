@@ -1,0 +1,8 @@
+.decision-trace {padding:14px 18px; margin:12px 0; overflow-wrap:anywhere; font-size:13px; line-height:1.55}
+.decision-trace summary {cursor:pointer; font-weight:650}
+.decision-trace p {margin:7px 0; color:var(--muted)}
+.decision-trace details {padding-top:8px}
+.decision-trace input {padding:6px; max-width:100%; margin:8px 0}
+.trace-columns {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr)); gap:10px}
+.trace-columns>div {padding:12px; border:1px solid var(--line,#435063); border-radius:8px}
+.trace-columns ul {padding-left:18px; margin:6px 0}

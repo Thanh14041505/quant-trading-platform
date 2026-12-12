@@ -1,3 +1,4 @@
+import {forwardWindow} from './forward-window';
 import type {Feed} from '../model';
 import type {LedgerRun,Observation} from './engine';
 import {forwardOutcome,vnToday} from './engine';
@@ -67,16 +68,16 @@ export function buildCohort(runs:LedgerRun[],feeds:Record<string,Feed>,config:Co
  return {version:COHORT_VERSION,rows,visible:rows.slice(0,config.limit),overflow:rows.slice(config.limit),allSelections,latestRun,cutoff,asOf:dates.at(-1)??null,legacyFocusMissing:valid.some(r=>r.version==='DESK-8'),pendingCoverage:rows.filter(r=>!r.enough).length};
 }
 export function cohortOutcomes(selections:Recorded[],feeds:Record<string,Feed>,horizon:5|10|20,phase:'ALL'|'CLOSED'|'EARLY'='CLOSED'){
- const bm=feeds.VNINDEX,calendar=bm?closedDaily(bm.candles,bm.fetchedAt):[],groups=['ALL','FOCUS','BUY_NOW','PROBE'] as const;
+ const bm=feeds.VNINDEX,groups=['ALL','FOCUS','BUY_NOW','PROBE'] as const;
  return groups.map(source=>{
   const unique=new Map<string,Recorded>();
   for(const x of selections){if(phase!=='ALL'&&x.run.phase!==phase||source!=='ALL'&&!selectionSources(x.row).includes(source))continue;const id=[x.run.observedDate,x.run.phase,x.row.symbol].join(':');if(!unique.has(id))unique.set(id,x);}
   const values:NonNullable<ReturnType<typeof forwardOutcome>>[]=[];let pending=0,missing=0;
   for(const x of unique.values()){
-   if(!bm||/DEMO/i.test(bm.source)!==(x.run.mode==='demo')){missing++;continue;}
-   const expected=calendar.filter(b=>day(b.time)>x.run.observedDate).slice(0,horizon);if(expected.length<horizon){pending++;continue;}
-   const f=feeds[x.row.symbol],c=f?closedDaily(f.candles,f.fetchedAt):[],own=new Map(c.map(b=>[day(b.time),b])),next=c.filter(b=>day(b.time)>x.run.observedDate).slice(0,horizon);
-   if(expected.some((b,i)=>!own.has(day(b.time))||!(own.get(day(b.time))!.volume>0)||!next[i]||day(next[i].time)!==day(b.time))){missing++;continue;}
+   const f=feeds[x.row.symbol];
+   const window=forwardWindow(f,bm,x.run.mode,x.row.session,x.run.observedDate,horizon);
+   if(window.state==='PENDING'){pending++;continue;}
+   if(window.state!=='COMPLETE'){missing++;continue;}
    const out=forwardOutcome(x.run,x.row,f,bm,horizon);if(out)values.push(out);else missing++;
   }
   const avg=(key:'returnPct'|'mfe'|'mae'|'excess')=>{const v=values.map(r=>r[key]).filter((n):n is number=>n!=null);return v.length?v.reduce((s,v)=>s+v,0)/v.length:null;};

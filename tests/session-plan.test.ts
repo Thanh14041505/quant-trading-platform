@@ -128,8 +128,8 @@ test('raw geometry is frozen separately when blocked while valid entry and inclu
   assert.equal(original.cap, 16_947.21);
   assert.equal(plan.rows[0].gates[0].detail, 'Nến xác nhận chưa đủ');
   assert.equal(plan.rows[1].radar?.reason, 'Nền đang giữ');
-  assert.equal(plan.fees.buy, .0025);
-  assert.ok(Math.abs(plan.fees.sell - .0035) < 1e-12);
+  assert.ok(Math.abs(plan.fees.buy - (1.001 * 1.0015 - 1)) < 1e-12);
+  assert.ok(Math.abs(plan.fees.sell - (1 - .999 * .9975)) < 1e-12);
 });
 
 test('timing uses next observed market session and leaves an unverified later capture unresolved', () => {

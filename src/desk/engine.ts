@@ -1,3 +1,5 @@
+import {tradingCosts} from '../trading-costs';
+import {forwardWindow} from './forward-window';
 import {settingsKey} from './settings-key';
 export {settingsKey} from './settings-key';
 import {freezeSetup, type FrozenSetup} from './next-session';
@@ -42,14 +44,13 @@ export function captureRun(analyses:Analysis[],feeds:Record<string,Feed>,s:Setti
 export interface ForwardResult {returnPct:number;mfe:number;mae:number;excess:number|null;entryDate:string;exitDate:string}
 /** Prospective only: enter next available session after RECORD date, never backfill from stale signal date. */
 export function forwardOutcome(run:LedgerRun,row:Observation,feed:Feed|undefined,bm:Feed|undefined,horizon:number):ForwardResult|null {
- if(!feed||/DEMO/i.test(feed.source)!==(run.mode==='demo')||!Number.isInteger(horizon)||horizon<1)return null;
- const c=closedDaily(feed.candles,feed.fetchedAt),i=c.findIndex(b=>day(b.time)>run.observedDate);if(i<0||i+horizon-1>=c.length)return null;
- // A replaced/truncated history cannot prove which session was next. Require recorded session still present.
- if(!c.some(b=>day(b.time)===row.session))return null;
- const w=c.slice(i,i+horizon),entry=w[0].open*(1+run.settings.slippage/100),cost=entry*(1+run.settings.buyFee/100),exit=w.at(-1)!.close*(1-run.settings.slippage/100)*(1-(run.settings.sellFee+run.settings.sellTax)/100);
- const benchmark=closedDaily(bm?.candles??[],bm?.fetchedAt),b0=benchmark.find(b=>day(b.time)===day(w[0].time)),b1=benchmark.find(b=>day(b.time)===day(w.at(-1)!.time));
+ const window=forwardWindow(feed,bm,run.mode,row.session,run.observedDate,horizon);
+ if(window.state!=='COMPLETE')return null;
+ const {slip,buyFactor,sellFactor}=tradingCosts(run.settings);
+ const w=window.bars,entry=w[0].open*(1+slip),cost=w[0].open*buyFactor,exit=w.at(-1)!.close*sellFactor;
+ const b0=window.benchmark[0],b1=window.benchmark.at(-1)!;
  const ret=(exit/cost-1)*100;
- const bret=b0&&b1?(b1.close*(1-run.settings.slippage/100)*(1-(run.settings.sellFee+run.settings.sellTax)/100)/(b0.open*(1+run.settings.slippage/100)*(1+run.settings.buyFee/100))-1)*100:null;
+ const bret=b0&&b1?(b1.close*sellFactor/(b0.open*buyFactor)-1)*100:null;
  return {returnPct:ret,mfe:Math.max(0,(Math.max(...w.map(b=>b.high))/entry-1)*100),mae:Math.min(0,(Math.min(...w.map(b=>b.low))/entry-1)*100),excess:bret==null?null:ret-bret,entryDate:day(w[0].time),exitDate:day(w.at(-1)!.time)};
 }
 export function transitions(runs:LedgerRun[],mode:string){
@@ -106,7 +107,8 @@ export function portfolioRisk(plans:PositionPlan[],capital:number,s:Pick<Setting
  if(!Number.isFinite(capital)||capital<=0)throw Error('Vốn phải dương.');
  const seen=new Set<string>();
  const positions=plans.map(p=>{if(seen.has(p.symbol)||!p.symbol||![p.entry,p.stop,p.shares].every(Number.isFinite)||p.entry<=0||p.stop<=0||p.stop>=p.entry||p.shares<=0||p.shares%100!==0)throw Error('Mỗi mã một kế hoạch long: 0 < SL < entry, khối lượng là bội100.');seen.add(p.symbol);
-  const cost=p.entry*(1+s.slippage/100)*p.shares*(1+s.buyFee/100),proceeds=p.stop*(1-s.slippage/100)*p.shares*(1-(s.sellFee+s.sellTax)/100);return {...p,cost,risk:Math.max(0,cost-proceeds),weight:cost/capital*100};});
+  const {buyFactor,sellFactor}=tradingCosts(s);
+  const cost=p.entry*buyFactor*p.shares,proceeds=p.stop*sellFactor*p.shares;return {...p,cost,risk:Math.max(0,cost-proceeds),weight:cost/capital*100};});
  const used=positions.reduce((a,p)=>a+p.cost,0),risk=positions.reduce((a,p)=>a+p.risk,0),sectors=Object.entries(positions.reduce((a,p)=>({...a,[p.sector||'Chưa phân ngành']:(a[p.sector||'Chưa phân ngành']??0)+p.cost}),{} as Record<string,number>)).map(([sector,value])=>({sector,weight:value/capital*100}));
  return {positions,used,cash:capital-used,risk,riskPct:risk/capital*100,sectors,overBudget:used>capital};
 }

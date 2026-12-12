@@ -1,3 +1,4 @@
+import {nextBoundary,sessionKey} from './session-clock.mjs';
 import {useEffect,useRef,useState} from 'react';
 import {createAnalysisPipeline} from './analysis-pipeline';
 import type {AnalysisInput,AnalysisState} from './analysis-pipeline';
@@ -14,7 +15,26 @@ export function useAnalysis(input:AnalysisInput,selected:string|null){
   w.onerror=e=>p.fail('Worker phân tích bị dừng: '+(e.message||'lỗi bộ nhớ / trình duyệt')+'. Có thể thử lại từ giá đã tải, không cần quét lại.');
   w.onmessageerror=()=>p.fail('Không đọc được kết quả worker. Thử lại phân tích từ giá đã tải.');
   p.update(latest.current.input);p.requestDetail(latest.current.selected);
-  return()=>{p.dispose();w.terminate();pipe.current=null;};
+  let timer:number, phase=sessionKey(Date.now());
+  const checkClock=()=>{
+   window.clearTimeout(timer);
+   const now=Date.now();
+   if(sessionKey(now)!==phase){
+    phase=sessionKey(now);
+    p.update(latest.current.input);
+   }
+   timer=window.setTimeout(checkClock,nextBoundary(now)-now+1);
+  };
+  checkClock();
+  window.addEventListener('focus',checkClock);
+  window.addEventListener('pageshow',checkClock);
+  document.addEventListener('visibilitychange',checkClock);
+  return()=>{
+   window.clearTimeout(timer);
+   window.removeEventListener('focus',checkClock);
+   window.removeEventListener('pageshow',checkClock);
+   document.removeEventListener('visibilitychange',checkClock);
+   p.dispose();w.terminate();pipe.current=null;};
  },[retry]);
  useEffect(()=>{pipe.current?.update(input);pipe.current?.requestDetail(selected);},[input.feeds,input.settings,input.symbols,input.mode,selected]);
  return {...state,paused,pause:()=>{pipe.current?.pause();setPaused(true);},resume:()=>{pipe.current?.resume();setPaused(false);},retry:()=>{setPaused(false);setRetry(v=>v+1);}};

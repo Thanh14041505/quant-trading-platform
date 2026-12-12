@@ -15,7 +15,7 @@
 export interface WeightSet { [factor: string]: number }
 
 // ===========================================================================
-// HIỆU CHỈNH TRỌNG SỐ TỪ BACKTEST (scripts/backtest-recommend-weights.ts)
+// LỊCH SỬ HIỆU CHỈNH TRỌNG SỐ TỪ MÔ PHỎNG (trước v1.90)
 // Chạy: 2026-11-29 · 20 mã · 560 nến/mã · 27 cửa sổ walk-forward · 400 lượt
 // random search/nhóm · mục tiêu tối đa Spearman(điểm, lợi nhuận tương lai).
 //

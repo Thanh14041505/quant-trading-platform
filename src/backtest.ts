@@ -1,3 +1,4 @@
+import {tradingCosts} from './trading-costs';
 import {closedFrameSeries} from './hold/technical.mjs';
 import {EXIT_VERSION,validateExitPlan,exitContext,exitAt,exitOscillators,partialQuantity,exitDescription} from './exit-engine';
 import type {ExitPlan,ExitIdentity} from './exit-engine';
@@ -66,7 +67,7 @@ export function simulate(daily:Candle[],signals:Map<number,RuleSignal>,cfg:Backt
  let pendingBuy:{at:number;signalTime:number;stop:number|null;oscillator?:string}|null=null,pendingExit=false;
  let position:{stopDetail:string;stopTriggeredTime?:number;originalStop:number;originalShares:number;signalIndex:number;oscillators:string[];partialDone:boolean;legs:Trade[];entry:number;shares:number;index:number;time:number;signalTime:number;cost:number;buyFee:number;stop:number;tp:number|null;peak:number;mae:number;mfe:number;blockedExit:boolean}|null=null;
  const settlements:{at:number;cash:number}[]=[],trades:Trade[]=[],equity:EquityPoint[]=[];
- const slip=cfg.slippage/100,buyFeeRate=cfg.buyFee/100,sellFeeRate=(cfg.sellFee+cfg.sellTax)/100;
+ const {slip,buyFeeRate,sellFeeRate}=tradingCosts(cfg);
  let benchShares=0,benchCash=cfg.capital;const first=daily[begin];const benchEntry=first.open*(1+slip);benchShares=Math.floor(cfg.capital/(benchEntry*(1+buyFeeRate))/100)*100;benchCash-=benchShares*benchEntry*(1+buyFeeRate);
  const exit=(i:number,raw:number,reason:string,quantity?:number)=>{const p=position!,qty=quantity??p.shares,portion=qty/p.shares,fill=raw*(1-slip),value=fill*qty,fee=value*sellFeeRate,proceeds=value-fee,cost=p.cost*portion,allocatedBuyFee=p.buyFee*portion,pnl=proceeds-cost;
   const trade:Trade={signalTime:p.signalTime,entryTime:p.time,exitTime:daily[i].time,entryIndex:p.index,exitIndex:i,entry:p.entry,exit:fill,shares:qty,grossPnl:(fill-p.entry)*qty,fees:allocatedBuyFee+fee,netPnl:pnl,returnPct:pnl/cost*100,holdSessions:i-p.index,reason,stop:p.stop,tp:p.tp,maePct:Math.min(p.mae,(fill/p.entry-1)*100),mfePct:Math.max(p.mfe,(fill/p.entry-1)*100),...(managed?{positionId:String(p.time),exitSignalTime:pendingTime??(/STOP/.test(reason)?p.stopTriggeredTime??daily[i].time:undefined),exitDetail:pendingDetail||(/STOP/.test(reason)?p.stopDetail:reason),partial:qty<p.shares}:{})};

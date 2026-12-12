@@ -1,3 +1,4 @@
+import {frozenCosts} from '../trading-costs';
 import {price,type Feed,type Settings} from '../model';
 import {vnDateFromUnix} from '../quant/dates';
 import {closedDaily} from '../money-flow/pack';
@@ -104,4 +105,4 @@ export function outcomeRows(days:SavedDay[],feeds:Record<string,Feed>,kind:Signa
  }
  return out;
 }
-export const costs=(s:Settings):[number,number]=>[(s.buyFee+s.slippage)/100,(s.sellFee+s.sellTax+s.slippage)/100];
+export function costs(s:Settings):[number,number]{const {buy,sell}=frozenCosts(s);return [buy,sell];}

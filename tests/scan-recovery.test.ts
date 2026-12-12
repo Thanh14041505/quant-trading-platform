@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {fetchFeeds} from '../src/data';
 import {fromVndirect} from '../server/market.mjs';
 
-test('scan accounts for missing and malformed responses, then retries just those tickers',async()=>{
+test('scan accounts for missing and malformed responses, then retries just those tickers before close',async t=>{
  const original=globalThis.fetch;
  const now=Date.parse('2026-11-20T00:00:00Z');
+ t.mock.method(Date,'now',()=>now+60_000);
  const feed={source:'fixture',sessionDate:'2026-11-20',fetchedAt:now,cached:false,candles:[{time:now/1000,open:10,low:10,high:11,close:11,volume:200}]};
  let retry=false;const requests:string[]=[];
  globalThis.fetch=async(input)=>{

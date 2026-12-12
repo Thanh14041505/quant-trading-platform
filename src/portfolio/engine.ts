@@ -1,3 +1,4 @@
+import {tradingCosts} from '../trading-costs';
 import {validateExitPlan,exitContext,exitAt,exitOscillators,partialQuantity,exitDescription,EXIT_VERSION} from '../exit-engine';
 import type {ExitPlan} from '../exit-engine';
 import {smcSwingPercent} from '../quant/smc-config';
@@ -39,7 +40,7 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
  const plan=o.exitPlan,context=(symbol:string)=>exitContext(bySymbol.get(symbol)!.candles,s);
  type Position={originalShares:number;originalStop:number;signalIndex:number;entryIndex:number;oscillators:string[];partialSold:number;exitDetail?:string;exitSignalDate?:string;symbol:string;shares:number;entry:number;cost:number;stop:number;signal:string;entryDate:string;at:number;mark:number;mfe:number;mae:number;exitPending:boolean;exitReason:string};
  const positions=new Map<string,Position>(),settlements:{at:number;value:number}[]=[],trades:PortfolioTrade[]=[],equity:PortfolioResult['equity']=[],skipped:Record<string,number>={};let cash=o.capital,peak=o.capital,fees=0;
- const skip=(why:string)=>{skipped[why]=(skipped[why]??0)+1;},slip=s.slippage/100*(o.scenario==='CONSERVATIVE'?2:1),bf=s.buyFee/100,sf=(s.sellFee+s.sellTax)/100;
+ const skip=(why:string)=>{skipped[why]=(skipped[why]??0)+1;},{slip,buyFeeRate:bf,sellFeeRate:sf}=tradingCosts(s,o.scenario==='CONSERVATIVE'?2:1);
  let benchmarkEquity=o.capital,benchmarkShares=0;const bEntry=calendar[0].open*(1+slip);benchmarkShares=Math.floor(o.capital/(bEntry*(1+bf))/100)*100;const benchmarkCash=o.capital-benchmarkShares*bEntry*(1+bf);
  const currentEquity=()=>cash+settlements.reduce((a,x)=>a+x.value,0)+[...positions.values()].reduce((a,p)=>a+p.mark*p.shares,0);
  for(let at=0;at<calendar.length;at++){
@@ -55,9 +56,14 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
   const allocationSymbols=allocationHoldings.map(p=>p.symbol);
 
   for(const p of [...positions.values()]){
-   const x=bySymbol.get(p.symbol)!,hit=maps.get(p.symbol)!.get(date);if(!hit)continue;const {b,i}=hit,prev=x.candles[i-1],age=at-p.at;
-   if(!plan&&previous&&x.signals.get(previous)?.sell){p.exitPending=true;p.exitReason='RULE_EXIT';}
-   if((!plan||plan.timeExit==='CAP')&&age>=o.maxHold){p.exitPending=true;p.exitReason='MAX_HOLD';}
+   const x=bySymbol.get(p.symbol)!,hit=maps.get(p.symbol)!.get(date),age=at-p.at;
+   if(!p.exitPending&&!plan&&previous&&x.signals.get(previous)?.sell){p.exitPending=true;p.exitReason='RULE_EXIT';}
+   if(!p.exitPending&&(!plan||plan.timeExit==='CAP')&&age>=o.maxHold){p.exitPending=true;p.exitReason='MAX_HOLD';}
+   if(!hit){
+    skip(p.exitPending?'Thiếu nến khi chờ bán, chuyển lệnh sang phiên sau':'Thiếu giá vị thế, giữ giá đánh dấu gần nhất');
+    continue;
+   }
+   const {b,i}=hit,prev=x.candles[i-1];
    const stopHit=b.low<=p.stop,openExit=p.exitPending;
    if(stopHit&&!openExit){p.exitPending=true;p.exitReason='STOP';if(plan){p.exitDetail=`Chạm stop đang có hiệu lực ${p.stop.toFixed(0)}; SL gốc ${p.originalStop.toFixed(0)}. Mức nâng ATR nếu có được tính ở close phiên trước.`;p.exitSignalDate=date;}}
    const desired=plan?partialQuantity(p.originalShares,p.originalShares,plan):0,target=p.entry+(plan?.partialR??0)*(p.entry-p.originalStop),partialHit=!!plan&&!openExit&&!stopHit&&desired>p.partialSold&&b.high>=target;

@@ -1,6 +1,6 @@
 import {allLeading,profileLabel,playbookIsLead,playbookFamilies,familyIsLead,SMART_FAMILIES} from './strategy-profile';
 import type {Analysis,Feed,Settings} from './model';
-import {netRewardRisk,validLongLevels,decide} from './execution';
+import {netRewardRisk,ticketEntry,decide} from './execution';
 import type {BuyGate} from './execution';
 import {detectRegime} from './quant/regime';
 import {vnDateFromUnix} from './quant/dates';
@@ -66,7 +66,8 @@ export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=da
  const early=primary?.probeKind==='EARLY_SUPPORT'&&!!s.allowEarlyProbe&&marketRegime!=='BEAR'&&marketRegime!=='STRONG_BEAR'&&decide(primary,price,s).probeKind==='EARLY_SUPPORT';
  const requiredRR=early?Math.max(1,Math.min(s.minRR,s.probeMinRR ?? 1)):s.minRR;
  const economicRoom=!!t&&(t.maxProfitBuyPrice==null||price<=t.maxProfitBuyPrice);
- const executable=economicRoom&&!!t&&validLongLevels(t.low,t.high,t.sl,t.tp1,t.tp2)&&t.tp1>price&&price>=t.low&&price<=Math.min(t.high,t.maxBuyPrice)&&t.shares>=100&&primary?.candidate&&(primary.triggerOk||early)&&netRewardRisk(price,t.sl,t.tp1,s)>=requiredRR&&!primary?.blockers.length;
+ const zone=ticketEntry(t);
+ const executable=economicRoom&&!!t&&!!zone&&t.tp1>price&&price>=zone.low&&price<=zone.high&&t.shares>=100&&primary?.candidate&&(primary.triggerOk||early)&&netRewardRisk(price,t.sl,t.tp1,s)>=requiredRR&&!primary?.blockers.length;
  let buy:FocusRead['buy']='WAIT',buyText='Chỉ theo dõi; chờ nến kích hoạt và ticket long/R:R hợp lệ, chưa mua theo điểm shortlist.';
  if(exclusions.length||marketRegime==='STRONG_BEAR'){buy='NO_NEW';buyText=marketRegime==='STRONG_BEAR'?'Tạm dừng mua mới theo bộ ưu tiên; chờ thị trường ổn định.':exclusions[0];}
  else if(a.decision==='PROBE'&&(early||s.allowCountertrend)&&executable){buy='PROBE';buyText=early?`Thăm dò tại hỗ trợ với 50% ngân sách rủi ro; R:R ròng tối thiểu ${requiredRR}. Chưa mua đầy đủ, chỉ gia tăng sau xác nhận và tính lại ticket.`:'Có thể xem xét thăm dò hồi / đảo chiều theo ticket hiện có; giữ mức ngân sách rủi ro giảm, không tự tăng vốn.';}

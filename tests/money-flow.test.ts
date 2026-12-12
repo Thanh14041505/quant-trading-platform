@@ -32,7 +32,7 @@ test('intraday is removed and incomplete weekly bars remain unavailable',()=>{
 });
 test('event study applies cost, next-session execution, split purge, censoring and non-overlap',()=>{
  const c=series(600),cfg={...studyConfig(defaults),tag:'WEAKENING' as const};const r=eventStudy(c,c,cfg);assert.ok(r.observations.length);const split=Math.floor(c.length*.7);
- for(const o of r.observations){assert.ok(o.entry>o.signal);assert.ok(o.end>=o.entry);if(o.segment==='train')assert.ok(o.end<c[split].time);if(o.segment==='test')assert.ok(o.signal>=c[split].time);const i=c.findIndex(b=>b.time===o.entry),j=c.findIndex(b=>b.time===o.end),expected=(c[j].close*(1-(cfg.sellFee+cfg.sellTax+cfg.slippage)/100)/(c[i].open*(1+(cfg.buyFee+cfg.slippage)/100))-1)*100;assert.ok(Math.abs(o.net-expected)<1e-10);}
+ for(const o of r.observations){assert.ok(o.entry>o.signal);assert.ok(o.end>=o.entry);if(o.segment==='train')assert.ok(o.end<c[split].time);if(o.segment==='test')assert.ok(o.signal>=c[split].time);const i=c.findIndex(b=>b.time===o.entry),j=c.findIndex(b=>b.time===o.end),expected=(c[j].close*(1-cfg.slippage/100)*(1-(cfg.sellFee+cfg.sellTax)/100)/(c[i].open*(1+cfg.slippage/100)*(1+cfg.buyFee/100))-1)*100;assert.ok(Math.abs(o.net-expected)<1e-10);}
  const picks=r.observations.filter(o=>!o.control&&o.horizon===5);for(let i=1;i<picks.length;i++)assert.ok(picks[i].signal-picks[i-1].signal>=40*86400);
  assert.ok(r.summaries.every(s=>s.n<30&&!s.enough));
 });

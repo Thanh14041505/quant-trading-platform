@@ -1,4 +1,16 @@
-# T+ Lab v1.87.0
+# T+ Lab v1.90.0
+
+Kiểm định tín hiệu và trọng số trên giá lịch sử. [Chi tiết v1.90](docs/RELEASE-v1.90.md).
+
+## T+ Lab v1.89.0
+
+Đối chiếu quyết định và chi phí giao dịch. [Chi tiết v1.89](docs/RELEASE-v1.89.md).
+
+## T+ Lab v1.88.0
+
+Cơ sở giá và đồng hồ phiên. [Chi tiết v1.88](docs/RELEASE-v1.88.md).
+
+## T+ Lab v1.87.0
 
 Chart D giải nghĩa màu VSA và phản ứng giá của từng nến. **Chi tiết mã → Wyckoff** có timeline pha A–E, mốc giá và ngày đủ bằng chứng, kèm lớp vẽ trên chart. **T+ Scanner** và **Khuyến nghị tổng hợp → Wyckoff** dùng chung kết quả phân pha. [Phương pháp và kiểm chứng v1.87](docs/RELEASE-v1.87.md).
 
@@ -388,7 +400,7 @@ Nếu giữ nguyên `tplus-lab` làm thư mục con của repo, chọn Root Dire
 
 ## Dữ liệu và tốc độ
 
-`GET /api/market?symbols=FPT,HPG&bars=1000`, tối đa 6 mã/request; UI dùng batch 4 (VNINDEX chỉ tải ở batch đầu). `bars` nhận 400/800/1000/2000/3000; phân trang 1000 nến/page và giữ đúng số thực nhận. VNDirect v4 lấy **date:desc** rồi sắp xếp tăng dần; giá cổ phiếu đổi từ nghìn VNĐ sang VNĐ đúng một lần, chỉ số giữ nguyên điểm. Ưu tiên đủ bộ adjusted OHLC; nếu không có đủ thì dùng đủ bộ raw OHLC. Volume giữ nguyên đơn vị cổ phiếu.
+`GET /api/market?symbols=FPT,HPG&bars=1000`, tối đa 6 mã/request; UI dùng batch 4 (VNINDEX chỉ tải ở batch đầu). `bars` nhận 400/800/1000/2000/3000; phân trang 1000 nến/page và giữ đúng số thực nhận. VNDirect v4 lấy **date:desc** rồi sắp xếp tăng dần; giá cổ phiếu đổi từ nghìn VNĐ sang VNĐ đúng một lần, chỉ số giữ nguyên điểm. Dùng cùng cơ sở OHLC cho cả chuỗi. Chỉ dùng giá thô khi toàn chuỗi thiếu mọi trường điều chỉnh. Volume giữ nguyên đơn vị cổ phiếu.
 
 VNDirect được gọi trước, VPS chỉ khi nguồn trước lỗi/thiếu dữ liệu/quá cũ. VNDirect có ngân sách phân trang tổng 16 giây; VPS timeout 8 giây, request phía client 27 giây, cache 90 giây, gộp request cùng mã, giới hạn 4 tác vụ upstream đồng thời trong mỗi tiến trình ấm. Rate limit 429 tạo cooldown 60–300 giây cho nguồn đó trong tiến trình; không retry dồn dập. Cache/semaphore/cooldown không chia sẻ giữa các Vercel instances. Không có cron hoặc auto-refresh nền.
 
