@@ -1,3 +1,6 @@
+import {EffortReadout} from '../workspace/EffortReadout';
+import type {EffortResult} from '../effort-result';
+import {DividendBoard} from '../hold/DividendBoard.jsx';
 import {PositionBoard} from '../hold/PositionBoard.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Analysis, Feed, Settings } from '../model';
@@ -61,7 +64,7 @@ function ScoreBars({ p }: { p: Pick }) {
   ))}</div>;
 }
 
-function PickCard({ p, onOpen, sectorContext, asOf }: { p: Pick; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
+function PickCard({ p, onOpen, sectorContext, asOf, effort }: { p: Pick; effort?:EffortResult; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
   const [open, setOpen] = useState(false);
   const showChart = () => onOpen?.(p.symbol,p.structureSelected ? p.structure : undefined);
   const entry = p.rangeEntry;
@@ -96,6 +99,7 @@ function PickCard({ p, onOpen, sectorContext, asOf }: { p: Pick; onOpen?: OpenSe
     {!entry && p.label && <p className="rc-thesis"><b>{p.label}</b></p>}
     <MarkHeld symbol={p.symbol}/>
     {p.thesis && <p className="rc-thesis">💡 {p.thesis}</p>}
+    {effort&&<div className="rc-effort"><EffortReadout value={effort} brief/></div>}
     {open && <div className="rc-detail">
       <ScoreBars p={p} />
       {p.structure && <StructureEvidence row={p.structure} details/>}
@@ -108,9 +112,9 @@ function PickCard({ p, onOpen, sectorContext, asOf }: { p: Pick; onOpen?: OpenSe
   </div>;
 }
 
-function PickList({ picks, empty, onOpen, sectorContext, asOf }: { picks: Pick[]; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
+function PickList({ picks, empty, onOpen, sectorContext, asOf, efforts }: { picks: Pick[]; efforts:ReadonlyMap<string,EffortResult|undefined>; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
   if (!picks.length) return <p className="rc-empty">{empty}</p>;
-  return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>;
+  return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} effort={efforts.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>;
 }
 
 interface HoldSource {
@@ -274,7 +278,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   const structureRows = [...report.tplusExecution.values()].flatMap(read=>read.structure ? [read.structure] : []);
   const pendingStructure = structureRows.filter(row=>row.status!=='READY');
   const scannerWatch = report.watch.filter(p=>!p.structureSelected);
-  const pickContext={sectorContext,asOf:report.asOf};
+  const efforts=new Map(analyses.map(a=>[a.row.symbol,a.priceVolume?.session===report.asOf?a.priceVolume.effort:undefined]));
+  const pickContext={sectorContext,asOf:report.asOf,efforts};
   return <Positions value={holdings}><section className="rc-screen">
     {/* ---- Tóm tắt: Hôm nay nên làm gì ---- */}
     <div className={'rc-summary' + (s.strongBear ? ' bear' : '')}>
@@ -297,7 +302,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     {/* ---- Tabs ---- */}
     {tabs}
 
-    {tab==='plan' && <OpportunityBoard analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
+    {tab==='plan' && <OpportunityBoard active={active} analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
       attention={attention} participantHistory={flowHistory} corporateMonitor={<CorporateMonitor monitor={corporate} feeds={feeds} day={report.asOf} mode={mode}/>}
       sectorContext={sectorContext}
       onOpen={onOpen} onBacktest={onBacktest} onScanner={onRelativeScanner}
@@ -353,6 +358,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
           `Đã đối chiếu định giá theo ngành: ${report.covered}/${report.eligibleCount} mã đủ điều kiện về giá.`}</p>
         {mode === 'live' && <div><button className="button ghost" onClick={syncing ? () => request.current?.abort() : () => sync()}>
           {syncing ? 'Dừng đồng bộ' : 'Đồng bộ cơ bản danh sách đang quét'}</button> <span role="status">{status}</span></div>}
+        {mode==='live'&&<DividendBoard symbols={scope.split(',')} companies={companies} feeds={feeds}
+          financials={financials} missing={missing} apiKey={apiKey} onOpen={(s:string)=>onOpen?.(s)} disabled={syncing} membership={industryMap}/>}
         {mode==='live' && !!Object.keys(companies).length && <PositionBoard symbols={scope.split(',')} feeds={feeds} financials={financials} missing={missing}/>}
         {mode==='live' && <HoldComparison report={report} companies={companies} financials={financials} applied={applied} missing={missing} />}
         <PickList picks={report.hold} onOpen={onOpen} empty="Chưa có mã đồng thời đạt Hold PTKT, chất lượng và định giá bằng hoặc dưới tham chiếu." {...pickContext}/>

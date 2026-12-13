@@ -1,8 +1,8 @@
-# T+ Lab v1.97.1
+# T+ Lab v1.98.0
 
 Ứng dụng nghiên cứu cổ phiếu Việt Nam. Scanner đọc OHLCV và tính tín hiệu trên trình duyệt. Khuyến nghị tổng hợp đối chiếu điểm vào, mức vô hiệu, kháng cự và chi phí. Fundamental & Hold bổ sung báo cáo doanh nghiệp, định giá theo ngành và vùng theo dõi trung, dài hạn.
 
-[Tải tiếp lịch sử P/E và P/B ở v1.97.1](docs/RELEASE-v1.97.1.md) · [Thay đổi và nguồn dữ liệu v1.97](docs/RELEASE-v1.97.md) · [Ảnh giao diện](docs/preview-v1.96/README.md) · [Định dạng lịch sử chu kỳ](docs/CYCLE-DATA.md)
+[Nỗ lực, mẫu hình và cổ tức v1.98](docs/RELEASE-v1.98.md) · [Tải tiếp lịch sử P/E và P/B ở v1.97.1](docs/RELEASE-v1.97.1.md) · [Thay đổi và nguồn dữ liệu v1.97](docs/RELEASE-v1.97.md) · [Ảnh giao diện](docs/preview-v1.96/README.md) · [Định dạng lịch sử chu kỳ](docs/CYCLE-DATA.md)
 
 ## Chạy trên máy cá nhân
 
@@ -27,6 +27,11 @@ Mở [localhost:8081](http://localhost:8081). Chọn **Quét** để lấy dữ 
 4. **Market Map**, **Money Flow** và **Ngoại & tự doanh** bổ sung bối cảnh. Các nhóm ngành hoạt động dùng chung danh mục, có thể đối chiếu với phân cấp gốc ở Fundamental & Hold.
 
 Giá trên thẻ kỹ thuật thường tính bằng nghìn đồng. Các mức có hậu tố **đ** tính bằng đồng/cổ phiếu. Các ngưỡng là giả thuyết sàng lọc. Cần kiểm tra thanh khoản, sự kiện doanh nghiệp, ngày công bố và khả năng khớp lệnh trước khi sử dụng.
+
+## Mẫu hình và cổ tức
+
+- **Khuyến nghị tổng hợp → Kế hoạch phiên tới → Khuyến nghị theo mẫu hình** hiển thị giá từ lúc xác nhận, mốc còn giữ hoặc đã mất và cách đọc theo ba kỳ hạn. Mở **Nỗ lực và kết quả** để so giá và khối lượng với vị trí 63 và 252 phiên. Cùng phép tính được dùng ở hai bảng Scanner về giá và khối lượng.
+- **Fundamental & Hold → Cổ tức → Quét cổ tức** lấy lịch quyền theo danh sách Hold. Có thể lọc tiền mặt đều, cổ tức CP, tỷ suất, lịch sắp tới và định giá theo ngành. Để đối chiếu định giá, cần đồng bộ cơ bản và OHLCV cùng phiên. Danh sách Scanner có cùng công cụ tại **Khuyến nghị tổng hợp → Hold dài hạn → PTKT + cơ bản** khi dùng dữ liệu thật.
 
 ## Máy chủ và triển khai
 
@@ -58,6 +63,8 @@ Các kiểm thử tự động dùng dữ liệu cố định. Chạy `node --im
 | Phân ngành và ngoại lệ có nguồn | `src/workspace/industries.ts`, `src/workspace/sector-refinements.ts` |
 | Dữ liệu doanh nghiệp | `server/finfo.mjs`, `src/hold/catalog.mjs`, `src/hold/fundamental-batch.mjs` |
 | Lịch sử định giá Hold và cập nhật worker | `src/hold/valuation-batch.mjs`, `src/hold/history.mjs`, `src/hold/analysis-pipeline.mjs` |
+| Nỗ lực và mẫu hình | `src/effort-result.ts`, `src/recommend/pattern-history.ts`, `src/recommend/PatternBoard.tsx` |
+| Lịch quyền và tỷ suất cổ tức | `server/finfo.mjs`, `src/hold/dividends.mjs`, `src/hold/DividendBoard.jsx` |
 | Phân tích cơ bản và kế hoạch | `src/hold/sector-evidence.mjs`, `src/hold/position-plan.mjs`, `src/recommend/fundamentals.mjs` |
 | Kiểm định lịch sử | `src/cycle/`, `src/bulk-backtest.ts`, `tests/`, `e2e/` |
 

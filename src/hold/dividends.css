@@ -1,0 +1,33 @@
+.income-panel { min-width:0; margin-block:16px; padding:clamp(12px, 2vw, 22px); container-type:inline-size; font-size:.87rem; line-height:1.55; }
+.income-head,.income-stats,.income-filters { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; }
+.income-head { justify-content:space-between; }
+.income-head h3,.income-head p { margin:0; }
+.income-panel :is(small,p,summary),.income-stats { color:#a4bcd1; font-size:.82rem; }
+.income-panel summary { cursor:pointer; color:#93d6fa; }
+.income-panel .income-warn { color:#f3c37d; }
+.income-filters,.income-stats { margin-block:14px; }
+.income-stats { padding:12px; background:#122333; border-radius:8px; }
+.income-stats b { color:#70e2c2; }
+.income-filters { align-items:end; }
+.income-filters label { display:flex; flex-direction:column; gap:5px; max-width:100%; font-size:.82rem; }
+.income-filters label:has([type=checkbox]) { flex-direction:row; align-items:center; min-height:36px; }
+.income-filters input:not([type=checkbox]) { width:130px; }
+.income-filters input[type=checkbox] { width:16px; height:16px; accent-color:#52deb0; }
+.income-filters :is(input,select) { max-width:100%; }
+.income-row { border-top:1px solid var(--line); display:grid; gap:10px 16px; grid-template-columns:1fr 1.35fr 2fr 2fr; padding:18px 2px; font-variant-numeric:tabular-nums; }
+.income-row :is(header,div) { display:flex; align-items:flex-start; flex-direction:column; gap:3px; overflow-wrap:anywhere; }
+.income-row details { grid-column:1/-1; }
+.income-row .income-years { flex-direction:row; flex-wrap:wrap; margin:3px 0; }
+.income-years span { padding:2px 6px; background:#1c2a39; border-radius:4px; font-size:.72rem; color:#9caabd; }
+.income-years .observed { background:#153f36; color:#7ceacc; }
+.income-yield { font-size:1.23rem; color:#85dfec; }
+.income-row .income-history { display:grid; grid-template-columns:1fr 1.25fr 1fr; padding:.5rem; background:#0c1725; border-bottom:1px solid var(--line); }
+@container (max-width:780px) {
+  .income-row { grid-template-columns:1fr 1fr; }
+  .income-row .income-history { grid-template-columns:1fr; }
+}
+@container (max-width:440px) {
+  .income-row>div:nth-child(n+3) { grid-column:1/-1; }
+  .income-filters label:has(select) { width:100%; }
+}
+.income-row .rc-ticker { padding:0; border:0; background:none; color:#77dcfe; font-weight:700; font-size:1rem; cursor:pointer; }

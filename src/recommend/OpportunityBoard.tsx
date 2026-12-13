@@ -15,7 +15,8 @@ import {sessionEntry,SESSION_FOCUS_LIMIT} from './session-opportunities';
 import type {SessionOpportunity,SessionPriority} from './session-opportunities';
 import {SHORT_RADAR_LABELS} from './short-radar';
 import type {useAttentionWorkspace} from './use-attention';
-import {AttentionPanel} from './AttentionPanel';
+import {PatternBoard} from './PatternBoard';
+import {EffortReadout} from '../workspace/EffortReadout';
 import {StructureEvidence} from './StructureSetups';
 import type {OpenSetup} from './StructureSetups';
 import {recommendationTicket} from './engine';
@@ -55,6 +56,7 @@ function SessionCard({row,onOpen,onBacktest,participant,participantDay,sectorCon
     <SymbolSectorWave context={sectorContext} symbol={ticker} asOf={a.feed.sessionDate}/>
     {participant && <ParticipantSummary read={participant} period={5} day={participantDay??null}/>}
     <p>{lead}</p>
+    <EffortReadout value={a.priceVolume?.effort} brief/>
     {selectedStructure ? <StructureEvidence row={selectedStructure}/> : entry && ticket ? <p className="session-plan-levels">
       Vùng theo ticket <b>{price(entry.low)}–{price(entry.high)}</b> · TP1 {price(ticket.tp1)} · SL {price(ticket.sl)} · R:R đang đọc {ticket.netRRNow==null?'—':fmt(ticket.netRRNow,2)+'x'}
     </p> : <p className="session-plan-muted">Chưa có khoảng giá mua khả thi theo ticket.</p>}
@@ -91,7 +93,8 @@ function HoldCard({pick,review,onOpen,sectorContext,asOf}: {pick:Pick;review?:st
   </article>;
 }
 
-export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus,onWyckoff,participantHistory,sectorContext}: {
+export function OpportunityBoard({active,analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus,onWyckoff,participantHistory,sectorContext}: {
+  active:boolean;
   analyses: Analysis[];
   feeds: Record<string,Feed>;
   settings:Settings;
@@ -118,7 +121,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
   const [saving,setSaving] = useState(false);
   const [archive,setArchive] = useState<{id:string;plan:FrozenSessionPlan|null}|null>(null);
   const [selection,setSelection] = useState<{id:string;omitted:string[]}|null>(null);
-  const {queue,context,source,studyError}=attention;
+  const {queue,context}=attention;
   const symbol = query.trim().toUpperCase();
   const lookup = symbol ? [...queue.bySymbol.values()].filter(row=>row.analysis.row.symbol.includes(symbol)).slice(0,5) : [];
   const held = (holdKind==='technical'?report.technicalHold:report.hold).slice(0,3);
@@ -206,7 +209,7 @@ export function OpportunityBoard({analyses,feeds,settings,scope,report,relative,
     <div className="session-plan-actions"><button type="button" className="button ghost" onClick={onTplus}>
       Xem điều kiện mua và kịch bản cấu trúc
     </button>{mode==='live' && <a className="button ghost" href="#institutional">Mở ma trận khối ngoại &amp; tự doanh</a>}</div>
-    <AttentionPanel context={context} source={source} studyError={studyError} mode={mode} onOpen={onOpen}/>
+    {active&&<PatternBoard analyses={analyses} report={report} onOpen={onOpen}/>}
     {corporateMonitor}
     <div className="session-plan-group">
       <div className="session-plan-section-title">

@@ -6,3 +6,11 @@
 .cohort-panel td{min-width:180px;max-width:400px}.cohort-panel td p{font-size:12px;line-height:1.7}.cohort-panel td .button{display:block;margin:8px 0}.cohort-panel h3{margin-top:26px}.desk-extra-tools{margin:20px 0 0}.desk-extra-tools summary{cursor:pointer;color:#a8bfd8}.cohort-panel table small{overflow-wrap:anywhere}
 
 .confluence-panel table{min-width:1050px;width:100%;table-layout:fixed}.confluence-panel th:nth-child(1){width:17%}.confluence-panel th:nth-child(2){width:23%}.confluence-panel th:nth-child(3){width:25%}.confluence-panel th:nth-child(4){width:35%}.confluence-panel td{overflow-wrap:anywhere}.confluence-panel td details{margin:10px 0}.confluence-panel summary{cursor:pointer;line-height:1.6}.confluence-panel td .button{margin-top:10px;white-space:normal}.confluence-panel .ticker{font-size:16px;font-weight:700}
+
+.attention-study .table-scroll { margin-top:12px; }
+.attention-study small { display:block; line-height:1.35; }
+.effort-read { white-space:normal; line-height:1.5; font-size:.82rem; }
+.effort-read summary { cursor:pointer; color:#93d6fa; }
+.effort-read details small { display:block; margin-top:4px; }
+.effort-read small.negative { color:#ff9aa9; }
+.effort-read small.positive { color:#65dbb8; }

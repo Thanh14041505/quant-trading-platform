@@ -15,11 +15,10 @@ import type { BuyGate } from '../execution';
 import { buildFocusReport } from '../focus';
 import type { FocusRead } from '../focus';
 import { buildMarketMap } from '../market-map/engine.mjs';
-import { formations, impulse } from '../structure/engine.mjs';
+import { impulse } from '../structure/engine.mjs';
 import { closedDaily } from '../money-flow/pack';
 import { bandRead } from '../technical';
-import { confirmedPivots } from '../quant/pivots';
-import { closedChartFrame } from '../quant/chart-structure';
+import {higherFrame,patternFrame} from './pattern-history';
 import {
   TPLUS_WEIGHTS, HOLD_WEIGHTS, TECH_HOLD_WEIGHTS, ACCUMULATE_WEIGHTS, REVERSAL_WEIGHTS, RECOMMEND_CONFIG, confidenceLabel,
 } from './config';
@@ -190,17 +189,6 @@ interface StructRead {
   impulseUp: number; impulseDown: number;
 }
 
-// Mẫu hình cho một khung thời gian (D/W/M) từ nến đã đóng + pivot xác nhận.
-function framePatterns(candles: any[], frame: 'D' | 'W' | 'M', clock: number): PatternRead[] {
-  try {
-    const { bars } = closedChartFrame(candles as any, frame, clock);
-    const b = bars.slice(-510);
-    if (b.length < 12) return [];
-    const pivots = confirmedPivots(b.slice(0, -1) as any);
-    return (formations(b, pivots) || []) as PatternRead[];
-  } catch { return []; }
-}
-
 // Điểm mẫu hình 0–1: chọn mẫu hình TĂNG mạnh nhất (vừa xác nhận 1.0 / đang tạo 0.6);
 // nếu mẫu hình giảm nhiều hơn mẫu hình tăng thì giảm một nửa điểm.
 function patternScore(patterns: PatternRead[]): { score: number; top: PatternRead | null } {
@@ -219,9 +207,9 @@ const structures = new WeakMap<Analysis,StructRead>();
 function structureFor(a: Analysis): StructRead {
   const cached = structures.get(a);
   if (cached) return cached;
-  const candles = a.feed.candles, clock = a.feed.fetchedAt;
-  const d = patternScore(framePatterns(candles, 'D', clock));
-  const w = patternScore(framePatterns(candles, 'W', clock));
+  const candles = a.feed.candles;
+  const d = patternScore(patternFrame(a.feed,'D').current);
+  const w = patternScore(patternFrame(a.feed,'W').current);
   let up = 0, down = 0;
   try { const im = impulse(candles.slice(-60)); up = im.up; down = im.down; } catch { /* dữ liệu ngắn */ }
   const result = {dScore:d.score, wScore:w.score, topBull:d.top, topBullW:w.top, impulseUp:up, impulseDown:down};
@@ -331,7 +319,7 @@ export interface HoldEvidence {
   sectorName?:string; cycle?:string; qualityText?:string;
 }
 function trendFrame(a: Analysis, frame: 'W'|'M') {
-  const {bars} = closedChartFrame(a.feed.candles, frame, a.feed.fetchedAt);
+  const {bars} = higherFrame(a.feed,frame);
   const band = bandRead(bars), close = bars.at(-1)?.close, ma = band.ma20;
   if (close == null || ma == null || band.ma9 == null) return null;
   return {ma, above: close >= ma, aligned: band.ma9 >= ma, rising: band.maSlopeUp,

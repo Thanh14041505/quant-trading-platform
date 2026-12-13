@@ -299,3 +299,81 @@ test('Hold resumes old PE/PB snapshots, displays history and reloads the complet
   await expect(page.locator('.hl-history-overview')).toContainText('14,00× median');
   expect(calls).toHaveLength(2);
 });
+
+test('pattern advice shows signed returns from confirmation and shares effort context with Scanner',async({page})=>{
+  const {demoSeries}=await import('../src/quant/demo-data');
+  const day='2026-12-11',fetchedAt=Date.parse(day+'T16:15:00+07:00');
+  await page.route(/\/api\/market\?/,route=>{
+    const ids=new URL(route.request().url()).searchParams.get('symbols')!.split(',');
+    return route.fulfill({json:{series:Object.fromEntries(ids.map(s=>{
+      const candles=demoSeries(s,400,fetchedAt);
+      if(s==='FPT'||s==='HPG'){
+        const base=candles.at(-32)!.close,sign=s==='FPT'?1:-1;
+        candles.slice(-31).forEach((c,i)=>{
+          const price=Math.round(base*(1+sign*(i===29?.04:i===30?.05:0)));
+          Object.assign(c,{open:price,close:price,high:price+100,low:price-100,volume:i===29?12000000:5000000});
+        });
+      }
+      return [s,{source:'VNDirect',sessionDate:day,fetchedAt,cached:false,
+        priceBasis:s==='VNINDEX'?'INDEX_RAW':'ADJUSTED_OHLC',candles}];
+    }))}});
+  });
+  await page.goto('/#scanner-list');
+  await page.getByRole('button',{name:'Quét 8 mã',exact:true}).click();
+  await expect(page.locator('main .analysis-status').filter({hasText:'Giá đã tải'})).toContainText('Phân tích xong: 8');
+  await page.goto('/#recommend');
+  const board=page.locator('.pattern-board');
+  await expect(board).toBeVisible();
+  await expect(page.getByText('Ít tin và cầu mới',{exact:true})).toHaveCount(0);
+  const row=board.locator('.pattern-row').filter({hasText:'FPT'});
+  await expect(row).toContainText('1 phiên trước');
+  await expect(row).toContainText('Nền giá phá lên');
+  await expect(row.locator('.pattern-event').first().locator('span')).toContainText('+0.96%');
+  await expect(board.locator('.pattern-row').filter({hasText:'HPG'})).toContainText('-1.04%');
+  await row.locator('.effort-read summary').click();
+  await expect(row).toContainText('20P');
+  await noOverflow(page);
+  await page.goto('/#scanner-confluence');
+  await page.getByRole('button',{name:'Giá–volume theo bối cảnh'}).click();
+  await expect(page.locator('.confluence-panel .effort-read').first()).toBeVisible();
+  await page.goto('/#scanner-activity');
+  await expect(page.locator('.scan-workspace .effort-read:visible').first()).toBeVisible();
+  await noOverflow(page);
+});
+
+test('dividend calendar batches a watchlist on demand, separates rights and filters without refetching',async({page})=>{
+  const fetchedAt=Date.parse('2026-12-11T16:15:00+07:00');
+  const calls:string[]=[];
+  await page.route(/\/api\/finfo\?/,route=>{
+    const action=new URL(route.request().url()).searchParams.get('action')!;
+    const cash=(year:number)=>({code:'FPT',group:'investorRight',type:'DIVIDEND',locale:'VN',
+      effectiveDate:year+'-06-03',disclosureDate:year+'-05-22',dividend:3000});
+    const data=action==='dividends'?[...[2023,2024,2025,2026].map(cash),
+      {...cash(2026),effectiveDate:'2026-12-17',actualDate:'2027-01-12',dividend:1000},
+      {...cash(2026),code:'HPG',type:'STOCKDIV',ratio:10}]:
+      action==='quote'?[{code:'FPT',date:'2026-12-11',close:50}]:[];
+    if(action==='dividends'||action==='quote')calls.push(action);
+    return route.fulfill({json:{schema:1,data,currentPage:1,totalElements:data.length,
+      complete:true,fetchedAt,expiresAt:fetchedAt+3600000}});
+  });
+  await page.goto('/#hold');
+  await page.getByRole('tab',{name:'Cổ tức',exact:true}).click();
+  const panel=page.locator('.income-panel');
+  expect(calls).toEqual([]);
+  await panel.getByRole('button',{name:'Quét cổ tức'}).click();
+  await expect(panel).toContainText('6.00%');
+  await expect(panel).toContainText('còn 6 ngày');
+  await expect(panel).toContainText('trả 12/01/2027');
+  await panel.getByLabel('Đều 3 năm',{exact:true}).check();
+  await panel.getByLabel('Tỷ suất tối thiểu (%)').fill('5');
+  await expect(panel.locator('article')).toHaveCount(1);
+  await panel.locator('article summary').click();
+  await expect(panel.locator('article')).toContainText('03/06/2023');
+  await noOverflow(page);
+  await panel.getByLabel('Đều 3 năm',{exact:true}).uncheck();
+  await panel.getByLabel('Tỷ suất tối thiểu (%)').fill('');
+  await panel.getByRole('combobox',{name:'Lịch quyền',exact:true}).selectOption('stock');
+  await expect(panel.locator('article')).toHaveCount(1);
+  await expect(panel.locator('article')).toContainText('HPG');
+  expect(calls).toEqual(['dividends','quote']);
+});

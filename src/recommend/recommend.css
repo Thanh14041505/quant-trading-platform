@@ -88,3 +88,4 @@
 .rc-wyckoff-watch td summary{margin:5px 0;cursor:pointer}
 .rc-wyckoff-watch td ul{margin:4px 0;padding-left:18px}
 .rc-entry-details .rc-at-entry,.rc-entry-details .rc-at-entry b{color:var(--accent,#68eac2);font-size:12px}
+.rc-effort { margin:0 14px 14px; padding-top:9px; border-top:1px solid var(--line); color:#a9bdcf; }
