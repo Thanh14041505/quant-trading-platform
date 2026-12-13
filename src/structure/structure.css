@@ -54,3 +54,9 @@
 .formation-detail p { margin:0; }
 .formation-chart-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px 12px; }
 .formation-chart-actions:empty { display:none; }
+.st-context {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;padding:14px;background:#111f2d;border-radius:8px;line-height:1.55;font-size:.85rem}
+.st-context p {margin:6px 0;color:#bdd1e0}
+.st-context strong {display:block;margin-bottom:6px}
+.st-table-wrap td:nth-child(5) {white-space:normal;min-width:210px;max-width:320px;line-height:1.55}
+.st-table-wrap td:nth-child(5) div {color:#9eb9d2}
+.st-group,.st-filters select {min-width:0;max-width:100%}

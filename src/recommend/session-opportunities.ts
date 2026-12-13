@@ -34,6 +34,16 @@ function sessionPriority(a: Analysis, radar?: ShortRadarRead, relative?: ScanRel
   return supportedWait&&radarAllowsWait ? 'WATCH' : 'REVIEW';
 }
 
+// Rearrange within a priority tier only. No change to trading permissions.
+export function volumePriority(a:Analysis){
+  const p=a.priceVolume,e=p?.effort;
+  if(!e||p?.session!==a.feed.sessionDate||a.priceBasis?.provisional||
+    a.feed.priceBasis==='UNVERIFIED'||a.feed.priceBasis==='RAW_OHLC')return 0;
+  if(e.caution)return -1;
+  if(e.mid==null||e.long==null||Math.max(e.mid,e.long)>=.75)return 0;
+  return e.supportive?2:e.state==='PULLBACK'||e.state==='EMERGING'?1:0;
+}
+
 const priorityRank: Record<SessionPriority, number> = {BUY:0,PROBE:1,WATCH:2,REVIEW:3};
 export function buildSessionOpportunities(
   analyses: readonly Analysis[],
@@ -57,7 +67,7 @@ export function buildSessionOpportunities(
     const radar = a.radar&&b.radar ? compareShortRadar(a.radar,b.radar) : 0;
     const excessA = a.relative?.horizons[5].excessPp ?? -Infinity;
     const excessB = b.relative?.horizons[5].excessPp ?? -Infinity;
-    return priority || structuralPriority || radarAvailable || radar || (excessA===excessB ? 0 : excessB-excessA) ||
+    return priority || structuralPriority || volumePriority(b.analysis)-volumePriority(a.analysis) || radarAvailable || radar || (excessA===excessB ? 0 : excessB-excessA) ||
       a.analysis.row.symbol.localeCompare(b.analysis.row.symbol);
   });
   return {

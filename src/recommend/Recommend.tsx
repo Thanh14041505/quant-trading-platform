@@ -1,5 +1,5 @@
 import {EffortReadout} from '../workspace/EffortReadout';
-import type {EffortResult} from '../effort-result';
+import type {PvRead} from '../price-volume';
 import {DividendBoard} from '../hold/DividendBoard.jsx';
 import {PositionBoard} from '../hold/PositionBoard.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -18,7 +18,6 @@ import {sectorRotation} from './sector-rotation';
 import {SectorRotationView} from './SectorRotationView';
 import {OpportunityBoard} from './OpportunityBoard';
 import {useAttentionWorkspace} from './use-attention';
-import {CorporateMonitor,useCorporateAttention} from './CorporateMonitor';
 import {RelativeLeaders} from './RelativeLeaders';
 import type {ScanPeerGroups} from '../workspace/scan-peer-groups';
 import {DivergenceRadar} from '../DivergenceMonitor';
@@ -64,7 +63,7 @@ function ScoreBars({ p }: { p: Pick }) {
   ))}</div>;
 }
 
-function PickCard({ p, onOpen, sectorContext, asOf, effort }: { p: Pick; effort?:EffortResult; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
+function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; volumeRead?:PvRead; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
   const [open, setOpen] = useState(false);
   const showChart = () => onOpen?.(p.symbol,p.structureSelected ? p.structure : undefined);
   const entry = p.rangeEntry;
@@ -99,7 +98,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, effort }: { p: Pick; effort?
     {!entry && p.label && <p className="rc-thesis"><b>{p.label}</b></p>}
     <MarkHeld symbol={p.symbol}/>
     {p.thesis && <p className="rc-thesis">💡 {p.thesis}</p>}
-    {effort&&<div className="rc-effort"><EffortReadout value={effort} brief/></div>}
+    {volumeRead&&<div className="rc-effort"><EffortReadout read={volumeRead} brief/></div>}
     {open && <div className="rc-detail">
       <ScoreBars p={p} />
       {p.structure && <StructureEvidence row={p.structure} details/>}
@@ -112,9 +111,9 @@ function PickCard({ p, onOpen, sectorContext, asOf, effort }: { p: Pick; effort?
   </div>;
 }
 
-function PickList({ picks, empty, onOpen, sectorContext, asOf, efforts }: { picks: Pick[]; efforts:ReadonlyMap<string,EffortResult|undefined>; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
+function PickList({ picks, empty, onOpen, sectorContext, asOf, volumeReads }: { picks: Pick[]; volumeReads:ReadonlyMap<string,PvRead|undefined>; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
   if (!picks.length) return <p className="rc-empty">{empty}</p>;
-  return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} effort={efforts.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>;
+  return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} volumeRead={volumeReads.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>;
 }
 
 interface HoldSource {
@@ -218,9 +217,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     try { return buildRecommendations(analyses, feeds, settings, industryMap, mode, financials); }
     catch (e) { console.error(e); return null; }
   }, [active, scanning, analyses, feeds, settings, industryMap, mode, financials]);
-  const corporate=useCorporateAttention({feeds,scope:auditInput.scope,industry:industryMap,day:report?.asOf??null,mode,apiKey});
   const attention=useAttentionWorkspace({analyses,feeds,scope:auditInput.scope,settings,report,relative:scanStrength,
-    industry:industryMap,mode,apiKey,disclosures:corporate.insights});
+    industry:industryMap,mode,apiKey});
 
   const tplusAudit=useMemo(()=>({...auditInput,recommendation:report?.tplusExecution}),[auditInput,report?.tplusExecution]);
   const rotation = useMemo(() => scanning ? null : sectorRotation(feeds,industryMap,auditInput.scope),[scanning,feeds,industryMap,auditInput.scope]);
@@ -278,8 +276,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   const structureRows = [...report.tplusExecution.values()].flatMap(read=>read.structure ? [read.structure] : []);
   const pendingStructure = structureRows.filter(row=>row.status!=='READY');
   const scannerWatch = report.watch.filter(p=>!p.structureSelected);
-  const efforts=new Map(analyses.map(a=>[a.row.symbol,a.priceVolume?.session===report.asOf?a.priceVolume.effort:undefined]));
-  const pickContext={sectorContext,asOf:report.asOf,efforts};
+  const volumeReads=new Map(analyses.map(a=>[a.row.symbol,a.priceVolume?.session===report.asOf?a.priceVolume:undefined]));
+  const pickContext={sectorContext,asOf:report.asOf,volumeReads};
   return <Positions value={holdings}><section className="rc-screen">
     {/* ---- Tóm tắt: Hôm nay nên làm gì ---- */}
     <div className={'rc-summary' + (s.strongBear ? ' bear' : '')}>
@@ -303,7 +301,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     {tabs}
 
     {tab==='plan' && <OpportunityBoard active={active} analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
-      attention={attention} participantHistory={flowHistory} corporateMonitor={<CorporateMonitor monitor={corporate} feeds={feeds} day={report.asOf} mode={mode}/>}
+      attention={attention} participantHistory={flowHistory}
       sectorContext={sectorContext}
       onOpen={onOpen} onBacktest={onBacktest} onScanner={onRelativeScanner}
       onHold={kind=>{setHoldView(kind);setTab('hold');}} onSector={()=>setTab('sector')} onLeaders={()=>setTab('leaders')} onTplus={()=>setTab('tplus')}

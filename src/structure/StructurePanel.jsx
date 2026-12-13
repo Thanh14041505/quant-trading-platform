@@ -1,3 +1,6 @@
+import {TechnicalEvidence} from './TechnicalEvidence';
+import {EffortReadout} from '../workspace/EffortReadout';
+import {structureView} from './technical-context';
 import React,{useEffect,useId,useMemo,useState} from 'react';
 import {FormationDetail,FormationOverlay,FormationPicker,FORMATION_PHASE_LABELS,formationId,formationPhase,formationPhaseLabel,formationPrices,formationStart} from './FormationOverlay';
 import './structure.css';
@@ -84,6 +87,17 @@ function CandleChart({row,preferredId}){
    {hover!=null&&at&&<line x1={x(start+Math.max(0,Math.min(hover,n-1)))} x2={x(start+Math.max(0,Math.min(hover,n-1)))} y1={T} y2={volTop+volH} stroke="#5f7384" strokeDasharray="3 3"/>}
   </svg>
   {layers.patterns&&shape&&<FormationDetail shape={shape} showTargets={layers.targets}/>}
+  <div className="st-context">
+   <div>
+    <strong>{shape?.name??'Xu hướng'} · {row.frame}</strong>
+    <TechnicalEvidence context={shape?.context??row.context}/>
+    {shape&&row.pv.effort&&<p>{shape.phase==='CONFIRMED'?structureView(shape.context,row.pv.effort,shape.sign==='tăng'):
+       'Mẫu chưa xác nhận. Chờ giá đóng qua mốc với khối lượng phù hợp.'}</p>}
+   </div>
+   <div><strong>Giá và khối lượng đến {row.pv.session}</strong>
+    {row.pv.ready?<EffortReadout read={row.pv}/>:<p>{row.pv.reason}</p>}
+   </div>
+  </div>
   {hover!=null&&at&&<div className="st-tooltip" style={{left:`min(78%,${(x(start+Math.max(0,Math.min(hover,n-1)))/W*100).toFixed(1)}%)`,top:12}}>
    <b>{new Date(at.time*1000).toLocaleDateString('vi-VN')}</b><br/>
    O {k(at.open)} · H {k(at.high)}<br/>L {k(at.low)} · C {k(at.close)}<br/>Vol {(at.volume/1e6).toFixed(2)}M
@@ -118,9 +132,11 @@ export function StructureModule({feeds,settings,onOpen,embedded=false}){
   const w=new Worker(new URL('./scan.worker.js',import.meta.url),{type:'module'});
   w.onmessage=e=>setResult(e.data);
   w.onerror=e=>setResult({rows:[],errors:[e.message]});
-  w.postMessage({feeds,frame,scale,swing:(settings?.smcSwingPct??6.5)/100});
+  const config=settings&&{tenkanPeriod:settings.tenkanPeriod,kijunPeriod:settings.kijunPeriod,
+   spanBPeriod:settings.spanBPeriod,displacement:settings.displacement};
+  w.postMessage({feeds,frame,scale,config,swing:(settings?.smcSwingPct??6.5)/100});
   return ()=>w.terminate();
- },[feeds,frame,scale,settings?.smcSwingPct]);
+ },[feeds,frame,scale,settings?.smcSwingPct,settings?.tenkanPeriod,settings?.kijunPeriod,settings?.spanBPeriod,settings?.displacement]);
 
  const rows=result?.rows||[];
  const ref=rows.find(r=>r.symbol==='VNINDEX')?.date??rows.reduce((d,r)=>r.date>d?r.date:d,'');
@@ -129,23 +145,24 @@ export function StructureModule({feeds,settings,onOpen,embedded=false}){
  const boxStates=useMemo(()=>[...new Set(eligible.flatMap(r=>r.boxes.map(b=>b.state)))].sort(),[eligible]);
  const channelStates=useMemo(()=>[...new Set(eligible.map(r=>r.trend?.state).filter(Boolean))].sort(),[eligible]);
  const patternNames=useMemo(()=>[...new Set(eligible.flatMap(r=>r.patterns.map(p=>p.name)))].sort(),[eligible]);
- const signalTags=useMemo(()=>[...new Set(eligible.flatMap(r=>r.tags||[]))].sort((a,b)=>a.localeCompare(b,'vi')),[eligible]);
+ const signalTags=useMemo(()=>[...new Set(eligible.flatMap(r=>[...r.tags,...r.patterns.flatMap(p=>p.context.tags)]))].sort((a,b)=>a.localeCompare(b,'vi')),[eligible]);
 
- const matchingPattern=p=>(!pattern||p.name===pattern)&&(!patternState||formationPhase(p)===patternState);
+ const matchingPattern=p=>(!pattern||p.name===pattern)&&(!patternState||formationPhase(p)===patternState)
+  &&(!signal.startsWith('PK ')||p.context.tags.includes(signal));
  const list=useMemo(()=>eligible.filter(r=>
    (!boxState||r.boxes.some(b=>b.state===boxState))&&
    (!channelState||r.trend?.state===channelState)&&
-   (!(pattern||patternState)||r.patterns.some(matchingPattern))&&
-   (!signal||(r.tags||[]).includes(signal))
+   (!(pattern||patternState||signal.startsWith('PK '))||r.patterns.some(matchingPattern))&&
+   (!signal||signal.startsWith('PK ')||r.tags.includes(signal))
   ),[eligible,boxState,channelState,pattern,patternState,signal]);
 
  const current=list.find(r=>r.symbol===chosen)||list[0];
  const preferred=current?.patterns.find(matchingPattern);
 
  // Mô tả loại cấu trúc chính của mỗi dòng cho bảng.
- const readPattern=p=>({label:p.name,state:formationPhaseLabel(p),phase:formationPhase(p),dir:dir(p.sign??p.name),level:p.level,target:p.target,stop:p.stop,kind:'Mẫu hình'});
+ const readPattern=p=>({label:p.name,state:formationPhaseLabel(p),phase:formationPhase(p),dir:dir(p.sign??p.name),level:p.level,target:p.target,stop:p.stop,kind:'Mẫu hình',context:p.context});
  const primaryStructure=r=>{
-  if(pattern||patternState){const p=r.patterns.find(matchingPattern);return p?readPattern(p):null;}
+  if(pattern||patternState||signal.startsWith('PK ')){const p=r.patterns.find(matchingPattern);return p?readPattern(p):null;}
   if(channelState&&r.trend)return {label:r.trend.state,state:'',dir:dir(r.trend.state),level:r.trend.low,target:r.trend.high,kind:'Kênh'};
   if(boxState){const b=r.boxes.find(b=>b.state===boxState)||r.boxes[0];return b?{label:'Hộp '+b.name,state:b.state,dir:dir(b.state),level:b.low,target:b.high,position:b.position,kind:'Hộp'}:null;}
   const p=r.patterns[0];if(p)return readPattern(p);
@@ -181,15 +198,18 @@ export function StructureModule({feeds,settings,onOpen,embedded=false}){
    {(boxState||channelState||pattern||patternState||signal)&&<button className="button subtle" onClick={()=>{setBoxState('');setChannelState('');setPattern('');setPatternState('');setSignal('');}}>Xóa bộ lọc</button>}
   </div>
 
-  <div className="st-moved-note">Bộ lọc <b>Hộp giá · Kênh xu hướng · Mẫu hình</b>, kèm <b>Tín hiệu cùng phiên</b> (gộp hộp, kênh, mẫu hình, động lượng sớm và <b>tích lũy trong FVG/Order Block tăng</b> tính từ nến). Rule SMC đầy đủ & backtest nằm ở màn <b>T+ Scanner</b> (thẻ trạng thái & SmartFilters nâng cao).</div>
+  <div className="st-moved-note">Trong <b>Thẻ tín hiệu</b>, chọn phân kỳ trùng đáy hoặc đỉnh mẫu, hướng MA và mây Ichimoku, dải BB, vị trí giá hoặc nỗ lực đa phiên. Chỉ báo theo khung đang chọn. Vị trí và khối lượng dùng nến ngày đã chốt khi biết kết quả khung đó. Bộ lọc <b>Hộp giá · Kênh xu hướng · Mẫu hình</b>, kèm <b>Tín hiệu cùng phiên</b> (gộp hộp, kênh, mẫu hình, động lượng sớm và <b>tích lũy trong FVG/Order Block tăng</b> tính từ nến). Rule SMC đầy đủ & backtest nằm ở màn <b>T+ Scanner</b> (thẻ trạng thái & SmartFilters nâng cao).</div>
 
   {list.length>0&&<div className="st-table-wrap"><div className="table-scroll" style={{maxHeight:360}}>
-   <table><thead><tr><th>Mã</th><th>Loại</th><th>Cấu trúc</th><th>Trạng thái</th><th>Giá</th><th>Mốc xác nhận</th><th>K/c % tới mốc</th><th>Chiều cao / mục tiêu</th></tr></thead>
+   <table><thead><tr><th>Mã</th><th>Loại</th><th>Cấu trúc</th><th>Trạng thái</th><th>Hợp lưu kỹ thuật</th><th>Giá</th><th>Mốc xác nhận</th><th>K/c % tới mốc</th><th>Chiều cao / mục tiêu</th></tr></thead>
    <tbody>{list.map(r=>{const s=primaryStructure(r);if(!s)return null;const d=distPct(r,s.level);return <tr key={r.symbol} className={current?.symbol===r.symbol?'active':''} onClick={()=>setChosen(r.symbol)}>
      <td><b>{r.symbol}</b></td>
      <td><span className="st-tag">{s.kind}</span></td>
      <td><span className={'st-tag '+s.dir}>{s.label}</span>{Number.isFinite(s.position)&&<div className="st-chip-row"><span className="st-tag">vị trí {Math.round(100*s.position)}%</span></div>}</td>
      <td>{s.state?<span className={'st-tag '+(s.phase==='CONFIRMED'?'up':s.phase==='BREAKOUT_UNCONFIRMED'||s.state==='Sát đáy'||s.state==='Lấy lại đáy'?'warn':'')}>{s.state}</span>:'—'}</td>
+     <td><b>{s.context?.label??r.context.tags[0]??'Chưa rõ hướng'}</b>
+       <div>{s.context?.divergences.join(' · ')}</div><div>{r.pv.effort?.context}</div>
+     </td>
      <td className="st-mono">{k(lastClose(r))}</td>
      <td className="st-mono">{k(s.level)}</td>
      <td className={'st-mono '+(d>=0?'positive':'negative')}>{pct(d)}</td>

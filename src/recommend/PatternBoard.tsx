@@ -1,3 +1,5 @@
+import {TechnicalEvidence} from '../structure/TechnicalEvidence';
+import {structureView} from '../structure/technical-context';
 import {useEffect,useState} from 'react';
 import {price,type Analysis} from '../model';
 import type {RecommendReport} from './engine';
@@ -16,6 +18,8 @@ function SignalLine({s}:{s:Signal}){
     <small>{s.date} · {s.age?s.age+' phiên trước':'Mới xác nhận'} · đóng {price(s.close)}</small>
     <small>{s.lost?'Đã mất mốc':'Còn giữ mốc'} {price(s.level)}
       {!s.lost&&<> · vô hiệu {price(s.stop)} ({s.sign==='giảm'?'+':'−'}{s.distancePct.toFixed(1)}% từ giá hiện tại)</>}</small>
+    <TechnicalEvidence context={s.atSignal} title="Khi xác nhận"/>
+    {s.current!==s.atSignal&&!s.lost&&<TechnicalEvidence context={s.current} title="Hiện tại"/>}
   </div>;
 }
 const trend=(ok:boolean|null,period:string)=>ok==null?'Thiếu MA20 '+period:(ok?'Giữ':'Dưới')+' MA20 '+period;
@@ -24,14 +28,20 @@ function readRow(a:Analysis,report:RecommendReport,hold:Map<string,[number,numbe
   const symbol=a.row.symbol,t=report.tplusExecution.get(symbol);
   if(!t||t.excluded||a.feed.sessionDate!==report.asOf||a.priceBasis?.provisional||
     a.feed.priceBasis==='RAW_OHLC'||a.feed.priceBasis==='UNVERIFIED')return null;
-  const h=patternHistory(a.feed);
+  const h=patternHistory(a.feed,a.technical.config);
   if(h.day!==report.asOf)return null;
   const events=[h.D,h.W,h.M].filter((s):s is Signal=>!!s).sort((x,y)=>x.age-y.age);
   if(!events.length)return null;
   const e=alignedEffort(a.feed,a.priceVolume?.session===h.day?a.priceVolume.effort:undefined);
   const zone=hold.get(symbol);
   const advice=patternAdvice(h,e,t,!!zone&&h.price>=zone[0]&&h.price<=zone[1]);
-  return {symbol,h,e,advice,events};
+  const primary=events.find(s=>!s.lost);
+  const view=primary?frameName[primary.frame]+' · '+structureView(primary.current,e,primary.sign==='tăng'):
+    'Xác nhận đã mất hiệu lực. Chờ một cấu trúc mới.';
+  const supported=primary?.current.aligned||primary?.current.matched;
+  const sameFlow=primary?.sign==='tăng'?e.supportive:e.caution;
+  const priority=!primary?0:primary.current.conflict?1:supported&&sameFlow?4:supported?3:2;
+  return {symbol,h,e,advice,events,view,priority};
 }
 type Row=NonNullable<ReturnType<typeof readRow>>;
 interface Snapshot {report:RecommendReport;analyses:Analysis[];done:number;rows:Row[]}
@@ -56,7 +66,7 @@ function usePatternRows(analyses:Analysis[],report:RecommendReport){
         setResult({report,analyses,done:i,rows:[]});
         timer=window.setTimeout(step,0);
       }else{
-        rows.sort((a,b)=>a.events[0].age-b.events[0].age||a.symbol.localeCompare(b.symbol));
+        rows.sort((a,b)=>a.events[0].age-b.events[0].age||b.priority-a.priority||a.symbol.localeCompare(b.symbol));
         setResult({report,analyses,done:i,rows});
       }
     }
@@ -83,11 +93,12 @@ export function PatternBoard({analyses,report,onOpen}:{analyses:Analysis[];repor
     <details><summary>Cách đọc tín hiệu và rủi ro</summary>
       <p>Hiển thị xác nhận gần nhất trong 5 nến ngày, 3 nến tuần và 2 nến tháng đã đóng. Chỉ xét mã qua điều kiện dữ liệu và thanh khoản. Mẫu hình cần vượt mốc kèm khối lượng. Nền 20 nến yêu cầu biên ≤18% và khối lượng ≥1,3 lần bình quân nền.</p>
       <p>% từ tín hiệu tính từ giá đóng cửa ngày đầu có thể biết xác nhận, giữ nguyên dấu kể cả mẫu giảm. Giá theo nghìn đồng. Giá đóng cửa quay ngược qua mốc làm mất xác nhận. Khoảng cách tới mốc vô hiệu thể hiện rủi ro cấu trúc, không phải xác suất hoặc mức cắt lỗ tự động.</p>
+      <p>Phân kỳ (PK) phải trùng hai điểm xoay của mẫu. Mới trong 3 nến từ khi xác nhận, sau đó chỉ là bối cảnh tối đa 20 nến. MA20/50, Bollinger Bands và mây Ichimoku cùng khung được đối chiếu tại phiên tín hiệu và hiện tại. Không cộng điểm các chỉ báo có chung nguồn giá.</p>
       <p>Ngắn hạn xét ticket T+. Trung hạn đối chiếu tuần và vùng Hold. Dài hạn cần vùng Hold kết hợp cơ bản, xu hướng tuần và tháng. Vị trí 0–100% tính từ đáy lên đỉnh trong 63 và 252 phiên. Chỉ cân nhắc bán nếu đang nắm giữ.</p>
     </details>
     {!report.provisional&&done<analyses.length&&<p role="status">Đang đối chiếu mẫu hình · {done}/{analyses.length}</p>}
     {!rows.length&&done===analyses.length&&!report.provisional&&<p>Chưa có mẫu hình đủ điều kiện xác nhận gần đây.</p>}
-    {rows.slice(0,limit).map(({symbol,h,e,advice,events})=><article className="pattern-row" key={symbol}>
+    {rows.slice(0,limit).map(({symbol,h,e,advice,events,view})=><article className="pattern-row" key={symbol}>
       <header><button className="rc-ticker" onClick={()=>onOpen?.(symbol)}>{symbol}</button>
         <b>{price(h.price)}</b><small>{pos(e.mid,63)} · {pos(e.long,252)}</small></header>
       <div>{events.map(s=><SignalLine s={s} key={s.frame}/>)}</div>
@@ -96,6 +107,7 @@ export function PatternBoard({analyses,report,onOpen}:{analyses:Analysis[];repor
         <div><small>Trung hạn</small><b>{advice.medium}</b></div>
         <div><small>Dài hạn</small><b>{advice.long}</b></div>
         <small>{trend(h.week,'tuần')} · {trend(h.month,'tháng')}</small>
+        <small className="pattern-view">{view}</small>
         <EffortReadout value={e} brief/>
       </div>
     </article>)}

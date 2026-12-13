@@ -1,3 +1,8 @@
+import {prepareFrame} from '../research.ts';
+import {DEFAULT_ICHI} from '../quant/ichimoku.ts';
+import {technicalContext} from './technical-context.ts';
+import {priceVolumeAt} from '../price-volume.ts';
+import {flowLabels} from '../effort-result.ts';
 import {computeFeatures} from '../quant/indicators.ts';
 import {confirmedPivots} from '../quant/pivots.ts';
 import {vnDateFromUnix} from '../quant/dates.ts';
@@ -7,8 +12,8 @@ import {candlePatternsAt,CANDLE_PATTERN_GROUPS} from '../quant/candle-patterns.t
 import {rangeAt} from '../money-flow/range.ts';
 import {darvasAt,boxState} from './boxes.mjs';
 
-export function impulse(bars){
- const f=computeFeatures(bars),reads=[];
+export function impulse(bars,f=computeFeatures(bars)){
+ const reads=[];
  for(const [name,series,mid] of [['RSI',f.rsi14,50],['MFI',f.mfi14,50],['CMF',f.cmf20,0],['MACD histogram',f.macdHist,0]]){
   const v=series.slice(-4);
   if(v.length!==4||!v.every(Number.isFinite))continue;
@@ -334,14 +339,29 @@ export function bullishFvgOb(bars){
  if(ob&&quiet)tags.push('Tích lũy trong OB tăng');
  return tags;
 }
-export function inspect(feed,frame,scale,swing=.065){
+export function inspect(feed,frame,scale,swing=.065,config=DEFAULT_ICHI){
  const clock=feed.fetchedAt;
  const {bars:all,knownAt}=closedChartFrame(feed.candles,frame,clock);
  const bars=all.slice(-510),end=bars.length-1;
  if(end<5)return null;
- const b=bars[end],p=confirmedPivots(bars.slice(0,-1)),momentum=impulse(bars),tags=candlePatterns(bars);
+ const pack=prepareFrame(bars,frame,config);
+ const b=bars[end],p=confirmedPivots(bars.slice(0,-1)),momentum=impulse(bars,pack.features),tags=candlePatterns(bars);
  const availableTimes=knownAt.slice(-bars.length);
- const patterns=formations(bars,p,availableTimes),trend=channel(bars,availableTimes);
+ const trend=channel(bars,availableTimes);
+ const context=technicalContext(pack,end,undefined,availableTimes);
+ const patterns=formations(bars,p,availableTimes).map(shape=>({
+  ...shape,context:technicalContext(pack,end,shape,availableTimes)
+ }));
+ // Daily effort belongs to the date the selected closed frame became available.
+ const daily=frame==='D'?bars:feed.candles.filter(c=>c.time<=availableTimes[end]).slice(-510);
+ const pv=priceVolumeAt(daily,daily.length-1,frame==='D'?pack.features:undefined);
+ tags.push(...context.tags);
+ if(pv.effort){
+  tags.push('Nỗ lực · '+flowLabels[pv.effort.state]);
+  const {mid,long}=pv.effort;
+  if(mid!=null&&long!=null&&mid<=.25&&long<=.25)tags.push('Vùng thấp 63 và 252 phiên');
+  if(mid!=null&&long!=null&&mid>=.75&&long>=.75)tags.push('Vùng cao 63 và 252 phiên');
+ }
  let range=rangeAt(bars,end,scale);
  if(!range){
   for(let age=1;age<=3&&end-age>=0;age++){
@@ -367,5 +387,5 @@ export function inspect(feed,frame,scale,swing=.065){
  for(const t of bullishFvgOb(bars))tags.push(t);
  // Full OHLCV + confirmed pivots so the chart can draw candlesticks, volume and swing markers.
  const pivots=p.map(x=>({i:x.i,kind:x.kind,price:x.price??bars[x.i].close}));
- return {date:vnDateFromUnix(b.time),bars:bars.map(v=>({time:v.time,open:v.open,high:v.high,low:v.low,close:v.close,volume:v.volume})),pivots,tags:[...new Set(tags)],boxes,patterns,trend,momentum,zones};
+ return {date:vnDateFromUnix(b.time),pv,context,bars:bars.map(v=>({time:v.time,open:v.open,high:v.high,low:v.low,close:v.close,volume:v.volume})),pivots,tags:[...new Set(tags)],boxes,patterns,trend,momentum,zones};
 }

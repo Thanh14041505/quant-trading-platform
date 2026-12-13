@@ -1,8 +1,8 @@
-# T+ Lab v1.98.0
+# T+ Lab v1.99.0
 
 Ứng dụng nghiên cứu cổ phiếu Việt Nam. Scanner đọc OHLCV và tính tín hiệu trên trình duyệt. Khuyến nghị tổng hợp đối chiếu điểm vào, mức vô hiệu, kháng cự và chi phí. Fundamental & Hold bổ sung báo cáo doanh nghiệp, định giá theo ngành và vùng theo dõi trung, dài hạn.
 
-[Nỗ lực, mẫu hình và cổ tức v1.98](docs/RELEASE-v1.98.md) · [Tải tiếp lịch sử P/E và P/B ở v1.97.1](docs/RELEASE-v1.97.1.md) · [Thay đổi và nguồn dữ liệu v1.97](docs/RELEASE-v1.97.md) · [Ảnh giao diện](docs/preview-v1.96/README.md) · [Định dạng lịch sử chu kỳ](docs/CYCLE-DATA.md)
+[Giá, khối lượng, hợp lưu mẫu hình và sửa lỗi localhost v1.99](docs/RELEASE-v1.99.md) · [Nỗ lực, mẫu hình và cổ tức v1.98](docs/RELEASE-v1.98.md) · [Tải tiếp lịch sử P/E và P/B ở v1.97.1](docs/RELEASE-v1.97.1.md) · [Thay đổi và nguồn dữ liệu v1.97](docs/RELEASE-v1.97.md) · [Ảnh giao diện](docs/preview-v1.96/README.md) · [Định dạng lịch sử chu kỳ](docs/CYCLE-DATA.md)
 
 ## Chạy trên máy cá nhân
 
@@ -15,6 +15,8 @@ npm run dev -- --port 8081
 
 Mở [localhost:8081](http://localhost:8081). Chọn **Quét** để lấy dữ liệu thật hoặc **Thử Demo** để xem dữ liệu mô phỏng.
 
+Vite tự cập nhật giao diện. Nếu sửa mã máy chủ hay `.env.local`, dừng rồi khởi động lại. Từ v1.99, `npm run dev` bỏ chế độ theo dõi file của Node vốn có thể lặp khởi động khi Vite tạo cấu hình tạm.
+
 **Khi nâng cấp từ bản đang chạy**, dừng tiến trình cũ bằng Ctrl+C trước khi cập nhật. Chạy lại lệnh trên, mở đúng cổng và trình duyệt cũ, rồi quét lại. Không cần xóa dữ liệu trình duyệt. Nếu đổi địa chỉ, hãy tải bản sao JSON trước khi chuyển. Snapshot cũ thiếu cơ sở giá sẽ được giữ lại và yêu cầu quét mới.
 
 **Tải tiếp lịch sử Hold** trong **Fundamental & Hold → Tải lịch sử P/E, P/B cả danh sách**. Dùng cùng trình duyệt và địa chỉ để ứng dụng nhận lại các mã đã tải đủ cùng kỳ. Bấm **Đồng bộ cơ bản** trước nếu danh sách có mã mới chưa có dữ liệu doanh nghiệp.
@@ -25,6 +27,8 @@ Mở [localhost:8081](http://localhost:8081). Chọn **Quét** để lấy dữ 
 2. **Khuyến nghị tổng hợp** hiển thị R:R ròng ở giá phiên và ở giá vào tối đa nếu có vùng đạt điều kiện. TP2 cần xác nhận vượt TP1. Mở chi tiết để kiểm tra cấu trúc và chi phí.
 3. **Hold dài hạn → PTKT + cơ bản → Đồng bộ cơ bản danh sách đang quét** để đối chiếu giá, kỳ báo cáo và vùng kiểm định MA20 tuần, tháng. Mở **Tiêu chí ngành** để xem căn cứ. Chọn **Fundamental & Hold** để theo dõi một danh sách riêng và tải lịch sử chi tiết.
 4. **Market Map**, **Money Flow** và **Ngoại & tự doanh** bổ sung bối cảnh. Các nhóm ngành hoạt động dùng chung danh mục, có thể đối chiếu với phân cấp gốc ở Fundamental & Hold.
+
+Chọn **T+ Scanner → Giá & volume** để đọc 1/5/10/20 phiên và đối chiếu hai cụm 5 phiên. Từ **Chủ đạo & hợp lưu**, bấm **Giá & volume** trên từng mã để mở đúng dòng. Trong **Hộp · Kênh · Mẫu hình**, **Thẻ tín hiệu** cho phép lọc phân kỳ, xu hướng và vị trí giá cùng mẫu.
 
 Giá trên thẻ kỹ thuật thường tính bằng nghìn đồng. Các mức có hậu tố **đ** tính bằng đồng/cổ phiếu. Các ngưỡng là giả thuyết sàng lọc. Cần kiểm tra thanh khoản, sự kiện doanh nghiệp, ngày công bố và khả năng khớp lệnh trước khi sử dụng.
 

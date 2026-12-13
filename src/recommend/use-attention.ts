@@ -7,7 +7,7 @@ import type {ScanRelativeReport} from '../workspace/scan-relative';
 import {settingsKey} from '../desk/settings-key';
 import {captureSessionPlan} from '../desk/session-plan';
 import {attentionStudy,saveAttentionStudy} from '../desk/attention-study';
-import type {AttentionContext,AttentionEventSource,AttentionStudy} from '../desk/attention-study';
+import type {AttentionContext,AttentionStudy} from '../desk/attention-study';
 import {health} from '../desk/engine';
 import {shortRadar} from './short-radar';
 import {readAttentionRadar} from './attention-radar';
@@ -19,14 +19,6 @@ import type {RecommendReport} from './engine';
 const POLL_MS=20*60_000;
 const closeAt=(day:string)=>Date.parse(day+'T16:00:00+07:00');
 type Industries=Record<string,{id:string;name:string}>;
-
-export interface AttentionDisclosures {
-  ready:boolean;
-  bySymbol:ReadonlyMap<string,AttentionDisclosureItem>;
-}
-export interface AttentionDisclosureItem {
-  ids:string[];resilientEvent:string|null;knownAt:number|null;eventSource:AttentionEventSource|null;adverse:boolean;coverage:boolean;
-}
 
 function useNews(mode:'demo'|'live',scope:readonly string[],apiKey:string) {
   const key=[...scope].sort().join(',');
@@ -80,9 +72,9 @@ function researchRegime(feeds:Record<string,Feed>,scope:readonly string[]):Atten
   return last.at(-1)!.close<average&&breadth.ma20<40?'WEAK':'OTHER';
 }
 
-export function useAttentionWorkspace({analyses,feeds,scope,settings,report,relative,industry,mode,apiKey,disclosures}: {
+export function useAttentionWorkspace({analyses,feeds,scope,settings,report,relative,industry,mode,apiKey}: {
   analyses:Analysis[];feeds:Record<string,Feed>;scope:readonly string[];settings:Settings;report:RecommendReport|null;
-  relative:ScanRelativeReport;industry:Industries;mode:'demo'|'live';apiKey:string;disclosures:AttentionDisclosures;
+  relative:ScanRelativeReport;industry:Industries;mode:'demo'|'live';apiKey:string;
 }) {
   const source=useNews(mode,scope,apiKey);
   const [studyError,setStudyError]=useState('');
@@ -121,18 +113,17 @@ export function useAttentionWorkspace({analyses,feeds,scope,settings,report,rela
     const editorial=readEditorialAttention(peers,days,report.asOf,mode==='live'&&report.asOf===today?source?.packet??null:null,Date.now());
     for(const peer of peers) {
       const read=technical.get(peer.symbol)!,news=editorial.get(peer.symbol)!;
-      const disclosure=disclosures.bySymbol.get(peer.symbol);
       const editorialRead=mode==='live'&&report.asOf!==today?{...news,reason:'Chưa có bản ghi tin đúng thời điểm của phiên lịch sử.'}:news;
       rows.set(peer.symbol,{technical:read,news:editorialRead,originRadar:queue.bySymbol.get(peer.symbol)?.radar?.state??null,
-        disclosureIds:disclosure?.ids??[],resilientEvent:disclosure?.resilientEvent??null,eventKnownAt:disclosure?.knownAt??null,
-        eventSource:disclosure?.eventSource??null,adverseEvent:disclosure?.adverse??false,disclosureCoverage:disclosure?.coverage??false,
+        // No disclosure feed is collected. Keep the ledger schema and mark coverage missing.
+        disclosureIds:[],resilientEvent:null,eventKnownAt:null,eventSource:null,adverseEvent:false,disclosureCoverage:false,
         sector:peer.industry??null,exchange:peer.exchange??null});
     }
     return rows;
-  },[disclosures,feeds,industry,mode,queue,report,source,technical]);
+  },[feeds,industry,mode,queue,report,source,technical]);
 
   useEffect(()=>{
-    if(mode!=='live'||!report||report.provisional||!source||!disclosures.ready||!context.size||!analyses.length)return;
+    if(mode!=='live'||!report||report.provisional||!source||!context.size||!analyses.length)return;
     const recordedAt=Date.now(),day=report.asOf;
     if(day!==vnDateFromUnix(recordedAt/1000)||recordedAt<closeAt(day)||!feeds.VNINDEX||
       feeds.VNINDEX.sessionDate!==day||feeds.VNINDEX.fetchedAt<closeAt(day))return;
@@ -145,6 +136,6 @@ export function useAttentionWorkspace({analyses,feeds,scope,settings,report,rela
       void saveAttentionStudy(attentionStudy(plan,context,researchRegime(feeds,scope)))
         .catch(error=>setStudyError(error instanceof Error?error.message:String(error)));
     } catch(error) {setStudyError(error instanceof Error?error.message:String(error));}
-  },[analyses,context,disclosures.ready,feeds,mode,queue,relative,report,scope,settings,source]);
+  },[analyses,context,feeds,mode,queue,relative,report,scope,settings,source]);
   return {queue,context,source,studyError};
 }

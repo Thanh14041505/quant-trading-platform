@@ -1,5 +1,4 @@
 import {useEffect,useMemo,useState} from 'react';
-import type {ReactNode} from 'react';
 import {DECISIONS} from '../execution';
 import {price,fmt} from '../model';
 import type {Analysis,Feed,Settings} from '../model';
@@ -56,7 +55,7 @@ function SessionCard({row,onOpen,onBacktest,participant,participantDay,sectorCon
     <SymbolSectorWave context={sectorContext} symbol={ticker} asOf={a.feed.sessionDate}/>
     {participant && <ParticipantSummary read={participant} period={5} day={participantDay??null}/>}
     <p>{lead}</p>
-    <EffortReadout value={a.priceVolume?.effort} brief/>
+    <EffortReadout read={a.priceVolume?.session===a.feed.sessionDate?a.priceVolume:undefined} brief/>
     {selectedStructure ? <StructureEvidence row={selectedStructure}/> : entry && ticket ? <p className="session-plan-levels">
       Vùng theo ticket <b>{price(entry.low)}–{price(entry.high)}</b> · TP1 {price(ticket.tp1)} · SL {price(ticket.sl)} · R:R đang đọc {ticket.netRRNow==null?'—':fmt(ticket.netRRNow,2)+'x'}
     </p> : <p className="session-plan-muted">Chưa có khoảng giá mua khả thi theo ticket.</p>}
@@ -82,18 +81,19 @@ function SessionCard({row,onOpen,onBacktest,participant,participantDay,sectorCon
   </article>;
 }
 
-function HoldCard({pick,review,onOpen,sectorContext,asOf}: {pick:Pick;review?:string;onOpen?:(s:string)=>void;sectorContext:SectorContext;asOf:string}) {
+function HoldCard({pick,review,onOpen,sectorContext,asOf,analysis}: {pick:Pick;analysis?:Analysis;review?:string;onOpen?:(s:string)=>void;sectorContext:SectorContext;asOf:string}) {
   return <article className="session-plan-card">
     <header className="session-plan-card-head"><button type="button" className="rc-ticker" onClick={()=>onOpen?.(pick.symbol)}>{pick.symbol}</button><b>{pick.score}/100</b></header>
     <p>{pick.strategy} · {pick.label ?? pick.thesis}</p>
     <SymbolSectorWave context={sectorContext} symbol={pick.symbol} asOf={asOf}/>
     <p className="session-plan-levels">Vùng test {pick.buyZone ? pick.buyZone.map(price).join('–') : '—'} · mốc xem lại {price(pick.stop)}</p>
     {review && <p className="session-plan-muted">{review}</p>}
+    <EffortReadout read={analysis?.priceVolume?.session===asOf?analysis.priceVolume:undefined} brief/>
     <MarkHeld symbol={pick.symbol}/>
   </article>;
 }
 
-export function OpportunityBoard({active,analyses,feeds,settings,scope,report,relative,mode,attention,corporateMonitor,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus,onWyckoff,participantHistory,sectorContext}: {
+export function OpportunityBoard({active,analyses,feeds,settings,scope,report,relative,mode,attention,onOpen,onBacktest,onScanner,onHold,onSector,onLeaders,onTplus,onWyckoff,participantHistory,sectorContext}: {
   active:boolean;
   analyses: Analysis[];
   feeds: Record<string,Feed>;
@@ -103,7 +103,6 @@ export function OpportunityBoard({active,analyses,feeds,settings,scope,report,re
   relative:ScanRelativeReport;
   mode:'live'|'demo';
   attention:ReturnType<typeof useAttentionWorkspace>;
-  corporateMonitor:ReactNode;
   participantHistory:ParticipantHistory|null;
   sectorContext:SectorContext;
   onOpen?:OpenSetup;
@@ -185,7 +184,7 @@ export function OpportunityBoard({active,analyses,feeds,settings,scope,report,re
     <div className="session-plan-group">
       <div className="session-plan-section-title">
         <div><h3>T+ · {queue.focus.length}/{SESSION_FOCUS_LIMIT} mã ưu tiên</h3>
-          <p>Ưu tiên ticket còn hiệu lực, sau đó đến hợp lưu cấu trúc, nhịp tăng và sức mạnh so mẫu quét.</p></div>
+          <p>Ưu tiên ticket còn hiệu lực và cấu trúc. Trong cùng nhóm, xét cầu đa phiên, vị trí giá, nhịp tăng và sức mạnh tương đối.</p></div>
         {mode==='live' && <div className="session-plan-actions">
           <a className="button ghost" href={DESK_SESSION_FOCUS_HASH}>Xem lịch sử bàn giao</a>
           <button type="button" className="button primary" disabled={saving||archive?.id!==identity||(!frozen&&!ready)} onClick={()=>void trackFocus()}>
@@ -210,7 +209,6 @@ export function OpportunityBoard({active,analyses,feeds,settings,scope,report,re
       Xem điều kiện mua và kịch bản cấu trúc
     </button>{mode==='live' && <a className="button ghost" href="#institutional">Mở ma trận khối ngoại &amp; tự doanh</a>}</div>
     {active&&<PatternBoard analyses={analyses} report={report} onOpen={onOpen}/>}
-    {corporateMonitor}
     <div className="session-plan-group">
       <div className="session-plan-section-title">
         <div><h3>Hold · {held.length} mã để nghiên cứu</h3><p>Ưu tiên theo kết quả Hold hiện có của app.</p></div>
@@ -219,7 +217,7 @@ export function OpportunityBoard({active,analyses,feeds,settings,scope,report,re
         </select></label>
         <button type="button" className="button ghost" onClick={()=>onHold(holdKind)}>Mở toàn bộ Hold</button>
       </div>
-      {held.length ? <div className="session-plan-grid">{held.map(pick=><HoldCard key={pick.symbol} pick={pick} review={holdKind==='combined'?report.holdReview.get(pick.symbol):undefined} onOpen={onOpen} sectorContext={sectorContext} asOf={day}/>)}</div> :
+      {held.length ? <div className="session-plan-grid">{held.map(pick=><HoldCard analysis={queue.bySymbol.get(pick.symbol)?.analysis} key={pick.symbol} pick={pick} review={holdKind==='combined'?report.holdReview.get(pick.symbol):undefined} onOpen={onOpen} sectorContext={sectorContext} asOf={day}/>)}</div> :
         <p className="session-plan-muted">Chưa có mã đạt phương pháp Hold này trong lượt quét.</p>}
     </div>
     <details className="session-plan-group">

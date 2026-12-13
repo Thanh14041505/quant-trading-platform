@@ -1,3 +1,4 @@
+import {localPort} from './local-port.mjs';
 import {institutionalHandler} from './institutional.mjs';
 import {attentionNewsHandler,startAttentionNews} from './attention-news.mjs';
 import {corporateDisclosuresHandler} from './corporate-disclosures.mjs';
@@ -11,7 +12,7 @@ process.env.FINFO_CACHE_DIR ||= fileURLToPath(new URL('../.cache/finfo',import.m
 process.env.ATTENTION_NEWS_CACHE_DIR ||= fileURLToPath(new URL('../.cache/attention-news',import.meta.url));
 const {finfoHandler}=await import('./finfo.mjs');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const port=Number(process.argv[process.argv.indexOf('--port')+1]) || Number(process.env.PORT) || 8080;
+const port=localPort(process.argv.slice(2),process.env.PORT);
 const production=process.argv.includes('--production');
 const vite=production?null:await (await import('vite')).createServer({root,server:{middlewareMode:true,host:'0.0.0.0'},appType:'spa'});
 const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.json':'application/json'};

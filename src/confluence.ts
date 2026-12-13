@@ -37,3 +37,18 @@ export function confluenceRead(a:Analysis,s:Settings){
  const positive=groups('TRIGGER'),prepare=groups('PREPARE'),negative=groups('RISK'),leadHits=items.filter(i=>i.lead&&['TRIGGER','PREPARE'].includes(i.kind)),newTriggers=items.filter(i=>i.kind==='TRIGGER'&&i.age!=null&&i.age<=3),mixed=positive.length>0&&negative.length>0;
  return {symbol:a.row.symbol,items,positive,prepare,negative,leadHits,newTriggers,mixed,unready,rawHits:items.filter(i=>i.kind!=='CONTEXT').length};
 }
+
+export const evidenceLabels={
+  lead:'Có thiết lập của họ chủ đạo',multi:'≥ 2 họ kích hoạt',mixed:'Có cả kích hoạt và cảnh báo',
+  risk:'Có rủi ro hoặc điều kiện thoát',new:'Kích hoạt mới ≤ 3 phiên ngày',
+};
+export function matchesEvidence(c:ReturnType<typeof confluenceRead>,filter:string){
+  switch(filter){
+    case 'lead':return c.leadHits.length>0;
+    case 'multi':return c.positive.length>=2;
+    case 'mixed':return c.mixed;
+    case 'risk':return c.negative.length>0;
+    case 'new':return c.newTriggers.length>0;
+    default:return !filter||filter==='all';
+  }
+}
