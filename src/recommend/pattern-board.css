@@ -18,3 +18,5 @@
  .pattern-outlook { grid-template-columns:1fr; }
  .pattern-outlook>div:not(.effort-read) { display:flex; gap:10px; }
 }
+.pattern-event .technical-evidence {grid-column:1/-1}
+.pattern-outlook small.pattern-view {color:#d1e4f3;padding-top:6px;border-top:1px solid var(--line)}

@@ -301,6 +301,8 @@ test('Hold resumes old PE/PB snapshots, displays history and reloads the complet
 });
 
 test('pattern advice shows signed returns from confirmation and shares effort context with Scanner',async({page})=>{
+  const requests:string[]=[];
+  page.on('request',r=>{if(/api\/(market|corporate-disclosures)/.test(r.url()))requests.push(r.url());});
   const {demoSeries}=await import('../src/quant/demo-data');
   const day='2026-12-11',fetchedAt=Date.parse(day+'T16:15:00+07:00');
   await page.route(/\/api\/market\?/,route=>{
@@ -330,15 +332,47 @@ test('pattern advice shows signed returns from confirmation and shares effort co
   await expect(row).toContainText('Nền giá phá lên');
   await expect(row.locator('.pattern-event').first().locator('span')).toContainText('+0.96%');
   await expect(board.locator('.pattern-row').filter({hasText:'HPG'})).toContainText('-1.04%');
+  await row.locator('.pattern-event .technical-evidence summary').first().click();
+  await expect(row).toContainText('Ichimoku');
+  await expect(row).toContainText('BB20');
+  await expect(row).toContainText('MA20');
+  await expect(page.getByText('Sự kiện doanh nghiệp và phản ứng giá',{exact:true})).toHaveCount(0);
   await row.locator('.effort-read summary').click();
   await expect(row).toContainText('20P');
   await noOverflow(page);
   await page.goto('/#scanner-confluence');
-  await page.getByRole('button',{name:'Giá–volume theo bối cảnh'}).click();
-  await expect(page.locator('.confluence-panel .effort-read').first()).toBeVisible();
-  await page.goto('/#scanner-activity');
-  await expect(page.locator('.scan-workspace .effort-read:visible').first()).toBeVisible();
+  const count=requests.length;
+  await expect(page.getByRole('button',{name:'Giá–volume theo bối cảnh'})).toHaveCount(0);
+  const link=page.getByRole('button',{name:'Xem giá và khối lượng FPT'});
+  await link.click();
+  const panel=page.locator('.pv-board');
+  await expect(panel.getByLabel('Tìm mã')).toHaveValue('FPT');
+  await expect(panel.locator('.pv-row')).toHaveCount(1);
+  await expect(panel.locator('.pv-matrix>div')).toHaveCount(4);
+  await expect(panel).toContainText('252P');
+  await panel.getByLabel('Phiên đã chốt').selectOption('5');
+  await expect(panel.locator('.pv-row')).toHaveCount(5);
+  await panel.locator('.pv-tools summary').first().click();
+  await expect(panel.getByLabel('Hợp lưu phiên mới nhất')).toBeDisabled();
+  await panel.getByLabel('Giá × volume').selectOption('UP_HIGH');
+  await expect(panel.locator('.pv-row')).toHaveCount(1);
+  await expect(panel.locator('.pv-row')).toContainText('2026-12-10');
+  await panel.locator('.pv-row summary').click();
+  await expect(panel.locator('.pv-notes')).toContainText('Tiến triển');
+  await panel.getByLabel('Theo dõi FPT').check();
+  await expect(panel.getByRole('button',{name:'Theo dõi 1/20 mã'})).toBeEnabled();
   await noOverflow(page);
+  await panel.getByRole('button',{name:'Xóa bộ lọc'}).click();
+  await expect(panel.locator('.pv-row')).toHaveCount(8);
+  await page.goto('/#structure');
+  const structure=page.locator('.structure-screen:visible');
+  await expect(structure.locator('.st-context')).toBeVisible();
+  await expect(structure.locator('.st-context')).toContainText('63 phiên');
+  await structure.getByLabel('Thẻ tín hiệu').selectOption({label:await structure.getByLabel('Thẻ tín hiệu').locator('option').filter({hasText:'Nỗ lực ·'}).first().innerText()});
+  await expect(structure.locator('.st-count')).toContainText('mã khớp');
+  await noOverflow(page);
+  expect(requests).toHaveLength(count);
+  expect(requests.some(url=>url.includes('corporate-disclosures'))).toBe(false);
 });
 
 test('dividend calendar batches a watchlist on demand, separates rights and filters without refetching',async({page})=>{

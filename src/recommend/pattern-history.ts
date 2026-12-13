@@ -1,3 +1,6 @@
+import {prepareFrame} from '../research';
+import {DEFAULT_ICHI,type IchiConfig} from '../quant/ichimoku';
+import {technicalContext,type TechnicalContext} from '../structure/technical-context';
 import type {Feed} from '../model';
 import type {Frame} from '../technical';
 import type {Candle} from '../quant/types';
@@ -6,6 +9,7 @@ import {closedChartFrame} from '../quant/chart-structure';
 import {confirmedPivots} from '../quant/pivots';
 import {formations} from '../structure/engine.mjs';
 import {effortAt,type EffortResult} from '../effort-result';
+import {priceVolumeAt} from '../price-volume';
 import type {TplusExecution} from './engine';
 
 // Reuse the closed weekly/monthly candles already needed by Hold.
@@ -40,6 +44,8 @@ export interface Signal extends Break {
   changePct:number;
   lost:boolean;
   distancePct:number;
+  atSignal:TechnicalContext;
+  current:TechnicalContext;
 }
 
 // Require a contained 20-bar base and a fresh close through its boundary.
@@ -56,13 +62,15 @@ function baseBreak(bars:Candle[]):Break|null {
     b.close<low?{name:'Nền giá thủng xuống',sign:'giảm',level:low,stop:high}:null;
 }
 
-function latest(data:HistoryFrame,frame:Frame,daily:Candle[],lookback:number):Signal|null{
-  const {bars,knownAt,pivots,current}=data;
+function latest(data:HistoryFrame,frame:Frame,daily:Candle[],lookback:number,config:IchiConfig):Signal|null{
+  const {bars,knownAt,pivots}=data;
   for(let age=0;age<lookback&&age<=bars.length-12;age++){
     const i=bars.length-age-1,prefix=bars.slice(0,i+1);
     if(!(bars[i].volume>0))continue;
-    const patterns=age===0?current:formations(prefix,pivots.filter(p=>p.confirmedI<i),knownAt.slice(0,i+1));
-    const match=patterns.find(p=>p.phase==='CONFIRMED'&&p.breakoutIndex===i)??baseBreak(prefix);
+    const patterns=age===0?data.current:formations(prefix,pivots.filter(p=>p.confirmedI<i),knownAt.slice(0,i+1));
+    const confirmed=patterns.filter(p=>p.phase==='CONFIRMED'&&p.breakoutIndex===i);
+    // A triple or a head and shoulders can also include a smaller double.
+    const match=confirmed.find(p=>p.family==='TRIPLE'||p.family==='HEAD_SHOULDERS')??confirmed[0]??baseBreak(prefix);
     if(!match)continue;
     const k=daily.findIndex(x=>x.time===knownAt[i]);
     if(k<0||!(daily[k].close>0))continue;
@@ -70,7 +78,10 @@ function latest(data:HistoryFrame,frame:Frame,daily:Candle[],lookback:number):Si
     const close=daily[k].close,price=daily.at(-1)!.close;
     const {name,sign,level,stop}=match;
     const lost=daily.slice(k).some(c=>sign==='tăng'?c.close<level:c.close>level);
-    return {frame,name,sign,level,stop,date:vnDateFromUnix(knownAt[i]),age:daily.length-1-k,
+    const pack=prepareFrame(bars,frame,config);
+    const atSignal=technicalContext(pack,i,match,knownAt);
+    const current=age===0?atSignal:technicalContext(pack,bars.length-1,match,knownAt);
+    return {frame,name,sign,level,stop,atSignal,current,date:vnDateFromUnix(knownAt[i]),age:daily.length-1-k,
       close,changePct:(price/close-1)*100,lost,distancePct:Math.abs(stop/price-1)*100};
   }
   return null;
@@ -80,19 +91,20 @@ function holding(bars:Candle[],price:number){
   const ma=bars.slice(-20).reduce((n,b)=>n+b.close,0)/20;
   return bars.at(-1)!.close>=ma&&price>=ma;
 }
-function history(feed:Feed){
+function history(feed:Feed,config:IchiConfig){
   const d=patternFrame(feed,'D'),w=patternFrame(feed,'W'),m=patternFrame(feed,'M');
   const day=vnDateFromUnix(d.bars.at(-1)?.time??0);
   const price=d.bars.at(-1)?.close??0;
   return {day,price,week:holding(w.bars,price),month:holding(m.bars,price),
-    D:latest(d,'D',d.bars,5),W:latest(w,'W',d.bars,3),M:latest(m,'M',d.bars,2)};
+    D:latest(d,'D',d.bars,5,config),W:latest(w,'W',d.bars,3,config),M:latest(m,'M',d.bars,2,config)};
 }
-const histories=new WeakMap<Feed,ReturnType<typeof history>>();
-export function patternHistory(feed:Feed){
+const histories=new WeakMap<Feed,{key:string;result:ReturnType<typeof history>}>();
+export function patternHistory(feed:Feed,config:IchiConfig=DEFAULT_ICHI){
+  const key=[config.tenkanPeriod,config.kijunPeriod,config.spanBPeriod,config.displacement].join('/');
   const saved=histories.get(feed);
-  if(saved)return saved;
-  const result=history(feed);
-  histories.set(feed,result);
+  if(saved?.key===key)return saved.result;
+  const result=history(feed,config);
+  histories.set(feed,{key,result});
   return result;
 }
 export type PatternHistory=ReturnType<typeof history>;
@@ -100,29 +112,39 @@ export function patternAdvice(h:PatternHistory,e:EffortResult,execution:TplusExe
   const bear=(s:Signal|null)=>s?.sign==='giảm'&&!s.lost;
   const bull=(s:Signal|null)=>s?.sign==='tăng'&&!s.lost;
   const failed=(s:Signal|null)=>s?.sign==='tăng'&&s.lost;
+  const opposition=(s:Signal|null)=>bull(s)&&s!.current.conflict;
+  const confirms=(s:Signal|null)=>bull(s)&&!s!.current.conflict&&(s!.current.aligned||s!.current.matched);
   const high=e.long!=null&&e.long>=.75;
   const nearTop=high||e.mid!=null&&e.mid>=.75;
   const positioned=e.mid!=null&&e.long!=null;
-  const stressed=e.caution||bear(h.W)||bear(h.M);
-  const aligned=positioned&&!stressed&&!high&&e.supportive&&!bear(h.D)&&!failed(h.D)&&
+  const stressed=e.caution||bear(h.W)||bear(h.M)||opposition(h.W)||opposition(h.M);
+  const bottom=e.mid!=null&&e.mid<=.25&&e.long!=null&&e.long<=.25;
+  const divergence=bottom&&bull(h.D)&&h.D!.current.matched;
+  const stretched=bull(h.D)&&h.D!.current.extended;
+  const aligned=positioned&&!stressed&&!nearTop&&!stretched&&!opposition(h.D)&&e.supportive&&!bear(h.D)&&!failed(h.D)&&
     !failed(h.W)&&!failed(h.M)&&inHoldZone&&h.week&&h.month;
-  const short=bear(h.D)?(stressed||nearTop?'Cân nhắc bán bớt':'Tránh mua mới'):
+  const short=bear(h.D)?(!h.D!.current.conflict&&(stressed||nearTop||h.D!.current.aligned||h.D!.current.matched)?'Cân nhắc bán bớt':'Tránh mua mới'):
     stressed||failed(h.D)?'Chờ lấy lại mốc':
-    positioned&&bull(h.D)&&e.supportive&&!nearTop&&execution.status==='READY'?'Xét mua theo ticket':
-    positioned&&bull(h.D)&&!nearTop&&!e.caution&&execution.status==='PROBE'?'Thăm dò theo ticket':
+    opposition(h.D)?'Chờ hết xung đột kỹ thuật':
+    stretched?'Chờ giá bớt giãn':
+    positioned&&confirms(h.D)&&e.supportive&&!nearTop&&execution.status==='READY'?'Xét mua theo ticket':
+    positioned&&confirms(h.D)&&!nearTop&&(e.supportive||divergence&&e.state==='EMERGING')&&execution.status==='PROBE'?'Thăm dò theo ticket':
+    divergence?'Theo dõi phân kỳ tại đáy':
     nearTop?'Không mua đuổi':!positioned?'Thiếu vị trí dài hạn':'Theo dõi xác nhận';
   const medium=h.week===null?'Thiếu 20 tuần':
     bear(h.W)&&!h.week?'Cân nhắc hạ tỷ trọng':
     bear(h.W)||bear(h.M)||failed(h.W)||!h.week?'Tránh mua mới':
-    aligned&&bull(h.W)&&!nearTop?'Xét mua vùng Hold':
+    aligned&&confirms(h.W)?'Xét mua vùng Hold':
     positioned&&bull(h.W)&&!stressed&&!nearTop?'Canh kiểm định MA20 tuần':'Theo dõi MA20 tuần';
   const long=h.month===null?'Thiếu 20 tháng':
     bear(h.M)&&!h.month?'Xem xét giảm vị thế':
     bear(h.M)||failed(h.M)||!h.month?'Tạm dừng tích sản':
-    aligned&&(bull(h.W)||bull(h.M))?'Xét mua từng phần':
+    aligned&&(confirms(h.W)||confirms(h.M))?'Xét mua từng phần':
     high?'Chờ biên an toàn':'Chờ định giá và cầu';
   return {short,medium,long};
 }
 export function alignedEffort(feed:Feed,existing?:EffortResult){
-  return existing??effortAt(patternFrame(feed,'D').bars);
+  if(existing?.state)return existing;
+  const bars=patternFrame(feed,'D').bars;
+  return priceVolumeAt(bars).effort??effortAt(bars);
 }

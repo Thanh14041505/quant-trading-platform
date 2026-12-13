@@ -1,3 +1,5 @@
+import {prepareFrame} from '../research';
+import {technicalContext,type TechnicalContext} from '../structure/technical-context';
 import {fullBuyGates, makeLongTicket, netRewardRisk, type BuyGate, type Playbook} from '../execution';
 import type {Analysis, Settings, Ticket} from '../model';
 import {rangeAt} from '../money-flow/range';
@@ -48,9 +50,10 @@ export interface ConfluenceFormation {
   volumeThreshold: number;
   retest?: ConfluenceRetest;
 }
-interface Candidate extends ConfluenceFormation {startTime:number; closeOk:boolean; retestAtr?:number}
+type Anchors={kind?:string;i:number}[];
+interface Candidate extends ConfluenceFormation {anchors?:Anchors;startTime:number; closeOk:boolean; retestAtr?:number}
 interface PatternResult {
-  id:string; name:string; sign:'tăng'|'giảm'; points:number[]; phase:FormationStatus;
+  id:string; name:string; sign:'tăng'|'giảm'; points:number[]; anchors?:Anchors; phase:FormationStatus;
   knownIndex:number; breakoutIndex:number|null; level:number; stop:number; target:number|null;
   rvol:number|null; volumeThreshold:number;
 }
@@ -63,6 +66,7 @@ export interface ConfluenceDivergence {
 }
 export interface ConfluenceZone {kind:'OB'|'FVG'; knownAt:string; reactionAt:string|null; low:number; high:number; role:'TRIGGER'|'STRUCTURE_SUPPORT'}
 export interface StructureConfluenceRow {
+  technical?:TechnicalContext;
   id:string;
   symbol:string;
   frame:'D';
@@ -126,7 +130,7 @@ function toPattern(bars:Candle[], pattern:PatternResult, ratio:number|null):Cand
   const {id,name,knownIndex,breakoutIndex,level,stop,target,rvol,volumeThreshold,phase}=pattern;
   const last=bars.at(-1)!,known=bars[knownIndex],first=bars[pattern.points[0]];
   if(pattern.sign!=='tăng'||!known||!first||!positive(level)||!positive(stop)||stop>=level||last.close<=stop||!phase)return null;
-  return {id,kind:'PATTERN',name,status:phase,knownAt:vnDateFromUnix(known.time),
+  return {id,kind:'PATTERN',name,anchors:pattern.anchors,status:phase,knownAt:vnDateFromUnix(known.time),
     triggerAt:breakoutIndex!=null&&bars[breakoutIndex]?vnDateFromUnix(bars[breakoutIndex].time):null,
     startTime:first.time,trigger:level,stop,target:positive(target)&&target>level?target:null,
     projection:true,rvol:ratio!=null?rvol??ratio:null,volumeThreshold,closeOk:rangePosition(last)>=BREAKOUT_CLOSE};
@@ -362,6 +366,7 @@ export function structureConfluence(a:Analysis,s:Settings,options:StructureConfl
   }
   const rows:StructureConfluenceRow[]=[];
   let catalog:TargetLevel[]|undefined;
+  let indicators:ReturnType<typeof prepareFrame>|undefined;
   for(const candidate of candidates){
     const divergence=divergenceEvidence(candidate,daily,atr,divergences);
     const zone=zoneEvidence(candidate,daily,zones,atr);
@@ -383,9 +388,11 @@ export function structureConfluence(a:Analysis,s:Settings,options:StructureConfl
     const status=classify(ticket,last,gates,blockers,triggerOk,hasObservedTarget);
     const id=`CONFLUENCE-1:${a.row.symbol}:${candidate.id}`;
     const executable=status==='READY'&&ticket?{...ticket,planId:id,planSession:asOf,validForBars:1,ageBars:0}:null;
-    const {startTime:_start,closeOk:_close,retestAtr:_retestAtr,...formation}=candidate;
+    const {startTime:_start,closeOk:_close,retestAtr:_retestAtr,anchors,...formation}=candidate;
+    indicators??=prepareFrame(bars,'D',s);
+    const technical=technicalContext(indicators,bars.length-1,{sign:'tăng',anchors});
     const maxBuy=ticket?Math.min(ticket.high,ticket.maxBuyPrice):null;
-    rows.push({id,symbol:a.row.symbol,frame:'D',asOf,formation,evidence:{divergence,zone},status,trigger,triggerOk,
+    rows.push({id,technical,symbol:a.row.symbol,frame:'D',asOf,formation,evidence:{divergence,zone},status,trigger,triggerOk,
       entry:ticket&&maxBuy!==null&&maxBuy>=ticket.low?[ticket.low,maxBuy]:null,
       stop:ticket?.sl??stop,target:ticket?.tp1??candidate.target,cap:maxBuy,netRR:ticket
         ?netRewardRisk(last.close>=ticket.low&&last.close<=ticket.high?last.close:ticket.low,ticket.sl,ticket.tp1,s):null,

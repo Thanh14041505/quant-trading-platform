@@ -1,3 +1,4 @@
+import {TechnicalEvidence} from '../structure/TechnicalEvidence';
 import {useState} from 'react';
 import {price,fmt} from '../model';
 import {DIV_NAMES} from '../ResearchPanel';
@@ -48,6 +49,7 @@ export function StructureEvidence({row,details=false}: {row:StructureConfluenceR
       {' '}· mốc mất phân kỳ {price(divergence.invalidation)}</p>}
     {zone && <p>{zone.kind} tăng {price(zone.low)}–{price(zone.high)} · {zone.role==='TRIGGER'?'sát mốc vào':'vùng đỡ trong mẫu'} · có từ {zone.knownAt}
       {' '}· {zone.reactionAt ? 'kiểm thử giữ vùng ' + zone.reactionAt : 'chờ nến phản ứng giữ vùng'}</p>}
+    {row.technical&&<TechnicalEvidence context={row.technical} title="Đối chiếu hiện tại"/>}
     <p>{row.trigger}</p>
     <p className="session-plan-levels">
       {entry ? <>Vùng giá theo điều kiện <b>{price(entry[0])}–{price(entry[1])}</b></> : 'Chưa có vùng giá đạt điều kiện'}
@@ -86,6 +88,9 @@ export function StructureSetups({rows,onOpen,sectorContext}: {rows:StructureConf
   const [expanded,setExpanded]=useState(false);
   const ordered=[...rows].sort((a,b)=>order[a.status]-order[b.status]
     || Number(b.formation.status==='CONFIRMED')-Number(a.formation.status==='CONFIRMED')
+    || Number(!!a.technical?.conflict)-Number(!!b.technical?.conflict)
+    || Number(!!b.technical?.matched)-Number(!!a.technical?.matched)
+    || Number(!!b.technical?.aligned)-Number(!!a.technical?.aligned)
     || b.formation.knownAt.localeCompare(a.formation.knownAt) || a.symbol.localeCompare(b.symbol));
   return <section className="panel session-plan" aria-label="Kịch bản T+ theo cấu trúc">
     <header className="session-plan-head"><div><h3>Kịch bản T+ theo cấu trúc</h3>
