@@ -12,7 +12,17 @@ const cacheDir=process.env.FINFO_CACHE_DIR?resolve(process.env.FINFO_CACHE_DIR):
 export function buildFinfoQuery(input){
  const action=input.action||'ratios',page=Number(input.page||1);if(!Number.isInteger(page)||page<1||page>8)throw Error('page phải từ 1 đến 8.');
  const params=new URLSearchParams({page:String(page)});let path,ttl=DAY,size=500,expected={};
- if(action==='valuation'){
+ if(action==='dividends'){
+  const symbols=validSymbols(input.symbols,50),asOf=input.asOf;
+  if(!isIsoDay(asOf)||asOf>today()||Date.parse(today())-Date.parse(asOf)>DAY)
+   throw Error('Cần ngày cập nhật lịch cổ tức hiện tại.');
+  const start=(Number(asOf.slice(0,4))-5)+'-01-01';
+  const end=new Date(Date.parse(asOf)+365*DAY).toISOString().slice(0,10);
+  path='events';ttl=6*3600000;size=2000;
+  expected={symbols,asOf,start,end};
+  params.set('q','code:'+symbols.join(',')+'~locale:VN~group:investorRight~type:DIVIDEND,STOCKDIV,KINDDIV~effectiveDate:gte:'+start+'~effectiveDate:lte:'+end);
+  params.set('sort','effectiveDate:desc,id:asc');
+ }else if(action==='valuation'){
   const {from,asOf}=input;
   const symbols=validSymbols(input.symbols,10);
   if(!isIsoDay(from)||!isIsoDay(asOf)||from>asOf||asOf>today()||Date.parse(asOf)-Date.parse(from)>3660*DAY)
@@ -74,6 +84,10 @@ export function validateFinfoPayload(payload,query){
   if(!r||typeof r!=='object'){rejected++;return false;}
   // A wrong filter is an error, not an apparently successful empty answer.
   if(expected.symbols&&!expected.symbols.includes(r.code))throw Error('Provider trả sai mã so với query.');
+  if(action==='dividends'&&(r.locale!=='VN'||r.group!=='investorRight'||
+    !['DIVIDEND','STOCKDIV','KINDDIV'].includes(r.type)||!isIsoDay(r.effectiveDate)||
+    r.effectiveDate<expected.start||r.effectiveDate>expected.end))
+    throw Error('Nguồn trả sai loại quyền hoặc ngày ngoài kỳ.');
   if(expected.codes&&!expected.codes.includes(r.ratioCode))throw Error('Provider trả chỉ tiêu ngoài nhóm.');
   if(expected.ratioCode&&r.ratioCode!==expected.ratioCode)throw Error('Provider bỏ qua bộ lọc ratioCode.');
   if(expected.priceFrom&&isIsoDay(r.date)&&(r.date<expected.priceFrom||r.date>expected.asOf))throw Error('Provider trả giá ngoài kỳ.');
@@ -89,8 +103,8 @@ export function validateFinfoPayload(payload,query){
  });
  const total=payload.totalElements==null?null:Number(payload.totalElements),pages=payload.totalPages==null?null:Number(payload.totalPages),current=Number(payload.currentPage);
  if((total!=null&&(!Number.isInteger(total)||total<0))||(pages!=null&&(!Number.isInteger(pages)||pages<0))||current!==query.page)throw Error('Pagination Finfo không hợp lệ.');
- if(action==='valuation'&&(rejected||rows.length>query.size||total!=null&&rows.length>total))
-  throw Error('Dữ liệu lịch sử P/E và P/B không đầy đủ.');
+ if(['valuation','dividends'].includes(action)&&(rejected||rows.length>query.size||total!=null&&rows.length>total))
+  throw Error('Dữ liệu Finfo không đầy đủ.');
  return {data:rows,currentPage:current,totalPages:pages,totalElements:total,size:query.size,rejected,complete:pages!=null?pages<=query.page:payload.data.length<query.size};
 }
 // Keep full numeric precision and conflicting observations. Avoid sending the
@@ -128,7 +142,7 @@ export async function loadFinfo(input,{fetcher=fetch,now=Date.now}={}){
    }catch(e){if(e.status===429||e.status===401||e.status===403||e.status===400||attempt===1)throw e;if(cooldown>now())throw statusError('Finfo cooldown',429);await new Promise(r=>setTimeout(r,600+Math.floor(Math.random()*250)));}
   }
   const clean=validateFinfoPayload(payload,query);
-  const compact=['fundamentals','pricehistory','valuation'].includes(query.action);
+  const compact=['fundamentals','pricehistory','valuation','dividends'].includes(query.action);
   if(query.action==='valuation')clean.data=packValuation(clean.data);
   if(query.action==='fundamentals')clean.data=clean.data.map(({code,ratioCode,reportDate,value})=>({code,ratioCode,reportDate,value}));
   const value={schema:1,...clean,...compact?{}:{raw:payload},source:'VNDirect Finfo',sourceUrl:query.url,fetchedAt:now(),expiresAt:now()+query.ttl,cached:false,expected:query.expected};store.set(id,value);
@@ -145,7 +159,7 @@ export async function finfoHandler(req,res){
   const value=await loadFinfo(input);
   // Cached legacy price pages may contain a redundant raw response.
   const {raw,...packet}=value;
-  const compact=['pricehistory','fundamentals','valuation'].includes(query.action);
+  const compact=['pricehistory','fundamentals','valuation','dividends'].includes(query.action);
   res.statusCode=200;res.end(JSON.stringify({...compact?packet:value,action:query.action}));
  }catch(e){res.statusCode=e.status||502;if(e.retryAfter)res.setHeader('Retry-After',String(e.retryAfter));res.end(JSON.stringify({error:e.message,retryAfter:e.retryAfter||0,source:'VNDirect Finfo',unavailable:true}));}
 }

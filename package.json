@@ -1,9 +1,18 @@
 {
   "name": "tplus-lab",
-  "version": "1.97.1",
+  "version": "1.98.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.98.0",
+      "date": "2026-12-13",
+      "changes": [
+        "Đọc nỗ lực và kết quả 1, 5, 10, 20 phiên theo vị trí giá 63 và 252 phiên.",
+        "Khuyến nghị theo mẫu hình ngày, tuần, tháng kèm biến động từ ngày xác nhận. Bỏ mục Ít tin và cầu mới.",
+        "Sàng lọc cổ tức tiền mặt và cổ phiếu theo lịch VNDirect, chất lượng và định giá ngành."
+      ]
+    },
     {
       "version": "1.97.1",
       "date": "2026-12-12",
