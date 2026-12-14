@@ -1,3 +1,4 @@
+import {relativeVolume20} from '../quant/relative-volume';
 import type {Feed} from '../model';
 import type {Candle} from '../quant/types';
 import {closedDaily} from '../money-flow/pack';
@@ -10,6 +11,7 @@ export interface Quote {
   price:number;
   change:number;
   volume:number;
+  rvol20:number|null;
   industry:string | null;
   closes:number[];
 }
@@ -40,6 +42,7 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
   const scope=[...new Set(symbols)].filter(s=>s!=='VNINDEX' && s!=='VN30');
   const quotes:Quote[]=[];
   const calendar=benchmark.slice(-50);
+  const dates=calendar.slice(-21).map(b=>vnDateFromUnix(b.time));
   let above=0,covered=0;
   const excluded:string[]=[];
   for (const symbol of scope) {
@@ -55,7 +58,10 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
       excluded.push(symbol);
       continue;
     }
-    quotes.push({symbol,price:last.close,change:(last.close/prior.close-1)*100,volume:last.volume,
+    const window=w.slice(-21);
+    const rvol20=window.length===21 && dates.length===21 && valid(window) &&
+      window.every((b,i)=>vnDateFromUnix(b.time)===dates[i]) ? relativeVolume20(window) : null;
+    quotes.push({symbol,rvol20,price:last.close,change:(last.close/prior.close-1)*100,volume:last.volume,
       industry:membership[symbol]?.name||null,closes:bars.map(b=>b.close)});
   }
   const up=quotes.filter(q=>q.change>0).length;
@@ -76,4 +82,13 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
 export function linePoints(values:number[],width:number,height:number){
   const min=Math.min(...values),max=Math.max(...values);
   return values.map((v,i)=>({x:i*width/Math.max(1,values.length-1),y:max===min?height/2:(max-v)/(max-min)*height}));
+}
+
+export const volumeFilters={all:'Tất cả',spike:'Bùng nổ ≥ 2×',dry:'KL thấp ≤ 0,7×'};
+export type VolumeFilter=keyof typeof volumeFilters;
+
+export function volumeLeaders(quotes:Quote[],filter:VolumeFilter) {
+  return quotes.filter((q):q is Quote & {rvol20:number}=>q.rvol20!==null &&
+    (filter==='all'||(filter==='spike'?q.rvol20>=2:q.rvol20>0&&q.rvol20<=.7)))
+    .sort((a,b)=>(filter==='dry'?a.rvol20-b.rvol20:b.rvol20-a.rvol20)||a.symbol.localeCompare(b.symbol));
 }

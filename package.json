@@ -1,9 +1,17 @@
 {
   "name": "tplus-lab",
-  "version": "1.100.0",
+  "version": "1.101.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.101.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Tổng quan xếp RVOL20 theo 20 phiên trước, lọc bùng nổ và khối lượng thấp. Giữ KL triệu khi xếp theo tăng, giảm.",
+        "Liên kết bảy workspace từ Tổng quan, thêm bản đồ biến động 1, 5, 20 phiên, CMF20, giao dịch ròng và các chỉ số cơ bản đã lưu."
+      ]
+    },
     {
       "version": "1.100.0",
       "date": "2026-12-14",

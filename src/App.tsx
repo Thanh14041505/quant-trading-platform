@@ -253,7 +253,8 @@ export function App(){
  {Object.keys({...errors,...analysisErrors}).length>0&&<details className="error-list" open><summary>{Object.keys({...errors,...analysisErrors}).length} nguồn/mã lỗi · Không có kết quả thay thế</summary>{Object.entries({...errors,...analysisErrors}).map(([s,e])=><p key={s}><b>{s}</b> {e}</p>)}</details>}
  </>}
   <WorkspaceSlot name="overview" active={overview}>
-   <Overview feeds={feeds} scope={scanScope} membership={sectorContext.membership} demo={mode==='demo'}
+   <Overview active={overview} analyses={analyses} execution={signals?.tplusExecution} participants={participants.rows}
+    feeds={feeds} scope={scanScope} membership={sectorContext.membership} demo={mode==='demo'}
     ready={availableCharts} working={scanWorking} onOpen={openOverviewChart} onSettings={()=>setOpenSettings(true)}/>
   </WorkspaceSlot>
   <WorkspaceSlot name="institutional" active={screen==='institutional'}><Institutional mode={mode} participants={participants} scope={symbols} feeds={mode==='live'?feeds:{}} analyses={mode==='live'?analyses:[]} industries={sectorContext.membership} onOpen={select}/></WorkspaceSlot>
