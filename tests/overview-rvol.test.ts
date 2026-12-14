@@ -76,10 +76,10 @@ test('historical price replay agrees with T+ Market Map and Money Flow at each c
   assert.ok(checked>=16);
 });
 
-test('dated Hold cache protects releases and does not backfill multiples',()=>{
+test('dated Hold cache protects releases and dates prior multiples separately',()=>{
   const bundle={symbol:'AAA',fetchedAt:now,ratios:{pe:{value:11,date:day},pb:{value:1,date:'2026-12-10'},
     roe:{date:'2026-09-30',value:.17,publicationDate:'2026-12-12'}}};
-  assert.deepEqual(holdMetrics(bundle,'AAA',day,now),{symbol:'AAA',roe:null,pe:11,pb:null});
+  assert.deepEqual(holdMetrics(bundle,'AAA',day,now),{symbol:'AAA',roe:null,pe:{date:day,value:11},pb:{date:'2026-12-10',value:1}});
   assert.equal(holdMetrics(bundle,'AAA',day,now-1),null);
   assert.equal(holdMetrics(bundle,'AAA','2026-12-10',now),null);
   assert.equal(holdMetrics(bundle,'BBB',day,now),null);

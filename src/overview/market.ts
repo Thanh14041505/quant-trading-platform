@@ -14,6 +14,7 @@ export interface Quote {
   rvol20:number|null;
   industry:string | null;
   closes:number[];
+  sessions:Candle[];
 }
 
 function daily(feed:Feed|undefined,demo:boolean) {
@@ -42,7 +43,7 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
   const scope=[...new Set(symbols)].filter(s=>s!=='VNINDEX' && s!=='VN30');
   const quotes:Quote[]=[];
   const calendar=benchmark.slice(-50);
-  const dates=calendar.slice(-21).map(b=>vnDateFromUnix(b.time));
+  const dates=calendar.map(b=>vnDateFromUnix(b.time));
   let above=0,covered=0;
   const excluded:string[]=[];
   for (const symbol of scope) {
@@ -58,10 +59,17 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
       excluded.push(symbol);
       continue;
     }
-    const window=w.slice(-21);
-    const rvol20=window.length===21 && dates.length===21 && valid(window) &&
-      window.every((b,i)=>vnDateFromUnix(b.time)===dates[i]) ? relativeVolume20(window) : null;
-    quotes.push({symbol,rvol20,price:last.close,change:(last.close/prior.close-1)*100,volume:last.volume,
+    // Keep only the unbroken tail. Gaps before a streak must never count as daily moves.
+    let length=0;
+    while(length<Math.min(26,w.length,dates.length)){
+      const b=w.at(-length-1)!;
+      if(!(b.time>0&&b.time<8.64e12-86400&&b.close>0&&Number.isFinite(b.close))||
+        vnDateFromUnix(b.time)!==dates.at(-length-1))break;
+      length++;
+    }
+    const sessions=w.slice(-length);
+    const rvol20=relativeVolume20(sessions.slice(-21));
+    quotes.push({symbol,sessions,rvol20,price:last.close,change:(last.close/prior.close-1)*100,volume:last.volume,
       industry:membership[symbol]?.name||null,closes:bars.map(b=>b.close)});
   }
   const up=quotes.filter(q=>q.change>0).length;

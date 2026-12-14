@@ -1,0 +1,56 @@
+.ov-heat-controls {margin:16px 0 12px}
+.ov-heat-controls button:disabled {opacity:.45;cursor:default}
+.ov-heat-key {margin-bottom:10px}
+.ov-heat-key span {display:flex;align-items:center;gap:3px;font-size:11px;color:var(--muted)}
+.ov-heat-key i {height:9px;width:22px;border-radius:2px}
+.ov-heat-key i:first-child {margin-left:6px}
+.ov-heat-key i:last-child {margin-right:6px}
+.ov-tiles {position:relative;isolation:isolate;height:clamp(420px,34vw,570px);background:#091522;overflow:hidden;border-radius:9px}
+.ov-tiles:empty {height:0}
+.ov-heat-group,.ov-tiles button {position:absolute;overflow:hidden}
+.ov-heat-group {background:#172638;box-shadow:inset 0 0 0 1px #0a1725}
+.ov-heat-group h3 {padding:0 7px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;line-height:23px;font-size:12px;letter-spacing:0;font-weight:600}
+.ov-tiles button {display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;line-height:1.18;padding:0;border-radius:0;border:1px solid #0e1a28;gap:2px;letter-spacing:-.025em}
+.ov-tiles button:disabled {opacity:1;cursor:default}
+.ov-tiles button:enabled:is(:hover,:focus-visible) {outline:2px solid #fff;outline-offset:-2px;filter:brightness(1.13)}
+.ov-tiles .ov-unchanged {color:#30220a}
+.ov-tiles button b {font-size:clamp(10px,.68em,20px);font-weight:550}
+.ov-tiles button span {font-size:12px;opacity:.86;margin-top:4px}
+.ov-heat-detail {display:flex;align-items:baseline;gap:12px;margin-top:12px;color:#c4d3e7;font-size:13px;line-height:1.55}
+.ov-heat-detail b {font-size:16px}
+.ov-hold .ov-head:first-child {margin-bottom:14px}
+.ov-metrics {margin-top:12px}
+.ov-metrics small {display:block}
+.ov-highlights .ov-switch {width:fit-content;flex-wrap:wrap;margin:16px 0 12px}
+.ov-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.ov-pair h3 {padding:8px 0 12px;border-bottom:var(--ov-border)}
+.ov-pair>div+div h3 {text-align:right}
+.ov-pair button {width:100%;display:grid;grid-template-columns:46px minmax(10px,1fr) auto minmax(68px,auto);align-items:center;gap:10px;min-height:38px;text-align:left;font-size:13px;padding:5px 0;color:inherit}
+.ov-pair strong,.ov-contractions strong {color:#f4f8ff}
+.ov-pair b {text-align:right}
+.ov-pair i {height:9px;display:block;background:#1c3045;border-radius:3px}
+.ov-pair i i {background:currentColor;opacity:.9}
+.ov-pair>div:first-child button {direction:rtl}
+.ov-pair>div:first-child button>* {direction:ltr}
+.ov-pair>div:first-child i i {margin-left:auto}
+.ov-pair>div:first-child strong {text-align:right}
+.ov-pair>div:first-child b {text-align:left}
+.ov-cyan {color:var(--ice)}
+.ov-contractions {overflow-x:auto}
+.ov-contractions>* {min-width:570px;display:grid;grid-template-columns:1fr repeat(5,1.3fr);width:100%;gap:10px;align-items:center;text-align:right;font-size:13px;padding:12px 5px;border-bottom:var(--ov-border)}
+.ov-contractions>div {color:var(--muted);font-size:12px}
+.ov-contractions>*>:first-child {text-align:left}
+.ov-highlights :is(.ov-pair,.ov-contractions) button:disabled {opacity:1;cursor:default}
+.ov-highlights :is(.ov-pair,.ov-contractions) button:enabled:hover {background:#1a2b3e}
+@media(max-width:850px){
+  .ov-pair {grid-template-columns:1fr;gap:14px}
+  .ov-pair>div:first-child button {direction:ltr}
+  .ov-pair>div:first-child i i {margin-left:0}
+  .ov-pair>div:first-child strong,.ov-pair>div+div h3 {text-align:left}
+  .ov-pair>div:first-child b {text-align:right}
+  .ov-pair button {gap:6px;min-height:42px}
+  .ov-tiles {height:480px}
+  .ov-heat-detail {font-size:12px}
+  .ov-heat-controls .ov-switch {flex-wrap:wrap}
+  .ov-heat-controls .ov-switch button {padding:8px 6px}
+}

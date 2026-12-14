@@ -253,7 +253,7 @@ export function App(){
  {Object.keys({...errors,...analysisErrors}).length>0&&<details className="error-list" open><summary>{Object.keys({...errors,...analysisErrors}).length} nguồn/mã lỗi · Không có kết quả thay thế</summary>{Object.entries({...errors,...analysisErrors}).map(([s,e])=><p key={s}><b>{s}</b> {e}</p>)}</details>}
  </>}
   <WorkspaceSlot name="overview" active={overview}>
-   <Overview active={overview} analyses={analyses} execution={signals?.tplusExecution} participants={participants.rows}
+   <Overview apiKey={key} active={overview} analyses={analyses} execution={signals?.tplusExecution} participants={participants.rows}
     feeds={feeds} scope={scanScope} membership={sectorContext.membership} demo={mode==='demo'}
     ready={availableCharts} working={scanWorking} onOpen={openOverviewChart} onSettings={()=>setOpenSettings(true)}/>
   </WorkspaceSlot>

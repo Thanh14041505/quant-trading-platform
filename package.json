@@ -1,9 +1,18 @@
 {
   "name": "tplus-lab",
-  "version": "1.101.0",
+  "version": "1.102.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.102.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Nhóm ngành cao bằng Bảng giá trên desktop. Bản đồ nhiệt gom ngành, diện tích theo khối lượng, giá trị khớp hoặc RVOL20.",
+        "Đọc và bổ sung P/E, P/B có ngày dữ liệu. Tách số liệu đúng phiên và gần nhất trong 10 ngày.",
+        "Xem đóng sát đỉnh/đáy, chuỗi tăng giảm, co khối lượng, hai phía giá và RVOL. Ước tính tác động VN-Index khi đủ vốn hóa HOSE."
+      ]
+    },
     {
       "version": "1.101.0",
       "date": "2026-12-14",
