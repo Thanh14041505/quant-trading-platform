@@ -88,7 +88,18 @@
 .ov-row b {background:color-mix(in srgb,currentColor 9%,transparent);justify-self:end;border-radius:5px;padding:3px 7px;font-size:13px}
 .ov-label {font-size:12px;color:var(--muted);margin-top:6px;min-height:38px}
 .ov-row:hover:not(.ov-label,:disabled),.ov-sectors button:hover {background:#17273a}
-.ov-sectors {align-self:start}
+.ov-book {min-width:0}
+.ov-watch {height:100%}
+.ov-sectors {display:flex;flex-direction:column;min-height:0}
+.ov-sectors .ov-controls label {width:100%;margin:0 0 8px}
+.ov-sectors .ov-controls input {flex:1;min-width:0}
+.ov-sector-list {overflow-y:auto;scrollbar-color:#304964 transparent;scrollbar-width:thin;scroll-padding:4px}
+@media(min-width:1051px){
+  .ov-sectors {contain:size;min-height:260px}
+}
+@media(max-width:1050px){
+  .ov-sector-list {max-height:430px}
+}
 .ov-sectors button {display:grid;grid-template-columns:1fr auto;gap:7px;text-align:left;width:100%;padding:11px 8px;border:1px solid transparent;border-radius:8px;font-size:13px}
 .ov-sectors button[aria-pressed=true] {background:#142d3b;border-color:#366077}
 .ov-sectors .ov-split {grid-column:1/-1;height:4px;margin:0;opacity:.85}
@@ -164,7 +175,6 @@
 .ov-strip a>span {display:flex;align-items:center;justify-content:space-between}
 .ov-strip a strong {font-size:16px;color:#eff7ff}
 .ov-strip a small {line-height:1.5}
-.ov-sectors {max-height:575px;overflow-y:auto;scrollbar-color:#304964 transparent;scrollbar-width:thin}
 @media(max-width:850px){
   .ov-strip {grid-template-columns:1fr}
   .ov-strip a+a {border-left:0;border-top:var(--ov-border)}
@@ -172,12 +182,6 @@
 }
 .ov-insights,.ov-actors {margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .ov-wide {grid-column:1/-1}
-.ov-tiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:5px}
-.ov-tiles button {display:grid;gap:3px;justify-items:center;font-size:13px;border-radius:7px;padding:10px 4px;background:color-mix(in srgb,currentColor var(--heat),#0b1824);border:1px solid color-mix(in srgb,currentColor 18%,transparent)}
-.ov-tiles button:disabled {opacity:1;cursor:default}
-.ov-tiles button:enabled:hover {border-color:currentColor}
-.ov-tiles strong,.ov-ranks strong {color:#f3f8ff}
-.ov-tiles small {color:#c5d3e4}
 .ov-actors,.ov-metrics {display:grid;gap:24px}
 .ov-actors>div {border-top:var(--ov-border);padding-top:15px}
 .ov-actors b {font-size:14px}
@@ -191,5 +195,4 @@
 .ov-metrics strong {display:block;margin:6px 0;font-size:clamp(14px,1.45vw,21px);color:var(--violet)}
 @media(max-width:1050px){
   .ov-insights,.ov-actors {grid-template-columns:1fr}
-  .ov-tiles {grid-template-columns:repeat(auto-fit,minmax(73px,1fr))}
 }

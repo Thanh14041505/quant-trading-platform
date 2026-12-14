@@ -16,6 +16,7 @@ const regimes={STRONG_BULL:'Tăng mạnh',BULL:'Tăng',SIDEWAYS:'Đi ngang',BEAR
 const sorts={hot:'Tăng mạnh',cold:'Giảm mạnh',volume:'RVOL20'};
 type Sort=keyof typeof sorts;
 interface Props extends ScanInput {
+  apiKey:string;
   active:boolean;
   participants:ParticipantHistoryRow[];
   feeds:Record<string,Feed>;
@@ -89,13 +90,15 @@ function Watch({quotes,ready,working,onOpen,sector,reset}:{quotes:Quote[];sector
   </section>;
 }
 
-export function Overview({active,analyses,execution,participants,feeds,scope,membership,demo,ready,working,onOpen,onSettings}:Props) {
+export function Overview({apiKey,active,analyses,execution,participants,feeds,scope,membership,demo,ready,working,onOpen,onSettings}:Props) {
   const watchRef=useRef<HTMLDivElement>(null);
   const [filter,setFilter]=useState('');
+  const [industrySearch,setIndustrySearch]=useState('');
   const market=useMemo(()=>overviewMarket(feeds,scope,membership,demo),[feeds,scope,membership,demo]);
   const {benchmark,regime,up,down,flat,quotes,excluded,sectors,requested}=market;
   const data=useMemo(()=>scanSummary({analyses,execution},feeds,quotes,market.asOf),[analyses,execution,feeds,quotes,market.asOf]);
   const total=quotes.length;
+  const industries=sectors.filter(s=>s.name.toLocaleLowerCase('vi').includes(industrySearch.trim().toLocaleLowerCase('vi')));
   const last=benchmark.at(-1);
   const sector=sectors.some(s=>s.name===filter)?filter:'';
   if (!last||benchmark.length<2) return <section className="ov-start">
@@ -148,21 +151,28 @@ export function Overview({active,analyses,execution,participants,feeds,scope,mem
         <div className="ov-note">So với đóng cửa phiên trước trong rổ quét.</div>
       </section>
       <ScanStrip data={data} working={working}/>
-      <div ref={watchRef} style={{minWidth:0}}><Watch {...{quotes,ready,working,onOpen,sector}} reset={()=>setFilter('')}/></div>
+      <div ref={watchRef} className="ov-book"><Watch {...{quotes,ready,working,onOpen,sector}} reset={()=>setFilter('')}/></div>
       <section className="ov-card ov-sectors">
         <div className="ov-head"><h2><Layers3 size={18}/> Nhóm ngành</h2><a href="#money-flow">Dòng tiền <ArrowUpRight size={14}/></a></div>
-        <p>Biến động bình quân mỗi mã trong rổ. Chọn ngành để lọc bảng giá.</p>
+        <p>Biến động bình quân trong rổ. Chọn ngành để lọc bảng giá.</p>
+        {(sectors.length>8||industrySearch)&&<div className="ov-controls"><label><Search size={14}/>
+          <input type="search" aria-label="Tìm ngành" placeholder="Tìm ngành" value={industrySearch} onChange={e=>setIndustrySearch(e.target.value)}/>
+          <small>{industries.length}/{sectors.length}</small>
+        </label></div>}
+        <div className="ov-sector-list">
+        {!!sectors.length&&!industries.length&&<p>Không tìm thấy ngành.</p>}
         {!sectors.length&&<p>Chưa có phân ngành cho các mã khớp phiên.</p>}
-        {sectors.map(s=><button key={s.name} aria-pressed={sector===s.name} onClick={()=>{
+        {industries.map(s=><button key={s.name} aria-pressed={sector===s.name} onClick={()=>{
           setFilter(sector===s.name?'':s.name);
           if(window.matchMedia('(max-width: 1050px)').matches)watchRef.current?.scrollIntoView({block:'start'});
         }}>
           <span>{s.name} <small>· {s.count} mã</small></span><b className={tint(s.change)}>{signed(s.change)}%</b>
           <Split {...s}/>
         </button>)}
+        </div>
       </section>
     </div>
-    {total>0&&!working&&<ScreenBoundary><Insights {...{active,market,feeds,demo,membership,participants,ready,onOpen}} flow={data.flow}/></ScreenBoundary>}
+    {total>0&&!working&&<ScreenBoundary><Insights {...{apiKey,active,market,feeds,demo,membership,participants,ready,onOpen}} flow={data.flow}/></ScreenBoundary>}
     {excluded.length>0&&<details className="ov-missing"><summary>{excluded.length} mã ngoài thống kê · Thiếu dữ liệu hoặc lệch phiên</summary><p>{excluded.join(' · ')}</p></details>}
   </div>;
 }

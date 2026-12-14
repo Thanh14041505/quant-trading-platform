@@ -532,3 +532,86 @@ test('overview combines local Hold and partial participant records with a closed
   await expect(page.locator('.ov-actors .ov-ranks strong')).toHaveCount(0);
   await noOverflow(page);
 });
+
+test('sectors follow expanded board and the grouped treemap opens other studies',async({page},info)=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'Chỉnh danh sách'}).click();
+  const dialog=page.getByRole('dialog');
+  await dialog.getByLabel('Danh sách mã',{exact:true}).fill('FPT, SSI, VCB, TCB, VNM, HPG, GAS, VIC, MBB, BID, STB, VPB, MWG, PNJ, HDB, ACB, VRE, VHM, CTG, MSN, HSG, NKG, GDA, DGC, VGS, KDH');
+  await dialog.getByRole('button',{name:'Lưu cài đặt'}).click();
+  await page.getByRole('button',{name:'Thử Demo'}).click();
+  await expect(page.locator('.ov-storage summary')).toContainText('26/26');
+  const heights=()=>page.locator('.ov-watch,.ov-sectors').evaluateAll(es=>es.map(e=>e.clientHeight));
+  const initial=await heights();
+  await page.locator('.ov-watch').getByText(/Xem thêm/).click();
+  const expanded=await heights();
+  expect(expanded[0]).toBeGreaterThan(initial[0]);
+  if(info.project.name==='desktop'){
+    expect(initial[1]).toBe(initial[0]);
+    expect(expanded[1]).toBe(expanded[0]);
+  }
+  await expect(page.locator('.ov-tiles button')).toHaveCount(26);
+  await expect(page.locator('.ov-heat-group')).toHaveCount(9);
+  const areas=await page.locator('.ov-tiles button').evaluateAll(es=>es.map(e=>e.clientWidth*e.clientHeight));
+  expect(Math.max(...areas)).toBeGreaterThan(Math.min(...areas));
+  await page.locator('.ov-heat').getByText('RVOL20',{exact:true}).click();
+  await expect(page.locator('.ov-tiles button')).toHaveCount(24);
+  const highlights=page.locator('.ov-highlights');
+  for(const label of ['Chuỗi tăng / giảm','Co khối lượng','Top giá','Bùng nổ / KL thấp','Tác động VN-Index']){
+    const button=highlights.getByRole('button',{name:label});
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed','true');
+    await noOverflow(page);
+  }
+  await expect(highlights).toContainText('Chỉ tính cho phiên thực');
+});
+
+test('overview requests missing dated multiples and calculates HOSE impact only on demand',async({page})=>{
+  const {demoSeries}=await import('../src/quant/demo-data');
+  const date='2026-12-11',prev='2026-12-10',fetchedAt=Date.parse(date+'T16:15:00+07:00');
+  let daily=0,caps=0;
+  await page.route(/\/api\/market\?/,route=>{
+    const codes=new URL(route.request().url()).searchParams.get('symbols')!.split(',');
+    return route.fulfill({json:{series:Object.fromEntries(codes.map(code=>[code,{
+      source:'VNDirect',sessionDate:date,fetchedAt,cached:false,priceBasis:code==='VNINDEX'?'INDEX_RAW':'ADJUSTED_OHLC',
+      candles:demoSeries(code,400,fetchedAt),
+    }]))}});
+  });
+  await page.route(/\/api\/finfo\?/,route=>{
+    const q=new URL(route.request().url()).searchParams;
+    const packet=(data:unknown[])=>route.fulfill({json:{schema:1,source:'VNDirect Finfo',fetchedAt,expiresAt:fetchedAt+36e5,data,complete:true,rejected:0}});
+    if(q.get('group')==='daily'){
+      daily++;
+      return packet([
+        {code:'VCB',reportDate:prev,ratioCode:'PRICE_TO_BOOK',value:1.7},
+        {code:'TCB',reportDate:date,ratioCode:'PRICE_TO_EARNINGS',value:10.2},
+        {code:'TCB',reportDate:'2026-12-12',ratioCode:'PRICE_TO_BOOK',value:100},
+      ]);
+    }
+    if(q.get('action')==='universe')return packet(['VCB','TCB'].map(code=>({code,floor:'HOSE',type:'STOCK',status:'listed'})));
+    if(q.get('metric')==='marketcap'){
+      caps++;
+      return packet(['VCB','TCB'].map(code=>({code,reportDate:prev,ratioCode:'MARKETCAP',value:1e12})));
+    }
+    return packet([]);
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Quét 8 mã',exact:true}).click();
+  await page.locator('.ov-hold').scrollIntoViewIfNeeded();
+  const metrics=page.locator('.ov-metrics');
+  await expect(metrics).toContainText('1.70×');
+  await expect(metrics).toContainText('10/12/2026');
+  await expect(metrics).toContainText('10.20×');
+  expect(daily).toBe(1);
+  await page.getByRole('button',{name:'Đúng phiên'}).click();
+  await expect(metrics).not.toContainText('1.70×');
+  await expect(metrics).toContainText('10.20×');
+  const card=page.locator('.ov-highlights');
+  await card.getByRole('button',{name:'Tác động VN-Index'}).click();
+  expect(caps).toBe(0);
+  await card.getByRole('button',{name:/Tính theo vốn hóa/}).click();
+  await expect(card).toContainText('Vốn hóa 2/2');
+  await expect(card).toContainText('Đơn vị điểm ước tính');
+  expect(caps).toBe(1);
+  await noOverflow(page);
+});
