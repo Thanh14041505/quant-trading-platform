@@ -25,6 +25,7 @@ export async function pages(input,options={},maxPages=3,until){
 const latest=(rows,code,ratio)=>{const sorted=rows.filter(r=>r.code===code&&(!ratio||r.ratioCode===ratio)).sort((a,b)=>(b.reportDate||b.date||'').localeCompare(a.reportDate||a.date||'')),first=sorted[0];if(!first)return null;if(ratio&&new Set(sorted.filter(r=>r.reportDate===first.reportDate).map(r=>r.value)).size>1)return null;return first;};
 export const evidence=(responses,symbol)=>responses.map(r=>({source:r.source,sourceUrl:r.sourceUrl,fetchedAt:r.fetchedAt,cached:r.cached||r.clientCached||false,currentPage:r.currentPage,totalElements:r.totalElements,totalPages:r.totalPages,rejected:r.rejected,scopeSubset:true,usedRows:r.data.filter(x=>x.code===symbol)}));
 const ratioFields=['pe','pb','eps','bvps','roe','roa'];
+import {publicationOf} from './publication.mjs';
 const returnFields=['roe','roa'];
 export function ratioRead(result,symbol,metric){
  const [ratioCode,,unit]=METRICS[metric];
@@ -32,7 +33,7 @@ export function ratioRead(result,symbol,metric){
  const date=rows.reduce((most,r)=>r.reportDate>most?r.reportDate:most,'');
  const recent=rows.filter(r=>r.reportDate===date);
  const state=new Set(recent.map(r=>r.value)).size>1?'conflict':recent.length?'found':result.error?'error':result.truncated?'incomplete':'missing';
- const item=state==='found'?{value:recent[0].value,date,ratioCode,unit,raw:recent[0],source:'VNDirect Finfo',publicationDate:null}:null;
+ const item=state==='found'?{value:recent[0].value,date,ratioCode,unit,raw:recent[0],source:'VNDirect Finfo',publicationDate:publicationOf(recent)}:null;
  return {item,audit:{state,ratioCode,date:date||null,pages:result.responses.length,error:result.error??null}};
 }
 export async function loadUniverse(options){const result=await pages({action:'universe'},options,8);if(result.truncated)throw Error('Danh sách toàn thị trường bị giới hạn trang, chưa đủ để công bố universe đầy đủ.');const symbols=[...new Set(result.rows.map(r=>r.code))].sort(),reported=result.responses.find(r=>r.totalElements!=null)?.totalElements,rejected=result.responses.reduce((s,r)=>s+r.rejected,0);if(symbols.length!==result.rows.length||(reported!=null&&symbols.length!==reported-rejected))throw Error('Universe thiếu mã/trùng trang; không công bố toàn thị trường đã đầy đủ.');return {...result,symbols};}
@@ -189,7 +190,7 @@ export async function loadFiscalDetails(bundle,options){
   if(new Set(hits.map(r=>r.value)).size>1)conflicts.push(field);
   else if(hits.length)values[field]=hits[0].value;
  }
- const fiscalDetails={schema:2,date:bundle.fiscalDate,values,conflicts,publicationDate:null,provenance:evidence(result.responses,bundle.symbol)};
+ const fiscalDetails={schema:2,date:bundle.fiscalDate,values,conflicts,publicationDate:publicationOf(result.rows),provenance:evidence(result.responses,bundle.symbol)};
  const next={...bundle,fiscalDetails};
  await writeRecord('company:'+bundle.symbol,next);
  return next;

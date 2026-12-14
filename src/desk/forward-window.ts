@@ -10,13 +10,13 @@ export const windowLabels={
  COMPLETE:'Đủ kỳ đánh giá',
 };
 
-function usable(b:Candle){
+export function usable(b:Candle){
  return [b.open,b.close,b.high,b.low,b.volume].every(Number.isFinite)&&b.low>0&&b.volume>=0
    &&b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close);
 }
 
 /** Require the recorded date and the exact next N market sessions. Never slide an event past a gap. */
-export function forwardWindow(feed:Feed|undefined,bm:Feed|undefined,mode:string,origin:string,recorded:string,horizon:number){
+export function forwardWindow(feed:Feed|undefined,bm:Feed|undefined,mode:string,origin:string,recorded:string,horizon:number,allowSuspended=false){
  const missing={state:'MISSING'} as const;
  if(!feed||!bm||[feed,bm].some(f=>/DEMO/i.test(f.source)!==(mode==='demo')||!Number.isFinite(f.fetchedAt))
    ||!Number.isInteger(horizon)||horizon<1||origin>recorded)return missing;
@@ -31,6 +31,6 @@ export function forwardWindow(feed:Feed|undefined,bm:Feed|undefined,mode:string,
  if(benchmark.some((b,j)=>!bars[j]||day(bars[j].time)!==day(b.time)||!usable(bars[j])||!usable(b)
   ||day(b.time)<=(j?day(benchmark[j-1].time):recorded)
   ||day(b.time)>day(bm.fetchedAt/1000)||day(b.time)>day(feed.fetchedAt/1000)))return missing;
- if(bars.some(b=>b.volume===0))return {state:'NO_TRADE'} as const;
+ if(!allowSuspended&&bars.some(b=>b.volume===0))return {state:'NO_TRADE'} as const;
  return {state:'COMPLETE',bars,benchmark} as const;
 }

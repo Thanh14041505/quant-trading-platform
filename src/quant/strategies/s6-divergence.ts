@@ -66,7 +66,7 @@ export const rsiDivergence: Strategy = {
         { ok: snap.aboveMa50 || divergence.kind === "bull_reg", text: "Context not a naked catch" },
       ],
       entry, sl, tp1, tp2: entry + 3.4 * (entry - sl),
-      rr: rrFrom(entry, sl, tp1),
+      rr: rrFrom(entry, sl, tp1, ctx.cfg.costs),
       extras: {
         kind: divergence.kind,
         age: divergence.age,

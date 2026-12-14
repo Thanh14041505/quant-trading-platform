@@ -58,6 +58,7 @@ export interface StrategyResult {
 }
 
 export interface ScanConfig {
+  costs?:import('../trading-costs').TransactionCosts;
   smcSwingPct?:number;
   lookbackBars: number;
   minHistoryRows: number;
@@ -205,6 +206,7 @@ export interface TradePlan {
   contextConflicts: TradePlanIssue[];
   reasons: string[];
   ticketSource: string | null;
+  rejectedTickets?: number;
   riskMultiplier: number;
   entry: number | null;
   sl: number | null;

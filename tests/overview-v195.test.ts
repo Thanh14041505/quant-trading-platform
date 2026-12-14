@@ -40,7 +40,9 @@ test('both feeds roll back together before 16h, stale end dates do not count as 
 test('demo only when requested, long history enables the shared regime engine',()=>{
   const demo={...VNINDEX,source:'DEMO',candles:demoSeries('VNINDEX',210,time)};
   assert.equal(overviewMarket({VNINDEX:demo},[],{},false).benchmark.length,0);
-  assert.ok(overviewMarket({VNINDEX:demo},[],{},true).regime);
+  assert.equal(overviewMarket({VNINDEX:demo},[],{},true).regime,null); // demo index has no CMF
+  const withVolume={...demo,candles:demo.candles.map(b=>({...b,volume:1000}))};
+  assert.ok(overviewMarket({VNINDEX:withVolume},[],{},true).regime);
 });
 
 test('flat plots are centered, measurement uses chronological closes across zoom offsets',()=>{

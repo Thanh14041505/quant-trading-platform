@@ -89,3 +89,8 @@
 .rc-wyckoff-watch td ul{margin:4px 0;padding-left:18px}
 .rc-entry-details .rc-at-entry,.rc-entry-details .rc-at-entry b{color:var(--accent,#68eac2);font-size:12px}
 .rc-effort { margin:0 14px 14px; padding-top:9px; border-top:1px solid var(--line); color:#a9bdcf; }
+
+.rc-card .rc-kind,.session-plan-card .rc-kind,.rc-entry-details .rc-kind {
+  display:inline; font-size:.76rem; font-weight:500; line-height:1.4; color:inherit;
+  text-transform:none; letter-spacing:normal; white-space:nowrap; opacity:.86;
+}

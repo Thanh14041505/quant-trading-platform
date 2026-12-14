@@ -1,3 +1,4 @@
+import {LIQUIDITY} from '../liquidity';
 import {DEFAULT_SMC_SWING_PCT} from './smc-config';
 import {SCREENSHOT_WATCHLIST,TYPED_WATCHLIST} from './watchlist-additions';
 import type { ScanConfig } from "./types";
@@ -12,7 +13,7 @@ export const DEFAULT_CONFIG: ScanConfig = {
   lookbackBars: 800,
   minHistoryRows: 250,
   minPriceVnd: 5_000,
-  minAvgValue20d: 500_000_000,
+  minAvgValue20d: LIQUIDITY.scan,
   minAvgVol20d: 50_000,
   buyScore: 75,
   strongBuyScore: 85,

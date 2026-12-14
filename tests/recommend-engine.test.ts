@@ -105,3 +105,36 @@ test('Strong weekly/monthly trends qualify for technical Hold without financials
   const near=buildRecommendations([a],{MBB:stock,VNINDEX:benchmark},defaults,undefined,'live',{MBB:{...e,ratio:1.04}});
   assert.equal(near.hold.length,0);assert.equal(near.holdWatch[0]?.symbol,'MBB');
 });
+
+test('the entire fixture shares a non-mutating Scanner and T+ decision, source, ticket and blocker',async()=>{
+  const {prepareSignals,scannerSignal,signalLabel,recommendationTicket}=await import('../src/recommend/engine');
+  const now=Date.now(),raw=analyses.map(a=>[a.decision,a.reason,a.action]);
+  const shared=prepareSignals(analyses,feeds,defaults,'demo',now);
+  const r=buildRecommendations(analyses,feeds,defaults,undefined,'demo',{},now,undefined,shared);
+  assert.equal(r.tplusExecution.size,analyses.length);
+  for(const a of analyses){
+    const x=r.tplusExecution.get(a.row.symbol)!;
+    const row=scannerSignal(a,x);
+    assert.ok(row.action.startsWith(signalLabel[x.status]));
+    assert.ok(row.action.endsWith(x.source==='STRUCTURE'?'Cấu trúc':'Scanner'));
+    assert.equal(row.reason,x.reason||a.reason);
+    assert.equal(row.ticket,recommendationTicket(a,x));
+    assert.equal(r.issued!.some(p=>p.symbol===a.row.symbol),['READY','PROBE'].includes(x.status));
+  }
+  assert.deepEqual(analyses.map(a=>[a.decision,a.reason,a.action]),raw);
+});
+
+test('same Market Map conclusion and coverage on a full, small and partially missing watchlist',async()=>{
+  const {buildMarketMap,sectorConclusion}=await import('../src/market-map/engine.mjs');
+  const industry=Object.fromEntries([...SYMS,'AAA','BBB'].map(s=>[s,{id:'BANK',name:'Banks'}]));
+  const now=Date.now();
+  for(const scope of [SYMS,SYMS.slice(0,2),[...SYMS.slice(0,3),'AAA','BBB']]){
+    const map=buildMarketMap(feeds,scope,industry,{allowDemo:true});
+    const report=buildRecommendations(analyses,feeds,defaults,industry,'demo',{},now,undefined,undefined,scope);
+    const s=map.sectors[0],r=report.sectorFlow[0];
+    assert.equal(r.note,sectorConclusion(s).note);assert.equal(r.inflow,sectorConclusion(s).inflow);
+    assert.equal(r.members,s.n);assert.equal(r.coverage,s.coverage);
+    if(scope===SYMS)assert.ok(s.ready);
+    else {assert.ok(!r.inflow);assert.match(r.note,/70%/);}
+  }
+});

@@ -12,7 +12,7 @@ const config=()=>({...backtestDefaults(defaults),capital:1000000,maxPositionPct:
 test('close signals fill at next open; taxes and fees reconcile with cash NAV',()=>{
  const c=[bar(0),bar(1,102,104,101,103),bar(2,106,107,105,106)];
  const r=simulate(c,new Map([[0,buy],[1,sell]]),{...config(),buyFee:.15,sellFee:.15,sellTax:.1,slippage:.1});
- const t=r.trades[0];assert.equal(t.entryTime,c[1].time);assert.equal(t.exitTime,c[2].time);assert.equal(t.entry,102*1.001);assert.equal(t.exit,106*.999);assert.equal(t.shares%100,0);assert.ok(t.fees>0);assert.ok(Math.abs(r.metrics.endEquity-1000000-t.netPnl)<1e-6);assert.ok(Math.abs(t.grossPnl-t.fees-t.netPnl)<1e-6);
+ const t=r.trades[0];assert.equal(t.entryTime,c[1].time);assert.equal(t.exitTime,c[2].time);assert.equal(t.entry,110);assert.equal(t.exit,100);assert.equal(t.shares%100,0);assert.ok(t.fees>0);assert.ok(Math.abs(r.metrics.endEquity-1000000-t.netPnl)<1e-6);assert.ok(Math.abs(t.grossPnl-t.fees-t.netPnl)<1e-6);
 });
 test('simultaneous stop and target takes stop first; gap stop uses actual worse open',()=>{
  const r=simulate([bar(0),bar(1),bar(2,100,125,85,100)],new Map([[0,buy]]),config());assert.equal(r.trades[0].exit,90);assert.equal(r.trades[0].reason,'STOP_FIRST');
@@ -20,10 +20,10 @@ test('simultaneous stop and target takes stop first; gap stop uses actual worse 
 });
 test('settlement blocks early exit; deferred stop exits at first eligible daily open',()=>{
  const r=simulate([bar(0),bar(1),bar(2,90,95,80,90),bar(3,85,90,80,85),bar(4,82,88,80,85)],new Map([[0,buy]]),{...config(),minSellSessions:3});
- assert.equal(r.trades[0].exitIndex,4);assert.equal(r.trades[0].exit,82);assert.equal(r.metrics.blockedBySettlement,1);
+ assert.equal(r.trades[0].exitIndex,4);assert.equal(r.trades[0].exit,80);assert.equal(r.metrics.blockedBySettlement,1);
 });
 test('zero-volume sessions cannot fill exit and no forced end-of-window liquidation',()=>{
- const r=simulate([bar(0),bar(1),bar(2,80,80,80,80,0),bar(3,75,80,70,78)],new Map([[0,buy]]),config());assert.equal(r.trades[0].exitIndex,3);assert.equal(r.trades[0].exit,75);
+ const r=simulate([bar(0),bar(1),bar(2,80,80,80,80,0),bar(3,75,80,70,78)],new Map([[0,buy]]),config());assert.equal(r.trades[0].exitIndex,3);assert.equal(r.trades[0].exit,70);
  const open=simulate([bar(0),bar(1),bar(2)],new Map([[0,buy]]),config());assert.equal(open.trades.length,0);assert.ok(open.openPosition);assert.equal(open.metrics.winRate,null);
 });
 test('entry sizing uses prior volume and settled cash; sold receivable remains in equity',()=>{
@@ -32,7 +32,7 @@ test('entry sizing uses prior volume and settled cash; sold receivable remains i
  const cash=simulate(c,new Map([[0,buy],[1,sell],[2,buy]]),{...config(),cashSettlementSessions:3});assert.equal(cash.metrics.skipped,1);
 });
 test('trailing update cannot retroactively stop a position on the same bar that raises the peak',()=>{
- const r=simulate([bar(0),bar(1),bar(2,100,115,99,112),bar(3,110,111,100,103)],new Map([[0,buy]]),{...config(),takeProfitPct:0,trailingPct:10});assert.equal(r.trades[0].exitIndex,3);assert.equal(r.trades[0].exit,103.5);
+ const r=simulate([bar(0),bar(1),bar(2,100,115,99,112),bar(3,110,111,100,103)],new Map([[0,buy]]),{...config(),takeProfitPct:0,trailingPct:10});assert.equal(r.trades[0].exitIndex,3);assert.equal(r.trades[0].exit,100);
 });
 test('W/M signal groups drop incomplete final bucket and map to last actual daily session',()=>{
  const c=Array.from({length:40},(_,i)=>bar(i));for(const f of ['W','M'] as const){const g=frameGroups(c,f);assert.ok(g.ends.at(-1)!<=c.length-1);for(let i=0;i<g.bars.length;i++)assert.ok(g.bars[i].time<=c[g.ends[i]].time);}

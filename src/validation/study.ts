@@ -9,8 +9,10 @@ import {forwardWindow} from '../desk/forward-window';
 import {closedDaily} from '../money-flow/pack';
 import {flowPersistence} from '../money-flow/flow-persistence';
 import {sessionIndex,vnDateFromUnix as day} from '../quant/dates';
+import {settingsKey} from '../desk/settings-key';
+import {captureForward,scoreForward,type ForwardSignal,type Outcome} from '../signal-events/forward';
 import {replayClock} from '../replay/engine';
-import {buildRecommendations,extensionPenalty,type Pick} from '../recommend/engine';
+import {buildRecommendations,type Pick} from '../recommend/engine';
 import {TPLUS_WEIGHTS,ACCUMULATE_WEIGHTS,TECH_HOLD_WEIGHTS,REVERSAL_WEIGHTS,RECOMMEND_CONFIG} from '../recommend/config';
 import {STRATEGY_VERSION} from '../strategy-lab/rules';
 import {feedFingerprint} from '../strategy-lab/backtest';
@@ -52,7 +54,7 @@ function scored(group:Group,p:Pick,penalty=0):Event {
  return {group,symbol:p.symbol,score:p.score,equal:Math.round(Math.max(0,raw-penalty)),factors};
 }
 
-export function eventsAt(input:StudyInput,calendar:string[],date:string,onAnalysis?:(a:Analysis,execution?:TplusExecution)=>void){
+export function eventsAt(input:StudyInput,calendar:string[],date:string,onAnalysis?:(a:Analysis,execution?:TplusExecution)=>void,onTickets?:(tickets:ForwardSignal[])=>void){
  const {feeds,options,settings}=input,clock=replayClock(date);
  const benchmark=historicalFeed(feeds.VNINDEX,date,options.lookback);
  if(!benchmark)throw Error('VNINDEX cần ít nhất 250 nến tính tới '+date);
@@ -64,6 +66,7 @@ export function eventsAt(input:StudyInput,calendar:string[],date:string,onAnalys
   if(!quote){missing.push(symbol);continue;}
   cut[symbol]=quote;
   const a=analyze(symbol,quote,benchmark,settings,false,false,clock);
+  a.analysisSettingsKey=settingsKey(settings);
   analyses.push(a);
   if(a.row.status!=='OK'||a.scanGates?.length||quote.candles.at(-1)!.volume<=0)continue;
   const add=(group:Group)=>events.push({symbol,group,score:null,equal:null});
@@ -80,17 +83,17 @@ export function eventsAt(input:StudyInput,calendar:string[],date:string,onAnalys
   }
   if(a.accumulation.state==='BASE'&&flowPersistence(quote,calendar.slice(-21),clock).stage==='PERSISTENT')add('FLOW');
  }
- const bySymbol=new Map(analyses.map(a=>[a.row.symbol,a]));
  const report=buildRecommendations(analyses,cut,settings,undefined,'live',{},clock,(pool,execution)=>{
   for(const p of pool.ready.concat(pool.waiting)){
-   const a=bySymbol.get(p.symbol)!;
    const state=execution.get(p.symbol)!.status;
-   events.push(scored(state==='WAIT'?'WATCH':state,p,extensionPenalty(a)));
+   if(state==='BLOCKED')continue;
+   events.push(scored(state==='WAIT'?'WATCH':state,p));
   }
   for(const p of pool.bases)events.push(scored('BASE',p));
   for(const p of pool.technical)events.push(scored('TECH',p));
   for(const p of pool.reversals)events.push(scored('REVERSAL',p));
  });
+ onTickets?.(captureForward(report,analyses,cut,settings,'live',clock));
  if(onAnalysis)for(const a of analyses)onAnalysis(a,report.tplusExecution.get(a.row.symbol));
  return {events,missing,regime:report.regime,eligible:report.eligibleCount};
 }
@@ -128,6 +131,7 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
  const observed:Observation[]=[],excluded:Exclusion[]=[];
  const scans:{day:string;eligible:number;missing:string[];regime:string}[]=[];
  const regimeSignals:RegimeSignal[]=[];
+ const tickets:{ticket:ForwardSignal;segment:ReturnType<typeof partition>;horizon:number;result:Outcome}[]=[];
  const daily=stride===1&&symbols.length<=400;
  const scanner=options.scanner??scannerDefaults;
  if(daily)accountOptions(settings,scanner);
@@ -151,6 +155,18 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
    const s=a.row.symbol;
    if(!tape.has(s))tape.set(s,new Map());
    if(a.feed.candles.at(-1)!.volume>0)tape.get(s)!.set(i,phasePoint(a));
+  },issued=>{
+   for(const t of issued){
+    const ticket={...t,exchange:input.exchanges?.[t.symbol]};
+    for(const horizon of horizons){
+     if(i+horizon>=n||partition(i+horizon,n)!==segment)continue;
+     // A sale delayed by T+ or a floor lock can use later sessions in the same partition only.
+     let limit=horizon;
+     while(i+limit+1<n&&partition(i+limit+1,n)===segment)limit++;
+     const result=scoreForward(ticket,feeds,horizon,limit);
+     tickets.push({ticket,segment,horizon,result});
+    }
+   }
   });
   for(const e of events)addRules(e.symbol,[e.group]);
   for(const row of bySymbol.values()){row.market=info.regime;regimeSignals.push(row);}
@@ -183,6 +199,6 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
   dates:{first:days[start],validation:days[start+Math.floor(.6*n)],test:days[start+Math.floor(.8*n)],last:days.at(-1)!,sessions:n},
   portfolio:daily?runAccounts(feeds,days.slice(start),decisions,settings,scanner,sectors,input.exchanges):null,
   phases:stride===1?phaseHistory(tape,days.slice(start),(s,d,h)=>measure(input,s,d,h)):null,
-  scans,signals,observed,excluded,regimeSignals};
+  scans,signals,observed,excluded,regimeSignals,tickets};
 }
 export type StudyReport=ReturnType<typeof runStudy>;

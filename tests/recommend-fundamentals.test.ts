@@ -10,7 +10,7 @@ const companies=Object.fromEntries(symbols.map((symbol,i)=> {
   const pb=i===0?1:2;
   return [symbol,{symbol,quote:{date:day,price:20000},ratios:Object.fromEntries(
     Object.entries({pb,bvps:20000/pb,eps:2000,pe:10,roe:.18,roa:.015})
-      .map(([k,value])=>[k,{date:day,value}]))}];
+      .map(([k,value])=>[k,{date:day,publicationDate:day,value}]))}];
 }));
 test('Hold uses peer median excluding the stock, validates price basis and requires dated quality data',()=>{
   const r=holdEvidence(companies,membership,feeds,day).VCB;

@@ -1,3 +1,5 @@
+import {signalLabel} from './engine';
+import {InfoKind} from './InfoKind';
 import {useId, useMemo, useState} from 'react';
 import {fmt, price} from '../model';
 import {buildBuyAudit, GATE_LABELS} from './buy-audit';
@@ -29,7 +31,7 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
       case 'probe': return row.status === 'PROBE';
       case 'screened': return row.screened;
       case 'setup': return row.setup;
-      case 'scannerHeld': return row.scannerStatus!=null && row.scannerStatus!=='WAIT' && row.status==='WAIT';
+      case 'scannerHeld': return row.scannerStatus!=null && row.scannerStatus!=='WAIT' && (row.status==='WAIT'||row.status==='BLOCKED');
       default: return row.gates.some(gate => gate.id === view);
     }
   });
@@ -40,7 +42,7 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
       <p className="buy-audit-context">{recommend ? 'Mua T+ đọc ticket Scanner qua Focus và kiểm tra riêng kịch bản cấu trúc trên nến đã chốt.' : 'Theo quyết định mua của Scanner.'}
         {' '}VNINDEX {audit.benchmark ?? 'chưa tải'}.{audit.benchmarkError && ` ${audit.benchmarkError}`}
       </p>
-      {recommend && <p className="buy-audit-context">Scanner có <b>{audit.scannerReady} mua · {audit.scannerProbe} thăm dò</b>.
+      {recommend && <p className="buy-audit-context">Trước khi xét Focus và cấu trúc có <b>{audit.scannerReady} mua · {audit.scannerProbe} thăm dò</b>.
         {' '}Khuyến nghị có <b>{audit.ready} mua · {audit.probe} thăm dò</b>{audit.structureReady>0 && `, gồm ${audit.structureReady} ticket cấu trúc`}.</p>}
       {input.scanIssue && <p className="buy-audit-context" role="status">{input.scanIssue}</p>}
       <div className="buy-audit-steps" role="group" aria-label="Tiến độ xét mua">
@@ -67,17 +69,17 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
           <details>
             <summary>
               <b>{row.symbol}</b> <span>{row.strategy || '—'}</span>
-              <small>{row.status==='READY'?'Có thể mua':row.status==='PROBE'?'Thăm dò':row.gates.map(gate=>GATE_LABELS[gate.id]).filter((name,i,names)=>names.indexOf(name)===i).join(' · ')}</small>
+              <small>{signalLabel[row.status]}{row.status==='WAIT'||row.status==='BLOCKED'?' · '+row.gates.map(gate=>GATE_LABELS[gate.id]).filter((name,i,names)=>names.indexOf(name)===i).join(' · '):''}</small>
             </summary>
             <div className="buy-audit-plan">
-              {row.quote!=null && <p>Giá {price(row.quote)} nghìn VNĐ · {row.date}</p>}
+              {row.quote!=null && <p><InfoKind of="price"/>Giá {price(row.quote)} nghìn VNĐ · {row.date}</p>}
               <SymbolSectorWave context={sectorContext} symbol={row.symbol} asOf={row.date} detail/>
-              {row.ticket && <p>Vùng kỹ thuật {price(row.ticket.low)}–{price(row.ticket.high)} ·
+              {row.ticket && <p><InfoKind of="levels"/>Vùng kỹ thuật {price(row.ticket.low)}–{price(row.ticket.high)} ·
                 {row.ticket.state==='INVALIDATED'||row.ticket.state==='TARGET_PASSED' ? 'Ticket đã vô hiệu' :
                   row.ticket.maxBuyPrice<row.ticket.low ? 'Chưa có giá đạt trong vùng' :
                     `Giá mua tối đa ${price(Math.min(row.ticket.high,row.ticket.maxBuyPrice))}`} ·
                 SL {price(row.ticket.sl)} · TP1 {price(row.ticket.tp1)} ·
-                R:R ròng tại giá hiện tại {fmt(row.ticket.netRRNow,2)}</p>}
+                <InfoKind of="economics"/>R:R ròng tại giá hiện tại {fmt(row.ticket.netRRNow,2)}</p>}
               {row.trigger && <p><strong>Tín hiệu cần thấy</strong> · {row.trigger}</p>}
               {row.reason && <p><strong>Kết quả engine</strong> · {row.reason}</p>}
               {!!row.gates.length && <ul>{row.gates.map(gate => <li key={gate.id+gate.detail}><b>{GATE_LABELS[gate.id]}</b> · {gate.detail}</li>)}</ul>}

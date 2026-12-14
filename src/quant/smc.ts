@@ -102,7 +102,8 @@ const EMPTY: SmcPlan = {
   fib236: null,
 };
 
-export function analyzeSmc(candles: Candle[],config?:SmcSwingConfig): SmcPlan {
+import {rrFrom,type TransactionCosts} from '../trading-costs';
+export function analyzeSmc(candles: Candle[],config?:SmcSwingConfig & {costs?:TransactionCosts}): SmcPlan {
   const n = candles.length;
   if (n < 60) return EMPTY;
   const close = candles.map((c) => c.close);
@@ -213,7 +214,7 @@ export function analyzeSmc(candles: Candle[],config?:SmcSwingConfig): SmcPlan {
     };
   }
 
-  const long = buildLongPlan(price, poi ?? ote, swingLow, swingHigh, pd, walk.bias === "BEAR" && !reversal);
+  const long = buildLongPlan(price, poi ?? ote, swingLow, swingHigh, pd, walk.bias === "BEAR" && !reversal,config?.costs);
   let fresh: SmcFresh = "WAIT";
   let held: SmcHeld = "HOLD";
   let thesis: string;
@@ -500,6 +501,7 @@ function buildLongPlan(
   swingHigh: number,
   pd: SmcPd,
   block: boolean,
+  costs?:TransactionCosts,
 ): {
   entryLow: number;
   entryHigh: number;
@@ -523,7 +525,8 @@ function buildLongPlan(
   const priceAboveZone = price > entryHigh * 1.008;
   const fill = priceAboveZone ? entryHigh : inZ ? price : Math.min(price, entryHigh);
   if (!(fill > sl) || !(tp1 > fill)) return null;
-  const rr = (tp1 - fill) / (fill - sl);
+  const rr = rrFrom(fill,sl,tp1,costs);
+  if (rr==null) return null;
   if (rr < 1.3 && pd === "PREMIUM") return null;
   return { entryLow, entryHigh, sl, tp1, tp2, rr, inZone: inZ, priceAboveZone };
 }

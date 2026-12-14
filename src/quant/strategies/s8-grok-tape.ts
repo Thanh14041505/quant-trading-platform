@@ -105,7 +105,7 @@ export const grokTape: Strategy = {
     let tp1 = Math.max(entry * (1 + cfg.minTpPct / 100), entry + risk * 2);
     if (tape.high20 && tape.high20 > entry) tp1 = Math.max(tp1, tape.high20);
     const tp2 = entry + risk * 3.2;
-    const rr = rrFrom(entry, sl, tp1);
+    const rr = rrFrom(entry, sl, tp1, ctx.cfg.costs);
     if ((signal === "BUY" || signal === "STRONG_BUY") && rr != null && rr < cfg.minRrSwing) {
       warnings.push(`R:R ${rr.toFixed(2)} under min ${cfg.minRrSwing} — tape is BUY but location is tight`);
       signal = "WATCH";

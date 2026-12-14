@@ -109,9 +109,12 @@ export function Overview({feeds,scope,membership,demo,ready,working,onOpen,onSet
       <section className="ov-card ov-pulse">
         <div className="ov-head"><h2><Radio size={18}/> Nhịp thị trường</h2><a href="#scanner-health">Chi tiết <ArrowUpRight size={14}/></a></div>
         <div className="ov-regime">
-          <div><span>Trạng thái VNINDEX</span><strong>{regime?regimes[regime.regime]:'Chưa đủ 200 phiên'}</strong></div>
+          <div><span>Trạng thái VNINDEX</span><strong>{regime?regimes[regime.regime]:'Thiếu lịch sử hoặc CMF20'}</strong></div>
           {regime&&<div className="ov-meter" style={{'--score':regime.score+'%'} as React.CSSProperties}><b>{regime.score}<small>/100</small></b></div>}
         </div>
+        <p className="muted">Trên MA50 · {market.breadth50.covered?(100*market.breadth50.above/market.breadth50.covered).toFixed(1)+'%':'—'}
+          {' · '}phủ {market.breadth50.covered}/{market.requested} mã cùng lịch</p>
+        <p className="muted">Biến động VNINDEX 20 phiên · {market.volatility?'phân vị '+market.volatility.pct.toFixed(0)+' trong '+market.volatility.n+' cửa sổ':'chưa đủ dữ liệu'}</p>
         <div className="ov-head"><h3>Độ rộng danh sách</h3><small>{total} mã</small></div>
         {total>0?<><Split up={up} down={down} count={total}/>
           <div className="ov-counts">{['Tăng','Đứng giá','Giảm'].map((label,i)=><div key={label}><b className={['rise','flat','fall'][i]}>{[up,flat,down][i]}</b>{label}</div>)}</div>

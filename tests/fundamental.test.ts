@@ -23,7 +23,7 @@ test('future estimates and malformed values are not normalized into real financi
  const s=buildFinfoQuery({action:'statements',symbols:'FPT'});assert.throws(()=>validateFinfoPayload({...p,data:[{code:'FPT',reportType:'ESTIMATION'}]},s));
 });
 test('observed live ratios preserve unit fractions and current share counts are fiscal cadence',()=>{
- const c=company();assert.ok(c.ratios.roe.value>0&&c.ratios.roe.value<1);assert.equal(c.ratios.roe.unit,'fraction');assert.equal(c.quote!.price,57000);assert.equal(c.ratios.bvps.unit,'VND/share');assert.equal(METRICS.shares[3],'quarter');assert.ok(metricValue(c,'shares','2026-10-25')!>1e9);assert.equal(metricValue(c,'pe','2027-01-01'),null);
+ const c=company();assert.ok(c.ratios.roe.value>0&&c.ratios.roe.value<1);assert.equal(c.ratios.roe.unit,'fraction');assert.equal(c.quote!.price,57000);assert.equal(c.ratios.bvps.unit,'VND/share');assert.equal(METRICS.shares[3],'quarter');assert.equal(metricValue(c,'shares','2026-10-25'),null);assert.ok(metricValue(c,'shares','2026-11-29')!>1e9);assert.equal(metricValue(c,'pe','2027-01-01'),null);
 });
 test('real historical FPT samples qualify 3/5 years; partial, duplicate and conflicting histories do not invent coverage',()=>{
  const c=company();for(const y of [3,5]){const stat=historyStats(c.history.pe.rows,'FPT','pe',c.ratios.pe.value,y,'2026-10-23');assert.ok(stat.ready);assert.ok(stat.n>=y*150);assert.ok(stat.percentile!>=0&&stat.percentile!<=100);assert.ok(Number.isFinite(stat.z));}

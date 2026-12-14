@@ -1,4 +1,5 @@
-import {tradingCosts} from '../trading-costs';
+import {fillPrice,firstTouch,lockedSide} from '../quant/fills';
+import {tradingCosts,longTradeEconomics} from '../trading-costs';
 import {validateExitPlan,exitContext,exitAt,exitOscillators,partialQuantity,exitDescription,EXIT_VERSION} from '../exit-engine';
 import type {ExitPlan} from '../exit-engine';
 import {smcSwingPercent} from '../quant/smc-config';
@@ -32,12 +33,8 @@ export function preparePortfolioSeries(symbol:string,feed:Feed,benchmark:Feed,s:
  return {symbol,candles:c,signals,sector:o.sectors[symbol]||'CHƯA PHÂN NGÀNH',exchange:o.exchanges[symbol]};
 }
 function correlation(a:Candle[],b:Candle[],before:string){const aa=a.filter(x=>day(x.time)<before).slice(-61),bb=new Map(b.filter(x=>day(x.time)<before).map(x=>[day(x.time),x.close]));if(aa.length<61||aa.some(x=>!bb.has(day(x.time))))return null;const x=aa.slice(1).map((v,i)=>v.close/aa[i].close-1),y=aa.slice(1).map((v,i)=>bb.get(day(v.time))!/bb.get(day(aa[i].time))!-1),mx=x.reduce((a,b)=>a+b)/60,my=y.reduce((a,b)=>a+b)/60;let xy=0,xx=0,yy=0;for(let i=0;i<60;i++){xy+=(x[i]-mx)*(y[i]-my);xx+=(x[i]-mx)**2;yy+=(y[i]-my)**2;}return xx>0&&yy>0?xy/Math.sqrt(xx*yy):null;}
-export function lockedBar(b:Candle,previousClose:number,exchange:PortfolioSeries['exchange'],side:'BUY'|'SELL',scenario:Scenario){if(b.volume<=0)return true;if(scenario==='BASE')return false;
- // OHLCV cannot reveal queue. A one-price session is treated as unfillable, even if board is unknown.
- if(Math.abs(b.high-b.low)<=Math.max(.01,b.close*1e-7))return true;
- if(!exchange||previousClose<=0)return false;const band=exchange==='HOSE'?.07:exchange==='HNX'?.1:.15;
- const move=(side==='BUY'?b.low:b.high)/previousClose-1;
- return side==='BUY'?move>=band-.003:move<=-band+.003;
+export function lockedBar(b:Candle,previousClose:number,exchange:PortfolioSeries['exchange'],side:'BUY'|'SELL',scenario:Scenario){return lockedSide(b,previousClose,exchange,side)
+ || (scenario!=='BASE'&&Math.abs(b.high-b.low)<=Math.max(.01,b.close*1e-7));
 }
 /** One cash account, deterministic signal ranking known at prior close, no margin. */
 export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:Settings,o:PortfolioOptions,onProgress?:(done:number,total:number)=>void):PortfolioResult {
@@ -73,16 +70,17 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
     continue;
    }
    const {b,i}=hit,prev=x.candles[i-1];
-   const stopHit=b.low<=p.stop,openExit=p.exitPending;
+   const touch=firstTouch(b,p.stop,age>=o.minSellSessions?p.ticket?.tp1??null:null);
+   const stopHit=touch?.barrier==='SL',openExit=p.exitPending;
    if(stopHit&&!openExit){p.exitPending=true;p.exitReason='STOP';if(plan){p.exitDetail=`Chạm stop đang có hiệu lực ${p.stop.toFixed(0)}; SL gốc ${p.originalStop.toFixed(0)}. Mức nâng ATR nếu có được tính ở close phiên trước.`;p.exitSignalDate=date;}}
     // T+ can delay a protective exit. A profit limit is active only once sellable.
-    const targetHit=!!p.ticket&&!p.exitPending&&age>=o.minSellSessions&&b.high>=p.ticket.tp1;
+    const targetHit=!p.exitPending&&touch?.barrier==='TP1';
     const desired=plan?partialQuantity(p.originalShares,p.originalShares,plan):0,target=p.entry+(plan?.partialR??0)*(p.entry-p.originalStop),partialHit=!!plan&&!openExit&&!stopHit&&desired>p.partialSold&&b.high>=target;
    if(p.exitPending||partialHit||targetHit){
     if(age<o.minSellSessions){skip('Chưa được bán theo giả định T+');}
     else if(lockedBar(b,prev?.close??0,x.exchange,'SELL',o.scenario)){skip('Không giả định khớp bán trong phiên khóa / một giá');}
     else {const cap=Math.floor(Math.min((prev?.volume??0),b.volume)*o.participationPct/100/100)*100,qty=Math.min(partialHit?desired-p.partialSold:p.shares,cap);if(qty<100){skip('Thanh khoản không đủ một lô bán');}else{
-     const raw=targetHit?p.ticket!.tp1:partialHit?target:openExit?b.open:Math.min(b.open,p.stop),fill=raw*(1-slip),cost=p.cost*qty/p.shares,proceeds=fill*qty*(1-sf),pnl=proceeds-cost;
+     const raw=partialHit?target:openExit?b.open:touch!.price,fill=fillPrice(raw,'SELL',slip,x.exchange),cost=p.cost*qty/p.shares,proceeds=fill*qty*(1-sf),pnl=proceeds-cost;
      fees+=fill*qty*sf;trades.push({symbol:p.symbol,signal:p.signal,entryDate:p.entryDate,exitDate:date,entry:p.entry,exit:fill,shares:qty,netPnl:pnl,returnPct:pnl/cost*100,reason:targetHit?'TP1':partialHit?'EXIT_PARTIAL_R':p.exitReason,...(plan?{positionId:p.symbol+':'+p.entryDate,partial:partialHit,exitDetail:partialHit?`Chốt ${plan.partialPct}% vị thế gốc tại ${plan.partialR}R; giữ phần còn lại.`:p.exitDetail,exitSignalDate:p.exitSignalDate}:{}),mfePct:p.mfe,maePct:Math.min(p.mae,(fill/p.entry-1)*100)});
      if(o.cashSettlementSessions===0)cash+=proceeds;else settlements.push({at:at+o.cashSettlementSessions,value:proceeds});p.shares-=qty;p.cost-=cost;if(partialHit)p.partialSold+=qty;capacityUsed.set(p.symbol,qty);if(p.shares===0)positions.delete(p.symbol);else if(!partialHit&&!targetHit)skip('Bán một phần; phần còn lại chờ phiên sau');
     }}
@@ -101,14 +99,13 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
     if(!prev||day(prev.time)!==previous){reject('Thiếu phiên liền trước');continue;}
     if(t&&(b.open<t.low||b.open>t.high)){reject('Mở cửa ngoài vùng ticket');continue;}
     if(b.open>prev.close*(1+o.gapCapPct/100)){reject('Gap vượt mức cho phép; không đuổi');continue;}
-    const fill=b.open*(1+slip),stop=signal!.stop??fill*(1-o.stopPct/100);if(!(stop>0&&stop<fill)){reject('Gap dưới SL / SL không hợp lệ');continue;}
+    const fill=fillPrice(b.open,'BUY',slip,x.exchange),stop=signal!.stop??fill*(1-o.stopPct/100);if(!(stop>0&&stop<fill)){reject('Gap dưới SL / SL không hợp lệ');continue;}
     if(t){
-     const risk=fill*(1+bf)-stop*(1-slip)*(1-sf);
-     const reward=t.tp1*(1-slip)*(1-sf)-fill*(1+bf);
-     if(!(risk>0&&reward/risk+1e-10>=t.requiredRR)){reject('R:R ròng tại giá mở không đủ');continue;}
+     const rr=longTradeEconomics(fill,fillPrice(stop,'SELL',slip,x.exchange),fillPrice(t.tp1,'SELL',slip,x.exchange),{...s,slippage:0})?.netRR;
+     if(!(rr!=null&&rr+1e-10>=t.requiredRR)){reject('R:R ròng tại giá mở không đủ');continue;}
     }
     if(allocationSymbols.some(symbol=>{const corr=correlation(x.candles,bySymbol.get(symbol)!.candles,date);return corr!=null&&corr>o.maxCorrelation;})){reject('Tương quan60 phiên vượt ngưỡng');continue;}
-    const eq=allocationEquity,unitCost=fill*(1+bf),unitRisk=unitCost-stop*(1-slip)*(1-sf),sectorValue=allocationSectors.get(x.sector)??0,riskRoom=Math.max(0,eq*o.maxTotalRiskPct/100-allocationRisk);
+    const eq=allocationEquity,unitCost=fill*(1+bf),unitRisk=unitCost-fillPrice(stop,'SELL',slip,x.exchange)*(1-sf),sectorValue=allocationSectors.get(x.sector)??0,riskRoom=Math.max(0,eq*o.maxTotalRiskPct/100-allocationRisk);
     const intended=Math.floor(Math.min(allocationCash/unitCost,eq*o.maxPositionPct/100/unitCost,Math.max(0,eq*o.maxSectorPct/100-sectorValue)/unitCost,eq*o.riskPct/100*(t?.riskMultiplier??1)/unitRisk,t?.shares??Infinity,riskRoom/unitRisk,prev.volume*o.participationPct/100)/100)*100;
     if(order)order.intended=intended;
     if(intended<100){reject('Thiếu vốn / room rủi ro / room ngành / thanh khoản');continue;}

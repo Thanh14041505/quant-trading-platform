@@ -5,6 +5,8 @@ import {closedDaily} from './money-flow/pack';
 import {vnDateFromUnix as day} from './quant/dates';
 
 /** Fixed, auditable heuristic; not calibrated win probability or a trade gate. */
+import {liquidity20} from './liquidity';
+import type {Feed} from './model';
 export const STRENGTH_VERSION='STRENGTH-1';
 export interface StrengthTerm {label:string;value:number|null;unit:string;points:number;max:number;formula:string}
 export interface StrengthGroup {id:string;label:string;points:number;max:number;terms:StrengthTerm[]}
@@ -31,7 +33,7 @@ export function strengthRelative(c:Candle[],bm:Candle[],period:number):RelativeR
  return {period,stock,benchmark,relative:(last.close/first.close/(b1.close/b0.close)-1)*100,from:day(first.time),to:day(last.time)};
 }
 export function strengthLabel(score:number|null){return score==null?'Chưa đủ dữ liệu':score>=85?'Rất mạnh theo quy tắc':score>=70?'Mạnh':score>=55?'Khá / cần chọn lọc':score>=40?'Trung bình':'Yếu';}
-export function strengthScore(candles:Candle[],benchmark:Candle[],options:{stockAt:number;benchmarkAt:number;features?:Features}):StrengthScore {
+export function strengthScore(candles:Candle[],benchmark:Candle[],options:{stockAt:number;benchmarkAt:number;features?:Features;feed?:Feed;clock?:number}):StrengthScore {
  const c=closedDaily(candles,options.stockAt),bm=closedDaily(benchmark,options.benchmarkAt),n=c.length,i=n-1,last=c[i];
  // All consumed feature arrays are trailing/causal. A raw feature pack can be
  // indexed at the last CLOSED bar even if its final raw bar is still forming.
@@ -73,9 +75,9 @@ export function strengthScore(candles:Candle[],benchmark:Candle[],options:{stock
   term('Drawdown close trong 20 phiên',n>=20?mdd:null,'%',10,0,15,'10 × clamp(1 − MDD20 / 15%; 0; 1)',true),
   term('Mức giảm khi VNINDEX giảm',count>=3&&down>0?ownDown/down:null,'×',5,0,1.5,'5 × clamp(1 − downsideCapture / 1.5; 0; 1); cần ≥3 phiên chỉ số giảm',true),
  ]);
- const value=n>=20?w.reduce((s,b)=>s+b.close*b.volume,0)/20:null;
+ const {avgValue20:value,valueBasis}=liquidity20(options.feed,c,options.clock??options.stockAt);
  // Absolute liquidity is stable across scan subsets; no percentile rescaling.
- const liquid=term('GTGD20 xấp xỉ',value!=null&&value>0?value/1e9:null,'tỷ VNĐ',10,1,50,'10 × clamp(log(GTGD20 / 1 tỷ) / log(50); 0; 1); 1 tỷ→0, 50 tỷ→10');
+ const liquid=term(valueBasis==='MATCHED'?'GTGD20 khớp lệnh':'GTGD20 xấp xỉ',value!=null&&value>0?value/1e9:null,'tỷ VNĐ',10,1,50,'10 × clamp(log(GTGD20 / 1 tỷ) / log(50); 0; 1); 1 tỷ→0, 50 tỷ→10');
  liquid.points=value!=null&&value>0?round(10*clamp(Math.log(value/1e9)/Math.log(50))):0;
  group('LIQUIDITY','Thanh khoản',10,[liquid]);
  const atr=f.atr14[i],stretch=finite(p)&&finite(ma20)&&finite(atr)&&atr>0?(p-ma20)/atr:null;

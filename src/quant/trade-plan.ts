@@ -83,7 +83,7 @@ export function buildTradePlan(input: BuildTradePlanInput): TradePlan {
   const demand = s8Effort === "DEMAND";
   const midRange = donchianPct != null && donchianPct > 0.35 && donchianPct < 0.82;
   const pullbackLocation = donchianPct != null && donchianPct >= 0.18 && donchianPct <= 0.55;
-  const valueRetest = /POC|VAH retest|VAL|EMA20|Kijun|Kumo/i.test(s4Zone ?? "") ||
+  const valueRetest = /EMA20|Kijun|Kumo/i.test(s4Zone ?? "") ||
     /pullback|retest|Dip toward Kijun/i.test(s2Zone ?? "");
   const breakoutCandidate = s1Setup === "BREAKOUT" ||
     (s8Structure === "HH_HL" && demand && rsAligned && s8Coiled && midRange && !s8Extended);
@@ -118,9 +118,9 @@ export function buildTradePlan(input: BuildTradePlanInput): TradePlan {
   const trendSetup = setupType === "PULLBACK_UPTREND" || setupType === "UPTREND_BREAKOUT_CONTINUATION";
 
   if (vsa === "DISTRIBUTION") {
-    addIssue(hardVetoes, "VSA_DISTRIBUTION", "S3", "HARD_VETO", "VSA Distribution blocks new long entries.");
+    addIssue(warnings, "VSA_DISTRIBUTION", "S3", "WARNING", "Áp lực bán theo VSA, cần đối chiếu các phiên kế tiếp.");
   }
-  if (s8Effort === "SUPPLY") {
+  if (s8Effort === "SUPPLY" && vsa !== "DISTRIBUTION") {
     addIssue(hardVetoes, "TAPE_SUPPLY", "S8", "HARD_VETO", "Supply bar: do not open a new long until the tape improves.");
   }
   if (brokeSwing && (specialized || trendSetup)) {
@@ -142,7 +142,7 @@ export function buildTradePlan(input: BuildTradePlanInput): TradePlan {
     addIssue(hardVetoes, "SMC_HTF_SKIP", "S9", "HARD_VETO", "SMC says SKIP on the higher-timeframe map.");
   }
   if (trendSetup && s8?.signal === "EXIT") {
-    addIssue(hardVetoes, "TAPE_STRUCTURE_EXIT", "S8", "HARD_VETO", "Grok Tape reports broken price structure.");
+    addIssue(hardVetoes, "TAPE_STRUCTURE_EXIT", "S8", "HARD_VETO", "S8 reports broken price structure.");
   }
   if (trendSetup && (regime === "BEAR" || regime === "STRONG_BEAR") && !cfg.allowNewLongInBear) {
     addIssue(hardVetoes, "BEAR_REGIME_GATE", "REGIME", "HARD_VETO", "New trend-following longs are disabled in a bearish market regime.");
@@ -157,7 +157,7 @@ export function buildTradePlan(input: BuildTradePlanInput): TradePlan {
     addIssue(warnings, "SMC_HOLDER_CUT", "S9", "WARNING", "SMC says CUT for an existing position; this is not a new-entry ballot.");
   }
   if (specialized && (s8?.signal === "EXIT" || s8Structure === "LH_LL")) {
-    addIssue(contextConflicts, "TAPE_BEARISH_CONTEXT", "S8", "CONTEXT_CONFLICT", "Grok Tape still reads bearish structure; countertrend/reversal evidence must stay small and invalidation must be respected.");
+    addIssue(contextConflicts, "TAPE_BEARISH_CONTEXT", "S8", "CONTEXT_CONFLICT", "S8 still reads bearish structure, countertrend/reversal evidence must stay small and invalidation must be respected.");
   }
   if (s8Extended) {
     addIssue(warnings, "EXTENDED_TAPE", "S8", "WARNING", "Price is extended near the 20-day high; wait for a retest rather than chasing.");
@@ -178,11 +178,14 @@ export function buildTradePlan(input: BuildTradePlanInput): TradePlan {
     .map((id) => byId.get(id))
     .filter((strategy): strategy is StrategyResult => strategy != null && BUY_SIGNALS.has(strategy.signal));
   let ticket: Candidate | null = null;
+  let rejectedTickets = 0;
   for (const strategy of candidates) {
-    const candidate = candidateFrom(strategy, price);
-    if (!candidate) continue;
-    if (candidate.rr < cfg.minRrSwing) continue;
-    if (minTargetApplies && ((candidate.tp1 / candidate.entry) - 1) * 100 < cfg.minTpPct) continue;
+    const candidate = candidateFrom(strategy, price, cfg);
+    if (!candidate || candidate.rr < cfg.minRrSwing ||
+        (minTargetApplies && (candidate.tp1 / candidate.entry - 1) * 100 < cfg.minTpPct)) {
+      rejectedTickets++;
+      continue;
+    }
     ticket = candidate;
     break;
   }
@@ -280,6 +283,7 @@ export function buildTradePlan(input: BuildTradePlanInput): TradePlan {
     warnings,
     contextConflicts,
     reasons,
+    rejectedTickets,
     ticketSource: ticket?.source ?? null,
     riskMultiplier,
     entry: ticket?.entry ?? null,
@@ -290,14 +294,14 @@ export function buildTradePlan(input: BuildTradePlanInput): TradePlan {
   };
 }
 
-function candidateFrom(strategy: StrategyResult, price: number): Candidate | null {
+function candidateFrom(strategy: StrategyResult, price: number, cfg: ScanConfig): Candidate | null {
   const { entry, sl, tp1, tp2 } = strategy;
   if (
     entry == null || sl == null || tp1 == null ||
     ![price, entry, sl, tp1].every(Number.isFinite) ||
     sl <= 0 || sl >= price || entry <= sl || tp1 <= entry || tp1 <= price
   ) return null;
-  const rr = rrFrom(entry, sl, tp1);
+  const rr = rrFrom(entry, sl, tp1, cfg.costs);
   if (rr == null || !Number.isFinite(rr)) return null;
   return { source: strategy.shortId, entry, sl, tp1, tp2, rr };
 }

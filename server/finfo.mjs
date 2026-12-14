@@ -144,7 +144,7 @@ export async function loadFinfo(input,{fetcher=fetch,now=Date.now}={}){
   const clean=validateFinfoPayload(payload,query);
   const compact=['fundamentals','pricehistory','valuation','dividends'].includes(query.action);
   if(query.action==='valuation')clean.data=packValuation(clean.data);
-  if(query.action==='fundamentals')clean.data=clean.data.map(({code,ratioCode,reportDate,value})=>({code,ratioCode,reportDate,value}));
+  if(query.action==='fundamentals')clean.data=clean.data.map(({code,ratioCode,reportDate,value,publicationDate})=>({code,ratioCode,reportDate,value,...(publicationDate!=null?{publicationDate}:{} )}));
   const value={schema:1,...clean,...compact?{}:{raw:payload},source:'VNDirect Finfo',sourceUrl:query.url,fetchedAt:now(),expiresAt:now()+query.ttl,cached:false,expected:query.expected};store.set(id,value);
   if(store.size>(store===historyCache?8:400))store.delete(store.keys().next().value);
   if(cacheDir)try{await mkdir(cacheDir,{recursive:true});const tmp=join(cacheDir,id+'.tmp');await writeFile(tmp,JSON.stringify(value));await rename(tmp,join(cacheDir,id+'.json'));}catch{}

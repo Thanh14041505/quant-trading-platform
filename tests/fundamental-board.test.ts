@@ -65,7 +65,7 @@ test('one batch reuses raw Scanner prices, aligns periods and never treats confl
 function issuer(){
   const values={margin:.06,profitGrowth:.1,ebitdaGrowth:.2,cfoTTM:.1,debtEquity:.4,inventoryTurnover:3};
   const periods=[.04,.03,.08,.09,.1].map((margin,i)=>({date:prior(90*(i+1)),values:{...values,margin}}));
-  return {symbol:'HPG',fiscalDate:day,fiscalDetails:{date:day,values},fiscalPeriods:periods,
+  return {symbol:'HPG',fiscalDate:day,fiscalDetails:{date:day,publicationDate:day,values},fiscalPeriods:periods,
     quote:{date:day,price:20000},ratios:{pe:{date:day,value:4},pb:{date:day,value:1},bvps:{date:day,value:20000}},
     referenceStats:{pb:{asOf:day,current:1,ready:true,years:3,median:1.6,p25:1.2,percentile:20}}};
 }
@@ -103,7 +103,7 @@ test('combined cyclicals use PB P25 and sector evidence, not fabricated ROE or a
 });
 test('bank quality without returns still requires NIM, loan quality, coverage and growth',()=>{
   const values={nim:.04,npl:.015,llr:.8,profitGrowth:.2};
-  const row={val:{},fund:{},bundle:{fiscalDate:day,fiscalDetails:{date:day,values}}};
+  const row={val:{},fund:{},bundle:{fiscalDate:day,fiscalDetails:{date:day,publicationDate:day,values}}};
   const read=()=>sectorEvidence(livePolicy('VCB','Ngân hàng','BANK'),row,day,20);
   assert.equal(read().quality,true);
   values.npl=.06;assert.equal(read().quality,false);

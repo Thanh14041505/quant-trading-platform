@@ -10,12 +10,11 @@ import type {Candle} from '../quant/types';
 import type {Trade} from '../backtest';
 import {SMART_PRESETS} from '../smart-filters';
 import {closedDaily} from '../money-flow/pack';
-import {computeFeatures,snapshotAt} from '../quant/indicators';
 import {vnDateFromUnix as day} from '../quant/dates';
-import {detectRegime,classifyRegime} from '../quant/regime';
+import {detectRegime,regimeHistory} from '../quant/regime';
 export const DESK_VERSION='DESK-11';
 export const deskRegime=(c:Candle[])=>c.length<200?'UNKNOWN':detectRegime(c).regime;
-export function regimeTimeline(c:Candle[]){const f=computeFeatures(c);return new Map(c.map((b,i)=>[day(b.time),i<199?'UNKNOWN':classifyRegime(snapshotAt(f,i)).regime]));}
+export function regimeTimeline(c:Candle[]){const regimes=regimeHistory(c);return new Map(c.map((b,i)=>[day(b.time),regimes[i]]));}
 export interface Observation {frozen?:FrozenSetup;primaryTrigger?:boolean;selectionSources?:('FOCUS'|'BUY_NOW'|'PROBE')[];focusRank?:number|null;scoreSession?:string|null;scoreAvailable?:boolean;scoreVersion?:string;symbol:string;session:string;source:string;fetchedAt:number;price:number;score:number;action:string;reason:string;setup:string;state:string;rank:number;matches:string[];triggers:string[];signalSession:string|null;entryLow:number|null;entryHigh:number|null;stop:number|null;target:number|null;maxBuy:number|null;eligible?:boolean;ticketState?:string;decision?:string;issue?:string;flowTags?:string[];primaryRule?:string|null;missing?:boolean;baseDays?:number}
 export interface LedgerRun {id:string;version:string;observedAt:number;observedDate:string;mode:'live'|'demo';phase:'EARLY'|'CLOSED';settingsKey:string;settings:Settings;scope:string[];partial:boolean;regime:string;rows:Observation[]}
 export const vnToday=(now=Date.now())=>new Date(now+7*3600000).toISOString().slice(0,10);

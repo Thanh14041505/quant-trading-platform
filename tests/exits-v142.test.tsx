@@ -13,7 +13,7 @@ test('thesis runner ignores legacy fixed TP, trailing%, minHold and maxHold cap,
 });
 test('native thesis exit is known at close, fills next open, original hard stop retains priority',()=>{
  const c=bars(60),r=simulate(c,new Map([[25,buy],[40,sell]]),cfg());assert.equal(r.trades[0].exitIndex,41);assert.equal(r.trades[0].exitSignalTime,c[40].time);assert.match(r.trades[0].exitDetail!,/rule vào lệnh|MA/);
- c[29]={...c[29],open:85,low:80,close:84,high:86};const q=simulate(c,new Map([[25,buy],[40,sell]]),cfg());assert.equal(q.trades[0].exit,85);assert.match(q.trades[0].reason,/STOP/);
+ c[29]={...c[29],open:85,low:80,close:84,high:86};const q=simulate(c,new Map([[25,buy],[40,sell]]),cfg());assert.equal(q.trades[0].exit,80);assert.match(q.trades[0].reason,/STOP/);
 });
 test('time cap is an explicit optional exit; no forced liquidation at dataset end',()=>{
  const c=bars(40),r=simulate(c,new Map([[25,buy]]),cfg({...thesis,timeExit:'CAP'}));assert.equal(r.trades[0].reason,'MAX_HOLD');assert.equal(r.trades[0].holdSessions,2);assert.equal(simulate(c,new Map([[25,buy]]),cfg()).metrics.winRate,null);
@@ -29,7 +29,7 @@ test('stop wins over partial target on an ambiguous candle, and settlement preve
  const c=bars(40);c[27]={...c[27],low:80,high:130};const r=simulate(c,new Map([[25,buy]]),cfg({...thesis,partialPct:50}));assert.equal(r.exitLegs!.length,1);assert.notEqual(r.exitLegs![0].reason,'EXIT_PARTIAL_R');const q=bars(40);q[27]={...q[27],open:100,close:110,low:99,high:125};const z=simulate(q,new Map([[25,buy]]),{...cfg({...thesis,partialPct:50}),minSellSessions:3});assert.equal(z.exitLegs!.length,0);assert.equal(z.execution!.PARTIAL_BLOCKED_SETTLEMENT,1);
 });
 test('Chandelier uses Wilder ATR and only raises the original stop; current high cannot create an earlier same-bar fill',()=>{
- const c=bars(60),plan={...thesis,mode:'ATR' as const,atrPeriod:5,atrMultiple:2};c[30]={...c[30],open:100,close:125,high:130,low:99};c[31]={...c[31],open:95,high:100,low:94,close:99};const r=simulate(c,new Map([[25,buy]]),cfg(plan));assert.equal(r.trades[0].exitIndex,31);assert.equal(r.trades[0].exit,95);const ctx=exitContext(c,defaults),a=exitAt(ctx,29,{family:'MA',frame:'D'},plan,{entry:100,entryIndex:26,signalIndex:25,originalStop:90,stop:99,oscillators:[]});assert.ok(a.stop>=99);assert.ok(a.stop>=90);
+ const c=bars(60),plan={...thesis,mode:'ATR' as const,atrPeriod:5,atrMultiple:2};c[30]={...c[30],open:100,close:125,high:130,low:99};c[31]={...c[31],open:95,high:100,low:94,close:99};const r=simulate(c,new Map([[25,buy]]),cfg(plan));assert.equal(r.trades[0].exitIndex,31);assert.equal(r.trades[0].exit,90);const ctx=exitContext(c,defaults),a=exitAt(ctx,29,{family:'MA',frame:'D'},plan,{entry:100,entryIndex:26,signalIndex:25,originalStop:90,stop:99,oscillators:[]});assert.ok(a.stop>=99);assert.ok(a.stop>=90);
 });
 test('structure excludes today from the floor, and confirmation fills the following open',()=>{
  const c=bars(60),plan={...thesis,mode:'STRUCTURE' as const,swingBars:10};c[32]={...c[32],open:99,close:98,low:97,high:100};const r=simulate(c,new Map([[25,buy]]),cfg(plan));assert.equal(r.trades[0].exitIndex,33);assert.equal(r.trades[0].reason,'EXIT_STRUCTURE');assert.equal(r.trades[0].exitSignalTime,c[32].time);

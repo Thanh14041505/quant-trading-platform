@@ -27,11 +27,4 @@ export function blankResult(meta: StrategyMeta, extra?: Partial<StrategyResult>)
   };
 }
 
-export function rrFrom(entry: number | null, sl: number | null, tp: number | null): number | null {
-  if (!entry || !sl || !tp) return null;
-  const risk = entry - sl;
-  const reward = tp - entry;
-  if (risk <= 0 || reward <= 0) return null;
-  return reward / risk;
-}
-
+export {rrFrom} from '../../trading-costs';

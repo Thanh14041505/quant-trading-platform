@@ -1,8 +1,9 @@
+import {released} from './publication.mjs';
 import {today} from './catalog.mjs';
 import {metricValue} from './engine.mjs';
 
 const statusLabels={
- ready:'Có dữ liệu',preferred:'5 quý',fallback:'4 quý',stale:'Quá cũ',older:'Kỳ trước kỳ mới nhất',retained:'Giữ bản đã lưu',
+ pending:'Chưa tới ngày công bố hoặc mốc 60 ngày',ready:'Có dữ liệu',preferred:'5 quý',fallback:'4 quý',stale:'Quá cũ',older:'Kỳ trước kỳ mới nhất',retained:'Giữ bản đã lưu',
  missing:'Nguồn không có bản ghi',conflict:'Nguồn có giá trị xung đột',error:'Lỗi tải',incomplete:'Chưa tải đủ trang',unknown:'Chưa xác minh',
 };
 
@@ -12,7 +13,7 @@ export function metricAvailability(bundle,key,asOf=today()) {
  let status='unknown';
  if(ratio){
   const quarter=key==='roe'||key==='roa';
-  if(metricValue(bundle,key,asOf)==null)status='stale';
+  if(metricValue(bundle,key,asOf)==null)status=quarter&&!released(ratio,asOf)?'pending':'stale';
   else if(audit?.state==='retained')status='retained';
   else if(quarter&&bundle.fiscalDate&&ratio.date<bundle.fiscalDate)status='older';
   else if(quarter&&ratio.ratioCode?.endsWith('AVG5Q'))status='preferred';

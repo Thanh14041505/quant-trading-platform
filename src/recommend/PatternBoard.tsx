@@ -26,7 +26,7 @@ const trend=(ok:boolean|null,period:string)=>ok==null?'Thiếu MA20 '+period:(ok
 const pos=(value:number|null,n:number)=>n+'P '+(value==null?'—':Math.round(value*100)+'%');
 function readRow(a:Analysis,report:RecommendReport,hold:Map<string,[number,number]|null>){
   const symbol=a.row.symbol,t=report.tplusExecution.get(symbol);
-  if(!t||t.excluded||a.feed.sessionDate!==report.asOf||a.priceBasis?.provisional||
+  if(!t||(t.excluded&&!t.patternOnly)||a.feed.sessionDate!==report.asOf||a.priceBasis?.provisional||
     a.feed.priceBasis==='RAW_OHLC'||a.feed.priceBasis==='UNVERIFIED')return null;
   const h=patternHistory(a.feed,a.technical.config);
   if(h.day!==report.asOf)return null;

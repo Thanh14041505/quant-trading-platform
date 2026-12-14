@@ -14,7 +14,7 @@ export const GATE_LABELS: Record<BuyGateId, string> = {
 
 interface BuyAuditRow {
   symbol: string;
-  status: 'READY'|'PROBE'|'WAIT';
+  status: TplusExecution['status'];
   scannerStatus?: 'READY'|'PROBE'|'WAIT';
   structure?: boolean;
   date?: string;
@@ -57,7 +57,7 @@ function readRow(symbol: string, a: Analysis | undefined, input: BuyAuditInput):
   const structure = report?.source==='STRUCTURE' ? report.structure : undefined;
   const row: Omit<BuyAuditRow,'gates'|'screened'|'setup'|'complete'> = {symbol,status,scannerStatus,structure:!!structure,date:a.feed.sessionDate,quote:a.row.price,
     strategy:structure?.formation.name ?? p?.name,trigger:structure?.trigger ?? p?.trigger,
-    ticket:recommendationTicket(a,report),reason:structure?.reason ?? a.reason};
+    ticket:recommendationTicket(a,report),reason:report?.reason ?? structure?.reason ?? a.reason};
   const preflight = a.scanGates ?? [];
   const additional = report?.gates ?? [];
   // Coverage and setup counts refer to the same preflight scope as the current screen.
@@ -117,7 +117,7 @@ export function buildBuyAudit(input: BuyAuditInput) {
     probe:rows.filter(row => row.status==='PROBE').length,
     scannerReady:rows.filter(row => row.scannerStatus==='READY').length,
     scannerProbe:rows.filter(row => row.scannerStatus==='PROBE').length,
-    scannerHeld:rows.filter(row => row.scannerStatus!=null && row.scannerStatus!=='WAIT' && row.status==='WAIT').length,
+    scannerHeld:rows.filter(row => row.scannerStatus!=null && row.scannerStatus!=='WAIT' && (row.status==='WAIT'||row.status==='BLOCKED')).length,
     structureReady:rows.filter(row => row.structure && row.status==='READY').length,
     benchmark:benchmark?.sessionDate ?? null,
     benchmarkError:input.quoteErrors.VNINDEX,
