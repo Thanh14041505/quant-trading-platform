@@ -446,3 +446,89 @@ test('recommendation cards label price, score and scenarios with no demo forward
   await expect(page.getByText(/Sổ forward ·/)).toHaveCount(0);
   await noOverflow(page);
 });
+
+test('RVOL20 filters, heatmap and all seven workspace links retain overview state',async({page})=>{
+  await demo(page);
+  const sort=page.getByLabel('Xếp bảng giá');
+  await expect(page.locator('.ov-label')).toContainText('KL (triệu)');
+  await sort.selectOption('volume');
+  await expect(page.locator('.ov-label')).toContainText('RVOL20');
+  await expect(page.locator('.ov-ratio')).toHaveCount(8);
+  await page.getByRole('button',{name:/Bùng nổ ≥/}).click();
+  await expect(page.locator('.ov-watch')).toContainText('Không có mã phù hợp');
+  await page.getByRole('group',{name:'Lọc RVOL20'}).getByText('Tất cả').click();
+  await page.getByLabel('Tìm mã trong rổ').fill('vc');
+  await expect(page.locator('button.ov-row')).toHaveCount(1);
+  await expect(page.locator('.ov-tiles button')).toHaveCount(8);
+  const tile=page.locator('.ov-tiles button').first();
+  const earlier=await tile.locator('b').textContent();
+  await page.getByRole('group',{name:'Biến động trên bản đồ'}).getByText('20 phiên').click();
+  await expect(tile.locator('b')).not.toHaveText(earlier!);
+  await noOverflow(page);
+  await tile.click();
+  await expect(page).toHaveURL(/#stock-/);
+  await page.goBack();
+  await expect(page.locator('.ov-strip')).toContainText('Sức mạnh · 8 mã');
+  await expect(page.locator('.ov-insights')).toContainText('Demo không dùng báo cáo');
+  for(const [hash,name] of [['scanner-list','scanner'],['recommend','recommend'],['structure','structure'],
+      ['money-flow','flow'],['market-map','map'],['institutional','institutional'],['hold','hold']]){
+    await page.locator('.overview a[href="#'+hash+'"]').last().click();
+    const slot=page.locator('[data-workspace="'+name+'"]');
+    await expect(slot).toBeVisible();
+    await expect(slot).not.toContainText('Đang tải màn hình');
+    await expect(slot).not.toContainText('Không mở được màn hình');
+    await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+    await page.goBack();
+    await expect(sort).toHaveValue('volume');
+    await expect(page.locator('button.ov-row strong')).toHaveText('VCB');
+  }
+  await sort.selectOption('cold');
+  await expect(page.locator('.ov-label')).toContainText('KL (triệu)');
+});
+
+test('overview combines local Hold and partial participant records with a closed scan',async({page})=>{
+  const {demoSeries}=await import('../src/quant/demo-data');
+  const fetchedAt=Date.parse('2026-12-11T16:15:00+07:00');
+  const date='2026-12-11';
+  await page.route(/\/api\/market\?/,route=>{
+    const symbols=new URL(route.request().url()).searchParams.get('symbols')!.split(',');
+    const series=Object.fromEntries(symbols.map(symbol=>{
+      const candles=demoSeries(symbol,400,fetchedAt);
+      if(symbol==='VCB')candles.at(-1)!.volume*=3;
+      if(symbol==='TCB')candles.at(-1)!.volume/=2;
+      return [symbol,{source:'VNDirect',sessionDate:date,fetchedAt,cached:false,
+        priceBasis:symbol==='VNINDEX'?'INDEX_RAW':'ADJUSTED_OHLC',candles}];
+    }));
+    return route.fulfill({json:{series}});
+  });
+  await page.goto('/');
+  await page.evaluate(({date,fetchedAt})=>new Promise<void>((resolve,reject)=>{
+    const db=indexedDB.open('tplus-fundamental-v1',1);
+    db.onupgradeneeded=()=>db.result.createObjectStore('records');
+    db.onerror=()=>reject(db.error);
+    db.onsuccess=()=>{
+      const tx=db.result.transaction('records','readwrite');
+      const store=tx.objectStore('records');
+      store.put({symbol:'VCB',fetchedAt,ratios:{pe:{date,value:12.5}}},'company:VCB');
+      store.put({rows:[{symbol:'VCB',date,f:2e9,p:-1e9}]},'institutional-participants-v2');
+      tx.oncomplete=()=>{db.result.close();resolve();};
+      tx.onerror=()=>reject(tx.error);
+    };
+  }),{date,fetchedAt});
+  await page.reload();
+  await page.getByRole('button',{name:'Quét 8 mã',exact:true}).click();
+  await expect(page.locator('.ov-storage summary')).toContainText('8/8');
+  await page.getByLabel('Xếp bảng giá').selectOption('volume');
+  await page.getByRole('button',{name:/Bùng nổ ≥/}).click();
+  await expect(page.locator('button.ov-row strong')).toHaveText('VCB');
+  await page.getByRole('button',{name:/KL thấp ≤/}).click();
+  await expect(page.locator('button.ov-row strong')).toHaveText('TCB');
+  await page.locator('.ov-actors').scrollIntoViewIfNeeded();
+  await expect(page.locator('.ov-metrics')).toContainText('12.50×');
+  await expect(page.locator('.ov-actors')).toContainText('Phần có số +2 tỷ');
+  await expect(page.locator('.ov-actors')).toContainText('Phần có số -1 tỷ');
+  await page.getByRole('group',{name:'Kỳ giao dịch ròng'}).getByText('5 phiên').click();
+  await expect(page.locator('.ov-actors')).toContainText('0 mã đủ 5 phiên');
+  await expect(page.locator('.ov-actors .ov-ranks strong')).toHaveCount(0);
+  await noOverflow(page);
+});

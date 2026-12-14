@@ -1,6 +1,6 @@
 import {median} from '../hold/engine.mjs';
 import type {Feed} from '../model';
-import type {Candle} from '../quant/types';
+import {relativeVolume20} from '../quant/relative-volume';
 import {matchedMetric, matchedRows} from '../workspace/matched-activity';
 import {closedScanWindows} from '../workspace/scan-relative';
 
@@ -23,12 +23,6 @@ const UNKNOWN_INDUSTRY = {id:'',name:'Chưa phân ngành'};
 
 function average(values: readonly number[]): number {
   return values.reduce((total,value)=>total + value,0) / values.length;
-}
-
-function relativeVolume(bars: Candle[] | undefined): number | null {
-  if (bars?.length !== 21 || !bars.every(bar => Number.isFinite(bar.volume) && bar.volume >= 0)) return null;
-  const baseline = average(bars.slice(0,-1).map(bar=>bar.volume));
-  return baseline > 0 ? bars.at(-1)!.volume / baseline : null;
 }
 
 function matchedAverage(feed: Feed | undefined, days: readonly string[]): number | null {
@@ -72,7 +66,7 @@ export function marketCarpet(
     return {
       symbol,returnPct:Number.isFinite(change) ? change : null,excessPp:null,
       avgMatchedValue:mode==='live' ? matchedAverage(feeds[symbol],matchedDays) : null,
-      volumeRatio:relativeVolume(volumeWindow.days.at(-1) === window.days.at(-1) ? volumeWindow.bars.get(symbol) : undefined),
+      volumeRatio:relativeVolume20(volumeWindow.days.at(-1) === window.days.at(-1) ? volumeWindow.bars.get(symbol) : undefined),
     };
   });
   const returns = stocks.flatMap(stock=>stock.returnPct === null ? [] : [stock.returnPct]);

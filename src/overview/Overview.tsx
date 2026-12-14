@@ -1,16 +1,23 @@
-import {useMemo,useRef,useState} from 'react';
+import {lazy,useMemo,useRef,useState} from 'react';
 import {ArrowUpRight,CalendarDays,ChartNoAxesCombined,ChevronRight,Layers3,Radio,Search,Settings2} from 'lucide-react';
 import type {Feed} from '../model';
 import {fmt,price} from '../model';
 import {formatVnSession,isStaleSession} from '../quant/dates';
 import type {TradingMembership} from '../workspace/sector-context';
 import {IndexChart,signed,tint} from './IndexChart';
-import {overviewMarket,linePoints,type Quote} from './market';
+import {overviewMarket,linePoints,volumeFilters,volumeLeaders,type VolumeFilter,type Quote} from './market';
+import {ScreenBoundary} from '../workspace/WorkspaceSlot';
+import type {ParticipantHistoryRow} from '../institutional/participant-history';
+import {scanSummary,type ScanInput} from './signals';
+import {ScanStrip} from './ScanStrip';
 
+const Insights=lazy(()=>import('./Insights'));
 const regimes={STRONG_BULL:'Tăng mạnh',BULL:'Tăng',SIDEWAYS:'Đi ngang',BEAR:'Giảm',STRONG_BEAR:'Giảm mạnh',UNKNOWN:'Chưa rõ'};
-const sorts={hot:'Tăng mạnh',cold:'Giảm mạnh',volume:'Khối lượng'};
+const sorts={hot:'Tăng mạnh',cold:'Giảm mạnh',volume:'RVOL20'};
 type Sort=keyof typeof sorts;
-interface Props {
+interface Props extends ScanInput {
+  active:boolean;
+  participants:ParticipantHistoryRow[];
   feeds:Record<string,Feed>;
   scope:string[];
   membership:TradingMembership;
@@ -38,8 +45,13 @@ function Watch({quotes,ready,working,onOpen,sector,reset}:{quotes:Quote[];sector
   const [sort,setSort]=useState<Sort>('hot');
   const [search,setSearch]=useState('');
   const [limit,setLimit]=useState(8);
-  const rows=useMemo(()=>quotes.filter(q=>(!sector||q.industry===sector)&&q.symbol.includes(search.trim().toUpperCase()))
-    .sort((a,b)=>(sort==='volume'?b.volume-a.volume:sort==='hot'?b.change-a.change:a.change-b.change)||a.symbol.localeCompare(b.symbol)),[sort,quotes,search,sector]);
+  const [volumeFilter,setVolumeFilter]=useState<VolumeFilter>('all');
+  const volume=sort==='volume';
+  const matches=useMemo(()=>quotes.filter(q=>(!sector||q.industry===sector)&&q.symbol.includes(search.trim().toUpperCase())),
+    [quotes,search,sector]);
+  const rows=useMemo(()=>volume?volumeLeaders(matches,volumeFilter):[...matches]
+    .sort((a,b)=>(sort==='hot'?b.change-a.change:a.change-b.change)||a.symbol.localeCompare(b.symbol)),
+    [sort,matches,volume,volumeFilter]);
   return <section className="ov-card ov-watch" aria-label="Bảng giá theo dõi">
     <div className="ov-head">
       <h2><ChartNoAxesCombined size={18}/> Bảng giá <small>{rows.length} mã</small></h2>
@@ -51,13 +63,23 @@ function Watch({quotes,ready,working,onOpen,sector,reset}:{quotes:Quote[];sector
       </div>
     </div>
     {sector&&<button className="ov-link" onClick={reset}>{sector} · Bỏ lọc ×</button>}
-    <div className="ov-row ov-label"><span>Mã</span><span>Giá (nghìn)</span><span>Δ phiên</span><span>KL (triệu)</span><span>Xu hướng</span><span/></div>
+    {volume&&<div className="ov-volume">
+      <div className="ov-switch" role="group" aria-label="Lọc RVOL20">
+        {(Object.keys(volumeFilters) as VolumeFilter[]).map(key=><button key={key} aria-pressed={key===volumeFilter}
+          onClick={()=>setVolumeFilter(key)}>{volumeFilters[key]}</button>)}
+      </div>
+      <small>KL phiên chốt / TB 20 phiên trước · {matches.filter(q=>q.rvol20!==null).length}/{matches.length} mã đủ dữ liệu</small>
+    </div>}
+    <div className="ov-row ov-label"><span>Mã</span><span>Giá (nghìn)</span><span>Δ phiên</span><span>{volume?'RVOL20':'KL (triệu)'}</span><span>Xu hướng</span><span/></div>
     {rows.slice(0,limit).map(q=>{
       const enabled=ready.has(q.symbol);
       return <button key={q.symbol} className="ov-row" disabled={!enabled} onClick={()=>onOpen(q.symbol)}
         title={enabled?'Mở biểu đồ '+q.symbol:working?'Chờ phân tích':'Chưa có phân tích'}>
         <strong>{q.symbol}</strong><span>{price(q.price)}</span>
-        <b className={tint(q.change)}>{signed(q.change)}%</b><span>{fmt(q.volume/1e6,2)}</span>
+        <b className={tint(q.change)}>{signed(q.change)}%</b>
+        {volume&&q.rvol20!==null?<span className="ov-ratio" title={fmt(q.volume,0)+' cổ phiếu'}>
+          <i aria-hidden="true"><i style={{width:Math.min(100,q.rvol20*25)+'%'}}/></i>{fmt(q.rvol20,2)}×
+        </span>:<span>{fmt(q.volume/1e6,2)}</span>}
         <Trace quote={q}/>{enabled?<ChevronRight size={15}/>:<span>—</span>}
       </button>;
     })}
@@ -67,11 +89,12 @@ function Watch({quotes,ready,working,onOpen,sector,reset}:{quotes:Quote[];sector
   </section>;
 }
 
-export function Overview({feeds,scope,membership,demo,ready,working,onOpen,onSettings}:Props) {
+export function Overview({active,analyses,execution,participants,feeds,scope,membership,demo,ready,working,onOpen,onSettings}:Props) {
   const watchRef=useRef<HTMLDivElement>(null);
   const [filter,setFilter]=useState('');
   const market=useMemo(()=>overviewMarket(feeds,scope,membership,demo),[feeds,scope,membership,demo]);
   const {benchmark,regime,up,down,flat,quotes,excluded,sectors,requested}=market;
+  const data=useMemo(()=>scanSummary({analyses,execution},feeds,quotes,market.asOf),[analyses,execution,feeds,quotes,market.asOf]);
   const total=quotes.length;
   const last=benchmark.at(-1);
   const sector=sectors.some(s=>s.name===filter)?filter:'';
@@ -96,7 +119,10 @@ export function Overview({feeds,scope,membership,demo,ready,working,onOpen,onSet
       <button className="button ghost" onClick={onSettings}><Settings2 size={16}/> Chỉnh danh sách</button>
     </div>
   </section>;
-  return <div className="overview">
+  return <div className="overview" onClick={e=>{
+    if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&
+      e.target instanceof Element&&e.target.closest('a[href^="#"]'))window.scrollTo(0,0);
+  }}>
     <div className="ov-meta">
       <span><CalendarDays size={15}/> Phiên chốt <b>{formatVnSession(last.time)}</b></span>
       <span>{demo?'DEMO':feeds.VNINDEX.source} · {total}/{requested} mã khớp phiên</span>
@@ -121,6 +147,7 @@ export function Overview({feeds,scope,membership,demo,ready,working,onOpen,onSet
         </>:<p>Chưa có mã khớp hai phiên gần nhất.</p>}
         <div className="ov-note">So với đóng cửa phiên trước trong rổ quét.</div>
       </section>
+      <ScanStrip data={data} working={working}/>
       <div ref={watchRef} style={{minWidth:0}}><Watch {...{quotes,ready,working,onOpen,sector}} reset={()=>setFilter('')}/></div>
       <section className="ov-card ov-sectors">
         <div className="ov-head"><h2><Layers3 size={18}/> Nhóm ngành</h2><a href="#money-flow">Dòng tiền <ArrowUpRight size={14}/></a></div>
@@ -135,6 +162,7 @@ export function Overview({feeds,scope,membership,demo,ready,working,onOpen,onSet
         </button>)}
       </section>
     </div>
+    {total>0&&!working&&<ScreenBoundary><Insights {...{active,market,feeds,demo,membership,participants,ready,onOpen}} flow={data.flow}/></ScreenBoundary>}
     {excluded.length>0&&<details className="ov-missing"><summary>{excluded.length} mã ngoài thống kê · Thiếu dữ liệu hoặc lệch phiên</summary><p>{excluded.join(' · ')}</p></details>}
   </div>;
 }

@@ -1,8 +1,10 @@
-# T+ Lab v1.100.0
+# T+ Lab v1.101.0
 
 Ứng dụng nghiên cứu cổ phiếu Việt Nam. Scanner đọc OHLCV và tính tín hiệu trên trình duyệt. Khuyến nghị tổng hợp đối chiếu điểm vào, mức vô hiệu, kháng cự và chi phí. Fundamental & Hold bổ sung báo cáo doanh nghiệp, định giá theo ngành và vùng theo dõi trung, dài hạn.
 
 [Giá, khối lượng, hợp lưu mẫu hình và sửa lỗi localhost v1.99](docs/RELEASE-v1.99.md) · [Nỗ lực, mẫu hình và cổ tức v1.98](docs/RELEASE-v1.98.md) · [Tải tiếp lịch sử P/E và P/B ở v1.97.1](docs/RELEASE-v1.97.1.md) · [Thay đổi và nguồn dữ liệu v1.97](docs/RELEASE-v1.97.md) · [Ảnh giao diện](docs/preview-v1.96/README.md) · [Định dạng lịch sử chu kỳ](docs/CYCLE-DATA.md)
+
+[Tổng quan thị trường v1.101 · RVOL20, bản đồ và bảy workspace](docs/RELEASE-v1.101.md)
 
 [Hướng dẫn và thay đổi v1.100 · R1–R4](docs/RELEASE-v1.100.md)
 
@@ -25,7 +27,7 @@ Vite tự cập nhật giao diện. Nếu sửa mã máy chủ hay `.env.local`,
 
 ## Đọc một phiên
 
-1. **Tổng quan → Scanner** cho biết giá, ngày giao dịch và số mã đã phân tích. Dữ liệu lỗi, thiếu lịch sử và lỗi phân tích được đếm riêng.
+1. Chọn **Tổng quan → Bảng giá → RVOL20** để lọc mã giao dịch từ 2 lần trung bình 20 phiên trước hoặc khối lượng thấp. Bấm mũi tên trên từng mục để mở workspace. **Tổng quan → Scanner** cho biết giá, ngày giao dịch và số mã đã phân tích. Dữ liệu lỗi, thiếu lịch sử và lỗi phân tích được đếm riêng.
 2. **Khuyến nghị tổng hợp** hiển thị R:R ròng ở giá phiên và ở giá vào tối đa nếu có vùng đạt điều kiện. TP2 cần xác nhận vượt TP1. Mở chi tiết để kiểm tra cấu trúc và chi phí.
 3. **Hold dài hạn → PTKT + cơ bản → Đồng bộ cơ bản danh sách đang quét** để đối chiếu giá, kỳ báo cáo và vùng kiểm định MA20 tuần, tháng. Mở **Tiêu chí ngành** để xem căn cứ. Chọn **Fundamental & Hold** để theo dõi một danh sách riêng và tải lịch sử chi tiết.
 4. **Market Map**, **Money Flow** và **Ngoại & tự doanh** bổ sung bối cảnh. Các nhóm ngành hoạt động dùng chung danh mục, có thể đối chiếu với phân cấp gốc ở Fundamental & Hold.
