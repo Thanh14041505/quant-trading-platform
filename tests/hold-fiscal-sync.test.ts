@@ -94,7 +94,7 @@ test('missing and stale return ratios cross-check a single source catalog by exa
   assert.deepEqual(requested.filter(x=>/^(roe4|roa4|2026)/.test(x)),['roe4:AAA','roa4:AAA','2026-06-30:AAA']);
   assert.equal(out.AAA.ratios.roe.value,-.1);
   assert.equal(out.AAA.ratios.roa.value,0);
-  const covered=returnCoverage(['AAA','BBB','CCC'],out,'2026-07-01');
+  const covered=returnCoverage(['AAA','BBB','CCC'],out,'2026-08-29');
   assert.equal(covered.fields[0].counts.preferred,2);
   assert.equal(covered.fields[1].counts.fallback,1);
   assert.equal(covered.fields[1].counts.unknown,1);

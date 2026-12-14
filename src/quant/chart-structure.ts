@@ -4,7 +4,7 @@ import type {Frame} from '../technical';
 import {vnDateFromUnix} from './dates';
 import {computeFeatures} from './indicators';
 import {confirmedPivots} from './pivots';
-import {volumeProfile} from './smart-money';
+import {PROFILE_WINDOW,volumeProfile} from './smart-money';
 import type {Candle} from './types';
 
 export function closedChartFrame(input:Candle[], frame:Frame, clock:number) {
@@ -93,21 +93,21 @@ export function trendLines(bars:Candle[]):TrendLine[] {
   return result;
 }
 
-export const VOLUME_ZONE_WINDOW = 35;
+export const VOLUME_ZONE_WINDOW = PROFILE_WINDOW;
 export const VOLUME_ZONE_MIN = 20;
 
-/** Approximation used by Scanner: place each candle's volume in its close-price bin. */
+/** Approximation used by Scanner: spread each candle's volume across the traded range. */
 export function approximateVolumeZone(bars:Candle[]) {
   const sample = bars.slice(-VOLUME_ZONE_WINDOW);
   if (sample.length < VOLUME_ZONE_MIN || sample.filter(bar => Number.isFinite(bar.volume) && bar.volume > 0).length < .8 * sample.length
       || sample.some(bar => !Number.isFinite(bar.volume) || bar.volume < 0)) return null;
   const features = computeFeatures(sample);
-  const zone = volumeProfile(features,30,VOLUME_ZONE_WINDOW);
+  const zone = volumeProfile(features);
   if (zone.position === 'unknown') return null;
   const split = (side:number) => {
     const volume = sample.map(bar => Math.sign(bar.close-bar.open)===side ? bar.volume : 0);
     if (volume.filter(value => value>0).length < 3) return null;
-    return volumeProfile({...features,volume},30,VOLUME_ZONE_WINDOW);
+    return volumeProfile({...features,volume});
   };
   return {...zone,bars:sample.length,start:sample[0].time,end:sample.at(-1)!.time,up:split(1),down:split(-1)};
 }

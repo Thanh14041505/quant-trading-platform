@@ -1,3 +1,4 @@
+import {released} from './publication.mjs';
 import {livePolicy,sectorEvidence} from './sector-evidence.mjs';
 import {smcSwingPercent} from '../quant/smc-config';
 import {vnDateFromUnix} from '../quant/dates';
@@ -8,7 +9,16 @@ export {cleanHistory,historyStats} from './history.mjs';
 export const median=a=>{const x=a.filter(Number.isFinite).sort((a,b)=>a-b);return x.length?(x[Math.floor((x.length-1)/2)]+x[Math.ceil((x.length-1)/2)])/2:null;};
 const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
 export const lagDays=(date,asOf=today())=>isIsoDay(date)?(Date.parse(asOf+'T12:00:00Z')-Date.parse(date+'T12:00:00Z'))/86400000:Infinity;
-export function metricValue(bundle,key,asOf=today()) {const m=bundle?.ratios?.[key];return m&&Number.isFinite(m.value)&&lagDays(m.date,asOf)>=0&&lagDays(m.date,asOf)<=(METRICS[key]?.[3]==='daily'?10:200)?m.value:null;}
+export function metricValue(bundle,key,asOf=today()) {
+ const m=bundle?.ratios?.[key];
+ if(!m||!Number.isFinite(m.value))return null;
+ const daily=METRICS[key]?.[3]==='daily';
+ const period=bundle.fiscalDetails?.date===m.date?bundle.fiscalDetails:null;
+ const publicationDate=m.publicationDate??period?.publicationDate;
+ if(!daily&&!released({...m,publicationDate},asOf))return null;
+ const lag=lagDays(m.date,asOf);
+ return lag>=0&&lag<=(daily?10:200)?m.value:null;
+}
 export function classifyForm(bundle,industry){if(bundle?.statementForm){if(bundle.statementForm==='BANK')return 'BANK';if(bundle.statementForm==='SECURITIES')return 'SECURITIES';if(bundle.statementForm.includes('INSURANCE'))return 'INSURANCE';if(bundle.statementForm==='NON_FINANCE')return 'NON_FINANCE';}const names=(industry?.name||'')+' '+(bundle?.profile?.vnName||'');if(/ngân hàng|banks/i.test(names))return 'BANK';if(/chứng khoán|securities/i.test(names))return 'SECURITIES';if(/bảo hiểm|insurance/i.test(names))return 'INSURANCE';return industry?'NON_FINANCE':'UNKNOWN';}
 export {industryMembership} from './industry-catalog.mjs';
 export function valuation(bundle,peers=[],asOf=today()){
@@ -65,7 +75,7 @@ export function sectorBoard(records,asOf=today()){
   const breadth={};for(const p of [50,100,200]){const values=fresh.map(r=>r.tech['above'+p]).filter(x=>x!=null);breadth[p]={value:values.length?values.filter(Boolean).length/values.length*100:null,n:values.length};}
   // MA20 is calculated from feed here, not substituted with MA50.
   const b20=fresh.filter(r=>r.feed?.candles.length>=20),above20=b20.filter(r=>r.feed.candles.at(-1).close>ma(r.feed.candles,20)).length;breadth[20]={value:b20.length?above20/b20.length*100:null,n:b20.length};
-  const positives=k=>group.members.map(r=>r.val[k]).filter(v=>v>0),pe=positives('pe'),pb=positives('pb'),roe=group.members.map(r=>metricValue(r.bundle,'roe',asOf)).filter(Number.isFinite),flow=fresh.map(r=>r.tech.flow).filter(Number.isFinite);
+  const positives=k=>group.members.map(r=>r.val[k]).filter(v=>v>0),pe=positives('pe'),pb=positives('pb'),roe=group.members.map(r=>metricValue(r.bundle,'roe',r.bundle?.quote?.date<asOf?r.bundle.quote.date:asOf)).filter(Number.isFinite),flow=fresh.map(r=>r.tech.flow).filter(Number.isFinite);
   const trends={};for(const frame of ['W','M']){const eligible=fresh.filter(r=>r.tech.frames?.[frame]?.score!=null),scores=eligible.map(r=>r.tech.frames[frame].score),above=eligible.filter(r=>r.tech.frames[frame].above20===true).length,acc=eligible.filter(r=>r.tech.frames[frame].accumulating).length;trends[frame]={score:eligible.length>=3?mean(scores):null,n:eligible.length,coverage:eligible.length/group.members.length*100,breadth:eligible.length>=3?above/eligible.length*100:null,accumulating:acc};}const coverage=fresh.length/group.members.length*100;out.push({...group,trends,asOf:latest,priceMembers:fresh.length,coverage,periods,breadth,pe:pe.length>=3?median(pe):null,pb:pb.length>=3?median(pb):null,roe:roe.length>=3?median(roe):null,valuationN:{pe:pe.length,pb:pb.length,roe:roe.length},flow:mean(flow),momentum:coverage>=70&&fresh.length>=3?periods[60].value:null});
  }
  for(const n of [5,20,60]){const ranked=out.filter(g=>g.priceMembers>=3&&g.coverage>=70&&g.periods[n].value!=null).sort((a,b)=>b.periods[n].value-a.periods[n].value);for(const group of out){group.ranks??={};group.ranks[n]=ranked.includes(group)?ranked.indexOf(group)+1:null;}}
@@ -95,7 +105,9 @@ export function buildHold(companies,feeds,industryMap,weights=DEFAULT_WEIGHTS,co
  for(const v of Object.values(weights))if(!Number.isFinite(v)||v<0||v>100)throw Error('Trọng số cần từ 0 đến 100.');const weightTotal=Object.values(weights).reduce((s,v)=>s+v,0);if(weightTotal<=0)throw Error('Tổng trọng số phải lớn hơn 0.');
  const asOf=today(),benchmarkMap=new Map((feeds.VNINDEX?.candles||[]).map(b=>[day(b),b.close])),peerGroups=new Map();
  for(const b of Object.values(companies)){const industry=industryMap[b.symbol],key=(industry?.id||'UNKNOWN')+':'+classifyForm(b,industry);const list=peerGroups.get(key)||[];list.push(b);peerGroups.set(key,list);}
- const records=Object.values(companies).map(bundle=>{const symbol=bundle.symbol,industry=industryMap[symbol]||null,form=classifyForm(bundle,industry),peers=industry?peerGroups.get(industry.id+':'+form)||[]:[],val=valuation(bundle,peers,asOf),tech=cachedTechnical(feeds[symbol],feeds.VNINDEX,benchmarkMap,asOf,config),fund=fundamentalScore(bundle,val,form,asOf);const row={symbol,bundle,industry,form,val,tech,fund,feed:feeds[symbol]};return {...row,fund:sectorFund(row,asOf)};});
+ const records=Object.values(companies).map(bundle=>{const symbol=bundle.symbol,industry=industryMap[symbol]||null,form=classifyForm(bundle,industry),peers=industry?peerGroups.get(industry.id+':'+form)||[]:[],
+  cutoff=isIsoDay(bundle.quote?.date)&&bundle.quote.date<asOf?bundle.quote.date:asOf,
+  val=valuation(bundle,peers,cutoff),tech=cachedTechnical(feeds[symbol],feeds.VNINDEX,benchmarkMap,asOf,config),fund=fundamentalScore(bundle,val,form,cutoff);const row={symbol,bundle,industry,form,val,tech,fund,feed:feeds[symbol]};return {...row,fund:sectorFund(row,cutoff)};});
  const sectors=sectorBoard(records,asOf);
  for(const r of records){const sector=sectors.find(s=>s.id===r.industry?.id),pieces={fundamental:r.fund.score,technical:r.tech.score,sector:sector?.score??null};r.sectorScore=pieces.sector;const sufficient=Object.entries(weights).every(([k,w])=>w===0||pieces[k]!=null);r.score=sufficient?Object.entries(weights).reduce((s,[k,w])=>s+(pieces[k]??0)*w,0)/weightTotal:null;
   const stats=r.val.stats[r.fund.sectorMetric];

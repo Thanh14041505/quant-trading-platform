@@ -4,7 +4,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import CyclePanel from '../src/cycle/CyclePanel.jsx';
 import {today} from '../src/hold/catalog.mjs';
 test('Hold cycle workspace renders valuation and missing coverage together',()=>{
- const date=today(),record={symbol:'MBB',val:{pb:.9,stats:{pb:{3:{median:1.5,percentile:18}}}},fund:{roe:.16,roa:.015},bundle:{fiscalDate:date,fiscalDetails:{date,values:{nim:.04,npl:.015,llr:.9,profitGrowth:.10,revenueGrowth:.08}}}};
+ const date=today(),record={symbol:'MBB',val:{pb:.9,stats:{pb:{3:{median:1.5,percentile:18}}}},fund:{roe:.16,roa:.015},bundle:{fiscalDate:date,fiscalDetails:{date,publicationDate:date,values:{nim:.04,npl:.015,llr:.9,profitGrowth:.10,revenueGrowth:.08}}}};
  const html=renderToStaticMarkup(<CyclePanel records={[record]} feeds={{}} membership={{}} symbols={['MBB']} onSymbol={()=>{}} onList={()=>{}} onFiscal={()=>{}} busy={false} work={()=>{}}/>);
  for(const s of ['Accumulation candidate','MBB','40%','66,7%','Backtest tích sản','Thiếu độ phủ'])assert.ok(html.includes(s),s);
 });

@@ -54,7 +54,7 @@ function size(
   cfg: ScanConfig,
   riskMultiplier = 1,
 ): RiskOverlay {
-  const rr = rrFrom(entry, sl, tp1);
+  const rr = rrFrom(entry, sl, tp1, cfg.costs);
   const riskFrac = (entry - sl) / entry;
   const rawSize = cfg.capital * cfg.riskPerTrade * riskMultiplier / Math.max(entry - sl, entry * 0.01);
   const maxShares = (cfg.capital * cfg.maxPositionPct) / entry;

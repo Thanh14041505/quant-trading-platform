@@ -96,7 +96,7 @@ export const multiFactor: Strategy = {
         text: `${k3} ${v.toFixed(1)}`,
       })),
       entry, sl, tp1, tp2: entry + 3.5 * (entry - sl),
-      rr: rrFrom(entry, sl, tp1),
+      rr: rrFrom(entry, sl, tp1, ctx.cfg.costs),
       extras: { total, regimeMult, ...s },
     });
   },

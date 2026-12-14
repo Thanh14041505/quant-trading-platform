@@ -89,7 +89,7 @@ export const ichimoku3tf: Strategy = {
       warnings,
       checks,
       entry, sl, tp1, tp2,
-      rr: rrFrom(entry, sl, tp1),
+      rr: rrFrom(entry, sl, tp1, ctx.cfg.costs),
       extras: {
         zone,
         kijun: kijun,

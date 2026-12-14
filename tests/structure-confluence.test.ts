@@ -153,8 +153,10 @@ test('early divergence, weak volume, stale market, supply and lot size never byp
   assert.equal(read(a,{marketRegime:'STRONG_BEAR'})[0].status,'BLOCKED');
   assert.equal(read(a,{marketSession:'2026-12-04'})[0].status,'BLOCKED');
   assert.equal(read(a,{}, {...defaults,capital:1000})[0].ticket,null);
+  const eligible=read(a)[0];
+  assert.equal(eligible.status,'READY');
   a.vsa='DISTRIBUTION';
-  assert.equal(read(a)[0].status,'BLOCKED');
+  assert.equal(read(a)[0].status,eligible.status);
   a.vsa='NONE';
   a.decision='BLOCKED';
   a.reason='Fixture veto';

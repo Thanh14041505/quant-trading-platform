@@ -163,7 +163,7 @@ export const dailyPulse: Strategy = {
         { ok: exitRisk < cfg.reduceRiskThreshold, text: `Exit risk ${exitRisk.toFixed(0)}` },
       ],
       entry, sl, tp1, tp2: entry * (1 + tpPct * 1.6),
-      rr: rrFrom(entry, sl, tp1),
+      rr: rrFrom(entry, sl, tp1, ctx.cfg.costs),
       extras: { setup, exitRisk, trend, momentum, flow, structure, rs },
     });
   },

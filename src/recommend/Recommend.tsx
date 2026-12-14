@@ -1,11 +1,14 @@
+import {metricValue} from '../hold/engine.mjs';
+import {InfoKind} from './InfoKind';
 import {EffortReadout} from '../workspace/EffortReadout';
 import type {PvRead} from '../price-volume';
 import {DividendBoard} from '../hold/DividendBoard.jsx';
 import {PositionBoard} from '../hold/PositionBoard.jsx';
+import {ForwardBook,useForwardBook} from '../signal-events/ForwardBook';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Analysis, Feed, Settings } from '../model';
 import { price as priceFmt, fmt } from '../model';
-import { buildRecommendations } from './engine';
+import { buildRecommendations,type prepareSignals } from './engine';
 import type { HoldEvidence, Pick, RecommendReport } from './engine';
 import { hydrateCompanies } from '../hold/client.mjs';
 import { syncFundamentalBoard } from '../hold/fundamental-batch.mjs';
@@ -57,7 +60,7 @@ const confClass = (c: string) => c === 'Cao' ? 'c-high' : c === 'Khá' ? 'c-good
 function ScoreBars({ p }: { p: Pick }) {
   return <div className="rc-bars">{p.factors.map(f => (
     <div className="rc-bar" key={f.label} title={f.detail}>
-      <div className="rc-bar-head"><span>{f.label}</span><b>{f.points.toFixed(0)}<em>/{f.max.toFixed(0)}</em></b></div>
+      <div className="rc-bar-head"><span><InfoKind of="score"/>{f.label}</span><b>{f.points.toFixed(0)}<em>/{f.max.toFixed(0)}</em></b></div>
       <div className="rc-bar-track"><span style={{ width: `${f.max > 0 ? Math.min(100, (f.points / f.max) * 100) : 0}%` }} /></div>
     </div>
   ))}</div>;
@@ -75,36 +78,37 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
         <small>{p.strategy}</small>
       </div>
       <div className="rc-score">
+        <InfoKind of="score"/>
         <div className={'rc-score-num ' + confClass(p.confidence)}>{p.score}<em>/100</em></div>
-        <span className={'rc-conf ' + confClass(p.confidence)}>{entry ? 'Điểm kỹ thuật' : 'Khớp tiêu chí'} · {p.confidence}</span>
+        <span className={'rc-conf ' + confClass(p.confidence)}>Mức đạt tiêu chí · {p.confidence}</span>
       </div>
     </div>
     <SymbolSectorWave context={sectorContext} symbol={p.symbol} asOf={asOf} detail={open}/>
     <div className="rc-meta">
-      <span>Giá <b>{priceFmt(p.price)}</b></span>
-      {!entry && <span>{p.category === 'hold' ? 'Vùng kỹ thuật' : 'Vùng theo ticket'} <b>{zoneText(p.buyZone)}</b></span>}
-      {p.valueCeiling != null && <span>Trần định giá <b>{priceFmt(p.valueCeiling)}</b></span>}
-      {!entry && <span>{p.category === 'hold' ? 'Mốc xem lại' : 'Stop'} <b>{p.stop != null ? priceFmt(p.stop) : '—'}</b></span>}
-      {!!p.targets.length && <span title={p.targetSource}>{p.target1Projected ? 'TP1 dự phóng' : 'TP1'} <b>{priceFmt(p.targets[0])}</b></span>}
-      {p.targets[1] != null && <span>{p.target2Kind === 'projected' ? 'TP2 dự phóng' : p.target2Kind === 'conditional' ? 'TP2 sau khi vượt cản' : 'TP2'} <b>{priceFmt(p.targets[1])}</b></span>}
-      {!entry && p.rr != null && <span>R:R ròng tại giá phiên <b>{fmt(p.rr, 2)}×</b></span>}
-      <span className="rc-tf">{p.timeframe}</span>
+      <span><InfoKind of="price"/>Giá <b>{priceFmt(p.price)}</b></span>
+      {!entry && <span><InfoKind of="levels"/>{p.category === 'hold' ? 'Vùng kỹ thuật' : 'Vùng theo ticket'} <b>{zoneText(p.buyZone)}</b></span>}
+      {p.valueCeiling != null && <span><InfoKind of="valuation"/>Trần định giá <b>{priceFmt(p.valueCeiling)}</b></span>}
+      {!entry && <span><InfoKind of="levels"/>{p.category === 'hold' ? 'Mốc xem lại' : 'Stop'} <b>{p.stop != null ? priceFmt(p.stop) : '—'}</b></span>}
+      {!!p.targets.length && <span title={p.targetSource}><InfoKind of="levels"/>{p.target1Projected ? 'TP1 dự phóng' : 'TP1'} <b>{priceFmt(p.targets[0])}</b></span>}
+      {p.targets[1] != null && <span><InfoKind of="levels"/>{p.target2Kind === 'projected' ? 'TP2 dự phóng' : p.target2Kind === 'conditional' ? 'TP2 sau khi vượt cản' : 'TP2'} <b>{priceFmt(p.targets[1])}</b></span>}
+      {!entry && p.rr != null && <span><InfoKind of="economics"/>R:R ròng tại giá phiên <b>{fmt(p.rr, 2)}×</b></span>}
+      <span className="rc-tf"><InfoKind of="horizon"/>{p.timeframe}</span>
     </div>
     {!entry&&p.category==='tplus'&&p.entryRR!=null&&p.buyZone&&<div className="rc-entry-details">
-      <p className="rc-at-entry">Tại giá vào tối đa <b>{priceFmt(p.buyZone[1])}</b> · R:R ròng tới TP1 <b>{fmt(p.entryRR,2)}×</b></p>
-      {p.stopBasis&&<p>SL · {p.stopBasis}</p>}
+      <p className="rc-at-entry"><InfoKind of="levels"/>Tại giá vào tối đa <b>{priceFmt(p.buyZone[1])}</b> · <InfoKind of="economics"/>R:R ròng tới TP1 <b>{fmt(p.entryRR,2)}×</b></p>
+      {p.stopBasis&&<p><InfoKind of="levels"/>SL · {p.stopBasis}</p>}
     </div>}
     {entry && <RangeEntryDetails read={entry} stop={p.stop} projectedTarget={p.projectedTarget}/>}
-    {!entry && p.label && <p className="rc-thesis"><b>{p.label}</b></p>}
+    {!entry && p.label && <p className="rc-thesis"><InfoKind of="indicator"/><b>{p.label}</b></p>}
     <MarkHeld symbol={p.symbol}/>
-    {p.thesis && <p className="rc-thesis">💡 {p.thesis}</p>}
-    {volumeRead&&<div className="rc-effort"><EffortReadout read={volumeRead} brief/></div>}
+    {p.thesis && <p className="rc-thesis"><InfoKind of="evidence"/>{p.thesis}</p>}
+    {volumeRead&&<div className="rc-effort"><InfoKind of="indicator"/><EffortReadout read={volumeRead} brief/></div>}
     {open && <div className="rc-detail">
       <ScoreBars p={p} />
       {p.structure && <StructureEvidence row={p.structure} details/>}
       <div className="rc-lists">
-        <div><h5>Lý do ủng hộ</h5><ul>{p.reasons.length ? p.reasons.map((r, i) => <li key={i}>{r}</li>) : <li>—</li>}</ul></div>
-        <div><h5>Rủi ro / lưu ý</h5><ul className="risk">{p.risks.map((r, i) => <li key={i}>{r}</li>)}</ul></div>
+        <div><h5><InfoKind of="evidence"/>Lý do ủng hộ</h5><ul>{p.reasons.length ? p.reasons.map((r, i) => <li key={i}>{r}</li>) : <li>—</li>}</ul></div>
+        <div><h5><InfoKind of="levels"/>Rủi ro / lưu ý</h5><ul className="risk">{p.risks.map((r, i) => <li key={i}>{r}</li>)}</ul></div>
       </div>
       {onOpen && <button className="button primary" onClick={showChart}>Mở chart & kế hoạch chi tiết</button>}
     </div>}
@@ -133,7 +137,7 @@ function HoldComparison({report, companies, financials, applied, missing}: {
   return <details className="panel buy-audit">
     <summary>Đối chiếu cơ bản của {rows.length} mã đạt PTKT</summary>
     <div className="table-scroll buy-audit-body">
-      <p className="buy-audit-context">Giá quét phiên {report.asOf}. P/E hoặc P/B dùng theo ngành và cần trùng phiên giá. ROE dùng kỳ báo cáo còn hiệu lực, tối đa 200 ngày.</p>
+      <p className="buy-audit-context">Giá quét phiên {report.asOf}. P/E hoặc P/B dùng theo ngành và cần trùng phiên giá. ROE và ROA chờ ngày công bố, khi thiếu áp dụng 60 ngày sau kỳ. Hiệu lực tối đa 200 ngày từ cuối kỳ.</p>
       <table>
         <thead><tr><th>Mã</th><th>P/E</th><th>P/B</th><th>ROE</th><th>ROA</th><th>Kết quả kết hợp</th></tr></thead>
         <tbody>{rows.map(({symbol}) => {
@@ -142,6 +146,7 @@ function HoldComparison({report, companies, financials, applied, missing}: {
             const metric = bundle?.ratios?.[key];
             if (!metric) return <>Thiếu dữ liệu</>;
             const roe = key==='roe'||key==='roa';
+            if (roe && metricValue(bundle,key,report.asOf)==null) return <>Chưa dùng được<small>{metric.date}</small></>;
             return <>{roe ? fmt(metric.value*100,1)+'%' : fmt(metric.value,2)+'x'}<small>{metric.date}
               {!roe && applied[symbol] && (applied[symbol]===key ? ' · dùng để xét' : ' · tham khảo')}
               </small></>;
@@ -158,8 +163,9 @@ function HoldComparison({report, companies, financials, applied, missing}: {
 }
 
 export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, onBacktest, onRelativeScanner,
-  active = true, scanning = false, auditInput, auditAvailable, scanStrength, peerGroups, participants, sectorContext }: {
+  signals, active = true, scanning = false, auditInput, auditAvailable, scanStrength, peerGroups, participants, sectorContext }: {
   analyses: Analysis[]; feeds: Record<string, Feed>; settings: Settings; mode: 'live' | 'demo';
+  signals?:ReturnType<typeof prepareSignals>;
   apiKey?: string; onOpen?: OpenSetup; active?: boolean; scanning?: boolean;
   auditInput: BuyAuditInput; auditAvailable: boolean;
   participants: ParticipantHistoryClient;
@@ -214,9 +220,10 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   // Tính nặng → chỉ chạy khi màn đang mở và có dữ liệu.
   const report = useMemo<RecommendReport | null>(() => {
     if ((!active && mode==='demo') || scanning || !analyses.length) return null;
-    try { return buildRecommendations(analyses, feeds, settings, industryMap, mode, financials); }
+    try { return buildRecommendations(analyses, feeds, settings, industryMap, mode, financials, Date.now(),undefined,signals,auditInput.scope); }
     catch (e) { console.error(e); return null; }
-  }, [active, scanning, analyses, feeds, settings, industryMap, mode, financials]);
+  }, [active, scanning, analyses, feeds, settings, industryMap, mode, financials, signals,auditInput.scope]);
+  const book=useForwardBook({report:mode==='live'?report:null,analyses,feeds,settings,active});
   const attention=useAttentionWorkspace({analyses,feeds,scope:auditInput.scope,settings,report,relative:scanStrength,
     industry:industryMap,mode,apiKey});
 
@@ -246,6 +253,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   const sectors=tab==='sector'&&<>
     {mode==='live' && <div><button type="button" className="button ghost" disabled={sectorContext.loadingIndustries} onClick={()=>void sectorContext.syncIndustries()}>
       {sectorContext.loadingIndustries?'Đang tải phân ngành…':'Đồng bộ phân ngành'}</button> <span role="status">{sectorContext.industryError}</span></div>}
+    <p>Chi tiết bổ sung về sóng ngành và tỷ trọng giao dịch 5 phiên. Kết luận ngành dùng RS20 và CMF20 ở trên khi có đủ dữ liệu.</p>
     <SectorWaveBoard context={sectorContext} onOpen={onOpen}/>
     <a className="button ghost" href="#money-flow">Xem độ bền dòng tiền từng mã</a>
     {rotation && <SectorRotationView report={rotation} analyses={analyses} mode={mode} participants={participants} calendar={calendar} onOpen={onOpen} sectorContext={sectorContext}/>}
@@ -293,10 +301,11 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
           sectorContext.wave.rows.some(row=>row.phase!=='INSUFFICIENT') ? 'Chưa có nhóm đạt mức sóng lan tỏa.' : 'Chưa đủ dữ liệu để đọc sóng ngành.'}</p></div>
         <div><span>Top mã mỗi nhóm</span><p>T+: {s.topTplus.join(', ') || '—'}<br />Hold PTKT: {report.technicalHold.slice(0,3).map(p=>p.symbol).join(', ') || '—'}<br />Hold kết hợp: {s.topHold.join(', ') || '—'}<br />Nền đủ biên, chờ xác nhận: {s.topAccumulate.join(', ') || '—'}<br />Đảo chiều: {s.topReversal.join(', ') || '—'}</p></div>
       </div>
-      <p className="rc-disclaimer">Trọng số Vùng mua gom từng được hiệu chỉnh trên giá mô phỏng. Chưa đủ bằng chứng xác nhận hiệu quả ngoài mẫu. <a href="#strategy-lab">Kiểm định trên giá thật</a>. CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
+      <p className="rc-disclaimer">Điểm phản ánh mức đạt tiêu chí. Vùng mua gom dùng bộ trọng số gốc. Chưa đủ bằng chứng xác nhận hiệu quả ngoài mẫu. <a href="#strategy-lab">Kiểm định trên giá thật</a>. CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
       {!!report.excluded && <details><summary>Lý do loại mã khỏi danh sách</summary>{Object.entries(report.exclusionReasons).map(([why,n])=><p key={why}>{why} · {n} mã</p>)}</details>}
     </div>
 
+    {mode==='live'&&<ForwardBook book={book} feeds={feeds}/>}
     {/* ---- Tabs ---- */}
     {tabs}
 
@@ -309,9 +318,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
 
     {tab==='wyckoff' && <WyckoffWatch rows={wyckoffRows} scanned={analyses.length} onOpen={onOpen}/>}
 
-    {sectors}
-    {tab === 'sector' && <details className="panel sector-rotation-context" open={!rotation?.sectors.length || undefined}>
-      <summary>CMF, sức mạnh tương đối và so hai phiên đầu–cuối</summary>
+    {tab === 'sector' && <details className="panel sector-rotation-context" open>
+      <summary>Kết luận Market Map · RS20 và CMF20 trong rổ quét</summary>
       {report.sectorFlow.length
       ? <div className="rc-sectors">{report.sectorFlow.map(sec => <div className={'rc-sector' + (sec.inflow ? ' in' : '')} key={sec.name}>
         <div className="rc-sector-head"><b>{sec.name}</b>{sec.rank && <span className="rc-rank">#{sec.rank}</span>}</div>
@@ -335,6 +343,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       : <p className="rc-empty">Chưa có ngành đủ độ phủ. Cần phân ngành và tối thiểu 3 mã với lịch giá chung, bao phủ ít nhất 70% mẫu ngành.</p>}
     </details>}
 
+    {sectors}
     {tab === 'tplus' && <>
       <BuyAudit input={tplusAudit} onOpen={onOpen} expanded={!report.tplus.length?true:undefined} recommend sectorContext={sectorContext}/>
       <PickList picks={report.tplus} onOpen={onOpen} empty="Chưa có ticket đủ điều kiện mua hoặc thăm dò tại giá phiên này." {...pickContext}/>

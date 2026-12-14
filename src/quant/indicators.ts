@@ -39,6 +39,7 @@ export interface Features {
 }
 
 export interface Snapshot {
+  bars: number;
   close: number;
   open: number;
   high: number;
@@ -222,7 +223,7 @@ export function computeFeatures(candles: Candle[]): Features {
   for (let i = 0; i < n; i++) {
     const range = high[i]! - low[i]!;
     const mfm = range === 0 ? 0 : ((close[i]! - low[i]!) - (high[i]! - close[i]!)) / range;
-    mfv[i] = mfm * volume[i]!;
+    mfv[i] = range>=0&&close[i]>=low[i]&&close[i]<=high[i]&&volume[i]>=0 ? mfm * volume[i]! : NaN;
   }
   for (let i = 0; i < n; i++) {
     if (i < 19) continue;
@@ -232,7 +233,7 @@ export function computeFeatures(candles: Candle[]): Features {
       mfvSum += mfv[k]!;
       volSum += volume[k]!;
     }
-    cmf20[i] = volSum === 0 ? 0 : mfvSum / volSum;
+    cmf20[i] = volSum > 0 && Number.isFinite(volSum) && Number.isFinite(mfvSum) ? mfvSum / volSum : null;
   }
 
   const typical = close.map((c, i) => (high[i]! + low[i]! + c) / 3);
@@ -342,7 +343,7 @@ export function snapshotAt(
     forceMa && avgValue ? forceMa / avgValue : forceRaw && avgValue ? forceRaw / avgValue : null;
 
   return {
-    close, open: f.open[i]!, high: f.high[i]!, low: f.low[i]!, volume: f.volume[i]!, time: f.time[i]!,
+    bars:i+1, close, open: f.open[i]!, high: f.high[i]!, low: f.low[i]!, volume: f.volume[i]!, time: f.time[i]!,
     ret1d: pctChange(f.close, i, 1),
     ret5d: pctChange(f.close, i, 5),
     ret20d: pctChange(f.close, i, 20),

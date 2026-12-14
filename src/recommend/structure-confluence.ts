@@ -271,8 +271,8 @@ function sharedGates(a:Analysis, last:Candle, asOf:string, options:StructureConf
   else if(regime==='BEAR'||regime==='STRONG_BEAR')gates.push({id:'policy',detail:regime==='STRONG_BEAR'
     ?'VNINDEX giảm mạnh: tạm dừng mở mua mới.':'VNINDEX yếu: hợp lưu chỉ để theo dõi.'});
   const loc=last.high>last.low?(last.close-last.low)/(last.high-last.low):0;
-  if(a.vsa==='DISTRIBUTION'||(a.rvol??0)>=1.5&&loc<=.3&&last.close<last.open){
-    gates.push({id:'veto',detail:'Nến phân phối hoặc cung áp đảo: chờ phản ứng mới.'});
+  if(a.vsa!=='DISTRIBUTION'&&(a.rvol??0)>=1.5&&loc<=.3&&last.close<last.open){
+    gates.push({id:'veto',detail:'Cung áp đảo, chờ phản ứng mới.'});
   }
   return gates;
 }

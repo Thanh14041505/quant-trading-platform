@@ -49,6 +49,17 @@ function missingBenchmarkDate(stockDays,benchmark,first,last){
  }
  return null;
 }
+// RS momentum and CMF describe different dimensions. A single conclusion for both screens.
+export function sectorConclusion(s){
+ const unknown=note=>({inflow:false,note});
+ if(!s.ready||!(s.n>=3&&s.coverage>=70))return unknown(s.reason||'Cần ít nhất 3 mã và độ phủ 70% rổ ngành.');
+ if(s.provisional)return unknown('Có nến chưa chốt phiên.');
+ if(!Number.isFinite(s.flow)||!Number.isFinite(s.momentum)||!(s.flowN>=3&&100*s.flowN/s.members.length>=70))
+  return unknown('Thiếu đà RS hoặc độ phủ CMF ngành.');
+ if(s.momentum>0&&s.flow>0)return {inflow:true,note:'CMF và đà RS cùng dương.'};
+ return unknown(s.flow<0?'CMF âm, có áp lực bán suy từ giá và khối lượng.':'CMF và đà RS chưa cùng dương.');
+}
+
 export function buildMarketMap(feeds,symbols,industryMap,{horizon=20,minMembers=3,allowDemo=false,asOf=today()}={}){
  if(![20,60,120].includes(horizon)||!Number.isInteger(minMembers)||minMembers<2||minMembers>10)throw Error('Cửa sổ / số mã tối thiểu không hợp lệ.');
  const universe=[...new Set(symbols)].filter(s=>!['VNINDEX','VN30'].includes(s));
@@ -104,7 +115,7 @@ export function buildMarketMap(feeds,symbols,industryMap,{horizon=20,minMembers=
  for(const g of groups.values()){
   const members=g.members.map(s=>bySymbol.get(s)).filter(Boolean),coverage=members.length/g.members.length*100;
   const presetBreadth=groupBreadth(members,g.members.length-members.length);
-  const sectorBase={...g,researchBreadth:researchBreadth(members),presetBreadth,presetN:g.members.length-presetBreadth.counts.UNKNOWN,n:members.length,coverage};
+  const sectorBase={...g,provisional:members.some(m=>m.provisional),researchBreadth:researchBreadth(members),presetBreadth,presetN:g.members.length-presetBreadth.counts.UNKNOWN,n:members.length,coverage};
   if(members.length<minMembers||coverage<70){sectors.push({...sectorBase,ready:false,reason:`Ma trận cần ≥${minMembers} mã và ≥70% mẫu ngành có đủ phiên chung.`,trail:[],leaders:[]});continue;}
   // Fixed current-membership cohort, equal-weight daily rebalanced price index.
   // Historical membership and corporate actions are not reconstructed.

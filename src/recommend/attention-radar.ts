@@ -1,3 +1,4 @@
+import {liquidity20,liquidityFloor,turnovers} from '../liquidity';
 import type {BuyGate} from '../execution';
 import type {Analysis, Feed} from '../model';
 import {closedDaily} from '../money-flow/pack';
@@ -11,15 +12,13 @@ import {shortRadar} from './short-radar';
 import type {ShortRadarRead} from './short-radar';
 
 export const ATTENTION_RADAR_RULE = 'ATTENTION-TECH-1';
-const MIN_VALUE = 500_000_000;
 const QUIET_RATIO = .70;
 const NEW_VALUE_RATIO = 1.20;
 const BASE_DAYS = 20;
 const QUIET_DAYS = 5;
 const OBSERVATION_DAYS = BASE_DAYS + QUIET_DAYS + 1;
-const MATCHED_SOURCE = 'VNDirect stock_prices';
 
-type Basis = 'MATCHED' | 'ESTIMATED';
+import type {ValueBasis as Basis} from '../liquidity';
 type Demand = 'FRESH' | 'ACTIVE' | 'ALREADY_RAN' | 'NO_SIGNAL' | 'SUPPRESSED' | 'INVALIDATED' | 'NO_DATA';
 type Quiet = 'QUIET' | 'NORMAL' | 'NO_DATA';
 type Zone = 'IN_ZONE' | 'ABOVE_CAP' | 'BELOW_ZONE' | 'NO_TICKET';
@@ -65,6 +64,7 @@ export interface AttentionRadarRead {
   avgValue20: number | null;
   priorAvgValue20: number | null;
   liquidityBasis: Basis | null;
+  comparisonBasis?: Basis;
   rangeRatio: number | null;
   baseVolumeRatio: number | null;
   relative5Pct: number | null;
@@ -78,7 +78,7 @@ const dayOf = (c: Candle) => vnDateFromUnix(c.time);
 const closeAt = (day: string) => Date.parse(day + 'T16:00:00+07:00');
 const finite = (value: number | null | undefined) => value != null && Number.isFinite(value) ? value : null;
 const positive = (value: number | null | undefined) => value != null && value > 0 && Number.isFinite(value) ? value : null;
-const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+
 function median(values: number[]) {
   const sorted = [...values].sort((a,b) => a-b);
   return (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.floor(sorted.length / 2)]) / 2;
@@ -102,22 +102,7 @@ function validWindow(bars: Candle[]): boolean {
     && bar.high >= Math.max(bar.open, bar.close) && bar.volume >= 0);
 }
 
-function turnovers(feed: Feed, bars: Candle[], now: number): {values: number[]; basis: Basis} {
-  const activity = feed.activity;
-  if (activity?.source === MATCHED_SOURCE && activity.fetchedAt <= now
-      && activity.fetchedAt >= closeAt(dayOf(bars.at(-1)!))) {
-    const dates = new Set(bars.map(dayOf));
-    const found = new Map<string, number | null>();
-    for (const row of activity.rows) {
-      if (!dates.has(row.date)) continue;
-      const value = finite(row.matchedValue);
-      found.set(row.date, !found.has(row.date) && value != null && value >= 0 ? value : null);
-    }
-    const values = bars.map(bar => found.get(dayOf(bar)));
-    if (values.every((value): value is number => value != null)) return {values, basis: 'MATCHED'};
-  }
-  return {values: bars.map(bar => bar.close * bar.volume), basis: 'ESTIMATED'};
-}
+
 
 function forZone(price: number, plan: ReturnType<typeof sessionEntry>): Zone {
   if (!plan) return 'NO_TICKET';
@@ -177,10 +162,9 @@ export function readAttentionRadar(input: AttentionRadarInput): AttentionRadarRe
   const invalidation = positive(radar.invalidation) ?? positive(analysis?.ticket?.sl);
   const trigger = positive(radar.trigger);
   const {values, basis} = turnovers(feed, bars, now);
-  const avgValue20 = values.length >= BASE_DAYS ? finite(mean(values.slice(-BASE_DAYS))) : null;
-  const priorAvgValue20 = values.length > BASE_DAYS ? finite(mean(values.slice(-BASE_DAYS-1,-1))) : null;
-  const minValue = input.minValue != null && Number.isFinite(input.minValue) && input.minValue >= 0
-    ? input.minValue : MIN_VALUE;
+  const {avgValue20,valueBasis} = liquidity20(feed,bars,now);
+  const {avgValue20:priorAvgValue20} = liquidity20(feed,bars.slice(0,-1),now);
+  const minValue=liquidityFloor('scan',input.minValue);
   const chronicThin = priorAvgValue20 != null && priorAvgValue20 < minValue;
   const liquidity = radar.state === 'THIN' || gates.some(gate => gate.id === 'liquidity')
     || chronicThin || (avgValue20 != null && avgValue20 < minValue) ? 'THIN' : avgValue20 == null ? 'NO_DATA' : 'PASS';
@@ -215,7 +199,7 @@ export function readAttentionRadar(input: AttentionRadarInput): AttentionRadarRe
     triggerDistancePct:trigger != null ? 100 * (trigger / last.close - 1) : null,
     invalidationBufferPct:invalidation != null ? 100 * (last.close / invalidation - 1) : null,
     quietRatio,recentMedianValue,priorMedianValue,currentValue,currentValueRatio,avgValue20,priorAvgValue20,
-    liquidityBasis:basis,rangeRatio:radar.rangeRatio,baseVolumeRatio:radar.baseVolumeRatio,relative5Pct,priorExcess5,
+    liquidityBasis:valueBasis, comparisonBasis:basis,rangeRatio:radar.rangeRatio,baseVolumeRatio:radar.baseVolumeRatio,relative5Pct,priorExcess5,
     executionStatus,gates,reason,
   };
 }

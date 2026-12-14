@@ -1,9 +1,19 @@
 {
   "name": "tplus-lab",
-  "version": "1.99.0",
+  "version": "1.100.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.100.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Xếp hạng theo train. Mô phỏng bước giá, kẹt trần sàn và bán trễ. R:R tính sau chi phí.",
+        "Scanner và Khuyến nghị dùng chung trạng thái T+. Tách điểm, checklist, nguồn ticket, thanh khoản và độ phủ ngành.",
+        "Ghi tín hiệu forward trên thiết bị. Chấm TP1, SL và hết hạn theo chiến thuật, xu hướng và nhóm điểm.",
+        "Bỏ trọng số fit demo và điểm thưởng Hold cố định. Chờ ngày công bố BCTC hoặc 60 ngày khi thiếu."
+      ]
+    },
     {
       "version": "1.99.0",
       "date": "2026-12-13",

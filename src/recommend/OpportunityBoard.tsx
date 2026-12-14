@@ -1,3 +1,4 @@
+import {InfoKind} from './InfoKind';
 import {useEffect,useMemo,useState} from 'react';
 import {DECISIONS} from '../execution';
 import {price,fmt} from '../model';
@@ -47,17 +48,17 @@ function SessionCard({row,onOpen,onBacktest,participant,participantDay,sectorCon
   return <article className="session-plan-card">
     <header className="session-plan-card-head">
       <div><button type="button" className="rc-ticker" onClick={openChart}>{ticker}</button>
-        <span> {price(a.row.price)} nghìn VNĐ</span></div>
+        <span> <InfoKind of="price"/>{price(a.row.price)} nghìn VNĐ</span></div>
       <b className={executionReady?'positive':''}>{priorityLabels[row.priority]}</b>
     </header>
     <p className="session-plan-muted">{selectedStructure?.formation.name ?? plan?.name ?? 'Chưa có playbook cho điểm vào'}{radar && ` · ${SHORT_RADAR_LABELS[radar.state]}`}</p>
     <ScanRelativeCell row={row.relative}/>
     <SymbolSectorWave context={sectorContext} symbol={ticker} asOf={a.feed.sessionDate}/>
     {participant && <ParticipantSummary read={participant} period={5} day={participantDay??null}/>}
-    <p>{lead}</p>
+    <p><InfoKind of="evidence"/>{lead}</p>
     <EffortReadout read={a.priceVolume?.session===a.feed.sessionDate?a.priceVolume:undefined} brief/>
     {selectedStructure ? <StructureEvidence row={selectedStructure}/> : entry && ticket ? <p className="session-plan-levels">
-      Vùng theo ticket <b>{price(entry.low)}–{price(entry.high)}</b> · TP1 {price(ticket.tp1)} · SL {price(ticket.sl)} · R:R đang đọc {ticket.netRRNow==null?'—':fmt(ticket.netRRNow,2)+'x'}
+      <InfoKind of="levels"/>Vùng theo ticket <b>{price(entry.low)}–{price(entry.high)}</b> · TP1 {price(ticket.tp1)} · SL {price(ticket.sl)} · <InfoKind of="economics"/>R:R ròng {ticket.netRRNow==null?'—':fmt(ticket.netRRNow,2)+'x'}
     </p> : <p className="session-plan-muted">Chưa có khoảng giá mua khả thi theo ticket.</p>}
     <details>
       <summary>Bằng chứng và điều kiện</summary>
@@ -66,11 +67,11 @@ function SessionCard({row,onOpen,onBacktest,participant,participantDay,sectorCon
       {radar && <div className="session-plan-evidence">
         <p><b>{SHORT_RADAR_LABELS[radar.state]}</b> · {radar.reason}</p>
         <p>{radar.next}</p>
-        {radar.trigger!=null && <p>Mốc cấu trúc {price(radar.trigger)} nghìn VNĐ{radar.invalidation!=null && ` · mốc mất cấu trúc ${price(radar.invalidation)}`}{radar.rvol!=null && ` · RVOL ${fmt(radar.rvol,2)}x`}</p>}
+        {radar.trigger!=null && <p><InfoKind of="levels"/>Mốc cấu trúc {price(radar.trigger)} nghìn VNĐ{radar.invalidation!=null && ` · mốc mất cấu trúc ${price(radar.invalidation)}`}{radar.rvol!=null && ` · RVOL ${fmt(radar.rvol,2)}x`}</p>}
         {radar.warnings.map(note=><p className="session-plan-muted" key={note}>{note}</p>)}
       </div>}
       <div className="session-plan-evidence">
-        <p>Scanner · {DECISIONS[a.decision]} · {a.reason}</p>
+        <p>Scanner gốc · {DECISIONS[a.decision]} · {a.reason}</p>
         {gates.length>0 && <ul>{gates.map((gate,i)=><li key={gate.id+i}>{gate.detail}</li>)}</ul>}
       </div>
       <div className="session-plan-actions">
@@ -83,10 +84,10 @@ function SessionCard({row,onOpen,onBacktest,participant,participantDay,sectorCon
 
 function HoldCard({pick,review,onOpen,sectorContext,asOf,analysis}: {pick:Pick;analysis?:Analysis;review?:string;onOpen?:(s:string)=>void;sectorContext:SectorContext;asOf:string}) {
   return <article className="session-plan-card">
-    <header className="session-plan-card-head"><button type="button" className="rc-ticker" onClick={()=>onOpen?.(pick.symbol)}>{pick.symbol}</button><b>{pick.score}/100</b></header>
+    <header className="session-plan-card-head"><button type="button" className="rc-ticker" onClick={()=>onOpen?.(pick.symbol)}>{pick.symbol}</button><b><InfoKind of="score"/>{pick.score}/100</b></header>
     <p>{pick.strategy} · {pick.label ?? pick.thesis}</p>
     <SymbolSectorWave context={sectorContext} symbol={pick.symbol} asOf={asOf}/>
-    <p className="session-plan-levels">Vùng test {pick.buyZone ? pick.buyZone.map(price).join('–') : '—'} · mốc xem lại {price(pick.stop)}</p>
+    <p className="session-plan-levels"><InfoKind of="levels"/>Vùng test {pick.buyZone ? pick.buyZone.map(price).join('–') : '—'} · mốc xem lại {price(pick.stop)}</p>
     {review && <p className="session-plan-muted">{review}</p>}
     <EffortReadout read={analysis?.priceVolume?.session===asOf?analysis.priceVolume:undefined} brief/>
     <MarkHeld symbol={pick.symbol}/>

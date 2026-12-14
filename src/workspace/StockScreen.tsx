@@ -5,7 +5,7 @@ import {StockStudy} from '../market-map/StockStudy';
 import {DecisionTrace} from '../recommend/DecisionTrace';
 import {StructureCase} from '../recommend/StructureSetups';
 import type {StructureConfluenceRow} from '../recommend/structure-confluence';
-import {buildRecommendations} from '../recommend/engine';
+import {buildRecommendations,scannerSignal} from '../recommend/engine';
 import {ScanRelativeEvidence} from './ScanRelativeEvidence';
 import type {ScanRelativeReport} from './scan-relative';
 
@@ -28,7 +28,7 @@ export default function StockScreen({active,feeds,settings,mode,requestedChartSe
   <DecisionTrace key={active.row.symbol} a={active} execution={activeExecution} settings={settings} mode={mode}/>
   <details className="panel scan-relative-chart"><summary>Sức mạnh so mẫu quét · 5, 10 và 20 phiên · {scanStrength.asOf ?? 'chưa có phiên đủ dữ liệu'}</summary><ScanRelativeEvidence row={scanStrength.rows[active.row.symbol]}/></details>
   {chartSetup&&<section className="panel session-plan" aria-label="Kịch bản cấu trúc đã chọn"><h3>Kịch bản cấu trúc đã chọn</h3><StructureCase row={chartSetup}/></section>}
-  <StockStudy jumpToChart={jumpToChart} key={active.row.symbol} a={active} settings={settings} symbol={active.row.symbol}
+  <StockStudy jumpToChart={jumpToChart} key={active.row.symbol} a={scannerSignal(active,activeExecution)} settings={settings} symbol={active.row.symbol}
       profile={profile} profileError={profileError} showResistance sectorContext={sectorContext}
       formationId={chartSetup?.formation.kind==='PATTERN'?chartSetup.formation.id:undefined}
       formationBreakoutAt={chartSetup?.formation.retest?.breakoutAt}

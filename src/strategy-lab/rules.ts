@@ -1,3 +1,4 @@
+import {liquidity20} from '../liquidity';
 import {VSA_BEAR_RISK_ID,vsaBearRisk} from './vsa-sequence';
 import {isTechnicalState,technicalPriceState} from './technical-states';
 import {isIchimokuAlpha,ichimokuAlpha} from './ichimoku-alpha';
@@ -16,7 +17,7 @@ import {closedDaily} from '../money-flow/pack';
 import {closedFrameSeries} from '../hold/technical.mjs';
 import {resample} from '../quant/indicators';
 import {vnDateFromUnix} from '../quant/dates';
-export const STRATEGY_VERSION='SMART-2.8';
+export const STRATEGY_VERSION='SMART-2.9';
 export const STRATEGY_GROUPS=['Xu hướng / hồi','Breakout / co biến động','Phân kỳ / đảo chiều','Đa khung / Ichimoku','Nền đáy / Wyckoff','VSA / giá và khối lượng'] as const;
 export function strategyGroup(id:SmartId){return id.startsWith('VSA_')?STRATEGY_GROUPS[5]:id==='RISING_BASE'?STRATEGY_GROUPS[1]:id.startsWith('WYCKOFF_')||id==='QUIET_RANGE'||id==='QUIET_FIB'?STRATEGY_GROUPS[4]:/^(DIV|BASE_(RSI|MACD|MFI|CMF))/.test(id)?STRATEGY_GROUPS[2]:id==='BASE_WYCKOFF'?STRATEGY_GROUPS[4]:id==='BASE_ICHIMOKU'||id.startsWith('DG')||id.startsWith('ICHI')||id==='W_TREND_D_TEST'?STRATEGY_GROUPS[3]:/BB|BREAK|NR7|DONCHIAN|SQUEEZE/.test(id)?STRATEGY_GROUPS[1]:STRATEGY_GROUPS[0];}
 const key=(t:number)=>Math.floor((t+7*3600)/86400);
@@ -77,7 +78,7 @@ export function smartExecutionAt(ctx:RuleContext,i:number,id:SmartId,frame:Smart
  }
  return {...current,...(chosen?.oscillator?{oscillator:chosen.oscillator}:{}),ready:current.ready||!!chosen,buy:!!chosen&&!current.sell,anchor:top,stop:chosen?.stop??current.stop,reason:`Chuẩn bị ${id} trong10 nến trước → đóng vượt đỉnh6 của nền đó với RVOL≥1.2 và nến phục hồi; không mua khi chỉ mới khớp bộ chuẩn bị.`};
 }
-export function historicalEligible(c:Candle[],i:number,s:Settings){if(i<249||!c[i]||c[i].volume<=0||c[i].close<s.minPrice)return false;const w=c.slice(i-19,i+1);return w.reduce((v,b)=>v+b.volume,0)/20>=s.minVol&&w.reduce((v,b)=>v+b.close*b.volume,0)/20>=s.minValue*1e6;}
+export function historicalEligible(c:Candle[],i:number,s:Settings){if(i<249||!c[i]||c[i].volume<=0||c[i].close<s.minPrice)return false;const w=c.slice(i-19,i+1);return w.reduce((v,b)=>v+b.volume,0)/20>=s.minVol&&(liquidity20(undefined,w,0).avgValue20??-1)>=s.minValue*1e6;}
 export interface SignalTiming {signalDate:string|null;signalClose:number|null;signalAge:number|null;episodeDate:string|null;episodeClose:number|null;episodeAge:number|null;episodeTruncated:boolean;newSignal:boolean;changePct:number|null;episodeChangePct:number|null}
 /** A raw technical rule hit can repeat while a simulated account is already invested.
  * Date fields describe technical evidence, never a filled order. Scan at most60 prior bars. */

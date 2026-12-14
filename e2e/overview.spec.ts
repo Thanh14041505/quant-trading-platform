@@ -411,3 +411,38 @@ test('dividend calendar batches a watchlist on demand, separates rights and filt
   await expect(panel.locator('article')).toContainText('HPG');
   expect(calls).toEqual(['dividends','quote']);
 });
+
+test('two tabs append one immutable forward observation for a symbol and session',async({page,context})=>{
+  // Compile the actual storage adapter against Chromium IndexedDB on the preview origin.
+  const {build}=await import('esbuild');
+  const script=await build({entryPoints:['src/desk/storage.ts'],format:'iife',globalName:'storageAdapter',bundle:true,write:false});
+  const second=await context.newPage();
+  for(const tab of [page,second]){
+    await tab.goto('/robots.txt');
+    await tab.addScriptTag({content:script.outputFiles[0].text});
+  }
+  const insert=(tab:Page,score:number)=>tab.evaluate(score=>{
+    const adapter=(window as any).storageAdapter;
+    return adapter.appendRecords('forward-concurrency-test',[{id:'session/AAA',observedAt:1,score}]);
+  },score);
+  const counts=await Promise.all([insert(page,55),insert(second,83)]);
+  expect(counts[0]+counts[1]).toBe(1);
+  expect(await insert(page,99)).toBe(0);
+  const rows=await second.evaluate(()=>(window as any).storageAdapter.loadRecords('forward-concurrency-test'));
+  expect(rows).toEqual([{id:'session/AAA',observedAt:1,score:counts[0]===1?55:83}]);
+  await second.close();
+});
+
+test('recommendation cards label price, score and scenarios with no demo forward entries',async({page})=>{
+  await demo(page);
+  await page.goto('/#recommend');
+  await page.getByRole('button',{name:/^Đảo chiều từ đáy/}).click();
+  const card=page.locator('.rc-card:visible').first();
+  await expect(card.locator('[data-kind="price"]')).toContainText('Quan sát');
+  await expect(card.locator('[data-kind="score"]').first()).toContainText('Suy ra');
+  await expect(card.locator('[data-kind="levels"]').first()).toContainText('Giả thuyết');
+  await expect(card).toContainText('Mức đạt tiêu chí');
+  await expect(card).not.toContainText(/tin cậy/i);
+  await expect(page.getByText(/Sổ forward ·/)).toHaveCount(0);
+  await noOverflow(page);
+});

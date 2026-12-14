@@ -1,3 +1,4 @@
+import {liquidity20,liquidityFloor} from '../liquidity';
 import type { Feed } from '../model';
 import { closedDaily } from '../money-flow/pack';
 import { priceVolumeAt, type PvRead } from '../price-volume';
@@ -7,9 +8,7 @@ import { SHORT_BASE_MIN_CLOSE_LOCATION, SHORT_BASE_MIN_RVOL, shortBaseRead } fro
 
 const LOOKBACK = 20;
 const RECENT = 5;
-const DEFAULT_MIN_VALUE = 500_000_000;
 const NO_CHASE_PCT = 3;
-const MATCHED_SOURCE = 'VNDirect stock_prices';
 const dayOf = (bar?: Candle) => bar ? vnDateFromUnix(bar.time) : '';
 const changePct = (next: number, previous: number) => 100 * (next / previous - 1);
 const priceText = (value: number) => Math.round(value).toLocaleString('vi-VN') + ' đ';
@@ -26,7 +25,7 @@ export const SHORT_RADAR_LABELS = {
 } as const;
 export type ShortRadarState = keyof typeof SHORT_RADAR_LABELS;
 type Source = 'SHORT_BASE' | 'PRIOR_20_HIGH' | 'PRICE_VOLUME_PROGRESS';
-type ValueBasis = 'MATCHED' | 'ESTIMATED';
+import type {ValueBasis} from '../liquidity';
 
 export interface ShortRadarOptions {
   asOf?: string | null;
@@ -101,27 +100,6 @@ function eventMetrics(bars: Candle[], index: number) {
     rvol: average > 0 ? bar.volume / average : null,
     closeLocation: bar.high > bar.low ? (bar.close - bar.low) / (bar.high - bar.low) : null,
     gapPct: changePct(bar.open,bars[index - 1].close),
-  };
-}
-
-function exactLiquidity(feed: Feed | undefined, bars: Candle[]): { avgValue20: number; valueBasis: ValueBasis } {
-  const sample = bars.slice(-LOOKBACK);
-  const end = dayOf(sample.at(-1));
-  const activity = feed?.activity;
-  if (activity?.source === MATCHED_SOURCE && activity.fetchedAt >= Date.parse(end + 'T16:00:00+07:00')) {
-    const dates = new Set(sample.map(dayOf));
-    const values = new Map<string,number | null>();
-    for (const row of activity.rows) {
-      if (!dates.has(row.date)) continue;
-      const value = row.matchedValue;
-      values.set(row.date, !values.has(row.date) && value != null && Number.isFinite(value) && value >= 0 ? value : null);
-    }
-    const observed = [...values.values()].filter((value): value is number => value !== null);
-    if (observed.length === LOOKBACK) return {avgValue20: observed.reduce((sum,value) => sum + value,0) / LOOKBACK,valueBasis:'MATCHED'};
-  }
-  return {
-    avgValue20: sample.reduce((sum, bar) => sum + bar.close * bar.volume,0) / LOOKBACK,
-    valueBasis: 'ESTIMATED',
   };
 }
 
@@ -242,9 +220,9 @@ export function shortRadar(
   const pv = priceVolumeAt(bars);
   const signal = radarSignal(bars,base,pv);
   const return5Pct = changePct(last.close,bars[bars.length - RECENT - 1].close);
-  const liquidity = exactLiquidity(feed,bars);
-  const configuredMin = options.minValue ?? DEFAULT_MIN_VALUE;
-  const minValue = Number.isFinite(configuredMin) && configuredMin >= 0 ? configuredMin : DEFAULT_MIN_VALUE;
+  const liquidity = liquidity20(feed,bars,clock);
+  if (liquidity.avgValue20==null) return empty;
+  const minValue = liquidityFloor('scan',options.minValue);
   const extensionPct = signal ? Math.max(0,changePct(last.close,signal.extensionAnchor)) : null;
   const metrics = eventMetrics(bars,signal?.evidence ?? bars.length - 1);
   const openingGapBeyondLevel = signal != null && signal.event === bars.length - 1

@@ -1,3 +1,4 @@
+import {publicationOf,released} from './publication.mjs';
 import {DAILY_FIELDS,FISCAL_FIELDS,METRICS,today} from './catalog.mjs';
 import {historyStats,valuationWindows} from './history.mjs';
 import {evidence,pages,ratioRead,syncFundamentals} from './client.mjs';
@@ -46,7 +47,7 @@ function quarterlyPeriods(rows){
         if(new Set(hits.map(r=>r.value)).size>1)conflicts.push(field);
         else if(hits.length)values[field]=hits[0].value;
       }
-      return {date,values,conflicts};
+      return {date,values,conflicts,publicationDate:publicationOf(items)};
     });
 }
 
@@ -111,7 +112,10 @@ export async function syncFundamentalBoard(symbols,existing,options,onProgress=(
       const warnings=[daily,quarter,profiles,...(reused.get(symbol)?[]:[quotes])].flatMap(b=>b.error?[b.error]:[]);
       const quarterRows=quarter.rows.filter(r=>r.code===symbol);
       const periods=quarterlyPeriods(quarterRows);
-      const fiscalDate=periods[0]?.date??null;
+      const cutoff=reused.get(symbol)?.date??quotes.rows.filter(r=>r.code===symbol).map(r=>r.date).sort().at(-1)??asOf;
+      const eligible=periods.find(p=>released(p,cutoff));
+      const fiscalDate=eligible?.date??null;
+      if(periods.length&&eligible!==periods[0])warnings.push('Kỳ mới nhất chưa tới ngày được dùng. Áp dụng ngày công bố hoặc độ trễ 60 ngày.');
       const latest={...quarter,rows:quarterRows.filter(r=>r.reportDate===fiscalDate)};
       const ratios={},ratioAudit={},provenance={daily:{},quarter:evidence(quarter.responses,symbol),
         profile:evidence(profiles.responses,symbol),quote:evidence(quotes.responses,symbol)};
@@ -138,7 +142,7 @@ export async function syncFundamentalBoard(symbols,existing,options,onProgress=(
       if(reused.get(symbol))provenance.quote=[{source:quote.source,fetchedAt:quote.fetchedAt,usedRows:[quote.raw]}];
       const matches=profiles.rows.filter(r=>r.code===symbol);
       const profile=matches.length===1?matches[0]:profiles.error?old?.profile:null;
-      const fiscalDetails=periods.length?{schema:2,...periods[0],provenance:provenance.quarter}:quarter.error?old?.fiscalDetails:null;
+      const fiscalDetails=eligible?{schema:2,...eligible,provenance:provenance.quarter}:quarter.error?old?.fiscalDetails:null;
       bundles.push({...old,schema:1,symbol,profile,quote,asOf,ratios,ratioAudit,provenance:{...provenance,seed:provenance.quarter},
         fiscalDate:fiscalDate??fiscalDetails?.date??null,fiscalDetails,fiscalPeriods:quarter.error?old?.fiscalPeriods:periods,
         fetchedAt:Date.now(),pointInTime:false,warnings,partial:Boolean(quarter.error||daily.error||(!reused.get(symbol)&&quotes.error))});

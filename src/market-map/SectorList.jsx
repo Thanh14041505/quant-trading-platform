@@ -1,3 +1,4 @@
+import {sectorConclusion} from './engine.mjs';
 import {useId} from 'react';
 import {ArrowRight,ChevronDown} from 'lucide-react';
 import {Spark} from '../Spark';
@@ -68,6 +69,7 @@ export function SectorRow({data,map,view,activeGroup,visited,stocksBySymbol,pend
   </div>
   {data.ready? <div className="mm-sector-summary">
    <span>{breadth.comparable} mã so được · Leader vào {breadth.incoming}, rời {breadth.outgoing} · Áp lực rút vào {breadth.newExit}, rời {breadth.leftExit}{breadth.provisional>0&&` · ${breadth.provisional} mã tạm tính`}</span>
+   <span>Kết luận RS{map.horizon} · {data.n}/{data.members.length} mã · {sectorConclusion(data).note}</span>
    {data.leaders.length>0&&<span>RS cao nhất {data.leaders.map(symbol=><button className="ticker" key={symbol} onClick={()=>onSelect(data,symbol)}>{symbol}</button>)}</span>}
    {view==='supply'&&data.supplyState==='TRANSITION'&&<DirectionBadge point={data}/>}
   </div>:<p className="mm-sector-summary">{data.reason}</p>}

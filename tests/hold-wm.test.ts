@@ -43,7 +43,7 @@ test('partial history preserves missing monthly DG129 and separate W/M technical
  assert.ok(a.coverage<=100);assert.ok(a.frames.W.terms.some((t:any)=>t[0].startsWith('SMC')));
 });
 test('six-metric fundamental score ignores debt, CFO, growth and unknown business form',()=>{
- const ratios:any=Object.fromEntries(Object.entries({pe:10,pb:1,eps:2000,bvps:20000,roe:.18,roa:.06}).map(([k,v])=>[k,{value:v,date:'2026-10-23'}]));
+ const ratios:any=Object.fromEntries(Object.entries({pe:10,pb:1,eps:2000,bvps:20000,roe:.18,roa:.06}).map(([k,v])=>[k,{value:v,date:'2026-10-23',publicationDate:'2026-10-23'}]));
  const b={symbol:'AAA',ratios},v=valuation(b,[],'2026-10-25'),a=fundamentalScore(b,v,'UNKNOWN','2026-10-25');
  assert.equal(a.score,60);assert.equal(a.coverage,60);assert.equal(a.items.length,6);
  const changed={...b,ratios:{...ratios,debtEquity:{value:999,date:'2026-10-23'},cfo:{value:-1e12,date:'2026-10-23'},epsGrowth:{value:-.99,date:'2026-10-23'}}};

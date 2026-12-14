@@ -1,3 +1,4 @@
+import {released} from './publication.mjs';
 // Live screening only. Historical sector simulations keep their own point-in-time rules.
 import {fields,passesRule,policies,resolveSector,ruleText,sectorSignal,snapshotInputs} from '../cycle/sector.mjs';
 
@@ -28,11 +29,11 @@ export function cycleAssessment(profile,bundle,asOf){
   if(!cyclical(profile))return null;
   const f=bundle?.fiscalDetails,age=(Date.parse(asOf)-Date.parse(f?.date))/864e5;
   const missing={ready:false,label:'Chưa đủ lịch sử biên và tăng trưởng để xác nhận chu kỳ'};
-  if(!f||f.date!==bundle.fiscalDate||!(age>=0&&age<=200))return missing;
+  if(!released(f,asOf)||f.date!==bundle.fiscalDate||!(age>=0&&age<=200))return missing;
   const v=f.values,baseline=new Map();
   for(const r of bundle.fiscalPeriods??[]){
     const distance=(Date.parse(f.date)-Date.parse(r.date))/864e5;
-    if(distance>0&&distance<=730&&Number.isFinite(r.values?.margin)&&!r.conflicts?.includes('margin'))
+    if(released(r,asOf)&&distance>0&&distance<=730&&Number.isFinite(r.values?.margin)&&!r.conflicts?.includes('margin'))
       baseline.set(r.date,r.values);
   }
   const prior=[...baseline].sort(([a],[b])=>b.localeCompare(a)).map(([,v])=>v);

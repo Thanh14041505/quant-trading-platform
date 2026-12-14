@@ -19,7 +19,7 @@ export function AccountControls({options:o,update,settings,disabled}:{options:Sc
   <p>Chạy bước 1 với 1–400 mã. Vốn {money(settings.capital)} đ · rủi ro mỗi lệnh {settings.risk}% · mỗi mã tối đa {settings.maxPosition}%. Thay các giá trị này trong Cài đặt trước khi chạy.</p>
   <div className="validation-fields"><label>Quyết định mua<select disabled={disabled} value={o.source}
    onChange={e=>update({...o,source:e.target.value as ScannerOptions['source']})}>
-   <option value="SCANNER">Scanner · mọi thiết lập</option><option value="TPLUS">T+ · Focus và cấu trúc</option>
+   <option value="SCANNER">Scanner gốc · mọi thiết lập</option><option value="TPLUS">T+ thống nhất · Focus và cấu trúc</option>
   </select></label>
   {([['maxPositions','Số vị thế',1,30],['maxHold','Giữ tối đa (phiên)',3,500],
    ['maxTotalRiskPct','Rủi ro tổng (%)',.01,30],['maxSectorPct','Mỗi ngành (%)',1,100],

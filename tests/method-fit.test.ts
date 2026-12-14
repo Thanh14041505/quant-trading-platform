@@ -55,7 +55,10 @@ test('Market Map can rank the monthly retest from chart evidence while preservin
   assert.equal(research.decision,scanner.decision);
   assert.equal(research.primaryId,scanner.primaryId);
   assert.deepEqual(research.methodFit,scanner.methodFit);
-  assert.equal(research.playbooks.find(p=>p.id==='ICHI_RETEST')?.name,'Retest Kijun D · D/W/M');
+  // The 30-point boundary retains STRONG_BEAR from the preceding session. Both routes block.
+  assert.equal(scanner.row.regime,'STRONG_BEAR');
+  assert.equal(scanner.decision,'BLOCKED');
+  assert.equal(research.playbooks.find(p=>p.id==='ICHI_RETEST')?.name,'Retest Tenkan W · D/W/M');
   const monthlyRetest = research.methodVariants?.find(p=>p.id==='ICHI_RETEST');
   assert.equal(monthlyRetest?.name,'Retest Kijun M · D/W/M');
   assert.ok(monthlyRetest?.watchLevels?.some(level=>level.label==='Kijun M' && level.frame==='M'));

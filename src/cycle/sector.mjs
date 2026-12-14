@@ -70,10 +70,16 @@ export function sectorSignal(profile,p,data={}){
  const detail=[...missing.map(k=>'Thiếu '+k),...failed.map(k=>'Chưa đạt '+k)];
  return {m,quality,state,missing,detail:detail.join(' · ')||'Đủ chỉ tiêu ngành'};
 }
+import {released} from '../hold/publication.mjs';
 export function snapshotInputs(row,asOf){
  const b=row.bundle,f=b?.fiscalDetails,age=(Date.parse(asOf)-Date.parse(f?.date))/864e5;
- const fiscal=f&&f.date===b.fiscalDate&&age>=0&&age<=200?f.values:{};
- return {...fiscal,roe:row.fund?.roe,roa:row.fund?.roa};
+ const fiscal=released(f,asOf)&&f.date===b.fiscalDate&&age>=0&&age<=200?f.values:{};
+ const read=key=>{
+  const item=b?.ratios?.[key];
+  const period=item?{...item,publicationDate:item.publicationDate??(item.date===f?.date?f?.publicationDate:null)}:f;
+  return released(period,asOf)?row.fund?.[key]:null;
+ };
+ return {...fiscal,roe:read('roe'),roa:read('roa')};
 }
 
 export function peerReference(snaps,target){

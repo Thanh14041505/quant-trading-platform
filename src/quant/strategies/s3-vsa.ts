@@ -13,17 +13,17 @@ export const vsaSmartMoney: Strategy = {
     sourceNotebook: "Tool_CK_Grok_v2.ipynb",
     sourceSection: "VSAEngine.detect + to_score + hard filters in SignalBuilder",
     philosophy:
-      "Read smart-money footprints: surge, spring, dry-up, distribution, no-demand. Distribution in a swing setup is a hard veto.",
+      "Read smart-money footprints: surge, spring, dry-up, distribution, no-demand. Distribution is an uncalibrated warning.",
     indicators: ["volume ratio", "spread ratio", "close position", "1-day ROC"],
-    filters: ["DISTRIBUTION blocks new longs", "breakout + NO_DEMAND = bull trap"],
+    filters: ["DISTRIBUTION warning", "breakout + NO_DEMAND = bull trap"],
   },
   run(ctx) {
     const { vsa, snap, dryup, vp } = ctx;
     const score = vsaScore(vsa) * 10;
     const close = snap.close;
     const atr = snap.atr14 ?? close * 0.03;
-    const entry = Math.min(close, (vp.poc + close) / 2);
-    const sl = Math.min(vp.val, entry - 1.6 * atr);
+    const entry = close;
+    const sl = entry - 1.6 * atr;
     const tp1 = entry + 2.2 * (entry - sl);
 
     const reasons = [vsaText(vsa)];
@@ -34,8 +34,8 @@ export const vsaSmartMoney: Strategy = {
 
     let signal: "STRONG_BUY" | "BUY" | "WATCH" | "EXIT" | "NO_SIGNAL" = "NO_SIGNAL";
     if (vsa === "DISTRIBUTION") {
-      signal = "EXIT";
-      warnings.push("Hard filter: high-volume selling-pressure bar (OHLCV proxy; participant identity unknown)");
+      signal = "WATCH";
+      warnings.push("Warning: high-volume selling-pressure bar (OHLCV proxy; participant identity unknown)");
     } else if (snap.breakout20 && vsa === "NO_DEMAND") {
       signal = "NO_SIGNAL";
       warnings.push("Hard filter: breakout without demand (bull trap)");
@@ -63,7 +63,7 @@ export const vsaSmartMoney: Strategy = {
         { ok: !(snap.breakout20 && vsa === "NO_DEMAND"), text: "Breakout has demand" },
       ],
       entry, sl, tp1, tp2: entry + 3.2 * (entry - sl),
-      rr: rrFrom(entry, sl, tp1),
+      rr: rrFrom(entry, sl, tp1, ctx.cfg.costs),
       extras: { vsa, dryup: dryup.dryup, vp: vp.position },
     });
   },

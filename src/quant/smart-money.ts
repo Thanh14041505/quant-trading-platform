@@ -1,4 +1,5 @@
 import type { Features, Snapshot } from "./indicators";
+import {priceLimit,type Exchange} from './fills';
 import { sma } from "./math";
 
 export type VsaLabel =
@@ -9,7 +10,11 @@ export type VsaLabel =
   | "NO_DEMAND"
   | "NONE";
 
-export function detectVsa(f: Features, i: number, lookback = 30): VsaLabel {
+export function vsaLimit(f:Features,i:number,exchange?:Exchange){
+  return i>0?priceLimit({close:f.close[i]},f.close[i-1],exchange):null;
+}
+export function detectVsa(f: Features, i: number, lookback = 30,exchange?:Exchange): VsaLabel {
+  if (vsaLimit(f,i,exchange)) return "NONE";
   if (i < lookback + 1) return "NONE";
   const volMa = sma(f.volume, lookback, i);
   const spread = f.high.map((h, k) => h - f.low[k]!);
@@ -24,7 +29,7 @@ export function detectVsa(f: Features, i: number, lookback = 30): VsaLabel {
   // Thứ tự ưu tiên giống notebook: nổ vol → cạn vol → rút chân → phân phối → cạn cầu.
   if (volRatio > 1.5 && spreadRatio > 1.2 && closePos > 0.7 && roc > 0.015) return "VOL_SURGE";
   if (volRatio < 0.6 && spreadRatio < 0.85 && closePos >= 0.4 && roc > -0.015) return "DRY_VOLUME";
-  if (volRatio > 1.3 && spreadRatio > 1.3 && closePos > 0.65 && roc > -0.02) return "SPRING";
+  if (volRatio > 1.3 && spreadRatio > 1.3 && closePos > 0.65 && roc > -0.02 && f.low[i]<Math.min(...f.low.slice(i-lookback,i))) return "SPRING";
   if (volRatio > 1.5 && closePos < 0.35 && spreadRatio > 1.0 && roc < 0.02) return "DISTRIBUTION";
   if (volRatio < 0.6 && closePos < 0.4 && roc > 0) return "NO_DEMAND";
   return "NONE";
@@ -87,8 +92,11 @@ export interface VolumeProfile {
   position: "breakout" | "value_area" | "at_poc" | "below_value" | "unknown";
 }
 
-export function volumeProfile(f: Features, bins = 30, lookback = 35): VolumeProfile {
+export const PROFILE_BINS=16, PROFILE_WINDOW=90;
+export function volumeProfile(f: Features, bins = PROFILE_BINS, lookback = PROFILE_WINDOW): VolumeProfile {
   const i = f.n - 1;
+  const unknown:VolumeProfile={poc:NaN,vah:NaN,val:NaN,position:'unknown'};
+  if (i<0||!Number.isInteger(bins)||bins<1||bins>512||!Number.isInteger(lookback)||lookback<1) return unknown;
   const start = Math.max(0, i - lookback + 1);
   const sliceH = f.high.slice(start, i + 1);
   const sliceL = f.low.slice(start, i + 1);
@@ -97,17 +105,26 @@ export function volumeProfile(f: Features, bins = 30, lookback = 35): VolumeProf
   const lo = Math.min(...sliceL);
   const hi = Math.max(...sliceH);
   if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) {
-    return { poc: f.close[i]!, vah: f.close[i]!, val: f.close[i]!, position: "unknown" };
+    return unknown;
   }
   const width = (hi - lo) / bins;
   const hist = Array(bins).fill(0);
   for (let k = 0; k < sliceC.length; k++) {
-    const idx = Math.min(bins - 1, Math.max(0, Math.floor((sliceC[k]! - lo) / width)));
-    hist[idx] += sliceV[k]!;
+    const low=sliceL[k], high=sliceH[k], vol=sliceV[k];
+    if (!Number.isFinite(vol)||vol<0||low<=0||low>high||!(sliceC[k]>=low&&sliceC[k]<=high)) return unknown;
+    const first=Math.min(bins-1,Math.floor((low-lo)/width));
+    const last=Math.min(bins-1,Math.floor((high-lo)/width));
+    // Uniform within the candle range. A flat bar belongs to one bin.
+    if (first===last) hist[first]+=vol;
+    else for (let j=first;j<=last;j++) {
+      const overlap=Math.min(high,lo+(j+1)*width)-Math.max(low,lo+j*width);
+      hist[j]+=vol*Math.max(0,overlap)/(high-low);
+    }
   }
   let pocBin = 0;
   for (let b = 1; b < bins; b++) if (hist[b] > hist[pocBin]!) pocBin = b;
   const total = hist.reduce((s, v) => s + v, 0);
+  if (!(total>0)) return unknown;
   let acc = hist[pocBin]!;
   let left = pocBin;
   let right = pocBin;
