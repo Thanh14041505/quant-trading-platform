@@ -1,4 +1,4 @@
-# T+ Lab v1.105.0
+# T+ Lab v1.106.0
 
 Ứng dụng nghiên cứu cổ phiếu Việt Nam. Scanner đọc OHLCV và tính tín hiệu trên trình duyệt. Khuyến nghị tổng hợp đối chiếu điểm vào, mức vô hiệu, kháng cự và chi phí. Fundamental & Hold bổ sung báo cáo doanh nghiệp, định giá theo ngành và vùng theo dõi trung, dài hạn.
 

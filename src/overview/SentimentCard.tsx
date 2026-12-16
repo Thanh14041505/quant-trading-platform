@@ -60,13 +60,14 @@ function History({data,at,select}:{data:Sentiment[];at:number;select:(i:number|n
     <div className="mood-dates">{[0,.5,1].map(p=><small key={p}>{formatVnSession(data[Math.round(last*p)].time)}</small>)}</div>
   </div>;
 }
-export function SentimentCard({bars,feeds,scope,demo}:{bars:Candle[];feeds:Record<string,Feed>;scope:string[];demo:boolean}){
+export function SentimentCard({bars,feeds,scope,demo,onMood}:{onMood?:(score:number|null)=>void;bars:Candle[];feeds:Record<string,Feed>;scope:string[];demo:boolean}){
   const input=useMemo(()=>({bars,feeds,scope,demo}),[bars,feeds,scope,demo]);
   const [result,setResult]=useState<{input:typeof input;history:Sentiment[]}>();
   useEffect(()=>{
+    onMood?.(null);
     const controller=new AbortController();
     void sentimentSeries(input.bars,input.feeds,input.scope,input.demo,controller.signal).then(history=>{
-      if(!controller.signal.aborted)setResult({input,history});
+      if(!controller.signal.aborted){setResult({input,history});onMood?.(history.at(-1)?.score??null);}
     }).catch(()=>{if(!controller.signal.aborted)setResult({input,history:[]});});
     return ()=>controller.abort();
   },[input]);

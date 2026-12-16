@@ -74,13 +74,14 @@ function ImpactTable({liquidity,ready,onOpen,filter,onFilter,market}:ReadProps){
 }
 export default function MarketRead(props:ReadProps){
   const {market,feeds,scope,membership,demo,liquidity,active}=props;
+  const [mood,setMood]=useState<number|null>(null);
   const m=useMemo(()=>marketInternals(feeds,scope,membership,demo),[feeds,scope,membership,demo]);
   return <>
     <section className="ov-card ov-wide">
       <HealthRead feeds={feeds} scope={scope} key={m.session} m={m} bars={market.benchmark} liquidity={liquidity} demo={demo} active={active}/>
     </section>
-    <SentimentCard key={market.asOf} bars={market.benchmark} {...{feeds,scope,demo}}/>
+    <SentimentCard onMood={setMood} key={market.asOf} bars={market.benchmark} {...{feeds,scope,demo}}/>
     <ImpactTable {...props}/>
-    <Research {...props}/>
+    <Research mood={mood} {...props}/>
   </>;
 }
