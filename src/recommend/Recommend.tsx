@@ -2,6 +2,7 @@ import {metricValue} from '../hold/engine.mjs';
 import {InfoKind} from './InfoKind';
 import {EffortReadout} from '../workspace/EffortReadout';
 import type {PvRead} from '../price-volume';
+import {FastPanel} from './FastPanel';
 import {DividendBoard} from '../hold/DividendBoard.jsx';
 import {PositionBoard} from '../hold/PositionBoard.jsx';
 import {ForwardBook,useForwardBook} from '../signal-events/ForwardBook';
@@ -119,6 +120,18 @@ function PickList({ picks, empty, onOpen, sectorContext, asOf, volumeReads }: { 
   return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} volumeRead={volumeReads.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>;
 }
 
+function RoomList(props:Parameters<typeof PickList>[0]){
+  const enough=props.picks.filter(p=>p.rangeEntry?.state==='IN_RANGE');
+  const watch=props.picks.filter(p=>p.rangeEntry?.state!=='IN_RANGE');
+  return <>
+    <h3>Đủ biên tại giá phiên · {enough.length} mã</h3>
+    <PickList {...props} picks={enough} empty={watch.length?'Chưa đủ biên tại giá phiên. Xem giá cần chờ bên dưới.':props.empty}/>
+    {!!watch.length&&<details><summary>Chờ về vùng hoặc chưa đủ biên · {watch.length} mã</summary>
+      <PickList {...props} picks={watch}/>
+    </details>}
+  </>;
+}
+
 interface HoldSource {
   ratios?: Partial<Record<'pe'|'pb'|'roe'|'roa',{value:number;date:string}>>;
   quote?: {date:string};
@@ -218,13 +231,14 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     wyckoff:wyckoffRows.filter(row=>row.focus).length,
     sector:confirmedWaves.length,
     tplus:report.tplus.length,
-    hold:new Set([...report.technicalHold,...report.hold].map(p=>p.symbol)).size,
-    accumulate:report.accumulate.length,
+    hold:new Set([...report.technicalHold,...report.hold].filter(p=>p.rangeEntry?.state==='IN_RANGE').map(p=>p.symbol)).size,
+    accumulate:report.accumulate.filter(p=>p.rangeEntry?.state==='IN_RANGE').length,
     reversal:report.reversal.length,
     strategy:report.byStrategy.length,
   } : {};
   const tabs=<div className="rc-tabs">{TABS.map(t=><button key={t.id} aria-pressed={tab===t.id} className={tab===t.id?'active':''} onClick={()=>setTab(t.id)}>{t.label}
     {tabCounts[t.id]!=null&&<span>{tabCounts[t.id]}</span>}
+    {t.id==='tplus'&&!!report?.fast?.rows.length&&<small> · {report.fast.rows.length} mã có mẫu</small>}
   </button>)}</div>;
   const sectors=tab==='sector'&&<>
     {mode==='live' && <div><button type="button" className="button ghost" disabled={sectorContext.loadingIndustries} onClick={()=>void sectorContext.syncIndustries()}>
@@ -275,7 +289,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         <div><span>Tỷ trọng gợi ý</span><p>{s.exposure}</p></div>
         <div><span>Sóng ngành và nhóm vốn hóa{sectorContext.wave.asOf && <> · <time dateTime={sectorContext.wave.asOf}>{sectorContext.wave.asOf.split('-').reverse().join('/')}</time></>}</span><p>{confirmedWaves.length ? confirmedWaves.slice(0,3).map(sector=>sector.name).join(' · ') :
           sectorContext.wave.rows.some(row=>row.phase!=='INSUFFICIENT') ? 'Chưa có nhóm đạt mức sóng lan tỏa.' : 'Chưa đủ dữ liệu để đọc sóng ngành.'}</p></div>
-        <div><span>Top mã mỗi nhóm</span><p>T+: {s.topTplus.join(', ') || '—'}<br />Hold PTKT: {report.technicalHold.slice(0,3).map(p=>p.symbol).join(', ') || '—'}<br />Hold kết hợp: {s.topHold.join(', ') || '—'}<br />Nền đủ biên, chờ xác nhận: {s.topAccumulate.join(', ') || '—'}<br />Đảo chiều: {s.topReversal.join(', ') || '—'}</p></div>
+        <div><span>Top mã mỗi nhóm</span><p>T+: {s.topTplus.join(', ') || '—'}<br />T+ 2,5 phiên thử nghiệm: {report.fast?.buys.slice(0,3).map(p=>p.symbol).join(', ')||'—'}<br />Hold PTKT: {report.technicalHold.filter(p=>p.rangeEntry?.state==='IN_RANGE').slice(0,3).map(p=>p.symbol).join(', ') || '—'}<br />Hold kết hợp: {s.topHold.join(', ') || '—'}<br />Nền đủ biên, chờ xác nhận: {s.topAccumulate.join(', ') || '—'}<br />Đảo chiều: {s.topReversal.join(', ') || '—'}</p></div>
       </div>
       <p className="rc-disclaimer">Điểm phản ánh mức đạt tiêu chí. Vùng mua gom dùng bộ trọng số gốc. Chưa đủ bằng chứng xác nhận hiệu quả ngoài mẫu. <a href="#strategy-lab">Kiểm định trên giá thật</a>. CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
       {!!report.excluded && <details><summary>Lý do loại mã khỏi danh sách</summary>{Object.entries(report.exclusionReasons).map(([why,n])=><p key={why}>{why} · {n} mã</p>)}</details>}
@@ -285,6 +299,12 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     {/* ---- Tabs ---- */}
     {tabs}
 
+    {tab==='plan' && report.fast&&<section className="panel fast-panel">
+      <div className="fast-title"><h3>T+ 2,5 phiên thử nghiệm · {report.fast.buys.length} mã canh mua</h3>
+      <button className="button subtle" onClick={()=>setTab('tplus')}>Xem tín hiệu và tra lại 21 phiên</button></div>
+      {report.fast.rows.filter(r=>!['BLOCK','LATE','THIN'].includes(r.state)).slice(0,4).map(r=><button key={r.symbol} className="rc-chip" onClick={()=>onOpen?.(r.symbol)}>
+        {r.symbol} · {r.setup.name} · {r.state==='BUY'?'Canh mua':'Theo dõi'}</button>)}
+    </section>}
     {tab==='plan' && <OpportunityBoard active={active} analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
       attention={attention} participantHistory={flowHistory}
       sectorContext={sectorContext}
@@ -321,6 +341,9 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
 
     {sectors}
     {tab === 'tplus' && <>
+      {report.fast?<FastPanel key={report.asOf} report={report.fast} settings={settings} feeds={feeds} onOpen={onOpen}/>:
+        <p>T+ 2,5 phiên cần giá thật đã điều chỉnh và VNINDEX cùng phiên đã chốt, không quá 3 ngày.</p>}
+      <h3>T+ thông thường · vài phiên đến hai tuần</h3>
       <BuyAudit input={tplusAudit} onOpen={onOpen} expanded={!report.tplus.length?true:undefined} recommend sectorContext={sectorContext}/>
       <PickList picks={report.tplus} onOpen={onOpen} empty="Chưa có ticket đủ điều kiện mua hoặc thăm dò tại giá phiên này." {...pickContext}/>
       <StructureSetups rows={pendingStructure} onOpen={onOpen} sectorContext={sectorContext}/>
@@ -335,11 +358,11 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         <button aria-pressed={holdView==='combined'} className={holdView==='combined'?'active':''} onClick={()=>setHoldView('combined')}>PTKT + cơ bản <span>{report.hold.length}</span></button>
       </div>
       {holdView==='cash' ? mode!=='live'?<p>Quét giá thật để xét cấu trúc và cổ tức.</p>:report.provisional?<p>Quét lại sau khi chốt phiên để xét cổ tức.</p>:
-        <DividendBoard structure screen={report.cashScreen} symbols={scope.split(',')} companies={companies} feeds={feeds}
+        <DividendBoard settings={settings} structure screen={report.cashScreen} symbols={scope.split(',')} companies={companies} feeds={feeds}
           financials={financials} missing={missing} apiKey={apiKey} onOpen={(s:string)=>onOpen?.(s)} disabled={syncing} membership={industryMap}/>
       :holdView==='technical' ? <>
         <p>Hai khung tuần và tháng đã đóng cùng giữ MA20. Xếp hạng theo xu hướng W/M, RS60, CMF20 và mẫu hình tuần. Mỗi mã có vùng test và điều kiện xem lại xu hướng.</p>
-        <PickList picks={report.technicalHold} onOpen={onOpen} empty="Chưa có mã giữ MA20 trên cả hai khung và đạt 55 điểm kỹ thuật. Cần tối thiểu 20 tháng giá." {...pickContext}/>
+        <RoomList picks={report.technicalHold} onOpen={onOpen} empty="Chưa có mã giữ MA20 trên cả hai khung và đạt 55 điểm kỹ thuật. Cần tối thiểu 20 tháng giá." {...pickContext}/>
       </> : <>
         <p>{mode === 'demo' ? 'Demo chỉ có giá và khối lượng. Chuyển sang dữ liệu thật để đánh giá cơ bản.' :
           `Đã đối chiếu định giá theo ngành: ${report.covered}/${report.eligibleCount} mã đủ điều kiện về giá.`}</p>
@@ -348,18 +371,18 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         {mode==='live'&&<p>Ưu tiên gom cổ tức khi giá trong vùng MA20 tuần/tháng và định giá, vị thế ≤ 60% biên 252 phiên,
           đáy 20 phiên không thấp hơn 20 phiên trước và chưa gãy nền. Cần cổ tức tiền mặt đều 3 năm, tỷ suất 12 tháng từ 4% đến dưới 10%.
           Quét cổ tức để cập nhật cả Tổng quan. Kiểm tra dòng tiền chi trả và quyền bất thường trước khi tích sản.</p>}
-        {mode==='live'&&<DividendBoard symbols={scope.split(',')} companies={companies} feeds={feeds}
+        {mode==='live'&&<DividendBoard settings={settings} symbols={scope.split(',')} companies={companies} feeds={feeds}
           financials={financials} missing={missing} apiKey={apiKey} onOpen={(s:string)=>onOpen?.(s)} disabled={syncing} membership={industryMap}/>}
         {mode==='live' && !!Object.keys(companies).length && <PositionBoard symbols={scope.split(',')} feeds={feeds} financials={financials} missing={missing}/>}
         {mode==='live' && <HoldComparison report={report} companies={companies} financials={financials} applied={applied} missing={missing} />}
-        <PickList picks={report.hold} onOpen={onOpen} empty="Chưa có mã đồng thời đạt Hold PTKT, chất lượng và định giá bằng hoặc dưới tham chiếu." {...pickContext}/>
+        <RoomList picks={report.hold} onOpen={onOpen} empty="Chưa có mã đồng thời đạt Hold PTKT, chất lượng và định giá bằng hoặc dưới tham chiếu." {...pickContext}/>
         <details><summary>Gần vùng định giá · {report.holdWatch.length} mã</summary>
           <PickList picks={report.holdWatch} onOpen={onOpen} empty="Chưa có mã đạt chất lượng và PTKT với multiple cao hơn tham chiếu tối đa 6%." {...pickContext}/>
         </details>
         {mode==='live' && !!report.missingFinancials.length && <details><summary>Chưa đủ cơ bản hoặc lệch ngày giá · {report.missingFinancials.length} mã</summary><ul>{report.missingFinancials.map(symbol=><li key={symbol}>{symbol} · {missing[symbol] || 'Chưa đồng bộ cơ bản'}</li>)}</ul></details>}
       </>}
     </>}
-    {tab === 'accumulate' && <PickList picks={report.accumulate} onOpen={onOpen} empty="Chưa có mã nào ở gần nền đủ tiêu chí cấu trúc và thanh khoản." {...pickContext}/>}
+    {tab === 'accumulate' && <RoomList picks={report.accumulate} onOpen={onOpen} empty="Chưa có mã nào ở gần nền đủ tiêu chí cấu trúc và thanh khoản." {...pickContext}/>}
     {tab === 'reversal' && <>
       <p className="rc-warn">⚠ Nhóm <b>rủi ro cao</b>: mã ở vùng giá thấp đang có dấu hiệu lực giảm yếu dần / mẫu hình đảo chiều. Trong xu hướng giảm, đây là <b>ỨNG VIÊN bắt đáy cần xác nhận</b>, KHÔNG phải tín hiệu mua chắc chắn — vào từng phần, tuân thủ cắt lỗ.</p>
       <PickList picks={report.reversal} onOpen={onOpen} empty="Chưa có mã nào đạt tiêu chí đảo chiều từ đáy (vị thế thấp + lực giảm yếu dần + mẫu hình tăng)." {...pickContext}/>

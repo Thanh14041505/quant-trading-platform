@@ -80,7 +80,7 @@ function DividendRow({row,onOpen}){
   </article>;
 }
 
-function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,disabled,membership,screen,structure}){
+function DividendScan({settings,symbols,companies,feeds,apiKey,financials,missing,onOpen,disabled,membership,screen,structure}){
   const [packets,setPackets]=useState({}),[filter,setFilter]=useState(initial);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[limit,setLimit]=useState(12);
   const controller=useRef(null);
@@ -111,8 +111,8 @@ function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,
       read.price>0&&read.price<=evidence.valueCeiling&&read.cash12>0);
     return {symbol,packet,read,evidence,value,coverage:incomeCoverage(companies[symbol],read,{name:evidence?.sectorName}),feed:feeds[symbol],missing:missing[symbol]};
   }),[packets,companies,feeds,day,cutoff,financials,missing]);
-  const study=useMemo(()=>structure&&!busy?(screen??cashScreen(symbols,feeds,companies,packets,membership??{})):null,
-    [structure,busy,screen,symbols,feeds,companies,packets,membership]);
+  const study=useMemo(()=>structure&&!busy?(screen??cashScreen(symbols,feeds,companies,packets,membership??{},Date.now(),settings)):null,
+    [structure,busy,screen,symbols,feeds,companies,packets,membership,settings]);
   const shown=data.filter(row=>dividendMatch(row,filter)).sort((a,b)=>{
     const first=filter.sort==='soon'?(a.read.upcoming??1e5)-(b.read.upcoming??1e5):
       filter.sort==='cash'?(b.read.cash12??0)-(a.read.cash12??0):0;
@@ -159,13 +159,13 @@ function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,
   </section>;
 }
 
-export function DividendBoard({symbols,companies,feeds,membership,financials,missing,apiKey,onOpen,disabled,structure=false,screen=/** @type {import('../recommend/cash-structure').CashScreen | undefined} */(undefined)}){
+export function DividendBoard({settings,symbols,companies,feeds,membership,financials,missing,apiKey,onOpen,disabled,structure=false,screen=/** @type {import('../recommend/cash-structure').CashScreen | undefined} */(undefined)}){
   const snapshot=useMemo(()=>{
     if(financials)return {financials,missing};
     const day=feeds.VNINDEX?.sessionDate??Object.values(companies).map(b=>b.quote?.date).filter(Boolean).sort().at(-1);
     const gaps={};
     return {financials:day?holdEvidence(companies,membership,feeds,day,gaps):{},missing:gaps};
   },[companies,membership,feeds,financials,missing]);
-  return <DividendScan key={symbols.join(',')} {...snapshot} symbols={symbols} companies={companies}
+  return <DividendScan settings={settings} key={symbols.join(',')} {...snapshot} symbols={symbols} companies={companies}
     feeds={feeds} apiKey={apiKey} onOpen={onOpen} disabled={disabled} membership={membership} structure={structure} screen={screen}/>;
 }

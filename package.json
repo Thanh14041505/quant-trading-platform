@@ -1,9 +1,18 @@
 {
   "name": "tplus-lab",
-  "version": "1.112.0",
+  "version": "1.113.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.113.0",
+      "date": "2026-12-16",
+      "changes": [
+        "T+ 2,5 phiên · nền co hẹp, rũ đáy, nhịp nghỉ sau phiên kéo và mẫu hình ngày",
+        "Kiểm tra lại tín hiệu theo từng phiên và lãi ròng khi có thể bán",
+        "Ưu tiên Hold và nền đủ R:R sau chi phí, tách mã chờ và biên mỏng"
+      ]
+    },
     {
       "version": "1.112.0",
       "date": "2026-12-16",

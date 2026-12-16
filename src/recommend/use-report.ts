@@ -9,6 +9,11 @@ import {buildRecommendations,type prepareSignals} from './engine';
 export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings:Settings,
   mode:'live'|'demo',membership:TradingMembership,signals:ReturnType<typeof prepareSignals>|undefined,
   scanScope:string[],scanning:boolean,holdOpen:boolean){
+  const [fast,setFast]=useState<typeof import('./fast-report')>();
+  useEffect(()=>{
+    if(!scanning&&mode==='live'&&analyses.length&&!fast)
+      void import('./fast-report').then(setFast).catch(e=>console.error('Chưa tải được bộ lọc T+ nhanh',e));
+  },[scanning,mode,analyses.length,fast]);
   const [source,setSource]=useState<typeof import('./hold-data')>();
   const [hydrated,setHydrated]=useState('');
   const [companies,setCompanies]=useState<Record<string,any>>({});
@@ -52,9 +57,13 @@ export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings
     try{return buildRecommendations(analyses,feeds,settings,industryMap,mode,financials,Date.now(),undefined,signals,scanScope);}
     catch(e){console.error(e);return null;}
   },[scanning,analyses,feeds,settings,industryMap,mode,financials,signals,scanScope]);
+  const quick=useMemo(()=>report&&fast&&mode==='live'?
+    fast.fastReport(analyses,feeds,scanScope,settings,report,industryMap):undefined,
+    [analyses,feeds,scanScope,settings,report,industryMap,fast,mode]);
   const combined=useMemo(()=>{
     if(!report||!source||mode!=='live'||scope!==hydrated||report.provisional)return report;
-    return {...report,cashScreen:source.cashScreen(scope.split(','),feeds,companies,packets,industryMap)};
-  },[report,source,mode,scope,hydrated,feeds,companies,packets,industryMap]);
-  return {report:combined,scope,industryMap,financials,missing,applied,hydrated,companies,setCompanies};
+    return {...report,cashScreen:source.cashScreen(scope.split(','),feeds,companies,packets,industryMap,Date.now(),settings)};
+  },[report,source,mode,scope,hydrated,feeds,companies,packets,industryMap,settings]);
+  const enriched=useMemo(()=>combined&&quick?{...combined,fast:quick}:combined,[combined,quick]);
+  return {report:enriched,scope,industryMap,financials,missing,applied,hydrated,companies,setCompanies};
 }

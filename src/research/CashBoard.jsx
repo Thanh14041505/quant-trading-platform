@@ -54,7 +54,7 @@ export function CashBoard({ screen, onOpen }) {
             'Vị trí dài hạn',
             'Đáy 20',
             'MA20',
-            'Trần xem xét đ'
+            'Trần giá và cổ tức đ','Trần đủ biên đ','Cản gần đ','R:R hiện tại'
           ]}
           rows={visible.map((r) => [
             r.symbol,
@@ -71,7 +71,7 @@ export function CashBoard({ screen, onOpen }) {
             num(r.position, 1) + '% · ' + r.length + ' phiên',
             num(r.support, 0),
             num(r.recovery, 0),
-            num(Math.floor(r.ceiling), 0)
+            num(Math.floor(r.ceiling), 0),num(r.entryCap==null?null:Math.floor(r.entryCap),0),num(r.barrier,0),num(r.rr)
           ])}
         />
       )}
@@ -96,12 +96,12 @@ export function CashBoard({ screen, onOpen }) {
         </p>
         <p>
           Có tiền mặt thường cả ba năm dương lịch đã kết thúc. Lợi suất 12 tháng trước thuế từ 5%, loại phần
-          đặc biệt được ghi rõ. Từ 10% hoặc có cảnh báo, chờ rà soát. Trần xem xét lấy mức thấp hơn giữa trần
+          đặc biệt được ghi rõ. Từ 10% hoặc có cảnh báo, chờ rà soát. Trần giá và cổ tức lấy mức thấp hơn giữa trần
           vùng giá và tiền thường mỗi CP chia 5%. Xem lại khi mất đáy 20 phiên hoặc cổ tức bị cắt. Đáy và MA
           quy về đơn vị giá gốc hiện tại.
         </p>
         <p>
-          Thiếu báo cáo tài chính có thể bỏ sót rủi ro chi trả. Kiểm tra dòng tiền và lịch quyền trước khi
+          Trần đủ biên còn yêu cầu lãi ròng đến cản gần từ 5% và R:R từ 1,5× hoặc mức cài đặt cao hơn, dừng dưới đáy 20 phiên có đệm ATR. Thiếu báo cáo tài chính có thể bỏ sót rủi ro chi trả. Kiểm tra dòng tiền và lịch quyền trước khi
           mua.
         </p>
         {visible.map((r) => (

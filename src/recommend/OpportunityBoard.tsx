@@ -87,7 +87,7 @@ function HoldCard({pick,review,onOpen,sectorContext,asOf,analysis}: {pick:Pick;a
     <header className="session-plan-card-head"><button type="button" className="rc-ticker" onClick={()=>onOpen?.(pick.symbol)}>{pick.symbol}</button><b><InfoKind of="score"/>{pick.score}/100</b></header>
     <p>{pick.strategy} · {pick.label ?? pick.thesis}</p>
     <SymbolSectorWave context={sectorContext} symbol={pick.symbol} asOf={asOf}/>
-    <p className="session-plan-levels"><InfoKind of="levels"/>Vùng test {pick.buyZone ? pick.buyZone.map(price).join('–') : '—'} · mốc xem lại {price(pick.stop)}</p>
+    <p className="session-plan-levels"><InfoKind of="levels"/>Vùng test {pick.buyZone ? pick.buyZone.map(price).join('–') : '—'} · mốc xem lại {price(pick.stop)} · R:R {fmt(pick.rr,2)}×</p>
     {review && <p className="session-plan-muted">{review}</p>}
     <EffortReadout read={analysis?.priceVolume?.session===asOf?analysis.priceVolume:undefined} brief/>
     <MarkHeld symbol={pick.symbol}/>
@@ -124,7 +124,7 @@ export function OpportunityBoard({active,analyses,feeds,settings,scope,report,re
   const {queue,context}=attention;
   const symbol = query.trim().toUpperCase();
   const lookup = symbol ? [...queue.bySymbol.values()].filter(row=>row.analysis.row.symbol.includes(symbol)).slice(0,5) : [];
-  const held = (holdKind==='technical'?report.technicalHold:report.hold).slice(0,3);
+  const held = (holdKind==='technical'?report.technicalHold:report.hold).filter(p=>p.rangeEntry?.state==='IN_RANGE').slice(0,3);
   const day = report.asOf;
   const identity = useMemo(()=>mode==='live' && /^\d{4}-\d{2}-\d{2}$/.test(day)
     ? sessionPlanId({day,mode,scope,settings}) : '',[day,mode,scope,settings]);

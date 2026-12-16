@@ -221,6 +221,7 @@
 .cap-panel .ov-head {
   flex-wrap: wrap;
 }
+.ov-fast,
 .yield-board {
   margin: 14px 0;
   padding: 14px;

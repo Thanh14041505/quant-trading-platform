@@ -47,10 +47,10 @@ export function Ideas({feeds,settings,scope,market,report,liquidity,ready,onOpen
   }
   const reason=[...blocked].sort((a,b)=>b[1]-a[1])[0];
   const watch=report?.watch.filter(p=>usable(p)&&report.tplusExecution.get(p.symbol)?.status==='WAIT')??[];
-  const hold=report?.hold.filter(usable)??[];
+  const hold=report?.hold.filter(p=>usable(p)&&(!p.rangeEntry||p.rangeEntry.state==='IN_RANGE'))??[];
   const cash=report?.cashScreen;
   const lowCash=cash?.rows.filter(p=>!p.reasons.length&&ready.has(p.symbol))??[];
-  const technical=report?.technicalHold.filter(usable)??[];
+  const technical=report?.technicalHold.filter(p=>usable(p)&&(!p.rangeEntry||p.rangeEntry.state==='IN_RANGE'))??[];
   function row(p:Pick){
     const status=report?.tplusExecution.get(p.symbol)?.status;
     const tplus=p.category==='tplus';
@@ -63,7 +63,7 @@ export function Ideas({feeds,settings,scope,market,report,liquidity,ready,onOpen
       <span><strong>{p.symbol}</strong><b>{label}</b> {p.strategy}<ArrowUpRight size={14}/></span>
       {status==='WAIT'&&tplus?<small>{report?.tplusExecution.get(p.symbol)?.reason||p.thesis}</small>:
       <small>Giá {price(p.price)} · Vùng {p.buyZone?.map(price).join(' – ')??'—'} · {tplus?'Dừng':'Xem lại'} {price(p.stop)}
-        {tplus&&p.targets.length>0&&' · TP1 '+price(p.targets[0])}</small>}
+        {!tplus&&p.rr!=null&&' · R:R '+fmt(p.rr,2)+'×'}{tplus&&p.targets.length>0&&' · TP1 '+price(p.targets[0])}</small>}
       <small>{tplus?plan(p).text:p.incomePlan?.detail??p.label}</small>
       {!tplus&&p.incomePlan&&<small>{p.thesis}</small>}
       {size&&<small><b>Tối đa {fmt(size.shares,0)} CP · {fmt(size.cost/1e6,2)} triệu · giới hạn bởi {size.binding}</b>
@@ -91,6 +91,15 @@ export function Ideas({feeds,settings,scope,market,report,liquidity,ready,onOpen
         <small>Vị thế nhập tay lưu trong tab này. Tiền khả dụng = vốn trong cài đặt trừ giá trị vị thế theo giá chốt. Mỗi phương án tính riêng, lô 100 CP, gồm phí và trượt giá. Thăm dò dùng tối đa nửa ngân sách rủi ro. Mã chưa phân ngành gộp vào Khác.</small>
         {(portfolio.error||Number(sector)>100||Number(participation)>100||!(Number(sector)>0&&Number(participation)>0))&&<p role="alert">{portfolio.error||'Nhập tỷ lệ trên 0 đến 100%.'}</p>}
       </details>}
+      {report.fast&&<div className="ov-fast research">
+        <h3>T+ 2,5 phiên thử nghiệm · {report.fast.buys.length} mã canh mua</h3>
+        {report.fast.rows.filter(r=>ready.has(r.symbol)&&!['LATE','BLOCK','THIN'].includes(r.state)).slice(0,3).map(r=>
+          <button className="ov-idea" key={r.symbol} onClick={()=>onOpen(r.symbol)}>
+            <span><strong>{r.symbol}</strong> {r.setup.name} · {r.state==='BUY'?'Canh mua':'Theo dõi'}</span>
+            <small>{r.state==='BUY'&&r.plan?'Vùng '+price(r.plan.floor)+' – '+price(r.plan.cap)+' · Mục tiêu 3% ròng '+price(r.plan.tp)+' · R:R '+fmt(r.plan.rr,2)+'× · Vô hiệu '+price(r.stop):r.reasons[0]}</small>
+          </button>)}
+        <small>Thử nghiệm · <a href="#recommend">Khuyến nghị tổng hợp</a> → Mua T+ → Xem lại 21 phiên</small>
+      </div>}
       <div className="ov-horizons">
         <div><h3>T+ · vài phiên đến 2 tuần</h3>
           {trade.length?trade.slice(0,2).map(row):<>
@@ -100,7 +109,7 @@ export function Ideas({feeds,settings,scope,market,report,liquidity,ready,onOpen
         <div><h3>Hold · từ vài tháng</h3>
           {hold.length?hold.slice(0,2).map(row):<>
             {technical.slice(0,1).map(row)}
-            <p>{!technical.length?'Chưa có mã đạt PTKT tuần/tháng. Cần tối thiểu 20 tháng giá.':demo?'Demo chỉ đánh giá kỹ thuật.':
+            <p>{!technical.length?'Chưa có Hold PTKT đủ biên tại giá phiên. Xem danh sách chờ trong Hold dài hạn.':demo?'Demo chỉ đánh giá kỹ thuật.':
               'Chưa có mã đạt PTKT và cơ bản. Đồng bộ cơ bản và quét cổ tức trong Hold dài hạn.'}</p>
           </>}</div>
       </div>
@@ -108,7 +117,7 @@ export function Ideas({feeds,settings,scope,market,report,liquidity,ready,onOpen
         <h3>Hold · Cấu trúc giá + cổ tức · {lowCash.length} mã</h3>
         {lowCash.slice(0,3).map(p=><button className="ov-idea" key={p.symbol} onClick={()=>onOpen(p.symbol)}>
           <span><strong>{p.symbol}</strong> Cân nhắc gom từng phần · Lợi suất {fmt(p.yieldPct,2)}%</span>
-          <small>Vị trí {fmt(p.position,1)}% biên {p.length} phiên · Giá {price(p.price)} · Trần xem xét {price(p.ceiling)} · Xem lại dưới {price(p.support)}</small>
+          <small>Vị trí {fmt(p.position,1)}% biên {p.length} phiên · Giá {price(p.price)} · Trần đủ biên {price(p.entryCap)} · R:R {fmt(p.rr,2)}× · Xem lại dưới {price(p.support)}</small>
           <small>{p.coverage}</small></button>)}
         {!lowCash.length&&<p>{cash?.scanned?'Chưa có mã đủ điều kiện.':'Cần quét cổ tức.'}</p>}
         <small>{cash?.scanned??0}/{cash?.total??scope?.length??0} mã đã quét quyền · <a href="#recommend">Khuyến nghị tổng hợp</a> → Hold dài hạn → Cấu trúc giá + cổ tức</small>
