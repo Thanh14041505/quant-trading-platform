@@ -401,7 +401,12 @@ test('dividend calendar batches a watchlist on demand, separates rights and filt
   await panel.getByLabel('Đều 3 năm',{exact:true}).check();
   await panel.getByLabel('Tỷ suất tối thiểu (%)').fill('5');
   await expect(panel.locator('article')).toHaveCount(1);
-  await panel.locator('article summary').click();
+  await panel.locator('article summary').filter({hasText:'Kế hoạch thu nhập'}).click();
+  await expect(panel.locator('article')).toContainText('Cắt 50%');
+  await expect(panel.locator('article')).toContainText('5,7');
+  await panel.getByLabel('Thuế cổ tức %').fill('0');
+  await expect(panel.locator('article')).toContainText('6%');
+  await panel.locator('article summary').filter({hasText:'sự kiện'}).click();
   await expect(panel.locator('article')).toContainText('03/06/2023');
   await noOverflow(page);
   await panel.getByLabel('Đều 3 năm',{exact:true}).uncheck();

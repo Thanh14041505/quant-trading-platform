@@ -9,7 +9,7 @@ test('macro uses observation day as availability, skips missing values, future a
     day
   );
   assert.deepEqual(
-    r.map((x: {value: number}) => x.value),
+    r.map((x: { value: number }) => x.value),
     [4, 3]
   );
   assert.equal(r[0].availableOn, day);
