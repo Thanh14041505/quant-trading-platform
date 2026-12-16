@@ -1,9 +1,16 @@
 {
   "name": "tplus-lab",
-  "version": "1.104.0",
+  "version": "1.105.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.105.0",
+      "date": "2026-12-16",
+      "changes": [
+        "Bản đồ Amihud đa kỳ và độ lan tỏa dòng tiền"
+      ]
+    },
     {
       "version": "1.104.0",
       "date": "2026-12-16",

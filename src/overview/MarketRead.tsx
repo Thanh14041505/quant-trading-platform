@@ -1,3 +1,4 @@
+import {Research} from '../research/Research.jsx';
 import {useMemo,useState} from 'react';
 import {Waves} from 'lucide-react';
 import {HealthRead} from '../desk/HealthRead';
@@ -11,7 +12,7 @@ import './market-read.css';
 import {LiquidityFilter,minimum,type FilterProps} from './LiquidityFilter';
 import {exitSessions} from './risk';
 
-type ReadProps=FilterProps&Pick<Props,'active'|'market'|'feeds'|'membership'|'demo'|'ready'|'onOpen'>&{scope:string[];liquidity:Liquidity};
+type ReadProps=FilterProps&Pick<Props,'apiKey'|'active'|'market'|'feeds'|'membership'|'demo'|'ready'|'onOpen'>&{scope:string[];liquidity:Liquidity};
 const modes={up:'Nhạy tăng',down:'Nhạy giảm',lowUp:'Ít nhạy tăng',lowDown:'Ít nhạy giảm',average:'Amihud'};
 type Sort=keyof typeof modes;
 function cell(value:number|null,n:number,rank:number|null){
@@ -80,5 +81,6 @@ export default function MarketRead(props:ReadProps){
     </section>
     <SentimentCard key={market.asOf} bars={market.benchmark} {...{feeds,scope,demo}}/>
     <ImpactTable {...props}/>
+    <Research {...props}/>
   </>;
 }
