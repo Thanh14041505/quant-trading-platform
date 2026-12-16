@@ -1,4 +1,4 @@
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {Gauge} from 'lucide-react';
 import {fmt,type Feed} from '../model';
 import {formatVnSession} from '../quant/dates';
@@ -61,7 +61,23 @@ function History({data,at,select}:{data:Sentiment[];at:number;select:(i:number|n
   </div>;
 }
 export function SentimentCard({bars,feeds,scope,demo}:{bars:Candle[];feeds:Record<string,Feed>;scope:string[];demo:boolean}){
-  const history=useMemo(()=>sentimentSeries(bars,feeds,scope,demo),[bars,feeds,scope,demo]);
+  const input=useMemo(()=>({bars,feeds,scope,demo}),[bars,feeds,scope,demo]);
+  const [result,setResult]=useState<{input:typeof input;history:Sentiment[]}>();
+  useEffect(()=>{
+    const controller=new AbortController();
+    void sentimentSeries(input.bars,input.feeds,input.scope,input.demo,controller.signal).then(history=>{
+      if(!controller.signal.aborted)setResult({input,history});
+    }).catch(()=>{if(!controller.signal.aborted)setResult({input,history:[]});});
+    return ()=>controller.abort();
+  },[input]);
+  if(result?.input!==input||!result.history.length)return <section className="ov-card ov-wide ov-mood">
+    <div className="ov-head"><h2><Gauge size={18}/> Tham lam – Sợ hãi</h2></div>
+    <p role="status">{result?.input===input?'Không tính được lịch sử tâm lý.':'Đang tính theo các phiên đã chốt…'}</p>
+  </section>;
+  return <SentimentHistory history={result.history}/>;
+}
+
+function SentimentHistory({history}:{history:Sentiment[]}){
   const [period,setPeriod]=useState(252),[cursor,setCursor]=useState<number|null>(null);
   const data=useMemo(()=>history.slice(-period),[history,period]);
   const at=Math.min(cursor??data.length-1,data.length-1);

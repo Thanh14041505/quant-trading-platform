@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import type {Feed} from '../src/model';
 import {vnDateFromUnix as day} from '../src/quant/dates';
+import {computeFeatures} from '../src/quant/indicators';
 import {demoSeries} from '../src/quant/demo-data';
 import {marketInternals} from '../src/desk/market-health';
 import {inferCycle} from '../src/desk/cycle';
@@ -84,22 +85,24 @@ test('market liquidity compares disjoint windows, protects exits, and filters be
   assert.equal(market.quotes[0].avgValue20,1.75e9);
 });
 
-test('real fixture is read only through closed sessions and changes in the future cannot affect sentiment',()=>{
+test('real fixture is read only through closed sessions and changes in the future cannot affect sentiment',async()=>{
   const {feeds}=JSON.parse(readFileSync(new URL('../docs/entry-audit/provider-sample.json',import.meta.url),'utf8')) as {feeds:Record<string,Feed>};
   const list=Object.keys(feeds).filter(s=>s!=='VNINDEX');
   const market=overviewMarket(feeds,list,{},false);
-  const history=sentimentSeries(market.benchmark,feeds,list,false);
+  const history=await sentimentSeries(market.benchmark,feeds,list,false);
   const today=history.at(-1)!;
   assert.ok(today.score!=null&&today.score>=0&&today.score<=100);
   assert.equal(day(today.time),market.asOf);
+  const shared=computeFeatures(market.benchmark).rsi14;
+  for(const i of [22,101,202,history.length-1])assert.equal(history[i].components[1].score,shared[i]);
   const cut=market.benchmark.at(-30)!;
   const prefix=Object.fromEntries(Object.entries(feeds).map(([s,f])=>[s,{...f,candles:f.candles.filter(b=>b.time<=cut.time)}]));
-  assert.deepEqual(sentimentSeries(market.benchmark.slice(0,-29),prefix,list,false).at(-1),history.at(-30));
+  assert.deepEqual((await sentimentSeries(market.benchmark.slice(0,-29),prefix,list,false)).at(-1),history.at(-30));
   assert.equal(history[30].score,null);
   assert.ok(marketLiquidity(market,feeds,false).rows.length>0);
 });
 
-test('sentiment and health reject insufficient or broken calendars, open bars and live/demo mixing',()=>{
+test('sentiment and health reject insufficient or broken calendars, open bars and live/demo mixing',async()=>{
   const feeds=universe();
   const index=feeds.VNINDEX.candles;
   const good=marketInternals(feeds,symbols);
@@ -111,7 +114,7 @@ test('sentiment and health reject insufficient or broken calendars, open bars an
   const m=marketInternals(feeds,symbols);
   assert.equal(m.breadth[1].n,4);
   assert.equal(inferCycle(m,index).phase,-1);
-  const snapshot=sentimentSeries(index,feeds,symbols,false).at(-1)!;
+  const snapshot=(await sentimentSeries(index,feeds,symbols,false)).at(-1)!;
   assert.equal(snapshot.score,null);
   assert.equal(snapshot.components[3].score,null);
   assert.equal(snapshot.components[4].score,null);
@@ -171,4 +174,15 @@ test('100 volume and 40 RVOL tiles after applying the inclusive 20-session value
   assert.equal(volume[0].name,'X20');
   assert.equal(rvol.at(-1)?.name,'X59');
   assert.equal(heatLeaders(rows,'volume',null)[0].name,'X0');
+});
+
+test('cancelled sentiment work never publishes a partial series and timestamps match on the local trading date',async()=>{
+  const feeds=universe(),index=feeds.VNINDEX.candles;
+  const controller=new AbortController();
+  controller.abort();
+  assert.deepEqual(await sentimentSeries(index,feeds,symbols,false,controller.signal),[]);
+  const before=await sentimentSeries(index,feeds,symbols,false);
+  // Move from midnight UTC to 17:00 UTC of the previous date, still midnight in Vietnam.
+  for(const bar of feeds.AAA.candles)bar.time-=7*3600;
+  assert.deepEqual(await sentimentSeries(index,feeds,symbols,false),before);
 });
