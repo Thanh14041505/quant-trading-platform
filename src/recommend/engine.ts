@@ -35,6 +35,7 @@ export type Category = 'tplus' | 'hold' | 'accumulate' | 'reversal';
 
 export interface Factor { normalized?:number; label: string; points: number; max: number; detail: string }
 export interface Pick {
+  ticketShares?:number;
   holdStructure?:ReturnType<typeof holdStructure>;
   incomePlan?:ReturnType<typeof incomePlan>;
   structure?: StructureConfluenceRow;
@@ -290,7 +291,7 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
   const zone=ticketEntry(ticket);
   const t = ticket && ticket.state !== 'INVALIDATED' && ticket.state !== 'TARGET_PASSED' ? ticket : null;
   return {
-    symbol: a.row.symbol, category: 'tplus', score, confidence: confidenceLabel(score), timeframe: 'Ngắn hạn · vài phiên → ~2 tuần',
+    symbol: a.row.symbol, ticketShares:ticket?.shares, category: 'tplus', score, confidence: confidenceLabel(score), timeframe: 'Ngắn hạn · vài phiên → ~2 tuần',
     factors: bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
     buyZone: zone ? [zone.low,zone.high] : null,
     entryRR:zone&&t?longTradeEconomics(zone.high,t.sl,t.tp1,settings)?.netRR:undefined,

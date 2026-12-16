@@ -4,6 +4,25 @@ import type {RecommendReport} from '../recommend/engine';
 import {appendRecords,loadRecords} from '../desk/storage';
 import {calibration,captureForward,FORWARD_BOOK,HORIZONS,scoreForward,type ForwardSignal,type Outcome} from './forward';
 
+import {capturePair,comparePairs,PAIRS,type Pair} from './rank-study';
+
+export function RankStudy({pairs,score,replay=false}:{pairs:Pair[];score:(t:ForwardSignal)=>Outcome;replay?:boolean}){
+  const [weak,setWeak]=useState(false);
+  const sample=weak?pairs.filter(p=>p.ratio!=null&&p.ratio<.8):pairs;
+  const study=comparePairs(sample,score);
+  return <details open>
+    <summary>So top 2 · Điểm gốc và Amihud</summary>
+    <label><input type="checkbox" checked={weak} onChange={e=>setWeak(e.target.checked)}/> Chỉ dòng tiền yếu (GTGD 5/20 dưới 0,8×)</label>
+    <p>{study.complete}/{sample.length} cặp phiên và cấu hình đủ kỳ · {study.changed} cặp khác danh sách · {study.locked} cặp còn kẹt lệnh.</p>
+    <div className="table-scroll"><table><thead><tr><th>Xếp theo</th><th>Suất</th><th>Đã đóng</th><th>Khớp</th><th>Ròng / suất</th><th>Tệ nhất</th><th>Bán trễ</th></tr></thead>
+      <tbody>{[study.baseline,study.adjusted].map((s,i)=><tr key={i}><td>{i?'Amihud':'Điểm T+'}</td>
+        <td>{s.complete}</td><td>{s.closed}</td><td>{pct(s.fill)}</td><td>{pct(s.net)}</td><td>{pct(s.worst)}</td><td>{s.deferred}</td></tr>)}</tbody></table></div>
+    <p>{replay?'Replay dùng giá × KL tại từng ngày chốt.':'Ghi từ v1.104 khi đủ dữ liệu cho toàn bộ ticket đã phát.'} Hai cách chọn tối đa 2 mã, cùng vốn giả định mỗi suất, cùng phí và quy tắc khớp. Suất không khớp tính 0%. Chờ cả hai phía đủ kết quả. Các phiên và cấu hình có thể trùng mã.</p>
+    {Math.min(study.baseline.closed,study.adjusted.closed)<30&&<p>Mẫu dưới 30 lệnh đóng mỗi bên, cần thêm quan sát.</p>}
+    {sample.slice(-10).reverse().map(p=><small key={p.id} style={{display:'block'}}>{p.session} · GTGD {p.ratio?.toFixed(2)??'—'}× · Gốc {p.baseline.map(t=>t.symbol).join(', ')} → Amihud {p.adjusted.map(t=>t.symbol).join(', ')}</small>)}
+  </details>;
+}
+
 type Row={ticket:ForwardSignal;result:Outcome};
 const pct=(v:number|null)=>v==null?'—':v.toFixed(2)+'%';
 const stateText={NO_FILL:'Không khớp',LOCKED:'Hoãn bán',PENDING:'Chưa đủ phiên',MISSING:'Thiếu hoặc lệch dữ liệu'};
@@ -31,6 +50,7 @@ export function TicketResults({rows}:{rows:Row[]}) {
 export function useForwardBook({report,analyses,feeds,settings,active}:{
   report:RecommendReport|null;analyses:Analysis[];feeds:Record<string,Feed>;settings:Settings;active:boolean;
 }) {
+  const [pairs,setPairs]=useState<Pair[]>([]);
   const [records,setRecords]=useState<ForwardSignal[]>([]),[error,setError]=useState('');
 
   useEffect(()=>{
@@ -38,17 +58,22 @@ export function useForwardBook({report,analyses,feeds,settings,active}:{
     let current=true;
     const issued=captureForward(report,analyses,feeds,settings,'live',Date.now());
     async function sync(){
-      if (issued.length) await appendRecords(FORWARD_BOOK,issued);
+      if (issued.length){
+        await appendRecords(FORWARD_BOOK,issued);
+        const pair=capturePair(issued,report!,feeds,settings);
+        if(pair)await appendRecords(PAIRS,[pair]);
+      }
       if (active&&current) {
         const list=await loadRecords<ForwardSignal>(FORWARD_BOOK);
-        if(current) setRecords(list);
+        const saved=await loadRecords<Pair>(PAIRS);
+        if(current){setRecords(list);setPairs(saved);}
       }
       if(current) setError('');
     }
     sync().catch(e=>{if(current)setError('Không đọc hoặc lưu được sổ forward. '+String(e));});
     return ()=>{current=false;};
   },[active,report,analyses,feeds,settings]);
-  return {records,error};
+  return {records,error,pairs};
 }
 export function ForwardBook({book,feeds}:{book:ReturnType<typeof useForwardBook>;feeds:Record<string,Feed>}) {
   const {records,error}=book;
@@ -61,6 +86,7 @@ export function ForwardBook({book,feeds}:{book:ReturnType<typeof useForwardBook>
         Quét lại để chấm. Khi thiếu sàn, dùng biên ±7% và bước giá HOSE.</p>
       <label>Kỳ đánh giá <select value={h} onChange={e=>setH(Number(e.target.value))}>
         {HORIZONS.map(n=><option value={n} key={n}>{n} phiên</option>)}</select></label>
+      {open&&<RankStudy pairs={book.pairs} score={t=>scoreForward(t,feeds,h)}/>}
       <TicketResults rows={rows}/>
       <details><summary>Chi tiết 100 tín hiệu gần nhất</summary>
         {rows.slice(-100).reverse().map(({ticket:t,result:r})=><p key={t.id}>

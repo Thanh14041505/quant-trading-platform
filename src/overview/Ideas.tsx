@@ -1,26 +1,43 @@
 import {ArrowUpRight,Sparkles} from 'lucide-react';
-import {price} from '../model';
+import {price,fmt,type Settings} from '../model';
 import {isStaleSession} from '../quant/dates';
 import type {Pick,RecommendReport} from '../recommend/engine';
 import type {OpenSetup} from '../recommend/StructureSetups';
-import {liquidityPlan,type Liquidity} from './impact';
+import {rankIdeas,liquidityPlan,type Liquidity} from './impact';
 import type {overviewMarket} from './market';
 
+import {useEffect,useState} from 'react';
+import {positions,sizeOrder} from './risk';
+import {SessionChanges} from './SessionChanges';
+import {usePins} from './Pins';
+
 interface Props {
+  settings?:Settings;scope?:string[];
   market:ReturnType<typeof overviewMarket>;report:RecommendReport|null;liquidity:Liquidity;
   ready:Set<string>;onOpen:OpenSetup;demo:boolean;working:boolean;
 }
 
-export function Ideas({market,report,liquidity,ready,onOpen,demo,working}:Props){
+export function Ideas({settings,scope,market,report,liquidity,ready,onOpen,demo,working}:Props){
+  const positionKey='tplus-positions-'+(demo?'demo':'live');
+  const [text,setText]=useState(()=>{
+    try{return sessionStorage.getItem(positionKey)??'';}catch{return '';}
+  });
+  useEffect(()=>{
+    try{sessionStorage.setItem(positionKey,text);}catch{/* Storage is optional. */}
+  },[text,positionKey]);
+  const [participation,setParticipation]=useState('1');
+  const [sector,setSector]=useState('40');
+  const portfolio=positions(text,market.quotes);
+  const pins=usePins(demo,market.asOf,market.quotes,onOpen);
   const stale=!demo&&isStaleSession(market.benchmark.at(-1)!.time);
   const pending=working||!report||report.provisional||report.asOf!==market.asOf||stale;
   const symbols=new Set(market.quotes.map(q=>q.symbol));
   const usable=(p:Pick)=>ready.has(p.symbol)&&symbols.has(p.symbol);
   const plan=(p:Pick)=>liquidityPlan(liquidity.rows.find(x=>x.symbol===p.symbol),liquidity.ratio);
-  const trade=report?.tplus.filter(p=>{
-    const signal=report.tplusExecution.get(p.symbol);
+  const trade=rankIdeas((report?.issued??report?.tplus??[]).filter(p=>{
+    const signal=report?.tplusExecution.get(p.symbol);
     return usable(p)&&!signal?.excluded&&(signal?.status==='READY'||signal?.status==='PROBE');
-  }).sort((a,b)=>plan(b).priority-plan(a).priority)??[];
+  }),liquidity).adjusted;
   const blocked=new Map<string,number>();
   for(const [symbol,signal] of report?.tplusExecution??[]){
     if(signal.status!=='BLOCKED'||!signal.reason||!symbols.has(symbol))continue;
@@ -36,19 +53,36 @@ export function Ideas({market,report,liquidity,ready,onOpen,demo,working}:Props)
     const label=tplus?(status==='WAIT'?'Chờ':status==='PROBE'?'Thăm dò':'Đủ điều kiện'):
       p.incomePlan?.eligible?'Gom khi có cầu':!p.incomePlan?'Theo dõi PTKT':
       p.buyZone&&p.price>=p.buyZone[0]&&p.price<=p.buyZone[1]?'Trong vùng':'Chờ về vùng';
-    return <button className="ov-idea" key={p.symbol} onClick={()=>onOpen(p.symbol,p.structureSelected?p.structure:undefined)}>
+    const q=market.quotes.find(q=>q.symbol===p.symbol);
+    const size=q&&settings&&tplus&&status!=='WAIT'?sizeOrder(p,q,settings,portfolio,status==='PROBE',Number(participation),Number(sector),p.ticketShares):null;
+    return <div key={p.symbol}><button className="ov-idea" onClick={()=>onOpen(p.symbol,p.structureSelected?p.structure:undefined)}>
       <span><strong>{p.symbol}</strong><b>{label}</b> {p.strategy}<ArrowUpRight size={14}/></span>
       {status==='WAIT'&&tplus?<small>{report?.tplusExecution.get(p.symbol)?.reason||p.thesis}</small>:
       <small>Giá {price(p.price)} · Vùng {p.buyZone?.map(price).join(' – ')??'—'} · {tplus?'Dừng':'Xem lại'} {price(p.stop)}
         {tplus&&p.targets.length>0&&' · TP1 '+price(p.targets[0])}</small>}
       <small>{tplus?plan(p).text:p.incomePlan?.detail??p.label}</small>
-    </button>;
+      {!tplus&&p.incomePlan&&<small>{p.thesis}</small>}
+      {size&&<small><b>Tối đa {fmt(size.shares,0)} CP · {fmt(size.cost/1e6,2)} triệu · giới hạn bởi {size.binding}</b>
+        <br/>{q?.industry??'Khác'} sau mua {fmt(size.weight,1)}% · Lỗ tại SL {fmt(size.loss,0)} đ · gap 3% dưới SL {fmt(size.stress,0)} đ</small>}
+    </button>{pins.control(p)}</div>;
   }
   return <section className="ov-card ov-wide ov-ideas">
     <div className="ov-head"><h2><Sparkles size={18}/> Khuyến nghị phiên {demo?'· Demo':''}</h2>
       <a href="#recommend">Xem phương pháp <ArrowUpRight size={14}/></a></div>
     {pending?<p>{working?'Đang phân tích…':stale?'Phiên đã cũ. Quét lại để xem kế hoạch.':
       'Chờ phân tích và giá chốt cùng phiên VNINDEX.'}</p>:<>
+      {!demo&&settings&&scope&&<SessionChanges {...{scope,settings,market,report,onOpen}}/>}
+      {pins.board}
+      {settings&&<details className="order-settings"><summary>Ước tính từng lệnh · Vốn {fmt(settings.capital/1e6,1)} triệu · {portfolio.held?.size??0} vị thế</summary>
+        <div className="session-inputs">
+          <label>Vị thế hiện có · mã, số CP mỗi dòng
+            <textarea rows={3} placeholder={'SSI,1000\nVIX,500'} value={text} onChange={e=>setText(e.target.value)}/></label>
+          <label>Giới hạn ngành (%) <input type="number" min="0" max="100" value={sector} onChange={e=>setSector(e.target.value)}/></label>
+          <label>Tham gia GTGD (%) <input type="number" step="any" min="0" max="100" value={participation} onChange={e=>setParticipation(e.target.value)}/></label>
+        </div>
+        <small>Vị thế nhập tay lưu trong tab này. Tiền khả dụng = vốn trong cài đặt trừ giá trị vị thế theo giá chốt. Mỗi phương án tính riêng, lô 100 CP, gồm phí và trượt giá. Thăm dò dùng tối đa nửa ngân sách rủi ro. Mã chưa phân ngành gộp vào Khác.</small>
+        {(portfolio.error||Number(sector)>100||Number(participation)>100||!(Number(sector)>0&&Number(participation)>0))&&<p role="alert">{portfolio.error||'Nhập tỷ lệ trên 0 đến 100%.'}</p>}
+      </details>}
       <div className="ov-horizons">
         <div><h3>T+ · vài phiên đến 2 tuần</h3>
           {trade.length?trade.slice(0,2).map(row):<>

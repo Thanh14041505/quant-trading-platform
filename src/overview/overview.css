@@ -221,3 +221,15 @@
   .ov-horizons {grid-template-columns:1fr;gap:10px}
   .ov-horizons>div+div {border-left:none;border-top:var(--ov-border);padding:10px 0 0}
 }
+
+.session-inputs,.session-pins div {display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:12px 0}
+.session-inputs label,.session-pins,.ov-ideas summary,.session-changes button {font-size:13px;line-height:1.6}
+.session-inputs input,.session-inputs textarea,.ov-ideas select {padding:6px 9px;border:1px solid #304963;border-radius:7px;background:#0a1422;color:#d5e9ff;max-width:100%}
+.session-inputs input {width:85px}
+.session-inputs textarea {display:block;width:100%}
+.ov-ideas select {font-size:12px;margin:0 0 6px}
+.ov-ideas summary,.session-pins button,.session-changes button b {color:var(--mint);cursor:pointer}
+.ov-ideas summary {padding:7px 0;border-bottom:var(--ov-border)}
+.session-changes>div {max-height:170px;overflow:auto}
+.session-changes button {display:block;text-align:left;color:#cad9ed;padding:6px 0}
+.session-pins button {padding:4px 8px;border:1px solid #325767;border-radius:6px}

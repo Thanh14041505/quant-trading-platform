@@ -1,3 +1,4 @@
+import {capturePair,type Pair} from '../signal-events/rank-study';
 import {accountOptions,freezeDecision,runAccounts,scannerDefaults,type ScanDecision,type ScannerOptions} from '../portfolio/scanner';
 import type {TplusExecution} from '../recommend/engine';
 import {triggered,horizonResult,type RegimeSignal} from './regime';
@@ -54,7 +55,7 @@ function scored(group:Group,p:Pick,penalty=0):Event {
  return {group,symbol:p.symbol,score:p.score,equal:Math.round(Math.max(0,raw-penalty)),factors};
 }
 
-export function eventsAt(input:StudyInput,calendar:string[],date:string,onAnalysis?:(a:Analysis,execution?:TplusExecution)=>void,onTickets?:(tickets:ForwardSignal[])=>void){
+export function eventsAt(input:StudyInput,calendar:string[],date:string,onAnalysis?:(a:Analysis,execution?:TplusExecution)=>void,onTickets?:(tickets:ForwardSignal[],pair?:Pair)=>void){
  const {feeds,options,settings}=input,clock=replayClock(date);
  const benchmark=historicalFeed(feeds.VNINDEX,date,options.lookback);
  if(!benchmark)throw Error('VNINDEX cần ít nhất 250 nến tính tới '+date);
@@ -93,7 +94,11 @@ export function eventsAt(input:StudyInput,calendar:string[],date:string,onAnalys
   for(const p of pool.technical)events.push(scored('TECH',p));
   for(const p of pool.reversals)events.push(scored('REVERSAL',p));
  });
- onTickets?.(captureForward(report,analyses,cut,settings,'live',clock));
+ if(onTickets){
+   const issued=captureForward(report,analyses,cut,settings,'live',clock);
+   const watchlist=Object.keys(feeds).filter(s=>s!=='VNINDEX').join(',');
+   onTickets(issued,capturePair(issued,report,cut,{...settings,watchlist}));
+ }
  if(onAnalysis)for(const a of analyses)onAnalysis(a,report.tplusExecution.get(a.row.symbol));
  return {events,missing,regime:report.regime,eligible:report.eligibleCount};
 }
@@ -131,6 +136,7 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
  const observed:Observation[]=[],excluded:Exclusion[]=[];
  const scans:{day:string;eligible:number;missing:string[];regime:string}[]=[];
  const regimeSignals:RegimeSignal[]=[];
+ const rankPairs:Pair[]=[];
  const tickets:{ticket:ForwardSignal;segment:ReturnType<typeof partition>;horizon:number;result:Outcome}[]=[];
  const daily=stride===1&&symbols.length<=400;
  const scanner=options.scanner??scannerDefaults;
@@ -155,7 +161,8 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
    const s=a.row.symbol;
    if(!tape.has(s))tape.set(s,new Map());
    if(a.feed.candles.at(-1)!.volume>0)tape.get(s)!.set(i,phasePoint(a));
-  },issued=>{
+  },(issued,pair)=>{
+   if(pair)rankPairs.push({...pair,id:date});
    for(const t of issued){
     const ticket={...t,exchange:input.exchanges?.[t.symbol]};
     for(const horizon of horizons){
@@ -199,6 +206,6 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
   dates:{first:days[start],validation:days[start+Math.floor(.6*n)],test:days[start+Math.floor(.8*n)],last:days.at(-1)!,sessions:n},
   portfolio:daily?runAccounts(feeds,days.slice(start),decisions,settings,scanner,sectors,input.exchanges):null,
   phases:stride===1?phaseHistory(tape,days.slice(start),(s,d,h)=>measure(input,s,d,h)):null,
-  scans,signals,observed,excluded,regimeSignals,tickets};
+  scans,signals,observed,excluded,regimeSignals,tickets,rankPairs};
 }
 export type StudyReport=ReturnType<typeof runStudy>;

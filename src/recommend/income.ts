@@ -6,6 +6,7 @@ export interface Income {
   cash12:number;
   regular:boolean;
   warning:boolean;
+  coverage?:string;
 }
 
 export function holdStructure(bars:Candle[],broken:boolean){
@@ -27,5 +28,5 @@ export function incomePlan(technical:Pick,e:HoldEvidence,zone:Pick['buyZone']){
   const eligible=!!(zone&&e.quality&&e.ratio>0&&e.ratio<=1&&technical.price>=zone[0]&&technical.price<=zone[1]&&
     structure?.holding&&structure.position<=60&&income?.regular&&!income.warning&&income.yieldPct>=4&&income.yieldPct<10);
   const caution=income&&(income.yieldPct>=10||income.warning)?'Kiểm tra quyền bất thường hoặc dữ liệu mâu thuẫn.':'';
-  return {eligible,detail:[position,cash,caution].filter(Boolean).join(' · ')};
+  return {eligible,detail:[position,cash,income?.coverage,caution].filter(Boolean).join(' · ')};
 }

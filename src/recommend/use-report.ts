@@ -43,7 +43,7 @@ export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings
     const financials=source&&!scanning&&mode==='live'&&hydrated===scope&&day?
       source.holdEvidence(companies,industryMap,feeds,day,missing,applied):{};
     for(const [symbol,e] of Object.entries(financials)){
-      e.income=source?.incomeAt(packets[symbol],symbol,companies[symbol]?.quote,day);
+      e.income=source?.incomeAt(packets[symbol],symbol,companies[symbol]?.quote,day,Date.now(),companies[symbol],industryMap[symbol]);
     }
     return {financials,missing,applied};
   },[scanning,mode,hydrated,scope,companies,industryMap,feeds,packets,source]);

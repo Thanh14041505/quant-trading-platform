@@ -1,9 +1,18 @@
 {
   "name": "tplus-lab",
-  "version": "1.103.0",
+  "version": "1.104.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.104.0",
+      "date": "2026-12-16",
+      "changes": [
+        "Lọc GTGD TB20 trên Amihud, ước tính thời gian thoát và đối chiếu top 2 với điểm T+ trong Sổ forward.",
+        "So thay đổi phiên, ghim điều kiện và tính quy mô từng lệnh theo các vị thế nhập ở Tổng quan.",
+        "Xem lịch sử chuyển pha, mức lan tỏa ngành, bản điều chỉnh vĩ mô và nguồn chi trả cổ tức."
+      ]
+    },
     {
       "version": "1.103.0",
       "date": "2026-12-16",
