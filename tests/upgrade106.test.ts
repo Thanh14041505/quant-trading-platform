@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { resistance, extremes } from '../src/research/radar.mjs';
 test('matched index returns have unit downside beta and 100% capture', () => {
   const bars = Array.from({ length: 121 }, (_, i) => ({
-    close: 100 + (i % 7),
+    close: 100 + (i % 7) + i / 100,
     volume: 11,
     high: 110,
     low: 99
