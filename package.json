@@ -1,9 +1,16 @@
 {
   "name": "tplus-lab",
-  "version": "1.108.0",
+  "version": "1.109.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.109.0",
+      "date": "2026-12-16",
+      "changes": [
+        "Đồng bộ 13 chỉ tiêu vĩ mô và ảnh hưởng theo ngành"
+      ]
+    },
     {
       "version": "1.108.0",
       "date": "2026-12-16",

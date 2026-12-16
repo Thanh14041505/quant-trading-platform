@@ -3,6 +3,7 @@ import {vnDateFromUnix} from '../quant/dates.ts';
 import {cmf} from '../market-map/engine.mjs';
 import {validTurnSeries} from '../market-map/flow-turns.mjs';
 export const macroFields={
+ us2y:['US2Y','%',-1,14],usd:['USD rộng Fed','điểm',-1,14],cny:['USD/CNY','CNY',0,14],oil:['Brent','USD/thùng',0,14],copper:['Đồng','USD/tấn',0,85],ore:['Quặng sắt','USD/tấn',0,85],coal:['Than Úc','USD/tấn',0,85],rubber:['Cao su','US cent/lb',0,85],iip:['IIP YoY','%',1,65],
  gdp:['GDP YoY','%',1,155],cpi:['CPI YoY','%',-1,65],fed:['Fed funds','%',-1,120],us10y:['US10Y','%',-1,14],vn10y:['VN10Y','%',-1,14],fx:['USD/VND','VND',-1,14],deposit:['Lãi suất huy động','%',-1,65],interbank:['Liên ngân hàng','%',-1,14],omo:['OMO ròng','tỷ VND',1,14],credit:['Tín dụng YoY','%',1,100],m2:['M2 YoY','%',1,120],publicInvestment:['Giải ngân đầu tư công YoY','%',1,100],fdi:['FDI thực hiện YoY','%',1,100],
  margin:['Dư nợ margin','tỷ VND',0,155],investorCash:['Tiền NĐT','tỷ VND',0,155],freeFloat:['Vốn hóa free float','tỷ VND',0,14],adtv:['GTGD bình quân ngày','tỷ VND',0,14]
 };
@@ -23,7 +24,7 @@ export function macroAt(rows,day){
   for(const r of rows){if(r.series!==key||r.availableOn>day)continue;const old=revisions.get(r.period);if(!old||old.availableOn<r.availableOn)revisions.set(r.period,r);}
   const [b,a]=[...revisions.values()].sort((x,y)=>y.period.localeCompare(x.period));
   const valid=b&&Date.parse(day)-Date.parse(b.period)<=macroFields[key][3]*864e5;
-  series[key]={b,valid,dir:valid&&a?Math.sign(b.value-a.value)*macroFields[key][2]:null};
+  series[key]={b,previous:a,valid,dir:valid&&a?Math.sign(b.value-a.value)*macroFields[key][2]:null};
  }
  const groups=[['deposit','interbank','omo'],['credit','m2'],['fed','us10y','vn10y','fx','cpi']];
  const scores=groups.map(keys=>keys.map(k=>series[k].dir).filter(Number.isFinite)).filter(v=>v.length>=2).map(v=>v.reduce((s,x)=>s+x,0)/v.length);

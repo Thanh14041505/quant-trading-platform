@@ -1,3 +1,4 @@
+import {Macro} from '../research/Macro.jsx';
 import {livePolicies,livePolicy,sectorEvidence} from '../hold/sector-evidence.mjs';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {today} from '../hold/catalog.mjs';
@@ -130,7 +131,7 @@ function MacroEditor({save}){
  </details>;
 }
 
-function Monitor({feeds,membership,symbols,onIndustries,busy}){
+function Monitor({apiKey,feeds,membership,symbols,onIndustries,busy}){
  const [rows,setRows]=useState(release),[err,setErr]=useState(''),[day,setDay]=useState(today());
  const [example,setExample]=useState(null),[exampleDay,setExampleDay]=useState(null),[expanded,setExpanded]=useState(null);
  const opener=useRef(null);
@@ -168,10 +169,14 @@ function Monitor({feeds,membership,symbols,onIndustries,busy}){
   opener.current?.focus();
  }
  const [notice,setNotice]=useState('');
- async function save(incoming){
+ const [auto,setAuto]=useState(false);
+ async function save(incoming,automatic=false){
    setNotice('');setErr('');
    try{
-     const next=await updateRecord('cycle-macro',old=>mergeMacro(old,incoming));
+     const next=await updateRecord('cycle-macro',(old=[])=>mergeMacro(old,automatic?incoming.filter(r=>{
+       const prev=old.filter(x=>x.series===r.series&&x.period===r.period).sort((a,b)=>b.availableOn.localeCompare(a.availableOn))[0];
+       return !prev||prev.availableOn<r.availableOn&&prev.value!==r.value;
+     }):incoming));
      setRows(next);setNotice('Đã lưu '+next.length+' quan sát và phiên bản.');
      window.dispatchEvent(new Event('tplus-macro'));
    }catch(e){setErr(e.message);}
@@ -196,7 +201,8 @@ function Monitor({feeds,membership,symbols,onIndustries,busy}){
   {scopes.length>0?<TapeTable scopes={scopes} expanded={expanded} onExpand={toggleScope}/>:<p>Danh sách Hold đang trống.</p>}
   {sample&&<TapeSample scope={sample} session={session} onClose={closeSample}/>}
   <details><summary>Cách tính và thời gian hồi đỉnh</summary><p>MA20, đáy mới, drawdown, RS60 và CMF20 dùng cùng một mẫu mã. Mỗi mã cần khớp 61 ngày với VNINDEX và có khối lượng hợp lệ trong cửa sổ CMF20. Drawdown so với đỉnh đóng cửa trong tối đa 252 phiên. Hồi đỉnh là số phiên trung bình của lần giá lấy lại đỉnh sau drawdown ít nhất 10%, chỉ tính nhịp đã hồi xong.</p></details>
-  <details><summary>Vĩ mô & nguồn · {macro.regime}</summary>
+  <details onToggle={e=>setAuto(e.currentTarget.open)}><summary>Vĩ mô & nguồn · {macro.regime}</summary>
+   {auto&&!example&&shownDay===today()&&<Macro apiKey={apiKey} save={save} macro={macro} day={shownDay}/>}
    <p>Margin/free float {pct(macro.marginFloat)} · Margin/ADTV {n(macro.marginDays)} ngày.</p>
    {rows===release&&<p>Dữ liệu minh họa. Khi lưu, chỉ các quan sát bạn nhập được đưa vào sổ vĩ mô.</p>}
    <MacroEditor save={save}/>
@@ -207,13 +213,13 @@ function Monitor({feeds,membership,symbols,onIndustries,busy}){
  </section>;
 }
 
-export default function CyclePanel({records,feeds,membership,symbols,onSymbol,onList,onFiscal,onIndustries=undefined,busy,work}){
+export default function CyclePanel({apiKey='',records,feeds,membership,symbols,onSymbol,onList,onFiscal,onIndustries=undefined,busy,work}){
  const [metric,setMetric]=useState('auto'),[years,setYears]=useState(3),[filter,setFilter]=useState('Tất cả'),[wl,selectList]=useState(Object.keys(lists)[0]);
  const [group,setGroup]=useState('');
  const snaps=useMemo(()=>records.map(r=>snapshot(r,metric,years)),[records,metric,years]);
  const ranked=useMemo(()=>snaps.map(s=>({...s,peers:peerReference(snaps,s)})),[snaps]);
  const shown=ranked.filter(r=>(!group||r.profile?.id===group)&&(filter==='Tất cả'||filter===r.state));
- return <><Monitor feeds={feeds} membership={membership} symbols={symbols} onIndustries={onIndustries} busy={busy}/><section className="panel hl-section"><h2>Định giá × chu kỳ kinh doanh</h2><div className="hl-control-actions"><Pick label="Watchlist nghiên cứu" value={wl} set={selectList} values={Object.keys(lists).map(k=>[k,k])}/><button disabled={busy} onClick={()=>onList(lists[wl].split(' ').join(', '))}>Dùng danh sách này</button><button disabled={busy||!records.length} onClick={onFiscal}>Tải chỉ tiêu theo kỳ cho danh sách</button><Pick label="Multiple" value={metric} set={setMetric} values={ [['auto','Tự chọn theo ngành'],['pe','P/E'],['pb','P/B']] }/><Pick label="Lịch sử" value={years} set={x=>setYears(Number(x))} values={[1,3,5,10].map(k=>[k,k+' năm'])}/><Pick label="Ngành tích sản" value={group} set={setGroup} values={[['','Tất cả ngành'],...livePolicies.map(p=>[p.id,p.name])]}/><Pick label="Lọc trạng thái" value={filter} set={setFilter} values={['Tất cả',...states].map(k=>[k,k])}/></div>
+ return <><Monitor apiKey={apiKey} feeds={feeds} membership={membership} symbols={symbols} onIndustries={onIndustries} busy={busy}/><section className="panel hl-section"><h2>Định giá × chu kỳ kinh doanh</h2><div className="hl-control-actions"><Pick label="Watchlist nghiên cứu" value={wl} set={selectList} values={Object.keys(lists).map(k=>[k,k])}/><button disabled={busy} onClick={()=>onList(lists[wl].split(' ').join(', '))}>Dùng danh sách này</button><button disabled={busy||!records.length} onClick={onFiscal}>Tải chỉ tiêu theo kỳ cho danh sách</button><Pick label="Multiple" value={metric} set={setMetric} values={ [['auto','Tự chọn theo ngành'],['pe','P/E'],['pb','P/B']] }/><Pick label="Lịch sử" value={years} set={x=>setYears(Number(x))} values={[1,3,5,10].map(k=>[k,k+' năm'])}/><Pick label="Ngành tích sản" value={group} set={setGroup} values={[['','Tất cả ngành'],...livePolicies.map(p=>[p.id,p.name])]}/><Pick label="Lọc trạng thái" value={filter} set={setFilter} values={['Tất cả',...states].map(k=>[k,k])}/></div>
  <p>Watchlist {wl}: {lists[wl]}. Sau khi chọn danh sách, đồng bộ cơ bản và tải lịch sử P/E, P/B. Để có trục kinh doanh, mở mã và tải chỉ tiêu theo kỳ.</p>
  <p>Trái: định giá dưới P50 · Phải: từ P50. Hàng trên: động lượng TTM YoY theo ngành dương. Hàng dưới: âm. Chạm tên mã để xem kỳ báo cáo và dữ liệu gốc.</p>
  <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>{['Accumulate','Quality hold','Value trap?','High risk'].map((q,i)=><div key={q} style={{padding:14,background:['#15392e','#203444','#443722','#432c32'][i],color:'#fff',borderRadius:8}}><b>{q}</b><div>{shown.filter(r=>r.q===q).map(r=><button key={r.row.symbol} onClick={()=>onSymbol(r.row.symbol)}>{r.row.symbol}</button>)}{!shown.some(r=>r.q===q)&&'—'}</div></div>)}</div>
