@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useRef, useEffect, useMemo, useState } from 'react';
 import { loadMarketCaps } from '../workspace/market-caps';
 import { minimum } from '../overview/LiquidityFilter';
 import { capitalGroups, change, flowState, liquidityRead, median, sensitivity, universe } from './market.mjs';
@@ -72,9 +72,10 @@ function Capital({ rows, market, apiKey, demo, read, liquidity }) {
     [message, setMessage] = useState(''),
     [members, setMembers] = useState('');
   const [busy, setBusy] = useState(false);
-  const [controller] = useState(() => new AbortController());
-  useEffect(() => () => controller.abort(), [controller]);
+  const request = useRef();
+  useEffect(() => () => request.current?.abort(), []);
   async function load() {
+    const controller = (request.current = new AbortController());
     setBusy(true);
     try {
       const result = await loadMarketCaps(
@@ -147,8 +148,7 @@ function Asymmetry({ rows, filter, onOpen, ready }) {
     )
     .sort((a, b) => b.windows[period].asym - a.windows[period].asym);
   const selected = list.find((r) => r.symbol === symbol) ?? list[0];
-  if (!selected && period === 1)
-    return <p>Chưa đủ mẫu hai chiều sau lọc GTGD TB20 hoặc thiếu giá điều chỉnh.</p>;
+
   const w = selected?.windows[period];
   const peers = list.filter(
     (r) =>
@@ -162,12 +162,31 @@ function Asymmetry({ rows, filter, onOpen, ready }) {
     (list.filter((x) => x.windows[period][k] < r.windows[period][k]).length / Math.max(1, list.length - 1)) *
       90 +
     5;
+  const zoneAt = (offset) => {
+    if (!selected) return '—';
+    const sample = list
+      .filter((r) => r.returns.length >= offset + n)
+      .map((r) => ({
+        symbol: r.symbol,
+        ...sensitivity(
+          r.returns.slice(0, r.returns.length - offset),
+          r.values.slice(0, r.values.length - offset),
+          n
+        )
+      }))
+      .filter((r) => r.asym != null);
+    const chosen = sample.find((r) => r.symbol === selected.symbol);
+    if (!chosen || sample.length < 5) return '—';
+    const up = chosen.u > median(sample.map((r) => r.u));
+    const down = chosen.d > median(sample.map((r) => r.d));
+    return up ? (down ? 'Nhạy hai chiều' : 'Nhạy tăng') : down ? 'Nhạy giảm' : 'Ổn định';
+  };
   const points = list.map((r) => ({
     id: r.symbol,
     title: r.symbol + ' · A ' + num(r.windows[period].asym),
     x: rank(r, 'd'),
     y: rank(r, 'u'),
-    size: Math.min(30, 8 + Math.sqrt(r.avgValue20 / 1e9)),
+    size: Math.min(30, 8 + Math.sqrt((r.avgValue20 ?? 0) / 1e9)),
     color: r.windows[period].asym > 0 ? '#4bdcb9' : '#fb8194'
   }));
   const proxy = (i) =>
@@ -230,6 +249,9 @@ function Asymmetry({ rows, filter, onOpen, ready }) {
           >
             {selected.symbol} ↗ · {selected.industry}
           </button>
+          <p>
+            Vùng ước tính trên rổ lọc hiện tại · {lag} phiên trước {zoneAt(lag)} → nay {zoneAt(0)}
+          </p>
           <Stats
             items={[
               [w.basis === 'MATCHED' ? 'A · GTGD khớp' : 'A · GTGD ước tính', num(w.asym)],
@@ -245,7 +267,7 @@ function Asymmetry({ rows, filter, onOpen, ready }) {
               [
                 'Phân vị A ước tính · ' + history.length + ' kỳ',
                 num(
-                  history.length >= 20
+                  proxy(0) != null && history.length >= 20
                     ? (100 * history.filter((x) => x <= proxy(0)).length) / history.length
                     : null,
                   0
