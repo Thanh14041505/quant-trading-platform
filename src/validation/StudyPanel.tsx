@@ -1,3 +1,4 @@
+import {Adaptive} from '../research/Adaptive.jsx';
 import {RankStudy,TicketResults} from '../signal-events/ForwardBook';
 import {scannerLabels} from '../portfolio/scanner-labels';
 import {AccountControls,ScannerPanel} from '../portfolio/ScannerPanel';
@@ -62,6 +63,7 @@ export function StudyResults({report:r}:{report:StudyReport}){
     <p>Dữ liệu lịch sử tách khỏi sổ forward. Chỉ lấy cửa sổ nằm trọn trong tập đã chọn, loại mã thiếu cơ sở giá điều chỉnh. Lệnh còn kẹt cuối kỳ chưa tính lãi.</p>
     <RankStudy replay pairs={pairs} score={t=>results.get(t.id)??{state:'MISSING'}}/>
     <TicketResults rows={tickets}/>
+    <Adaptive rows={tickets} horizon={horizon} sectors={r.sectors} pool={(r.tickets??[]).filter(x=>x.horizon===horizon)}/>
   </details>
   <RegimePanel report={r} segment={segment} horizon={horizon}/>
   {r.phases?<PhaseResults data={r.phases} segment={segment} horizon={horizon}/>:

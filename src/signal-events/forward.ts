@@ -1,3 +1,4 @@
+import {features} from '../research/analog.mjs';
 import type {Analysis, Feed, Settings} from '../model';
 import type {RecommendReport} from '../recommend/engine';
 import {confidenceLabel} from '../recommend/config';
@@ -11,7 +12,7 @@ import {liquidity20} from '../liquidity';
 import type {Candle} from '../quant/types';
 
 export interface ForwardSignal {
-  id:string; symbol:string; session:string; observedAt:number; knownAt:number;
+  vector?:number[]; id:string; symbol:string; session:string; observedAt:number; knownAt:number;
   source:'SCANNER'|'STRUCTURE'; status:'READY'|'PROBE'; score:number; regime:string;
   playbook:string; vsa:string; close:number; low:number; high:number; stop:number; target:number;
   costs:TransactionCosts; exchange?:Exchange; minSellSessions:number; provider:string;
@@ -39,6 +40,7 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
     if (![low,high,target,p.stop,p.score].every(Number.isFinite)||!(p.stop>0&&p.stop<low&&low<=p.price&&p.price<=high&&high<target)) return [];
     const matchedAt=liquidity20(f,f.candles,now).valueBasis==='MATCHED'?f.activity!.fetchedAt:0;
     return [{id:session+'/'+p.symbol,symbol:p.symbol,session,observedAt:now,knownAt:Math.max(f.fetchedAt,bm.fetchedAt,matchedAt),
+      vector:f.candles.length>=61&&f.candles.slice(-61).every((b,i)=>day(b.time)===day(bm.candles.at(i-61)?.time??0))?features(f.candles):undefined,
       provider:f.source,source:x.source,status:x.status==='READY'?'READY':'PROBE',
       playbook:x.source==='STRUCTURE'?p.strategy:a.primaryId??p.strategy,score:p.score,
       vsa:a.vsa,regime:report.regime,close:p.price,low,high,stop:p.stop,target,
@@ -48,7 +50,7 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
 
 type Barrier='SL'|'TP1'|'TIME';
 export type Outcome={state:'MISSING'|'PENDING'|'NO_FILL'|'LOCKED'}
- |{state:'CLOSED';barrier:Barrier;entry:number;exit:number;held:number;netPct:number;deferred:boolean};
+ |{state:'CLOSED';barrier:Barrier;entry:number;exit:number;held:number;netPct:number;deferred:boolean;knownOn?:string;mae?:number;mfe?:number};
 
 // bars[0] is the next market session. No retry after a missed entry, no invented fill at the stop.
 export function settleTicket(t:ForwardSignal,bars:Candle[],horizon:number):Outcome {
@@ -86,6 +88,13 @@ export function scoreForward(t:ForwardSignal,feeds:Record<string,Feed>,horizon:n
     const w=forwardWindow(feed,bm,'live',t.session,day(t.observedAt/1000),n,true);
     if (w.state!=='COMPLETE') return {state:w.state==='PENDING'?(n>horizon?'LOCKED':'PENDING'):'MISSING'};
     const result=settleTicket(t,w.bars,horizon);
+    if(result.state==='CLOSED'){
+      // Exclude exit-day extremes which can occur after the fill.
+      const held=w.bars.slice(0,result.held);
+      return {...result,knownOn:day(w.bars.at(-1)!.time),
+        mae:100*(Math.min(result.entry,result.exit,...held.map(b=>b.low))/result.entry-1),
+        mfe:100*(Math.max(result.entry,result.exit,...held.map(b=>b.high))/result.entry-1)};
+    }
     if (result.state!=='LOCKED') return result;
   }
   return {state:limit===horizon?'LOCKED':'PENDING'};
