@@ -1,9 +1,16 @@
 {
   "name": "tplus-lab",
-  "version": "1.110.0",
+  "version": "1.111.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.111.0",
+      "date": "2026-12-16",
+      "changes": [
+        "Sổ giao dịch, rủi ro danh mục và kịch bản thanh khoản"
+      ]
+    },
     {
       "version": "1.110.0",
       "date": "2026-12-16",
