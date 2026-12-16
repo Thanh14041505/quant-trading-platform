@@ -145,3 +145,17 @@
   background: #0a1727;
   border-radius: 9px;
 }
+.income-row .research {
+  min-width: 0;
+}
+.income-row .research .lab-table {
+  display: block;
+}
+.income-row .research .session-inputs {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 10px;
+}
+.income-row .research input[type='number'] {
+  width: 95px;
+}

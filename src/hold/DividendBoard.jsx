@@ -1,3 +1,4 @@
+import {Income} from '../research/Income.jsx';
 import {incomeCoverage,cashCoverage} from './income-coverage.mjs';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {holdEvidence} from '../recommend/fundamentals.mjs';
@@ -16,6 +17,7 @@ const eventText=e=>kind[e.type]+' · '+(e.type==='DIVIDEND'?amount(e.amount)+'/C
 
 function DividendRow({row,onOpen}){
   const {symbol,read:d,packet,evidence,missing,feed,value}=row;
+  const [planning,open]=useState(false);
   const plan=useMemo(()=>value&&feed?positionPlan(feed,evidence):null,[value,feed,evidence]);
   const next=d.next;
   const [annual,setAnnual]=useState('');
@@ -54,6 +56,7 @@ function DividendRow({row,onOpen}){
         {plan&&<small>MA20 tháng · {plan.M?.zone?.map(amount).join(' – ')||plan.M?.reason||plan.reason}</small>}
       </>:<span>{missing||'Cần đồng bộ cơ bản và giá'}</span>}
     </div>
+    <details className="research" onToggle={e=>open(e.currentTarget.open)}><summary>Kế hoạch thu nhập · {symbol}</summary>{planning&&<Income d={d}/>}</details>
     <details>
       <summary>{d.events.length} sự kiện · tiền, cổ tức CP và CP thưởng</summary>
       {d.cash12>0&&<p>12 tháng · Khoản đặc biệt ghi rõ trong thông báo {d.special12?amount(d.special12):'0 đ'} · Phần còn lại {amount(d.cash12-d.special12)}. Kiểm tra ghi chú từng đợt.</p>}
