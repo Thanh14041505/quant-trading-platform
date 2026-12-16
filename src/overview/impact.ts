@@ -53,7 +53,7 @@ export function marketLiquidity(market:ReturnType<typeof overviewMarket>,feeds:R
     return impact?[{...impact,symbol:q.symbol,industry:q.industry,adtv:q.avgValue20,rvol:q.rvol20,change:q.change}]:[];
   });
   const ratio=n>=5&&n>=market.requested*.7&&prior>0?recent/prior:null;
-  const state=ratio==null?'Thiếu mẫu':ratio<.8?'Dòng tiền yếu':ratio>1.2?'Dòng tiền mạnh':'Ổn định';
+  const state=ratio==null?'Thiếu mẫu':ratio<.8?'GTGD giảm':ratio>1.2?'GTGD tăng':'GTGD ổn định';
   const ranks={up:new Map<string,number>(),down:new Map<string,number>()};
   for(const basis of ['ESTIMATED','MATCHED']){
     const peers=rows.filter(p=>p.basis===basis&&!p.raw&&!p.concentrated);
@@ -83,11 +83,11 @@ export function liquidityPlan(r:Impact|undefined,ratio:number|null){
     return {priority:0,text:'Chưa đủ căn cứ so độ nhạy hai chiều.'};
   if(ratio<.8){
     if(r.upRank>=75&&r.change>0&&Number(r.rvol)>=1.3&&Number(r.adtv)>=5e9)
-      return {priority:1,text:'Dòng tiền yếu · nhạy khi tăng, có cầu tương đối. Chờ kiểm định lại với vị thế nhỏ.'};
-    return {priority:0,text:'Dòng tiền yếu · chờ cầu trở lại, ưu tiên khả năng thoát.'};
+      return {priority:1,text:'GTGD giảm · nhạy khi tăng, có cầu tương đối. Chờ kiểm định lại với vị thế nhỏ.'};
+    return {priority:0,text:'GTGD giảm · chờ cầu trở lại, ưu tiên khả năng thoát.'};
   }
   if(ratio>1.2&&r.downRank<=25&&r.upRank<75&&Number(r.adtv)>=5e9)
-    return {priority:1,text:'Dòng tiền mạnh · ít nhạy khi giảm, ưu tiên mã có thanh khoản ổn định.'};
+    return {priority:1,text:'GTGD tăng · ít nhạy khi giảm, ưu tiên mã có thanh khoản ổn định.'};
   return {priority:0,text:'Theo kế hoạch T+ và giới hạn rủi ro của Scanner.'};
 }
 

@@ -137,7 +137,7 @@ export async function loadDividends(symbols,companies,options,onBatch){
     for(const s of part){
       const quote=companies[s]?.quote;
       const own=rows.filter(r=>r.code===s);
-      updates[s]={rows:own,url,stamp,asOf,quote:usableQuote(quote,asOf)&&quote.date<=cutoff?quote:null};
+      updates[s]={rows:own,url,stamp,asOf,quote:usableQuote(quote,asOf)&&quote.date<=cutoff&&(!options.quoteDay||quote.date===options.quoteDay)?quote:null};
       if(!updates[s].quote&&own.some(e=>e.type==='DIVIDEND'&&e.effectiveDate>historyStart(asOf,1)))missing.push(s);
     }
     // No per-symbol quote fetch. Reuse Hold first, then only fill missing

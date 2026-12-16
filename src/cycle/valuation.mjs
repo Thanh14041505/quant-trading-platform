@@ -4,9 +4,9 @@ import {isIsoDay} from '../hold/catalog.mjs';
 
 export const lists={
  'Ngân hàng định giá thấp':'ACB MBB VCB CTG BID TCB',
- 'Phục hồi tiền tệ':'SSI HCM VCI VND KDH NLG DXG CEO DIG',
- 'Tài khóa và đầu tư công':'HPG VCG HHV KSB DHA VLB',
- 'Phục hồi kinh tế toàn cầu':'BCM IDC GMD HAH PVT VHC MSH PVD PVS',
+ 'Chứng khoán và nhà ở':'SSI HCM VCI VND KDH NLG DXG CEO DIG',
+ 'Hạ tầng và vật liệu':'HPG VCG HHV KSB DHA VLB',
+ 'Khu công nghiệp, vận tải và xuất khẩu':'BCM IDC GMD HAH PVT VHC MSH PVD PVS',
  'Chất lượng và dòng tiền':'FPT REE VNM SAB BWE QTP DHG PVI'
 };
 export const zones=['P0–10 · điều tra rủi ro','P10–25 · nghiên cứu tích sản','P25–50 · tích lũy có điều kiện','P50–75 · theo dõi tăng trưởng','P75–90 · xem xét giảm tỷ trọng','P90–100 · rà soát rủi ro'];
@@ -84,7 +84,7 @@ export const theses=[
  ['Tích sản tăng trưởng','FPT MBB ACB VCB MWG','Tăng trưởng doanh thu, EPS và hiệu quả vốn qua nhiều kỳ','Rà soát khi lợi nhuận hoặc ROIC suy giảm kéo dài.'],
  ['Tích sản dòng tiền','VNM QTP DVP PVI DHG','Cổ tức tiền mặt được dòng tiền hoạt động hỗ trợ','Rà soát khi cổ tức vượt dòng tiền hoặc đòn bẩy tăng.'],
  ['Tái định giá tài sản','KDH NLG BCM IDC','Mức chiết khấu RNAV, pháp lý, nợ ròng và tiến độ bàn giao','Rà soát khi tài sản giảm giá trị hoặc chất xúc tác trì hoãn.'],
- ['Sóng tiền tệ','SSI HCM VCI DXG','Điều kiện tiền tệ, độ rộng và thanh khoản cải thiện','Rà soát khi thanh khoản suy yếu hoặc lãi suất đảo hướng.'],
+ ['Thanh khoản cải thiện','SSI HCM VCI DXG','Độ rộng và thanh khoản cùng cải thiện','Rà soát khi thanh khoản suy yếu hoặc độ rộng thu hẹp.'],
  ['Chu kỳ hàng hóa','HPG HSG NKG PVD BSR DCM','Biên lợi nhuận chuẩn hóa, giá hàng hóa và cung cầu','Rà soát khi cung vượt cầu hoặc biên đã qua đỉnh.'],
- ['Theo chính sách','VCG HHV KSB KBC','Giải ngân thực tế, pháp lý dự án, FDI và thu tiền','Rà soát khi giải ngân hoặc phê duyệt chậm so với luận điểm.']
+ ['Tiến độ dự án','VCG HHV KSB KBC','Tiến độ thi công, pháp lý dự án và thu tiền','Rà soát khi giải ngân hoặc phê duyệt chậm so với luận điểm.']
 ];

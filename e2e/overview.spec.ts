@@ -394,6 +394,7 @@ test('dividend calendar batches a watchlist on demand, separates rights and filt
   await page.getByRole('tab',{name:'Cổ tức',exact:true}).click();
   const panel=page.locator('.income-panel');
   expect(calls).toEqual([]);
+  await expect(panel.locator('.yield-board')).toContainText('Cấu trúc giá + cổ tức');
   await panel.getByRole('button',{name:'Quét cổ tức'}).click();
   await expect(panel).toContainText('6.00%');
   await expect(panel).toContainText('còn 6 ngày');
@@ -682,6 +683,18 @@ test('dashboard and scanner agree on market phase, history and sensitivity are i
 
 test('research filters and a manual portfolio remain separate from live holdings',async({page})=>{
   await demo(page);
+  const flow=page.locator('.overview .flow-panel');
+  await expect(flow).toContainText('Ưu tiên nghiên cứu');
+  await flow.locator('summary').click();
+  await expect(flow).toContainText('20 phiên');
+  const cap=page.locator('.overview .cap-panel');
+  await cap.locator(':scope > summary').click();
+  await cap.getByRole('group',{name:'Kỳ so sánh vốn hóa'}).getByText('10 phiên').click();
+  await expect(cap).toContainText('So 10 phiên');
+  await cap.getByText('Danh sách VN30 tham chiếu').click();
+  await expect(cap).toContainText('TCX');
+  await expect(cap).toContainText('BSR');
+  await noOverflow(page);
   await page.locator('summary').filter({hasText:'Danh mục · Sổ giao dịch'}).click();
   const ledger=page.getByLabel('Sổ giao dịch danh mục');
   await ledger.fill('2026-01-02,FPT,BAN,1,50000');
@@ -695,5 +708,47 @@ test('research filters and a manual portfolio remain separate from live holdings
   await page.locator('summary').filter({hasText:'Radar đỉnh'}).click();
   await page.locator('summary').filter({hasText:'Amihud đa kỳ'}).click();
   await page.locator('.research label').filter({hasText:'Cửa sổ'}).locator('select').selectOption('2');
+  await noOverflow(page);
+});
+
+test('low long-term structure and recurring cash reach overview without a fundamentals sync',async({page})=>{
+  const {demoSeries}=await import('../src/quant/demo-data');
+  const day='2026-12-11',fetchedAt=Date.parse(day+'T16:15:00+07:00');
+  await page.route(/\/api\/market\?/,route=>{
+    const ids=new URL(route.request().url()).searchParams.get('symbols')!.split(',');
+    const series=Object.fromEntries(ids.map(s=>{
+      const candles=demoSeries(s,400,fetchedAt).map((b,i)=>s==='FPT'?{
+        ...b,open:50000,close:50000,high:i<360?80000:51000,low:i<360?46000:i<380?48000:49000
+      }:b);
+      return [s,{source:'VNDirect',sessionDate:day,fetchedAt,cached:false,candles,
+        unit:s==='VNINDEX'?'INDEX_POINTS':'VND',priceBasis:s==='VNINDEX'?'INDEX_RAW':'ADJUSTED_OHLC'}];
+    }));
+    return route.fulfill({json:{series}});
+  });
+  await page.route(/\/api\/finfo\?/,route=>{
+    const action=new URL(route.request().url()).searchParams.get('action');
+    const data=action==='dividends'?[2023,2024,2025,2026].map(year=>({
+      code:'FPT',group:'investorRight',type:'DIVIDEND',locale:'VN',effectiveDate:year+'-06-03',
+      disclosureDate:year+'-05-22',dividend:3000
+    })):action==='quote'?[{code:'FPT',date:day,close:50}]:[];
+    return route.fulfill({json:{schema:1,data,currentPage:1,totalElements:data.length,
+      complete:true,fetchedAt,expiresAt:fetchedAt+3600000}});
+  });
+  await page.goto('/#scanner-list');
+  await page.getByRole('button',{name:'Quét 8 mã',exact:true}).click();
+  await expect(page.locator('main .analysis-status').filter({hasText:'Giá đã tải'})).toContainText('Phân tích xong: 8');
+  await page.goto('/#recommend');
+  await page.getByRole('button',{name:/^Hold dài hạn/}).click();
+  await page.getByRole('button',{name:/^Cấu trúc giá/}).click();
+  await page.getByRole('button',{name:'Quét cổ tức'}).click();
+  const board=page.locator('.yield-board:visible');
+  await expect(board).toContainText('Cân nhắc gom từng phần');
+  await expect(board).toContainText('6%');
+  await board.getByLabel('Tìm mã Hold').fill('HPG');
+  await expect(board).toContainText('HPG · Thiếu giá gốc');
+  await board.getByLabel('Tìm mã Hold').clear();
+  await noOverflow(page);
+  await page.goto('/#overview');
+  await expect(page.locator('.ov-ideas .yield-board')).toContainText('FPT');
   await noOverflow(page);
 });

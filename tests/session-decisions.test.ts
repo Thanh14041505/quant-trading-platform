@@ -11,7 +11,6 @@ import type {ForwardSignal} from '../src/signal-events/forward';
 import type {Liquidity} from '../src/overview/impact';
 import {cashCoverage,incomeCoverage} from '../src/hold/income-coverage.mjs';
 import {dividendRead} from '../src/hold/dividends.mjs';
-import {macroAt,mergeMacro} from '../src/cycle/monitor.mjs';
 import {recentPhases} from '../src/desk/CycleHistory';
 import {marketInternals} from '../src/desk/market-health';
 import {inferCycle} from '../src/desk/cycle';
@@ -78,15 +77,6 @@ test('pins only trigger after pinning, on a zone crossing or newly published cas
   assert.ok(checkPin({...pin,kind:'cash'},quote,session,session));
 });
 
-test('macro revisions keep prior releases and reject conflicting duplicate dates',()=>{
-  const a={series:'cpi',period:'2026-10-31',availableOn:'2026-11-05',value:3,source:'NSO'};
-  const b={...a,availableOn:'2026-11-10',value:4};
-  const rows=mergeMacro([a],[b]);
-  assert.equal(macroAt(rows,'2026-11-06').series.cpi.b.value,3);
-  assert.equal(macroAt(rows,session).series.cpi.b.value,4);
-  assert.equal(mergeMacro(rows,[b]).length,2);
-  assert.throws(()=>mergeMacro(rows,[{...a,value:5}]));
-});
 
 test('special dividends and missing free cash flow are distinct from regular distributions',()=>{
   const events=[2023,2024,2025,2026].map(year=>({effectiveDate:year+'-07-01',disclosureDate:year+'-06-01',code:'AAA',

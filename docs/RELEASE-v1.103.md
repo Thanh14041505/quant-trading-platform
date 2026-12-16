@@ -69,7 +69,7 @@ Lớp ưu tiên sắp lại nhóm T+ đã vượt bộ lọc trong báo cáo. Gi
 
 **Bộ lọc hiển thị** xét GTGD TB20 gồm ngày chốt trước khi lấy top 100 theo khối lượng, 60 theo GTGD khớp, 40 theo RVOL20 trên bản đồ và 40 ở bảng giá RVOL. Riêng mẫu số RVOL20 lấy 20 phiên trước, loại ngày chốt. Ngưỡng tùy chỉnh chỉ tác động giao diện, không nới tiêu chuẩn vào lệnh.
 
-## 3. Chu kỳ cổ phiếu và vĩ mô
+## 3. Chu kỳ cổ phiếu
 
 [OECD](https://www.oecd.org/en/data/indicators/composite-leading-indicator-cli.html) xem xét điểm ngoặt của hoạt động kinh tế quanh xu thế dài hạn. [Fidelity](https://www.fidelity.com/viewpoints/investing-ideas/sector-investing-business-cycle) mô tả bốn giai đoạn kinh tế và tính luân chuyển ngành trong lịch sử Mỹ. T+ Lab dùng năm tình huống **thị trường cổ phiếu** để tách tạo đáy và phục hồi. Đường cong chỉ minh họa thứ tự. Thị trường có thể bỏ pha, quay lại pha cũ hoặc chưa đồng thuận.
 
@@ -87,7 +87,6 @@ Kiểm tra lần lượt theo bảng. Khi không có điều kiện phù hợp, 
 
 Lan tỏa cần chỉ số tăng 5 phiên, tỷ lệ trên MA50 cùng mẫu tăng ít nhất 3 điểm % và độ rộng MA20 cao hơn MA50. Ngành được xác nhận bằng giá khi trung bình lợi suất 20 phiên vượt VNINDEX, ít nhất một nửa mã trên MA50, từ 3 mã và phủ 70% nhóm. Danh mục ngành và tài sản cho mỗi pha chỉ là gợi ý nghiên cứu, tách khỏi kết quả ngành thực tế. Đối chiếu giá hàng hóa với doanh nghiệp hưởng lợi hay chịu chi phí đầu vào. Với vàng, xem thêm lãi suất thực, tỷ giá và chênh lệch nội địa.
 
-**Vĩ mô** dùng tệp đã nhập tại Fundamental & Hold → Chu kỳ & tích sản. [Mẫu định dạng](examples/macro-nso-2026-09.json) chỉ minh họa. Hai bảng sức khỏe đọc dữ liệu lưu trên trình duyệt, không tự điền số liệu mẫu vào phiên thật. Quy tắc [macroAt](../src/cycle/monitor.mjs) chỉ nhận phiên bản đã công bố tại ngày chốt, kiểm tra tuổi theo chuỗi và cần hai kỳ để tính hướng. Ba nhóm xét lãi huy động, liên ngân hàng và OMO, tín dụng và M2, lãi suất quốc tế, lợi suất, tỷ giá và CPI. Mỗi nhóm cần hai tín hiệu. Bình quân ba nhóm trên 0,25 là nới lỏng, dưới −0,25 là thắt chặt. GDP, FDI và đầu tư công bổ sung bối cảnh ngành. Tra [Cục Thống kê](https://www.nso.gov.vn/du-lieu-va-so-lieu-thong-ke/) và [Ngân hàng Nhà nước](https://www.sbv.gov.vn/) để đối chiếu nguồn và ngày công bố. Dữ liệu vĩ mô có thể xác nhận hoặc cảnh báo rủi ro, không thay thế tín hiệu giá.
 
 ## 4. Hold tích sản và cổ tức tiền mặt
 

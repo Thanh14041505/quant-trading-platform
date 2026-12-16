@@ -52,5 +52,9 @@ export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings
     try{return buildRecommendations(analyses,feeds,settings,industryMap,mode,financials,Date.now(),undefined,signals,scanScope);}
     catch(e){console.error(e);return null;}
   },[scanning,analyses,feeds,settings,industryMap,mode,financials,signals,scanScope]);
-  return {report,scope,industryMap,financials,missing,applied,hydrated,companies,setCompanies};
+  const combined=useMemo(()=>{
+    if(!report||!source||mode!=='live'||scope!==hydrated||report.provisional)return report;
+    return {...report,cashScreen:source.cashScreen(scope.split(','),feeds,companies,packets,industryMap)};
+  },[report,source,mode,scope,hydrated,feeds,companies,packets,industryMap]);
+  return {report:combined,scope,industryMap,financials,missing,applied,hydrated,companies,setCompanies};
 }

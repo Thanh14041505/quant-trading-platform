@@ -1,3 +1,4 @@
+import {FlowPanel} from '../research/FlowPanel.jsx';
 import {Brief} from '../research/Rotation.jsx';
 import {Research} from '../research/Research.jsx';
 import {useMemo,useState} from 'react';
@@ -41,7 +42,7 @@ function ImpactTable({liquidity,ready,onOpen,filter,onFilter,market}:ReadProps){
       <div className="ov-controls"><label><input value={query} placeholder="CTS, BSI, SSI…" aria-label="So sánh mã Amihud"
         onChange={e=>{setQuery(e.target.value);setLimit(8);}}/></label></div>
     </div>
-    <p>{liquidity.state} · GTGD 5/20 phiên {liquidity.ratio==null?'—':fmt(liquidity.ratio,2)+'×'}.
+    <p>Quy mô giao dịch · {liquidity.state} · GTGD 5/20 phiên {liquidity.ratio==null?'—':fmt(liquidity.ratio,2)+'×'}.
       {' '}{liquidity.ratio!=null&&liquidity.ratio<.8?'Ưu tiên theo dõi mã nhạy khi tăng có RVOL xác nhận, tránh mã nhạy cả hai chiều.':
       'So hai chiều để đánh giá rủi ro thoát vị thế.'} Giá trị lớn biểu thị giá từng biến động mạnh trên mỗi tỷ giao dịch.</p>
     <LiquidityFilter label="Thanh khoản Amihud" filter={filter} onFilter={onFilter}
@@ -79,6 +80,7 @@ export default function MarketRead(props:ReadProps){
   const [priorMood,setPriorMood]=useState<number|null>(null);
   const m=useMemo(()=>marketInternals(feeds,scope,membership,demo),[feeds,scope,membership,demo]);
   return <>
+    <section className="ov-card ov-wide"><FlowPanel market={market} liquidity={liquidity}/></section>
     <Brief {...{m,market,mood,priorMood,liquidity}}/>
     <section className="ov-card ov-wide">
       <HealthRead feeds={feeds} scope={scope} key={m.session} m={m} bars={market.benchmark} liquidity={liquidity} demo={demo} active={active}/>

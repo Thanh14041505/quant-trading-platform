@@ -1,4 +1,3 @@
-import {macroHandler} from './macro.mjs';
 import {localPort} from './local-port.mjs';
 import {institutionalHandler} from './institutional.mjs';
 import {attentionNewsHandler,startAttentionNews} from './attention-news.mjs';
@@ -23,7 +22,6 @@ const server=http.createServer(async(req,res)=>{
   if(pathname==='/api/institutional') return await institutionalHandler(req,res);
   if(pathname==='/api/attention-news') return await attentionNewsHandler(req,res);
   if(pathname==='/api/corporate-disclosures') return await corporateDisclosuresHandler(req,res);
-  if(pathname==='/api/macro') return await macroHandler(req,res);
   if(pathname==='/api/finfo') return await finfoHandler(req,res);
   if(pathname==='/api/market') return await marketHandler(req,res);
   if(pathname.startsWith('/api/')) {res.statusCode=404;return res.end('Not found');}

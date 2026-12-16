@@ -1,3 +1,4 @@
+import {FlowPanel} from '../research/FlowPanel.jsx';
 import {useMemo} from 'react';
 import type {Feed,Settings} from '../model';
 import {fmt,parseWatchlist} from '../model';
@@ -20,6 +21,7 @@ export function MarketHealthPanel({feeds,settings,runs,mode,membership}:{
   const signalChanges=useMemo(()=>signalChangeSummary(runs,mode,settingsKey(settings)),[runs,mode,settings]);
   return <section className="panel desk-panel">
     <h3>{m.regime} · Sức khỏe bên trong mẫu đang theo dõi</h3>
+    <FlowPanel market={market} liquidity={liquidity}/>
     <HealthRead feeds={feeds} scope={scope} key={m.session} m={m} bars={market.benchmark} liquidity={liquidity} demo={demo}/>
     <h3>Mức tham gia ngành</h3>
     <p>{m.classified}/{m.scope} mã có phân ngành. Nhóm dưới 3 mã hoặc phủ dưới 70% chỉ hiển thị số liệu.</p>

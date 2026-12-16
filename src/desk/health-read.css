@@ -1,5 +1,5 @@
 .mh-read {font-size:13px;line-height:1.58;color:#c8daef;min-width:0;overflow-wrap:anywhere}
-.mh-read .mh-heading,.mh-read .mh-heading h2,.mh-notes,.mh-leaders,.mh-macro {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.mh-read .mh-heading,.mh-read .mh-heading h2,.mh-notes,.mh-leaders {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
 .mh-read .mh-heading {justify-content:space-between}
 .mh-read .mh-heading h2 {font-size:17px;letter-spacing:-.02em;color:#eef7ff;margin:0;gap:6px}
 .mh-read .mh-heading svg,.mh-read em {color:var(--mint);font-style:normal}
@@ -19,9 +19,6 @@
 .mh-guide small {display:block;margin-bottom:3px;color:var(--ice)}
 .mh-leaders {margin:14px 0 5px}
 .mh-leaders span {color:var(--mint)}
-.mh-macro {border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
-.mh-macro b {color:#e0d6ff}
-.mh-macro details {width:100%}
 @media (max-width:720px){
   .mh-steps {grid-template-columns:repeat(2,minmax(0,1fr))}
   .mh-guide,.mh-sources {grid-template-columns:1fr;gap:8px}

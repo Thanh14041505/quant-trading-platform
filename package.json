@@ -1,9 +1,19 @@
 {
   "name": "tplus-lab",
-  "version": "1.111.0",
+  "version": "1.112.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.112.0",
+      "date": "2026-12-16",
+      "changes": [
+        "Phân loại dòng tiền và cảnh báo lệch pha giữa VNINDEX với độ rộng ở Tổng quan và Market Health",
+        "Đối chiếu VN30 với phần còn lại và phân tích luân chuyển theo vốn hóa",
+        "Bộ lọc Hold riêng cho vùng giá thấp và cổ tức tiền mặt thường",
+        "Gỡ bảng vĩ mô và các nguồn nhập tay"
+      ]
+    },
     {
       "version": "1.111.0",
       "date": "2026-12-16",

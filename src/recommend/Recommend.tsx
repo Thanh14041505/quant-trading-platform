@@ -174,7 +174,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   const holdings=usePositions(mode);
   const {report,scope,companies,setCompanies,financials,applied,missing,hydrated,industryMap}=research;
   const [tab, setTab] = useState<Tab>('plan');
-  const [holdView,setHoldView] = useState<'technical'|'combined'>('technical');
+  const [holdView,setHoldView] = useState<'technical'|'combined'|'cash'>('technical');
   const {catalog}=sectorContext;
   const [status, setStatus] = useState(''), [syncing, setSyncing] = useState(false);
   const request = useRef<AbortController | null>(null);
@@ -331,9 +331,13 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     {tab === 'hold' && <>
       <div className="rc-tabs" aria-label="Cơ sở đánh giá Hold">
         <button aria-pressed={holdView==='technical'} className={holdView==='technical'?'active':''} onClick={()=>setHoldView('technical')}>Chỉ PTKT <span>{report.technicalHold.length}</span></button>
+        <button aria-pressed={holdView==='cash'} className={holdView==='cash'?'active':''} onClick={()=>setHoldView('cash')}>Cấu trúc giá + cổ tức <span>{report.cashScreen?.rows.filter(r=>!r.reasons.length).length??'—'}</span></button>
         <button aria-pressed={holdView==='combined'} className={holdView==='combined'?'active':''} onClick={()=>setHoldView('combined')}>PTKT + cơ bản <span>{report.hold.length}</span></button>
       </div>
-      {holdView==='technical' ? <>
+      {holdView==='cash' ? mode!=='live'?<p>Quét giá thật để xét cấu trúc và cổ tức.</p>:report.provisional?<p>Quét lại sau khi chốt phiên để xét cổ tức.</p>:
+        <DividendBoard structure screen={report.cashScreen} symbols={scope.split(',')} companies={companies} feeds={feeds}
+          financials={financials} missing={missing} apiKey={apiKey} onOpen={(s:string)=>onOpen?.(s)} disabled={syncing} membership={industryMap}/>
+      :holdView==='technical' ? <>
         <p>Hai khung tuần và tháng đã đóng cùng giữ MA20. Xếp hạng theo xu hướng W/M, RS60, CMF20 và mẫu hình tuần. Mỗi mã có vùng test và điều kiện xem lại xu hướng.</p>
         <PickList picks={report.technicalHold} onOpen={onOpen} empty="Chưa có mã giữ MA20 trên cả hai khung và đạt 55 điểm kỹ thuật. Cần tối thiểu 20 tháng giá." {...pickContext}/>
       </> : <>

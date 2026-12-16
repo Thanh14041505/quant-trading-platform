@@ -99,6 +99,7 @@ export interface RecommendReport {
   watch: Pick[];
   holdWatch: Pick[];
   technicalHold: Pick[];
+  cashScreen?:import('./cash-structure').CashScreen;
   missingFinancials: string[];
   exclusionReasons: Record<string,number>;
   covered: number;
