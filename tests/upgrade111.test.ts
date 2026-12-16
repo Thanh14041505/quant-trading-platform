@@ -7,11 +7,12 @@ test('average cost, rights, dividends, partial sale and absent prices', () => {
       .map((x) => day + ',ABC,' + x)
       .join('\n');
   const r = ledger(events, day);
+  assert.ok('stocks' in r);
   assert.equal(r.realized, 94);
   assert.equal(r.cash, 95);
   assert.equal(r.stocks![0].basis, 505);
-  assert.ok(ledger(events + '\n' + day + ',ABC,BAN,11,50', day).error);
-  assert.ok(ledger(events, '2025-12-31').error);
+  assert.ok('error' in ledger(events + '\n' + day + ',ABC,BAN,11,50', day));
+  assert.ok('error' in ledger(events, '2025-12-31'));
   assert.equal(risk([{ value: null }], []), null);
 });
 test('fixed-weight index replication and tail risk', () => {

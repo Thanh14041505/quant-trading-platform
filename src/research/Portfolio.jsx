@@ -3,7 +3,6 @@ import { ledger, risk } from './portfolio.mjs';
 import { aligned, sum, change } from './market.mjs';
 import { exitSessions } from '../overview/risk';
 import { Stats, Grid, num } from './ui.jsx';
-import './research.css';
 const money = (v) => (Number.isFinite(v) ? num(v / 1e6, 3) + ' tr' : '—');
 export function Portfolio({ market, feeds, demo, apply, settings }) {
   const key = 'tplus-ledger-v1-' + (demo ? 'demo' : 'live');

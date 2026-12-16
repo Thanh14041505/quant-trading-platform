@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { neighbors, stats } from './analog.mjs';
 import { Grid, num } from './ui.jsx';
-import './research.css';
 function results(label, s) {
   return [
     label,
