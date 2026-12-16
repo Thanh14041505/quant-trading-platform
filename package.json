@@ -1,9 +1,16 @@
 {
   "name": "tplus-lab",
-  "version": "1.105.0",
+  "version": "1.106.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.106.0",
+      "date": "2026-12-16",
+      "changes": [
+        "Radar điểm ngoặt, nền cạn cung và sức mạnh phiên đỏ"
+      ]
+    },
     {
       "version": "1.105.0",
       "date": "2026-12-16",
