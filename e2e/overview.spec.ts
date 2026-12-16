@@ -555,7 +555,17 @@ test('sectors follow expanded board and the grouped treemap opens other studies'
   const areas=await page.locator('.ov-tiles button').evaluateAll(es=>es.map(e=>e.clientWidth*e.clientHeight));
   expect(Math.max(...areas)).toBeGreaterThan(Math.min(...areas));
   await page.locator('.ov-heat').getByText('RVOL20',{exact:true}).click();
-  await expect(page.locator('.ov-tiles button')).toHaveCount(24);
+  await expect(page.locator('.ov-tiles button')).toHaveCount(26);
+  const heatFilter=page.getByRole('group',{name:'Thanh khoản bản đồ'});
+  await expect(heatFilter.getByRole('checkbox')).toBeChecked();
+  await expect(heatFilter.getByRole('spinbutton')).toHaveValue('5');
+  await heatFilter.getByRole('spinbutton').fill('999999');
+  await expect(page.locator('.ov-tiles button')).toHaveCount(0);
+  await page.getByLabel('Xếp bảng giá').selectOption('volume');
+  await expect(page.locator('button.ov-row')).toHaveCount(0);
+  await heatFilter.getByRole('checkbox').uncheck();
+  await expect(page.locator('.ov-tiles button')).toHaveCount(26);
+  await expect(page.locator('button.ov-row')).toHaveCount(26);
   const highlights=page.locator('.ov-highlights');
   for(const label of ['Chuỗi tăng / giảm','Co khối lượng','Top giá','Bùng nổ / KL thấp','Tác động VN-Index']){
     const button=highlights.getByRole('button',{name:label});
@@ -613,5 +623,34 @@ test('overview requests missing dated multiples and calculates HOSE impact only 
   await expect(card).toContainText('Vốn hóa 2/2');
   await expect(card).toContainText('Đơn vị điểm ước tính');
   expect(caps).toBe(1);
+  await noOverflow(page);
+});
+
+test('dashboard and scanner agree on market phase, history and sensitivity are interactive',async({page})=>{
+  await demo(page);
+  const overview=page.locator('.overview');
+  const panel=overview.locator('.mh-read');
+  await expect(overview.locator('.ov-ideas')).toContainText('T+ · vài phiên');
+  await expect(overview.locator('.ov-ideas')).toContainText('Hold · từ vài tháng');
+  await expect(panel).toContainText('Trên MA200');
+  const phase=await panel.locator('.mh-cycle em').innerText();
+  await panel.getByRole('button',{name:/Phục hồi/}).click();
+  await expect(panel.locator('.mh-guide')).toContainText('Chứng khoán');
+  await expect(panel.locator('.mh-cycle em')).toHaveText(phase);
+  const mood=page.locator('.ov-mood');
+  await expect(mood.locator('.mood-factors>div')).toHaveCount(7);
+  await mood.getByRole('button',{name:'3 tháng'}).click();
+  const slider=mood.getByRole('slider');
+  await expect(slider).toHaveAttribute('aria-valuemax','63');
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuenow','1');
+  await slider.press('End');
+  await expect(slider).toHaveAttribute('aria-valuenow','63');
+  await page.getByLabel('So sánh mã Amihud').fill('SSI, VCB');
+  await expect(page.locator('button.impact-row')).toHaveCount(2);
+  await page.getByRole('button',{name:'Ít nhạy giảm'}).click();
+  await noOverflow(page);
+  await page.locator('.ov-pulse a').click();
+  await expect(page.locator('.scan-workspace .mh-cycle em')).toHaveText(phase);
   await noOverflow(page);
 });

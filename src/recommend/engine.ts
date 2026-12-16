@@ -1,3 +1,4 @@
+import {holdStructure,incomePlan,type Income} from './income';
 import {liquidity20,liquidityFloor} from '../liquidity';
 import {intersectZone} from '../hold/position-plan.mjs';
 import {ticketEntry,longTradeEconomics} from '../execution';
@@ -34,6 +35,8 @@ export type Category = 'tplus' | 'hold' | 'accumulate' | 'reversal';
 
 export interface Factor { normalized?:number; label: string; points: number; max: number; detail: string }
 export interface Pick {
+  holdStructure?:ReturnType<typeof holdStructure>;
+  incomePlan?:ReturnType<typeof incomePlan>;
   structure?: StructureConfluenceRow;
   structureSelected?: boolean;
   rangeEntry?: RangeEntry;
@@ -301,6 +304,7 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
 }
 
 export interface HoldEvidence {
+  income?:Income;
   receivedAt?:number;
   qualityFailures?:string[];
   quality: boolean; ratio: number; metric: string; multiple: number; reference: number;
@@ -334,10 +338,13 @@ function technicalHoldPick(a: Analysis, st: StructRead): Pick | null {
   const timing = distance<=0 ? 'Trong vùng test MA20' : distance<=RECOMMEND_CONFIG.nearSupportPct ?
     `Gần vùng test · cách biên trên ${distance.toFixed(1)}%` : `Chờ pullback · cách biên trên ${distance.toFixed(1)}%`;
   const anchor = w.ma >= m.ma ? 'tuần' : 'tháng';
+  const closed=closedDaily(a.feed.candles,a.feed.fetchedAt);
+  const structure=closed.length===a.feed.candles.length?holdStructure(closed,a.accumulation?.state==='BROKEN'):undefined;
   return {symbol:a.row.symbol, category:'hold',score,confidence:confidenceLabel(score),
+    holdStructure:structure,
     timeframe:'Vài tháng trở lên · tuần/tháng đã đóng', strategy:'Hold theo xu hướng W/M', label:timing,
     thesis:`Giá giữ MA20 trên cả hai khung. Theo dõi phản ứng khi giá test MA20 ${anchor}.`,
-    factors:bars,reasons:[w.detail,m.detail],risks:[`Đánh giá lại nếu đóng ${anchor} dưới hỗ trợ ${Math.round(support)} đ.`],
+    factors:bars,reasons:[w.detail,m.detail,...(structure?[`Vị thế ${structure.position.toFixed(1)}% biên 252 phiên · ${structure.holding?'giữ đáy 20 phiên':'đáy thấp hơn hoặc gãy nền'}`]:[])],risks:[`Đánh giá lại nếu đóng ${anchor} dưới hỗ trợ ${Math.round(support)} đ.`],
     buyZone:zone,stop:support,targets:[],rr:null,price};
 }
 
@@ -352,8 +359,10 @@ export function combinedHoldPick(technical: Pick, e: HoldEvidence): Pick {
   const band=technical.buyZone&&intersectZone(technical.buyZone[0],e.valueCeiling);
   const buyZone:[number,number]|null=band?[band[0],band[1]]:null;
   const label=buyZone&&technical.price>buyZone[1]?'Chờ giá về vùng giao giữa MA20 và định giá':technical.label;
-  return {...technical, score, buyZone, label, confidence:confidenceLabel(score), valueCeiling:e.valueCeiling??undefined,
-    strategy:'Hold theo PTKT + cơ bản', factors:bars, thesis:valuation+' · '+quality+'.',
+  const income=incomePlan(technical,e,buyZone);
+  return {...technical, score, buyZone, incomePlan:income,
+    label:income.eligible?'Cân nhắc gom từng phần khi cầu xác nhận · MA20 + định giá + cổ tức':label, confidence:confidenceLabel(score), valueCeiling:e.valueCeiling??undefined,
+    strategy:income.eligible?'Hold · tích sản cổ tức':'Hold theo PTKT + cơ bản', factors:bars, thesis:valuation+' · '+quality+'.',
     reasons:[quality,valuation,...technical.reasons]};
 }
 
@@ -570,7 +579,7 @@ export function buildRecommendations(
   const st = (a: Analysis) => structBySymbol.get(a.row.symbol) ?? EMPTY_STRUCT;
 
   const cfg = RECOMMEND_CONFIG;
-  const ranked = (picks: Pick[]) => picks.sort((x,y) => y.score-x.score || x.symbol.localeCompare(y.symbol)).slice(0,cfg.perGroupLimit);
+  const ranked = (picks: Pick[]) => picks.sort((x,y) => Number(!!y.incomePlan?.eligible)-Number(!!x.incomePlan?.eligible) || y.score-x.score || x.symbol.localeCompare(y.symbol)).slice(0,cfg.perGroupLimit);
   const ready: Pick[] = [], waiting: Pick[] = [];
   for (const a of pool) {
     const f=focusBySymbol.get(a.row.symbol);
@@ -621,7 +630,7 @@ export function buildRecommendations(
       holdReview.set(a.row.symbol,p.label);
       nearValue.push(p);
     } else {
-      holdReview.set(a.row.symbol,'Đạt PTKT + cơ bản.');
+      holdReview.set(a.row.symbol,p.incomePlan?.eligible?'Đạt vùng gom cổ tức.':'Đạt PTKT + cơ bản.');
       holdPicks.push(p);
     }
   }

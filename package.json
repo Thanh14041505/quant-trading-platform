@@ -1,9 +1,18 @@
 {
   "name": "tplus-lab",
-  "version": "1.102.0",
+  "version": "1.103.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.103.0",
+      "date": "2026-12-16",
+      "changes": [
+        "Tổng quan hiển thị phương pháp, vùng giá T+ và Hold. Đối chiếu vị thế 252 phiên, cấu trúc đáy, định giá và cổ tức tiền mặt.",
+        "Theo dõi tâm lý, Amihud hai chiều và trạng thái dòng tiền. Tổng quan và Scanner dùng chung dữ liệu sức khỏe, chu kỳ và vĩ mô.",
+        "Bản đồ khối lượng lấy 100 mã, RVOL20 lấy 40 mã. Lọc GTGD trung bình 20 phiên từ 5 tỷ đồng."
+      ]
+    },
     {
       "version": "1.102.0",
       "date": "2026-12-14",

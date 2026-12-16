@@ -1,0 +1,35 @@
+.mh-read {font-size:13px;line-height:1.58;color:#c8daef;min-width:0;overflow-wrap:anywhere}
+.mh-read .mh-heading,.mh-read .mh-heading h2,.mh-notes,.mh-leaders,.mh-macro {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.mh-read .mh-heading {justify-content:space-between}
+.mh-read .mh-heading h2 {font-size:17px;letter-spacing:-.02em;color:#eef7ff;margin:0;gap:6px}
+.mh-read .mh-heading svg,.mh-read em {color:var(--mint);font-style:normal}
+.mh-read .mh-heading>span,.mh-read small,.mh-notes span,.mh-stats span {font-size:12px;color:#a6bbd4}
+.mh-read summary {color:var(--ice);cursor:pointer}
+.mh-stats,.mh-steps,.mh-guide,.mh-sources {display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));margin:14px 0}
+.mh-stats>div,.mh-sources>div {background:#0b1626;border:1px solid #24354a;border-radius:10px;padding:11px;display:grid;align-content:start}
+.mh-stats b {font-size:21px;color:#e8f5ff}
+.mh-notes {margin:10px 0}
+.mh-cycle {margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.mh-steps {grid-template-columns:repeat(5,minmax(0,1fr))}
+.mh-steps button {display:grid;text-align:left;padding:10px 12px;color:#c2d3e9;border-radius:9px;border:1px solid #30445c;gap:4px;font-weight:650}
+.mh-steps button:hover,.mh-steps button[aria-pressed=true] {background:#1c324b;border-color:#7192bb}
+.mh-steps button[aria-current=step] {color:var(--mint);border-color:#329e88;background:#0f3736}
+.mh-steps button[aria-current=step] small {color:var(--mint)}
+.mh-guide,.mh-sources {grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mh-guide small {display:block;margin-bottom:3px;color:var(--ice)}
+.mh-leaders {margin:14px 0 5px}
+.mh-leaders span {color:var(--mint)}
+.mh-macro {border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.mh-macro b {color:#e0d6ff}
+.mh-macro details {width:100%}
+@media (max-width:720px){
+  .mh-steps {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mh-guide,.mh-sources {grid-template-columns:1fr;gap:8px}
+  .mh-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mh-stats b {font-size:18px}
+}
+.mh-curve {position:relative;height:72px;margin:12px 0}
+.mh-curve svg {width:100%;height:100%}
+.mh-curve i {width:9px;height:9px;border-radius:50%;background:#86a7cb;position:absolute;transform:translate(-50%,-50%)}
+.mh-curve i[data-current=true] {background:var(--mint);box-shadow:0 0 0 6px #54e6bc26;width:15px;height:15px}
+@media(max-width:720px){.mh-curve {display:none}}

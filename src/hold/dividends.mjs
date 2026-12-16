@@ -155,6 +155,6 @@ export async function loadDividends(symbols,companies,options,onBatch){
       }
     }
     options.signal.throwIfAborted();
-    onBatch(updates);
+    await onBatch(updates);
   }
 }

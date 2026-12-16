@@ -6,7 +6,8 @@ import {fmt,type Feed} from '../model';
 import {signed,tint} from './IndexChart';
 import type {Props} from './Insights';
 import {treemap,weightedOrder,type Rect} from './treemap';
-import type {Quote} from './market';
+import {LiquidityFilter,minimum} from './LiquidityFilter';
+import {passesLiquidity,type Quote} from './market';
 
 const modes={volume:'Khối lượng',cash:'GTGD khớp',rvol:'RVOL20'};
 type Mode=keyof typeof modes;
@@ -25,6 +26,7 @@ function style(box:Rect){return {left:box.x,top:box.y,width:box.width,height:box
 function formatHeat(q:Quote,cash:number|null,period:number,change:number|null){
   return [q.symbol,q.industry,period+' phiên '+(change==null?'—':signed(change)+'%'),
     'KL '+fmt(q.volume,0),'RVOL20 '+(q.rvol20===null?'—':fmt(q.rvol20,2)+'×'),
+    q.avgValue20!=null?'TB20 '+(q.valueBasis==='ESTIMATED'?'≈ ':'')+fmt(q.avgValue20/1e9,2)+' tỷ':null,
     cash!==null?'GTGD '+fmt(cash/1e9,2)+' tỷ':null].filter(Boolean).join(' · ');
 }
 
@@ -34,7 +36,14 @@ export function Periods({label,period,change}:{label:string;period:CarpetPeriod;
   </div>;
 }
 
-export function Heat({market,feeds,membership,demo,ready,onOpen}:Props){
+export function heatLeaders(rows:{q:Quote;name:string;cash:number|null}[],mode:Mode,floor:number|null){
+  const limit=mode==='rvol'?40:mode==='volume'?100:60;
+  return rows.filter(r=>passesLiquidity(r.q,floor)).map(r=>({...r,
+    weight:(mode==='cash'?r.cash:mode==='rvol'?r.q.rvol20:r.q.volume)??0,
+  })).filter(r=>r.weight>0&&Number.isFinite(r.weight)).sort(weightedOrder).slice(0,limit);
+}
+
+export function Heat({filter,onFilter,market,feeds,membership,demo,ready,onOpen}:Props){
   const [period,setPeriod]=useState<CarpetPeriod>(1);
   const [mode,setMode]=useState<Mode>('volume');
   const [hover,setHover]=useState('');
@@ -52,10 +61,8 @@ export function Heat({market,feeds,membership,demo,ready,onOpen}:Props){
     q,name:q.symbol,cash:demo?null:matched(feeds[q.symbol],market.asOf),
   })),[market,demo,feeds]);
   const hasCash=rows.some(r=>r.cash!=null&&r.cash>0);
-  const limit=mode==='rvol'?24:size.width<550?30:60;
-  const leaders=useMemo(()=>rows.map(r=>({...r,
-    weight:(mode==='cash'?r.cash:mode==='rvol'?r.q.rvol20:r.q.volume)??0,
-  })).filter(r=>r.weight>0&&Number.isFinite(r.weight)).sort(weightedOrder).slice(0,limit),[rows,mode,limit]);
+  const floor=minimum(filter);
+  const leaders=useMemo(()=>heatLeaders(rows,mode,floor),[rows,mode,floor]);
   const returns=useMemo(()=>{
     const carpet=marketCarpet(feeds,leaders.map(q=>q.name),membership,period,demo?'demo':'live');
     if(carpet.asOf!==market.asOf||carpet.calendarSource!=='VNINDEX')return new Map<string,number|null>();
@@ -91,11 +98,12 @@ export function Heat({market,feeds,membership,demo,ready,onOpen}:Props){
       </div>
       <Periods label="Biến động trên bản đồ" period={period} change={setPeriod}/>
     </div>
+    <LiquidityFilter {...{filter,onFilter}} label="Thanh khoản bản đồ" estimated={leaders.filter(r=>r.q.valueBasis==='ESTIMATED').length}/>
     <div className="ov-head ov-heat-key">
       <small>Top {leaders.length}/{market.quotes.length} mã · Diện tích theo {modes[mode]} phiên chốt · Màu theo giá {period} phiên</small>
       <span>Giảm {[-4,-2,-.5,0,.5,2,4].map(n=><i key={n} style={{background:heatColor(n,1)}}/>)} Tăng</span>
     </div>
-    <div className="ov-tiles" ref={frame} onMouseLeave={()=>setHover('')}>
+    <div className="ov-tiles" data-dense={leaders.length>60} ref={frame} onMouseLeave={()=>setHover('')}>
       {groups.map(g=><div key={g.name} className="ov-heat-group" style={style(g.box)}>
         {!!g.header&&<h3 title={g.name}>{g.name}</h3>}
         {g.cells.map(({item:{q,name,cash},box})=>{

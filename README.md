@@ -1,8 +1,10 @@
-# T+ Lab v1.102.0
+# T+ Lab v1.103.0
 
 Ứng dụng nghiên cứu cổ phiếu Việt Nam. Scanner đọc OHLCV và tính tín hiệu trên trình duyệt. Khuyến nghị tổng hợp đối chiếu điểm vào, mức vô hiệu, kháng cự và chi phí. Fundamental & Hold bổ sung báo cáo doanh nghiệp, định giá theo ngành và vùng theo dõi trung, dài hạn.
 
 [Giá, khối lượng, hợp lưu mẫu hình và sửa lỗi localhost v1.99](docs/RELEASE-v1.99.md) · [Nỗ lực, mẫu hình và cổ tức v1.98](docs/RELEASE-v1.98.md) · [Tải tiếp lịch sử P/E và P/B ở v1.97.1](docs/RELEASE-v1.97.1.md) · [Thay đổi và nguồn dữ liệu v1.97](docs/RELEASE-v1.97.md) · [Ảnh giao diện](docs/preview-v1.96/README.md) · [Định dạng lịch sử chu kỳ](docs/CYCLE-DATA.md)
+
+[Tổng quan v1.103 · Khuyến nghị phiên, tâm lý, chu kỳ, Amihud và Hold cổ tức](docs/RELEASE-v1.103.md)
 
 [Tổng quan v1.102 · Bản đồ nhiệt theo ngành, cổ phiếu nổi bật và ngày định giá P/E, P/B](docs/RELEASE-v1.102.md)
 
@@ -28,6 +30,8 @@ Vite tự cập nhật giao diện. Nếu sửa mã máy chủ hay `.env.local`,
 **Tải tiếp lịch sử Hold** trong **Fundamental & Hold → Tải lịch sử P/E, P/B cả danh sách**. Dùng cùng trình duyệt và địa chỉ để ứng dụng nhận lại các mã đã tải đủ cùng kỳ. Bấm **Đồng bộ cơ bản** trước nếu danh sách có mã mới chưa có dữ liệu doanh nghiệp.
 
 ## Đọc một phiên
+
+**Tổng quan → Khuyến nghị phiên** dùng cùng báo cáo với Khuyến nghị tổng hợp. Xem **Sức khỏe thị trường** ở Tổng quan hoặc **T+ Scanner → Market Health**. Tìm nhiều mã ở bảng Amihud để so độ nhạy hai chiều. Bản đồ khối lượng lấy 100 mã, RVOL20 lấy 40 mã và dùng chung ngưỡng GTGD TB20 mặc định 5 tỷ. [Công thức và giới hạn](docs/RELEASE-v1.103.md).
 
 1. Chọn **Tổng quan → Bảng giá → RVOL20** để lọc mã giao dịch từ 2 lần trung bình 20 phiên trước hoặc khối lượng thấp. Bấm mũi tên trên từng mục để mở workspace. **Tổng quan → Scanner** cho biết giá, ngày giao dịch và số mã đã phân tích. Dữ liệu lỗi, thiếu lịch sử và lỗi phân tích được đếm riêng.
 2. **Khuyến nghị tổng hợp** hiển thị R:R ròng ở giá phiên và ở giá vào tối đa nếu có vùng đạt điều kiện. TP2 cần xác nhận vượt TP1. Mở chi tiết để kiểm tra cấu trúc và chi phí.
