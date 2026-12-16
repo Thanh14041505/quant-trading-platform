@@ -1,9 +1,16 @@
 {
   "name": "tplus-lab",
-  "version": "1.107.0",
+  "version": "1.108.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.108.0",
+      "date": "2026-12-16",
+      "changes": [
+        "Hiệu quả sau phí theo xu hướng và đối chiếu lệnh tương tự"
+      ]
+    },
     {
       "version": "1.107.0",
       "date": "2026-12-16",
