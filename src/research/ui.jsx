@@ -37,7 +37,7 @@ export function Grid({ headers, rows }) {
     </div>
   );
 }
-export function Plot({ points, xLabel, yLabel, quadrants, select, current }) {
+export function Plot({ points, xLabel, yLabel, quadrants, select, current, children = null }) {
   return (
     <div className="lab-chart">
       <div className="lab-axis">{yLabel} ↑</div>
@@ -45,6 +45,7 @@ export function Plot({ points, xLabel, yLabel, quadrants, select, current }) {
         {quadrants.map((q, i) => (
           <span key={i}>{q}</span>
         ))}
+        {children}
         {points.map((p) => (
           <button
             key={p.id}

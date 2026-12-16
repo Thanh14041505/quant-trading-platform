@@ -1,3 +1,4 @@
+import { Rotation } from './Rotation.jsx';
 import { useRef, useEffect, useMemo, useState } from 'react';
 import { loadMarketCaps } from '../workspace/market-caps';
 import { minimum } from '../overview/LiquidityFilter';
@@ -278,6 +279,7 @@ export function Research(props) {
         </small>
       </details>
       <Radar {...props} rows={rows} />
+      <Rotation {...props} rows={rows} />
       <Capital key={market.asOf + rows.map((r) => r.symbol).join()} {...props} rows={rows} read={read} />
       <details>
         <summary>Amihud đa kỳ · bản đồ nhạy tăng và giảm</summary>

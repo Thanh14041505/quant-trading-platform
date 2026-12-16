@@ -1,9 +1,16 @@
 {
   "name": "tplus-lab",
-  "version": "1.106.0",
+  "version": "1.107.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {
+      "version": "1.107.0",
+      "date": "2026-12-16",
+      "changes": [
+        "Bản tin theo phiên và bản đồ luân chuyển ngành"
+      ]
+    },
     {
       "version": "1.106.0",
       "date": "2026-12-16",
