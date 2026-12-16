@@ -72,9 +72,13 @@ export function Adaptive({ rows, sectors = {}, pool = rows, horizon }) {
                 ))}
               </select>
             </label>
-            <Grid headers={headers} rows={[results(target.symbol + ' · ' + target.regime, stats(similar))]} />
+            <Grid
+              headers={['Mẫu', 'Lệnh đã đóng', ...headers.slice(4)]}
+              rows={[[target.id, target.symbol + ' · ' + target.regime, similar.length,
+                ...results(target.symbol, stats(similar)).slice(5)]]}
+            />
             <p>
-              Chọn tối đa 50 ngày tương đồng nhất theo khoảng cách ≤1,25, mỗi ngày một mẫu cùng phương pháp,
+              Chỉ so lệnh đã đóng, không suy ra tỷ lệ khớp. Chọn tối đa 50 ngày tương đồng nhất theo khoảng cách ≤1,25, mỗi ngày một mẫu cùng phương pháp,
               trạng thái và xu hướng. Chỉ lấy kết quả đủ kỳ trước ngày phát. So vị trí 60 phiên, RVOL, GTGD,
               Amihud 20 ước tính, điểm và ngành khi có. Khoảng Wilson 95% tham khảo, các kỳ có thể chồng lấn.
               Không tự thay trọng số.
