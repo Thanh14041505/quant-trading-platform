@@ -1,3 +1,4 @@
+import {incomeCoverage,cashCoverage} from './income-coverage.mjs';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {holdEvidence} from '../recommend/fundamentals.mjs';
 import {dividendMatch,dividendRead,loadDividends,priceDay,usableQuote} from './dividends.mjs';
@@ -17,6 +18,9 @@ function DividendRow({row,onOpen}){
   const {symbol,read:d,packet,evidence,missing,feed,value}=row;
   const plan=useMemo(()=>value&&feed?positionPlan(feed,evidence):null,[value,feed,evidence]);
   const next=d.next;
+  const [annual,setAnnual]=useState('');
+  const year=Number(d.day.slice(0,4));
+  const ratio=cashCoverage(annual,year);
   return <article className="income-row">
     <header>
       <button className="rc-ticker" onClick={()=>onOpen(symbol)}>{symbol}</button>
@@ -43,6 +47,7 @@ function DividendRow({row,onOpen}){
     </div>
     <div>
       <small>Chất lượng và định giá</small>
+      <span>{row.coverage.text}</span>
       {evidence?<><b className={value?'positive':''}>{value?'Đạt · trong trần ngành':!evidence.quality?'Chưa đạt chất lượng':!d.cash12?'Thiếu cổ tức tiền mặt':'Ngoài trần hoặc lệch phiên'}</b>
         <span>{evidence.metric==='pe'?'P/E':'P/B'} {evidence.multiple.toFixed(2)}× · {evidence.basis} {evidence.reference.toFixed(2)}×</span>
         <small>{evidence.qualityFailures?.[0]||evidence.cycle}</small>
@@ -51,6 +56,14 @@ function DividendRow({row,onOpen}){
     </div>
     <details>
       <summary>{d.events.length} sự kiện · tiền, cổ tức CP và CP thưởng</summary>
+      {d.cash12>0&&<p>12 tháng · Khoản đặc biệt ghi rõ trong thông báo {d.special12?amount(d.special12):'0 đ'} · Phần còn lại {amount(d.cash12-d.special12)}. Kiểm tra ghi chú từng đợt.</p>}
+      {row.coverage.corporate&&<div>
+        <label>Đối chiếu dòng tiền tự do {year-3}–{year-1} · mỗi dòng gồm năm, CFO, chi đầu tư, cổ tức đã trả (tỷ đồng)
+          <textarea style={{display:'block',maxWidth:'100%'}} rows={3} placeholder={(year-3)+', 200, 60, 90'} value={annual} onChange={e=>setAnnual(e.target.value)}/>
+        </label>
+        <small>{ratio==null?'Nhập đủ 3 năm từ BCTC, chi đầu tư và cổ tức theo số dương. Dữ liệu nhập tạm.':
+          'Tổng (CFO − chi đầu tư) / cổ tức = '+ratio.toFixed(2)+'× · '+(ratio>=1?'Đủ bao phủ trong ba năm':'Dòng tiền tự do thấp hơn khoản chi trả')}</small>
+      </div>}
       {d.events.map(e=><div className="income-history" key={e.key}>
         <b>{date(e.date)} · {eventText(e)}</b>
         <span>{e.note}</span>
@@ -91,7 +104,7 @@ function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,
     const evidence=financials[symbol];
     const value=!!(evidence?.quality&&evidence.day===read.day&&evidence.ratio>0&&evidence.ratio<=1&&
       read.price>0&&read.price<=evidence.valueCeiling&&read.cash12>0);
-    return {symbol,packet,read,evidence,value,feed:feeds[symbol],missing:missing[symbol]};
+    return {symbol,packet,read,evidence,value,coverage:incomeCoverage(companies[symbol],read,{name:evidence?.sectorName}),feed:feeds[symbol],missing:missing[symbol]};
   }),[packets,companies,feeds,day,cutoff,financials,missing]);
   const shown=data.filter(row=>dividendMatch(row,filter)).sort((a,b)=>{
     const first=filter.sort==='soon'?(a.read.upcoming??1e5)-(b.read.upcoming??1e5):

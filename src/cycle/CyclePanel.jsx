@@ -3,12 +3,12 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {today} from '../hold/catalog.mjs';
 import {fields,policies,fiscalComparison,peerReference,resolveSector,sectorSignal,snapshotInputs,ruleText} from './sector.mjs';
 import {sectorHistory} from '../hold/client.mjs';
-import {readRecord,writeRecord} from '../hold/storage.mjs';
+import {readRecord,writeRecord,updateRecord} from '../hold/storage.mjs';
 import {closedDaily} from '../money-flow/pack';
 import {vnDateFromUnix} from '../quant/dates';
 import {lists,theses,quadrant,valuationGap,validatePack,zone} from './valuation.mjs';
 import {evaluate,periods} from './simulation.mjs';
-import {macroAt,macroFields,tapeAt,validateMacro} from './monitor.mjs';
+import {macroAt,macroFields,tapeAt,mergeMacro} from './monitor.mjs';
 import observed from '../../docs/examples/sector-finfo-2026-06.json';
 import release from '../../docs/examples/macro-nso-2026-09.json';
 import {models,scenario} from './scenarios.mjs';
@@ -105,6 +105,31 @@ function TapeSample({scope,session,onClose}){
  </section>;
 }
 
+function MacroEditor({save}){
+ const [series,setSeries]=useState('cpi');
+ const [busy,setBusy]=useState(false);
+ async function submit(event){
+   event.preventDefault();
+   const data=Object.fromEntries(new FormData(event.currentTarget));
+   setBusy(true);
+   try{await save([{...data,value:Number(data.value),source:data.source.trim()}]);}
+   finally{setBusy(false);}
+ }
+ return <details><summary>Thêm kỳ hoặc bản điều chỉnh</summary>
+   <form className="hl-control-actions" onSubmit={submit}>
+     <label>Chỉ tiêu<select name="series" value={series} onChange={e=>setSeries(e.target.value)}>
+       {Object.entries(macroFields).map(([id,[label]])=><option key={id} value={id}>{label}</option>)}
+     </select></label>
+     <label>Ngày cuối kỳ<input required type="date" name="period" max={today()}/></label>
+     <label>Ngày công bố<input required type="date" name="availableOn" max={today()}/></label>
+     <label>Giá trị ({macroFields[series][1]})<input required type="number" step="any" name="value"/></label>
+     <label>Nguồn công bố<input required name="source" placeholder="Cơ quan hoặc liên kết"/></label>
+     <button disabled={busy} className="button subtle">Lưu quan sát</button>
+   </form>
+   <p>Giữ cùng ngày cuối kỳ khi nhập số liệu điều chỉnh, dùng ngày công bố mới. Tra cứu theo ngày để xem phiên bản đã biết.</p>
+ </details>;
+}
+
 function Monitor({feeds,membership,symbols,onIndustries,busy}){
  const [rows,setRows]=useState(release),[err,setErr]=useState(''),[day,setDay]=useState(today());
  const [example,setExample]=useState(null),[exampleDay,setExampleDay]=useState(null),[expanded,setExpanded]=useState(null);
@@ -142,7 +167,22 @@ function Monitor({feeds,membership,symbols,onIndustries,busy}){
   setExpanded(null);
   opener.current?.focus();
  }
- async function load(file){if(!file)return;try{if(file.size>12e6)throw Error('Giới hạn 12 MB.');const x=validateMacro(JSON.parse(await file.text()));setRows(x);setErr('');await writeRecord('cycle-macro',x);}catch(e){setErr(e.message);}}
+ const [notice,setNotice]=useState('');
+ async function save(incoming){
+   setNotice('');setErr('');
+   try{
+     const next=await updateRecord('cycle-macro',old=>mergeMacro(old,incoming));
+     setRows(next);setNotice('Đã lưu '+next.length+' quan sát và phiên bản.');
+     window.dispatchEvent(new Event('tplus-macro'));
+   }catch(e){setErr(e.message);}
+ }
+ async function load(file){
+   if(!file)return;
+   try{
+     if(file.size>12e6)throw Error('Giới hạn 12 MB.');
+     await save(JSON.parse(await file.text()));
+   }catch(e){setErr(e.message);}
+ }
  return <section id="chu-ky-nganh" className="panel hl-section cycle-tape">
   <div className="hl-section-head"><h3>Vĩ mô, đòn bẩy và chu kỳ ngành</h3><button type="button" className="button ghost" onClick={toggleExample}>{example?'Về dữ liệu của tôi':'Thử mẫu độ phủ ngành'}</button></div>
   <div className="hl-control-actions"><label>Biết đến ngày<input type="date" value={shownDay} max={latestDay} onChange={changeDay}/></label></div>
@@ -158,6 +198,9 @@ function Monitor({feeds,membership,symbols,onIndustries,busy}){
   <details><summary>Cách tính và thời gian hồi đỉnh</summary><p>MA20, đáy mới, drawdown, RS60 và CMF20 dùng cùng một mẫu mã. Mỗi mã cần khớp 61 ngày với VNINDEX và có khối lượng hợp lệ trong cửa sổ CMF20. Drawdown so với đỉnh đóng cửa trong tối đa 252 phiên. Hồi đỉnh là số phiên trung bình của lần giá lấy lại đỉnh sau drawdown ít nhất 10%, chỉ tính nhịp đã hồi xong.</p></details>
   <details><summary>Vĩ mô & nguồn · {macro.regime}</summary>
    <p>Margin/free float {pct(macro.marginFloat)} · Margin/ADTV {n(macro.marginDays)} ngày.</p>
+   {rows===release&&<p>Dữ liệu minh họa. Khi lưu, chỉ các quan sát bạn nhập được đưa vào sổ vĩ mô.</p>}
+   <MacroEditor save={save}/>
+   {notice&&<p role="status">{notice}</p>}
    <div className="hl-control-actions"><label>Nạp quan sát vĩ mô (.json)<input type="file" accept=".json" onChange={e=>load(e.target.files[0])}/></label></div>{err&&<p role="alert">{err}</p>}
    <Table labels={['Chỉ tiêu','Giá trị','Kỳ','Biết từ','Nguồn']} rows={Object.entries(macroFields).map(([key,[label,unit]])=>{const value=macro.series[key];return [key,label,value.valid?n(value.b.value)+' '+unit:value.b?'Quá hạn':'—',value.b?.period,value.b?.availableOn,/^https?:\/\//i.test(value.b?.source)?<a href={value.b.source} target="_blank" rel="noreferrer">Nguồn công bố</a>:value.b?.source];})}/>
   </details>

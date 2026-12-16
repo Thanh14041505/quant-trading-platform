@@ -1,3 +1,4 @@
+import {CycleHistory} from './CycleHistory';
 import {useEffect,useMemo,useState} from 'react';
 import {Activity} from 'lucide-react';
 import {fmt} from '../model';
@@ -12,10 +13,12 @@ function MacroRead({session,demo,active}:{session:string;demo:boolean;active:boo
   useEffect(()=>{
     if(!active||demo)return;
     let live=true;
-    readRecord('cycle-macro').then(data=>{
+    const refresh=()=>readRecord('cycle-macro').then(data=>{
       if(live)setRows(validateMacro(data??[]));
     }).catch(()=>{if(live)setRows([]);});
-    return ()=>{live=false;};
+    void refresh();
+    window.addEventListener('tplus-macro',refresh);
+    return ()=>{live=false;window.removeEventListener('tplus-macro',refresh);};
   },[active,demo]);
   const macro=useMemo(()=>macroAt(demo?[]:rows,session),[rows,session,demo]);
   const valid=Object.entries(macroFields).filter(([key])=>macro.series[key].valid);
@@ -37,7 +40,9 @@ function MacroRead({session,demo,active}:{session:string;demo:boolean;active:boo
       macro.regime==='Nới lỏng'?'Chi phí vốn và tín dụng thuận lợi hơn. Vẫn cần sức mạnh ngành xác nhận.':
       'Chưa có xác nhận đồng hướng từ lãi suất, tín dụng và áp lực bên ngoài.'}</span>
     {drivers.map(line=><span key={line}>{line}</span>)}
-    {!!valid.length&&<details><summary>{valid.length} chỉ tiêu còn hạn tại {session}</summary>
+    {!demo&&<details><summary>{valid.length}/{Object.keys(macroFields).length} chỉ tiêu còn hạn tại {session}</summary>
+      <small>Quá hạn hoặc thiếu · {Object.entries(macroFields).filter(([key])=>!series[key].valid).map(([key,[label]])=>
+        label+(series[key].b?' (kỳ '+series[key].b.period+')':'')).join(', ')||'—'}</small>
       <div className="mh-sources">{valid.map(([key,[label,unit]])=>{
         const r=macro.series[key].b;
         return <div key={key}><strong>{label} · {fmt(r.value,2)} {unit}</strong>
@@ -47,7 +52,7 @@ function MacroRead({session,demo,active}:{session:string;demo:boolean;active:boo
   </div>;
 }
 
-export function HealthRead({m,bars,liquidity,demo,active=true}:{m:Internals;bars:Candle[];liquidity:Liquidity;demo:boolean;active?:boolean}){
+export function HealthRead({feeds,scope,m,bars,liquidity,demo,active=true}:{feeds?:Record<string,import('../model').Feed>;scope?:string[];m:Internals;bars:Candle[];liquidity:Liquidity;demo:boolean;active?:boolean}){
   const cycle=inferCycle(m,bars);
   const current=phases[cycle.phase];
   const gap=(ma:number|null)=>ma&&bars.length?fmt(100*(bars.at(-1)!.close/ma-1),1)+'%':'—';
@@ -76,6 +81,7 @@ export function HealthRead({m,bars,liquidity,demo,active=true}:{m:Internals;bars
       <span>Giả thuyết theo VNINDEX và rổ quét · đường cong minh họa</span></div>
     <p>{cycle.why} {current?.action}</p>
     <small>VNINDEX so MA50 {gap(cycle.ma50)} · so MA200 {gap(cycle.ma200)} · Độ rộng MA50 đổi {fmt(m.delta50,1)} điểm % trong 5 phiên trên {m.comparisonN} mã</small>
+    {feeds&&scope&&<CycleHistory {...{feeds,scope,demo}}/>}
     <div className="mh-curve" aria-hidden="true">
       <svg viewBox="0 0 1000 72" preserveAspectRatio="none">
         <path d="M0 36H1000" stroke="#304159" strokeDasharray="5 5"/>
@@ -99,6 +105,12 @@ export function HealthRead({m,bars,liquidity,demo,active=true}:{m:Internals;bars
       <span>Chưa có ngành đủ mẫu và vượt chỉ số.</span>}</div>
     <small>So VNINDEX 20 phiên · ít nhất 3 mã, phủ 70% ngành trong danh sách và ít nhất một nửa trên MA50.
       Pha cổ phiếu có thể đi trước hoặc lệch chu kỳ GDP.</small>
+    <details className="mh-sectors"><summary>Lan tỏa ngành · sức mạnh và tỷ trọng GTGD</summary>
+      <p>So 5 phiên cuối với 5 phiên trước trên {m.cashN} mã có lịch MA50, gồm {m.estimated} mã dùng giá × KL. Cần RS20 dương, tỷ trọng tăng, đủ 3 mã và 70% ngành. Tập trung khi một mã chiếm trên nửa tổng mức tăng dương 20 phiên. Lan tỏa khi tối thiểu một nửa trên MA50 và không tập trung.</p>
+      <div className="table-scroll"><table><thead><tr><th>Ngành</th><th>RS20 (đ.%)</th><th>Δ GTGD (đ.%)</th><th>Trên MA50</th><th>Xác nhận</th></tr></thead>
+        <tbody>{m.sectors.map(g=><tr key={g.name}><td>{g.name}</td><td>{fmt(g.rs20,2)}</td><td>{fmt(g.deltaShare,2)}</td>
+          <td>{g.above50}/{g.n}</td><td>{g.label}</td></tr>)}</tbody></table></div>
+    </details>
     {m.session&&<MacroRead session={m.session} demo={demo} active={active}/>}
   </div>;
 }

@@ -10,7 +10,7 @@ import {ScreenBoundary} from '../workspace/WorkspaceSlot';
 import type {ParticipantHistoryRow} from '../institutional/participant-history';
 import {scanSummary,type ScanInput} from './signals';
 import {LiquidityFilter,minimum,type FilterProps} from './LiquidityFilter';
-import {Ideas} from './Ideas';
+const Ideas=lazy(()=>import('./Ideas').then(m=>({default:m.Ideas})));
 import {marketLiquidity} from './impact';
 import type {OpenSetup} from '../recommend/StructureSetups';
 import type {RecommendReport} from '../recommend/engine';
@@ -22,6 +22,7 @@ const regimes={STRONG_BULL:'Tăng mạnh',BULL:'Tăng',SIDEWAYS:'Đi ngang',BEAR
 const sorts={hot:'Tăng mạnh',cold:'Giảm mạnh',volume:'RVOL20'};
 type Sort=keyof typeof sorts;
 interface Props extends ScanInput {
+  settings:import('../model').Settings;
   apiKey:string;
   active:boolean;
   participants:ParticipantHistoryRow[];
@@ -99,7 +100,7 @@ function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,reset}:{quote
   </section>;
 }
 
-export function Overview({report,apiKey,active,analyses,execution,participants,feeds,scope,membership,demo,ready,working,onOpen,onSettings}:Props) {
+export function Overview({settings,report,apiKey,active,analyses,execution,participants,feeds,scope,membership,demo,ready,working,onOpen,onSettings}:Props) {
   const [liquidity,onFilter]=useState({enabled:true,billions:'5'});
   const watchRef=useRef<HTMLDivElement>(null);
   const [filter,setFilter]=useState('');
@@ -145,7 +146,7 @@ export function Overview({report,apiKey,active,analyses,execution,participants,f
       <a href="#scanner-summary">Tới Scanner <ArrowUpRight size={15}/></a>
     </div>
     <div className="ov-grid">
-      {impact&&<Ideas {...{report,market,ready,onOpen,demo,working}} liquidity={impact}/>}
+      {impact&&<ScreenBoundary><Ideas key={String(demo)} {...{settings,scope,report,market,ready,onOpen,demo,working}} liquidity={impact}/></ScreenBoundary>}
       <IndexChart key={last.time} bars={benchmark}/>
       <section className="ov-card ov-pulse">
         <div className="ov-head"><h2><Radio size={18}/> Nhịp thị trường</h2><a href="#scanner-health">Chi tiết <ArrowUpRight size={14}/></a></div>
@@ -162,7 +163,7 @@ export function Overview({report,apiKey,active,analyses,execution,participants,f
         </>:<p>Chưa có mã khớp hai phiên gần nhất.</p>}
         <div className="ov-note">So với đóng cửa phiên trước trong rổ quét.</div>
       </section>
-      {impact&&<ScreenBoundary><MarketRead {...{active,feeds,scope,market,membership,demo,ready,onOpen}} liquidity={impact}/></ScreenBoundary>}
+      {impact&&<ScreenBoundary><MarketRead filter={liquidity} onFilter={onFilter} {...{active,feeds,scope,market,membership,demo,ready,onOpen}} liquidity={impact}/></ScreenBoundary>}
       <ScanStrip data={data} working={working}/>
       <div ref={watchRef} className="ov-book"><Watch filter={liquidity} onFilter={onFilter} {...{quotes,ready,working,onOpen,sector}} reset={()=>setFilter('')}/></div>
       <section className="ov-card ov-sectors">

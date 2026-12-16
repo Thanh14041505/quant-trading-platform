@@ -121,9 +121,9 @@ export async function sentimentSeries(index:Candle[],feeds:Record<string,Feed>,s
       {name:'Độ rộng MA50',score:day.ma>=minimum?100*day.above/day.ma:null,
         detail:day.above+'/'+day.ma+' mã trên MA50'},
       {name:'Đỉnh / đáy 52 tuần',score:five.length===5&&five.every(d=>d.extremes>=minimum)&&hi+lo?100*hi/(hi+lo):null,
-        detail:hi+' đỉnh, '+lo+' đáy mới trong 5 phiên'},
+        detail:hi+' đỉnh, '+lo+' đáy · 5 phiên, tối thiểu '+Math.min(...five.map(d=>d.extremes))+'/'+scope.length+' mã'},
       {name:'GTGD mã tăng / giảm',score:ten.length===10&&ten.every(d=>d.flow>=minimum)&&up+down?100*up/(up+down):null,
-        detail:'Tỷ trọng mã tăng · 10 phiên · giá × KL'},
+        detail:'10 phiên · giá × KL · tối thiểu '+Math.min(...ten.map(d=>d.flow))+'/'+scope.length+' mã'},
       {name:'Sức mạnh tương đối',score:day.rs>=minimum?100*day.stronger/day.rs:null,
         detail:day.stronger+'/'+day.rs+' mã vượt VNINDEX trong 20 phiên'},
     ];

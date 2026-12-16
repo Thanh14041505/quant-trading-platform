@@ -1,4 +1,4 @@
-import {TicketResults} from '../signal-events/ForwardBook';
+import {RankStudy,TicketResults} from '../signal-events/ForwardBook';
 import {scannerLabels} from '../portfolio/scanner-labels';
 import {AccountControls,ScannerPanel} from '../portfolio/ScannerPanel';
 import {scannerDefaults} from '../portfolio/scanner';
@@ -37,6 +37,9 @@ export function StudyResults({report:r}:{report:StudyReport}){
      return {label,n:sample.length,mean:sample.reduce((a,x)=>a+x.net,0)/sample.length};
     }));
  },[r,group,horizon,segment]);
+ const tickets=(r.tickets??[]).filter(x=>x.horizon===horizon&&x.segment===segment);
+ const results=new Map(tickets.map(x=>[x.ticket.id,x.result]));
+ const pairs=(r.rankPairs??[]).filter(pair=>pair.baseline.every(t=>results.has(t.id))&&pair.adjusted.every(t=>results.has(t.id)));
  return <div className="validation-result">
   <div className="validation-header"><div><h3>Kết quả đã chụp · {r.symbols.length} mã · {r.scans.length} ngày lấy mẫu</h3>
    <p>{r.dates.first} → {r.dates.last} · xác thực từ {r.dates.validation} · kiểm tra cuối từ {r.dates.test}</p></div>
@@ -57,7 +60,8 @@ export function StudyResults({report:r}:{report:StudyReport}){
   </div>
   <details><summary>Replay ticket T+ · ba rào cản · {horizon} phiên · {segmentNames[segment]}</summary>
     <p>Dữ liệu lịch sử tách khỏi sổ forward. Chỉ lấy cửa sổ nằm trọn trong tập đã chọn, loại mã thiếu cơ sở giá điều chỉnh. Lệnh còn kẹt cuối kỳ chưa tính lãi.</p>
-    <TicketResults rows={(r.tickets??[]).filter(x=>x.horizon===horizon&&x.segment===segment)}/>
+    <RankStudy replay pairs={pairs} score={t=>results.get(t.id)??{state:'MISSING'}}/>
+    <TicketResults rows={tickets}/>
   </details>
   <RegimePanel report={r} segment={segment} horizon={horizon}/>
   {r.phases?<PhaseResults data={r.phases} segment={segment} horizon={horizon}/>:

@@ -90,3 +90,11 @@ export function liquidityPlan(r:Impact|undefined,ratio:number|null){
     return {priority:1,text:'Dòng tiền mạnh · ít nhạy khi giảm, ưu tiên mã có thanh khoản ổn định.'};
   return {priority:0,text:'Theo kế hoạch T+ và giới hạn rủi ro của Scanner.'};
 }
+
+// Rank the full set before applying the dashboard's two available slots.
+export function rankIdeas<T extends {symbol:string;score:number}>(list:T[],liquidity:Liquidity){
+  const priority=new Map(liquidity.rows.map(r=>[r.symbol,liquidityPlan(r,liquidity.ratio).priority]));
+  const baseline=[...list].sort((a,b)=>b.score-a.score||a.symbol.localeCompare(b.symbol));
+  const adjusted=[...baseline].sort((a,b)=>(priority.get(b.symbol)??0)-(priority.get(a.symbol)??0));
+  return {baseline,adjusted};
+}

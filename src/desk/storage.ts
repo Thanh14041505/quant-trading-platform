@@ -7,3 +7,14 @@ export async function loadRecords<T extends {observedAt:number}>(name:string):Pr
 export async function appendLedger(run:LedgerRun):Promise<boolean>{const db=await open();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE),get=store.getKey(run.id);let added=false;get.onsuccess=()=>{if(get.result===undefined){store.add(run);added=true;}};tx.oncomplete=()=>resolve(added);tx.onabort=()=>reject(tx.error??Error('Không lưu được nhật ký'));tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
 export const mergeLedger=(runs:LedgerRun[])=>appendRecords(NAME,runs);
 export async function appendRecords<T extends {id:string}>(name:string,runs:T[]):Promise<number>{const db=await open(name);try{return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);let n=0;for(const run of new Map(runs.map(r=>[r.id,r])).values()){const get=store.getKey(run.id);get.onsuccess=()=>{if(get.result===undefined){store.add(run);n++;}};}tx.oncomplete=()=>resolve(n);tx.onabort=()=>reject(tx.error??Error('Không nhập được nhật ký'));tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
+
+export async function readObservation<T>(name:string,id:string):Promise<T|undefined>{
+  const db=await open(name);
+  try{
+    return await new Promise((resolve,reject)=>{
+      const request=db.transaction(STORE).objectStore(STORE).get(id);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+  }finally{db.close();}
+}

@@ -1,3 +1,4 @@
+import {incomeCoverage} from '../hold/income-coverage.mjs';
 import {dividendRead,usableQuote} from '../hold/dividends.mjs';
 import {isIsoDay} from '../hold/catalog.mjs';
 import {vnDateFromUnix} from '../quant/dates';
@@ -12,9 +13,11 @@ function validPacket(packet:unknown,day:string,clock:number):packet is CashPacke
     isIsoDay(p.asOf)&&p.asOf>=day&&p.asOf<=vnDateFromUnix(p.stamp/1000);
 }
 
-export function incomeAt(packet:unknown,symbol:string,quote:{date:string;basis:string;unit:string;price:number}|undefined,day:string,clock=Date.now()):Income|undefined{
+export function incomeAt(packet:unknown,symbol:string,quote:{date:string;basis:string;unit:string;price:number}|undefined,day:string,clock=Date.now(),bundle?:unknown,industry?:unknown):Income|undefined{
   if(!validPacket(packet,day,clock)||!usableQuote(quote,day)||quote?.date!==day)return;
   const d=dividendRead(packet.rows,symbol,quote,day);
   if(d.day!==day||d.cash12==null||d.yieldPct==null||!Number.isFinite(d.yieldPct))return;
-  return {yieldPct:d.yieldPct,cash12:d.cash12,regular:d.regular,warning:!!d.warnings.length};
+  const coverage=incomeCoverage(bundle,d,industry);
+  return {yieldPct:d.yieldPct,cash12:d.cash12,regular:d.recurring,coverage:coverage.text,
+    warning:!!d.warnings.length||coverage.caution||Number(d.special12)>0};
 }

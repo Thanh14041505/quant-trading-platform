@@ -5,6 +5,7 @@ import {historyStart} from './history.mjs';
 const dayMs=86400000;
 const days=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/dayMs);
 const validAmount=n=>Number.isFinite(n)&&n>0;
+const specialCash=event=>/đặc biệt|bất thường|special dividend/i.test(event.note??'');
 const rights=new Set(['DIVIDEND','STOCKDIV','KINDDIV']);
 const statuses=new Set(['UPDATE_ACTUAL_DATE','UPDATE_RIGHTS_DATE','DELAY_ACTUAL_DATE']);
 
@@ -56,6 +57,8 @@ export function dividendRead(rows,symbol,quote,asOf=today()){
   const years=Array.from({length:5},(_,i)=>Number(asOf.slice(0,4))-1-i);
   const annual=years.map(year=>({year,observed:cash.some(e=>e.date.startsWith(year+'-')&&e.amount>0)}));
   const regular=!incomplete&&annual.slice(0,3).every(r=>r.observed);
+  const recurring=!incomplete&&years.slice(0,3).every(year=>cash.some(e=>
+    e.date.startsWith(year+'-')&&e.amount>0&&!specialCash(e)));
   const future=events.filter(e=>e.date>asOf&&e.type!=='KINDDIV');
   const next=future.at(-1);
   const upcoming=next?days(next.date,asOf):null;
@@ -69,17 +72,18 @@ export function dividendRead(rows,symbol,quote,asOf=today()){
     if(e.type==='DIVIDEND'||e.date<=from||e.date>day)continue;
     issues.set(e.date,(issues.get(e.date)??0)+(e.amount>0?e.amount:NaN));
   }
-  let total=0;
+  let total=0,special12=0;
   for(const e of trailing){
     let factor=1;
     for(const [date,pct] of issues)if(date>=e.date)factor*=1+pct/100;
     total+=(e.amount??NaN)/factor;
+    if(specialCash(e))special12+=(e.amount??NaN)/factor;
   }
   const cash12=!incomplete&&validAmount(total)?total:null;
   const yieldPct=valid&&cash12!=null?cash12/quote.price*100:null;
   if(trailing.length&&!cash12)warnings.push('Chưa đủ số liệu quy đổi tiền trên mỗi cổ phiếu');
   if(!valid&&trailing.length)warnings.push('Thiếu giá đóng cửa gốc trong 7 ngày');
-  return {symbol,events,annual,regular,next,upcoming,pending,day,cash12,yieldPct,
+  return {symbol,events,annual,regular,recurring,special12:cash12?special12:null,next,upcoming,pending,day,cash12,yieldPct,
     stock:events.some(e=>e.type==='STOCKDIV'&&e.date>from),warnings,price:valid?quote.price:null};
 }
 

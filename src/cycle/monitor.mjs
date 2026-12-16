@@ -114,3 +114,15 @@ export function tapeAt(feeds,day,industry,scope=Object.keys(feeds)){
  return {benchmark,market:all.length?summarizeScope('__market','Danh sách Hold',all):null,
   groups:[...groups].map(([id,{name,rows}])=>summarizeScope(id,name,rows))};
 }
+
+export function mergeMacro(previous=[],incoming){
+ const key=r=>[r.series,r.period,r.availableOn].join('/');
+ const rows=new Map(validateMacro(previous).map(r=>[key(r),r]));
+ for(const r of validateMacro(incoming)){
+   const old=rows.get(key(r));
+   if(old&&(old.value!==r.value||old.source!==r.source))
+     throw Error('Trùng ngày công bố với dữ liệu khác. Kiểm tra nguồn hoặc ngày sửa đổi của '+key(r));
+   rows.set(key(r),r);
+ }
+ return validateMacro([...rows.values()]);
+}

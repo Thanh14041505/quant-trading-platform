@@ -47,6 +47,7 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
   const quotes:Quote[]=[];
   const calendar=benchmark.slice(-50);
   const dates=calendar.map(b=>vnDateFromUnix(b.time));
+  const ma50:Record<string,boolean>={};
   let above=0,covered=0;
   const excluded:string[]=[];
   for (const symbol of scope) {
@@ -54,7 +55,8 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
     if (w.length===50&&calendar.length===50&&valid(w)&&w.at(-1)!.volume>0&&
       w.every((b,i)=>vnDateFromUnix(b.time)===vnDateFromUnix(calendar[i].time))) {
       covered++;
-      if(w.at(-1)!.close>w.reduce((sum,b)=>sum+b.close,0)/50)above++;
+      ma50[symbol]=w.at(-1)!.close>w.reduce((sum,b)=>sum+b.close,0)/50;
+      if(ma50[symbol])above++;
     }
     const last=bars.at(-1), prior=bars.at(-2);
     if (!previous || !last || !prior || !valid(bars) || !Number.isFinite(last.volume) || last.volume<0 ||
@@ -87,7 +89,7 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
     name,count:rows.length,change:rows.reduce((n,r)=>n+r.change,0)/rows.length,
     up:rows.filter(q=>q.change>0).length,down:rows.filter(q=>q.change<0).length,
   })).sort((a,b)=>b.change-a.change||a.name.localeCompare(b.name,'vi'));
-  return {benchmark,regime,volatility:volatilityPercentile(benchmark),breadth50:{above,covered},asOf,quotes,excluded,requested:scope.length,up,down,flat:quotes.length-up-down,sectors};
+  return {benchmark,regime,volatility:volatilityPercentile(benchmark),breadth50:{above,covered},ma50,asOf,quotes,excluded,requested:scope.length,up,down,flat:quotes.length-up-down,sectors};
 }
 
 export function linePoints(values:number[],width:number,height:number){
