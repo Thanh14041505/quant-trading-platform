@@ -56,7 +56,7 @@ function DividendRow({row,onOpen}){
         {plan&&<small>MA20 tháng · {plan.M?.zone?.map(amount).join(' – ')||plan.M?.reason||plan.reason}</small>}
       </>:<span>{missing||'Cần đồng bộ cơ bản và giá'}</span>}
     </div>
-    <details className="research" onToggle={e=>open(e.currentTarget.open)}><summary>Kế hoạch thu nhập · {symbol}</summary>{planning&&<Income d={d}/>}</details>
+    <details className="research" onToggle={e=>{if(e.currentTarget.open)open(true);}}><summary>Kế hoạch thu nhập · {symbol}</summary>{planning&&<Income d={d}/>}</details>
     <details>
       <summary>{d.events.length} sự kiện · tiền, cổ tức CP và CP thưởng</summary>
       {d.cash12>0&&<p>12 tháng · Khoản đặc biệt ghi rõ trong thông báo {d.special12?amount(d.special12):'0 đ'} · Phần còn lại {amount(d.cash12-d.special12)}. Kiểm tra ghi chú từng đợt.</p>}

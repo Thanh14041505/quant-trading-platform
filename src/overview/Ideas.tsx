@@ -1,5 +1,6 @@
+import {Portfolio} from '../research/Portfolio.jsx';
 import {ArrowUpRight,Sparkles} from 'lucide-react';
-import {price,fmt,type Settings} from '../model';
+import {price,fmt,type Feed,type Settings} from '../model';
 import {isStaleSession} from '../quant/dates';
 import type {Pick,RecommendReport} from '../recommend/engine';
 import type {OpenSetup} from '../recommend/StructureSetups';
@@ -12,12 +13,13 @@ import {SessionChanges} from './SessionChanges';
 import {usePins} from './Pins';
 
 interface Props {
-  settings?:Settings;scope?:string[];
+  feeds?:Record<string,Feed>;settings?:Settings;scope?:string[];
   market:ReturnType<typeof overviewMarket>;report:RecommendReport|null;liquidity:Liquidity;
   ready:Set<string>;onOpen:OpenSetup;demo:boolean;working:boolean;
 }
 
-export function Ideas({settings,scope,market,report,liquidity,ready,onOpen,demo,working}:Props){
+export function Ideas({feeds,settings,scope,market,report,liquidity,ready,onOpen,demo,working}:Props){
+  const [showPortfolio,show]=useState(false);
   const positionKey='tplus-positions-'+(demo?'demo':'live');
   const [text,setText]=useState(()=>{
     try{return sessionStorage.getItem(positionKey)??'';}catch{return '';}
@@ -69,6 +71,10 @@ export function Ideas({settings,scope,market,report,liquidity,ready,onOpen,demo,
   return <section className="ov-card ov-wide ov-ideas">
     <div className="ov-head"><h2><Sparkles size={18}/> Khuyến nghị phiên {demo?'· Demo':''}</h2>
       <a href="#recommend">Xem phương pháp <ArrowUpRight size={14}/></a></div>
+    {settings&&feeds&&<details className="research" onToggle={e=>{if(e.currentTarget.open)show(true);}}>
+      <summary>Danh mục · Sổ giao dịch và kiểm tra rủi ro</summary>
+      {showPortfolio&&<Portfolio {...{settings,feeds,market,demo}} apply={setText}/>}
+    </details>}
     {pending?<p>{working?'Đang phân tích…':stale?'Phiên đã cũ. Quét lại để xem kế hoạch.':
       'Chờ phân tích và giá chốt cùng phiên VNINDEX.'}</p>:<>
       {!demo&&settings&&scope&&<SessionChanges {...{scope,settings,market,report,onOpen}}/>}

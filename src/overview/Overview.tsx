@@ -146,7 +146,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,parti
       <a href="#scanner-summary">Tới Scanner <ArrowUpRight size={15}/></a>
     </div>
     <div className="ov-grid">
-      {impact&&<ScreenBoundary><Ideas key={String(demo)} {...{settings,scope,report,market,ready,onOpen,demo,working}} liquidity={impact}/></ScreenBoundary>}
+      {impact&&<ScreenBoundary><Ideas feeds={feeds} key={String(demo)} {...{settings,scope,report,market,ready,onOpen,demo,working}} liquidity={impact}/></ScreenBoundary>}
       <IndexChart key={last.time} bars={benchmark}/>
       <section className="ov-card ov-pulse">
         <div className="ov-head"><h2><Radio size={18}/> Nhịp thị trường</h2><a href="#scanner-health">Chi tiết <ArrowUpRight size={14}/></a></div>

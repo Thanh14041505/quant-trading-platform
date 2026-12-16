@@ -679,3 +679,21 @@ test('dashboard and scanner agree on market phase, history and sensitivity are i
   await expect(page.locator('.scan-workspace .mh-cycle em')).toHaveText(phase);
   await noOverflow(page);
 });
+
+test('research filters and a manual portfolio remain separate from live holdings',async({page})=>{
+  await demo(page);
+  await page.locator('summary').filter({hasText:'Danh mục · Sổ giao dịch'}).click();
+  const ledger=page.getByLabel('Sổ giao dịch danh mục');
+  await ledger.fill('2026-01-02,FPT,BAN,1,50000');
+  await expect(page.locator('.ov-ideas')).toContainText('Bán vượt');
+  await ledger.fill('2026-01-02,FPT,MUA,100,50000\n2026-01-02,SSI,MUA,200,25000');
+  await expect(page.locator('.ov-ideas')).toContainText('VaR 95%');
+  await page.getByRole('button',{name:'Lưu sổ trên máy'}).click();
+  await page.getByRole('button',{name:'Dùng thay vị thế nhập tay'}).click();
+  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('tplus-positions-demo'))).toBe('FPT,100\nSSI,200');
+  expect(await page.evaluate(()=>localStorage.getItem('tplus-ledger-v1-live'))).toBeNull();
+  await page.locator('summary').filter({hasText:'Radar đỉnh'}).click();
+  await page.locator('summary').filter({hasText:'Amihud đa kỳ'}).click();
+  await page.locator('.research label').filter({hasText:'Cửa sổ'}).locator('select').selectOption('2');
+  await noOverflow(page);
+});
