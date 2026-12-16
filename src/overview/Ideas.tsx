@@ -48,6 +48,8 @@ export function Ideas({feeds,settings,scope,market,report,liquidity,ready,onOpen
   const reason=[...blocked].sort((a,b)=>b[1]-a[1])[0];
   const watch=report?.watch.filter(p=>usable(p)&&report.tplusExecution.get(p.symbol)?.status==='WAIT')??[];
   const hold=report?.hold.filter(usable)??[];
+  const cash=report?.cashScreen;
+  const lowCash=cash?.rows.filter(p=>!p.reasons.length&&ready.has(p.symbol))??[];
   const technical=report?.technicalHold.filter(usable)??[];
   function row(p:Pick){
     const status=report?.tplusExecution.get(p.symbol)?.status;
@@ -102,6 +104,15 @@ export function Ideas({feeds,settings,scope,market,report,liquidity,ready,onOpen
               'Chưa có mã đạt PTKT và cơ bản. Đồng bộ cơ bản và quét cổ tức trong Hold dài hạn.'}</p>
           </>}</div>
       </div>
+      {!demo&&<div className="yield-board research">
+        <h3>Hold · Cấu trúc giá + cổ tức · {lowCash.length} mã</h3>
+        {lowCash.slice(0,3).map(p=><button className="ov-idea" key={p.symbol} onClick={()=>onOpen(p.symbol)}>
+          <span><strong>{p.symbol}</strong> Cân nhắc gom từng phần · Lợi suất {fmt(p.yieldPct,2)}%</span>
+          <small>Vị trí {fmt(p.position,1)}% biên {p.length} phiên · Giá {price(p.price)} · Trần xem xét {price(p.ceiling)} · Xem lại dưới {price(p.support)}</small>
+          <small>{p.coverage}</small></button>)}
+        {!lowCash.length&&<p>{cash?.scanned?'Chưa có mã đủ điều kiện.':'Cần quét cổ tức.'}</p>}
+        <small>{cash?.scanned??0}/{cash?.total??scope?.length??0} mã đã quét quyền · <a href="#recommend">Khuyến nghị tổng hợp</a> → Hold dài hạn → Cấu trúc giá + cổ tức</small>
+      </div>}
       <div className="ov-note">{liquidity.state} · {report.summary.strongBear?'Đang giảm mạnh, hạn chế mở vị thế mới. ':''}
         Giá nghìn đồng/CP. T+ ưu tiên theo độ nhạy thanh khoản trong nhóm đạt Scanner. Kiểm tra vùng vào trước khi đặt lệnh.</div>
     </>}

@@ -16,13 +16,12 @@ Cả hai cách xét toàn bộ mã đủ điều kiện mua hoặc thăm dò tr�
 
 Đọc số cặp có danh sách khác nhau trước khi so kết quả. Một phiên chỉ có một ứng viên sẽ cho cùng kết quả. Nhiều phiên liên tiếp có thể lặp mã. Đây là đánh giá từng suất, chưa mô phỏng tài khoản chung vốn hay tác động của quy mô lệnh.
 
-## Sức khỏe thị trường và vĩ mô
+## Sức khỏe thị trường
 
 Trong Tổng quan và T+ Scanner, mở **Lịch sử chuyển pha** để xem 20 hoặc 60 phiên. Bấm từng cột để xem căn cứ tại ngày đó. Dùng rổ hiện tại và ít nhất 200 nến chỉ số, mỗi điểm chỉ lấy nến đến ngày xem. Màu xám biểu thị chưa rõ pha.
 
 **Lan tỏa ngành** dùng RS20 bình quân so VNINDEX và thay đổi tỷ trọng GTGD giữa hai cụm 5 phiên liền nhau trên cùng mẫu. Khi cả hai dương, ngành có ít nhất 3 mã và phủ 70%, kiểm tra mức đóng góp vào tổng lợi suất dương của ngành. Một mã chiếm trên 50% được gắn nhãn tập trung. Nếu đóng góp phân tán và ít nhất một nửa trên MA50 thì gắn nhãn lan tỏa. Xem thêm Tác động VN-Index để đối chiếu ảnh hưởng của vốn hóa.
 
-**Fundamental & Hold → Chu kỳ & tích sản → Vĩ mô & nguồn** cho nhập từng kỳ hoặc nối tệp JSON. Cần tên nguồn hoặc URL, ngày cuối kỳ, giá trị, ngày công bố. Bản sửa giữ nguyên kỳ và dùng ngày công bố mới. Hệ thống từ chối hai giá trị hoặc nguồn khác nhau cùng khóa. Tra cứu tại ngày trước bản sửa sẽ thấy số cũ. Số liệu do người dùng nhập, có kiểm tra hạn theo chuỗi.
 
 ## Hold và khả năng chi trả
 

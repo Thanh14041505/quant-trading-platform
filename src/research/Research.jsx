@@ -1,78 +1,12 @@
 import { Rotation } from './Rotation.jsx';
-import { useRef, useEffect, useMemo, useState } from 'react';
-import { loadMarketCaps } from '../workspace/market-caps';
+import { useMemo, useState } from 'react';
+import { Capital } from './Capital.jsx';
 import { minimum } from '../overview/LiquidityFilter';
-import { capitalGroups, change, flowState, liquidityRead, median, sensitivity, universe } from './market.mjs';
+import { change, liquidityRead, median, sensitivity, universe } from './market.mjs';
 import './research.css';
 
 import { Stats, Grid, num, Plot } from './ui.jsx';
 import { Radar } from './Radar.jsx';
-function Capital({ rows, market, apiKey, demo, read, liquidity }) {
-  const [packet, setPacket] = useState(),
-    [message, setMessage] = useState(''),
-    [members, setMembers] = useState('');
-  const [busy, setBusy] = useState(false);
-  const request = useRef();
-  useEffect(() => () => request.current?.abort(), []);
-  async function load() {
-    const controller = (request.current = new AbortController());
-    setBusy(true);
-    try {
-      const result = await loadMarketCaps(
-        rows.map((r) => r.symbol),
-        market.asOf,
-        { apiKey, signal: controller.signal }
-      );
-      setPacket(result.observations);
-      setMessage(result.issues.length ? 'Một số lô chưa tải đủ.' : '');
-    } catch {
-      setMessage('Chưa tải được vốn hóa.');
-    } finally {
-      setBusy(false);
-    }
-  }
-  const bins = capitalGroups(rows, packet ?? [], market.asOf, members.toUpperCase().split(/[ ,;]+/));
-  const small = bins[2];
-  return (
-    <details>
-      <summary>Phân bổ theo vốn hóa và VN30</summary>
-      <p>
-        Chia ba nhóm bằng số mã theo vốn hóa Finfo trong 7 ngày đến phiên chốt. Cần ít nhất 9 mã và phủ 70% rổ
-        có giá. VN30 là nhóm đối chiếu riêng theo danh sách nhập đúng kỳ.
-      </p>
-      <div className="session-inputs">
-        <button className="ov-link" disabled={demo || busy} onClick={load}>
-          {demo ? 'Cần dữ liệu thật' : busy ? 'Đang tải…' : 'Tải vốn hóa rổ'}
-        </button>
-        <label>
-          Thành phần VN30{' '}
-          <input placeholder="FPT, VCB…" value={members} onChange={(e) => setMembers(e.target.value)} />
-        </label>
-      </div>
-      {message}
-      {packet && (
-        <>
-          <p>
-            {flowState(read, liquidity.ratio, small?.delta > 3 && small.move > bins[0].move)} · So hai cụm 5
-            phiên
-          </p>
-          <Grid
-            headers={['Nhóm', 'Mã', 'GTGD %', 'Δ đ.%', 'Giá ngày %', 'Amihud trung vị']}
-            rows={bins.map((g) => [
-              g.name,
-              g.name,
-              g.n,
-              num(g.share),
-              num(g.delta),
-              num(g.move),
-              num(g.impact, 4)
-            ])}
-          />
-        </>
-      )}
-    </details>
-  );
-}
 function Asymmetry({ rows, filter, onOpen, ready }) {
   const [symbol, setSymbol] = useState(''),
     [period, setPeriod] = useState(1),
@@ -244,15 +178,11 @@ export function Research(props) {
   const rows = useMemo(() => universe(market, feeds, demo), [market, feeds, demo]);
   const indexChange = change(market.benchmark.at(-1).close, market.benchmark.at(-2).close);
   const read = useMemo(() => liquidityRead(rows, market.requested, indexChange), [rows, market, indexChange]);
-  const state = flowState(read, liquidity.ratio);
+
   return (
     <section className="ov-card ov-wide research">
-      <h2>Dòng tiền · {state}</h2>
-      {read.divergence && (
-        <b className="lab-note">
-          {indexChange > 0 ? 'Chỉ số xanh, phần lớn cổ phiếu giảm' : 'Chỉ số đỏ, cổ phiếu trong rổ hồi phục'}
-        </b>
-      )}
+      <h2>Dòng tiền · Thanh khoản và phân bổ</h2>
+      <Capital key={String(demo) + market.asOf + rows.map((r) => r.symbol).join()} {...props} rows={rows} />
       <Stats
         items={[
           ['VNINDEX %', num(indexChange)],
@@ -274,13 +204,13 @@ export function Research(props) {
         </p>
         <small>
           Thống kê dòng tiền dùng giá × KL để đồng nhất lịch sử. Phân vị 252 trên {read.historyN}/
-          {market.requested} mã đủ lịch. Nhãn trạng thái là giả thuyết theo tỷ lệ GTGD 5/20, mức tập trung,
-          trung vị giá và tỷ trọng mã tăng.
+          {market.requested} mã đủ lịch. Bộ lọc GTGD của bảng Amihud không làm thay đổi rổ phân tích thị
+          trường.
         </small>
       </details>
       <Radar {...props} rows={rows} />
       <Rotation {...props} rows={rows} />
-      <Capital key={market.asOf + rows.map((r) => r.symbol).join()} {...props} rows={rows} read={read} />
+
       <details>
         <summary>Amihud đa kỳ · bản đồ nhạy tăng và giảm</summary>
         <Asymmetry rows={rows} {...props} />

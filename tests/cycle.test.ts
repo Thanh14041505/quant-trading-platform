@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {business,decision,rolling,valuationGap,zone,validatePack} from '../src/cycle/valuation.mjs';
-import {macroAt,tapeAt,validateMacro} from '../src/cycle/monitor.mjs';
+import {tapeAt} from '../src/cycle/monitor.mjs';
 import {evaluate} from '../src/cycle/simulation.mjs';
 import {examplePack} from '../src/cycle/example.mjs';
 import {scenario} from '../src/cycle/scenarios.mjs';
@@ -46,14 +46,6 @@ test('a split changes holdings and per-share denominator on the same basis',()=>
  assert.equal(s.shares,2*r.shares);assert.equal(s.ret,r.ret);
  const div={...a,bars:a.bars.map(x=>x.date===cut?{...x,dividend:100}:x)};
  assert.equal(evaluate(div,{period:'2022'}).dividends,r.shares*100);
-});
-test('macro revisions and staleness cannot leak into earlier dates',()=>{
- const a={series:'cpi',period:'2022-01-31',availableOn:'2022-02-02',value:3,source:'NSO'};
- const rows=validateMacro([a,{...a,value:5,availableOn:'2022-04-01'}]);
- assert.equal(macroAt(rows,'2022-02-01').series.cpi.b,undefined);
- assert.equal(macroAt(rows,'2022-02-20').series.cpi.b.value,3);
- assert.equal(macroAt(rows,'2022-05-01').series.cpi.valid,false);
- assert.equal(macroAt(rows,'2022-02-20').regime,'Thiếu độ phủ');
 });
 
 const tapeDay='2026-11-27';

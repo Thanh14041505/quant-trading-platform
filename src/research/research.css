@@ -159,3 +159,99 @@
 .income-row .research input[type='number'] {
   width: 95px;
 }
+.research .flow-box {
+  border: 1px solid #274256;
+  min-width: 0;
+  background: linear-gradient(125deg, #0d2430, #0c1829);
+}
+.research .flow-box h3 {
+  font-size: 21px;
+  color: #60e7c2;
+  margin: 4px 0;
+}
+.research .flow-box.risk h3 {
+  color: #ff92a1;
+}
+.research .flow-box.neutral h3 {
+  color: #bddbfc;
+}
+.research .flow-box.split {
+  border-color: #81603d;
+  background: linear-gradient(120deg, #272431, #121c2c);
+}
+.research .flow-box.split h3 {
+  color: #ffcf84;
+}
+.flow-plan {
+  margin-top: 12px;
+  border-left: 3px solid #4fb9fa;
+  padding-left: 12px;
+}
+.flow-plan strong {
+  display: block;
+  color: #d7edff;
+}
+.flow-meter {
+  margin: 14px 0 4px;
+  display: flex;
+  overflow: hidden;
+  height: 9px;
+  border-radius: 8px;
+}
+.flow-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.flow-box p {
+  margin: 8px 0 0;
+}
+.cap-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  max-height: 220px;
+  overflow: auto;
+}
+.cap-panel h3 {
+  margin-top: 15px;
+}
+.cap-panel .ov-head {
+  flex-wrap: wrap;
+}
+.yield-board {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #266258;
+  background: #0b1d27;
+  border-radius: 12px;
+}
+.yield-board .lab-table td:nth-child(2) {
+  white-space: normal;
+  text-align: left;
+  min-width: 195px;
+  max-width: 300px;
+}
+.yield-board summary {
+  margin-top: 10px;
+}
+.yield-board .ov-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+.yield-board .ov-switch button {
+  background: #12283c;
+  border: 1px solid #21455c;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #daeefd;
+  cursor: pointer;
+}
+.yield-board .ov-switch button[aria-pressed='true'] {
+  background: #134640;
+  color: #59f0ca;
+}

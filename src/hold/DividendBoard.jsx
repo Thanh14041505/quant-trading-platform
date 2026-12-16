@@ -1,3 +1,5 @@
+import {CashBoard} from '../research/CashBoard.jsx';
+import {cashScreen} from '../recommend/cash-structure';
 import {Income} from '../research/Income.jsx';
 import {incomeCoverage,cashCoverage} from './income-coverage.mjs';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -78,7 +80,7 @@ function DividendRow({row,onOpen}){
   </article>;
 }
 
-function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,disabled}){
+function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,disabled,membership,screen,structure}){
   const [packets,setPackets]=useState({}),[filter,setFilter]=useState(initial);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[limit,setLimit]=useState(12);
   const controller=useRef(null);
@@ -90,9 +92,9 @@ function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,
     controller.current=stop;
     setBusy(true);setError('');setPackets({});setLimit(12);
     try{
-      await loadDividends(symbols,companies,{apiKey,signal:stop.signal},async batch=>{
+      await loadDividends(symbols,companies,{apiKey,signal:stop.signal,quoteDay:structure?feeds.VNINDEX?.sessionDate:undefined},async batch=>{
         setPackets(old=>({...old,...batch}));
-        await Promise.all(Object.entries(batch).map(([s,p])=>writeRecord('income:'+s,{rows:p.rows,asOf:p.asOf,stamp:p.stamp})));
+        await Promise.all(Object.entries(batch).map(([s,p])=>writeRecord('income:'+s,{rows:p.rows,asOf:p.asOf,stamp:p.stamp,quote:p.quote})));
       });
     }catch(e){
       setError(stop.signal.aborted?'Đã dừng. Bấm quét lại để dùng các lô còn trong bộ nhớ đệm.':
@@ -109,6 +111,8 @@ function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,
       read.price>0&&read.price<=evidence.valueCeiling&&read.cash12>0);
     return {symbol,packet,read,evidence,value,coverage:incomeCoverage(companies[symbol],read,{name:evidence?.sectorName}),feed:feeds[symbol],missing:missing[symbol]};
   }),[packets,companies,feeds,day,cutoff,financials,missing]);
+  const study=useMemo(()=>structure&&!busy?(screen??cashScreen(symbols,feeds,companies,packets,membership??{})):null,
+    [structure,busy,screen,symbols,feeds,companies,packets,membership]);
   const shown=data.filter(row=>dividendMatch(row,filter)).sort((a,b)=>{
     const first=filter.sort==='soon'?(a.read.upcoming??1e5)-(b.read.upcoming??1e5):
       filter.sort==='cash'?(b.read.cash12??0)-(a.read.cash12??0):0;
@@ -121,6 +125,7 @@ function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,
       <button className={'button '+(busy?'stop':'primary')} disabled={!busy&&(disabled||!symbols.length)}
         onClick={busy?()=>controller.current?.abort():scan}>{busy?'Dừng quét cổ tức':'Quét cổ tức'}</button>
     </div>
+    {study&&<CashBoard screen={study} onOpen={onOpen}/> }
     <p>Giá thường điều chỉnh vào ngày giao dịch không hưởng quyền. Mua từ ngày này không nhận đợt đó. Lịch trả có thể thay đổi.</p>
     <details><summary>Cách tính tỷ suất và các giới hạn</summary>
       <p>Cộng tiền trước thuế trên mỗi CP theo ngày không hưởng quyền trong 12 tháng đến ngày giá. Quy đổi phần trước các đợt cổ tức CP và CP thưởng về số CP mới rồi chia giá đóng cửa gốc (tối đa 7 ngày). Chưa điều chỉnh các quyền mua, tách hoặc gộp khác. Dấu — là thiếu căn cứ.</p>
@@ -154,7 +159,7 @@ function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,
   </section>;
 }
 
-export function DividendBoard({symbols,companies,feeds,membership,financials,missing,apiKey,onOpen,disabled}){
+export function DividendBoard({symbols,companies,feeds,membership,financials,missing,apiKey,onOpen,disabled,structure=false,screen=/** @type {import('../recommend/cash-structure').CashScreen | undefined} */(undefined)}){
   const snapshot=useMemo(()=>{
     if(financials)return {financials,missing};
     const day=feeds.VNINDEX?.sessionDate??Object.values(companies).map(b=>b.quote?.date).filter(Boolean).sort().at(-1);
@@ -162,5 +167,5 @@ export function DividendBoard({symbols,companies,feeds,membership,financials,mis
     return {financials:day?holdEvidence(companies,membership,feeds,day,gaps):{},missing:gaps};
   },[companies,membership,feeds,financials,missing]);
   return <DividendScan key={symbols.join(',')} {...snapshot} symbols={symbols} companies={companies}
-    feeds={feeds} apiKey={apiKey} onOpen={onOpen} disabled={disabled}/>;
+    feeds={feeds} apiKey={apiKey} onOpen={onOpen} disabled={disabled} membership={membership} structure={structure} screen={screen}/>;
 }
