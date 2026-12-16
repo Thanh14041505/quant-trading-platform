@@ -4,7 +4,6 @@ import { valuationWindows } from '../hold/history.mjs';
 import { today } from '../hold/catalog.mjs';
 import { project, yearly } from './income.mjs';
 import { Grid, num } from './ui.jsx';
-import './research.css';
 const notes = {
   BANK: 'Ưu tiên P/B cùng ROE, kiểm tra NIM, nợ xấu và dự phòng.',
   SECURITIES: 'So P/B cùng ROE qua chu kỳ, dư nợ margin và tỷ trọng tự doanh.',
