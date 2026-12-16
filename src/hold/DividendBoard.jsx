@@ -2,6 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {holdEvidence} from '../recommend/fundamentals.mjs';
 import {dividendMatch,dividendRead,loadDividends,priceDay,usableQuote} from './dividends.mjs';
 import {positionPlan} from './position-plan.mjs';
+import {writeRecord} from './storage.mjs';
 import {today} from './catalog.mjs';
 import './dividends.css';
 
@@ -73,11 +74,14 @@ function DividendScan({symbols,companies,feeds,apiKey,financials,missing,onOpen,
     controller.current=stop;
     setBusy(true);setError('');setPackets({});setLimit(12);
     try{
-      await loadDividends(symbols,companies,{apiKey,signal:stop.signal},batch=>setPackets(old=>({...old,...batch})));
+      await loadDividends(symbols,companies,{apiKey,signal:stop.signal},async batch=>{
+        setPackets(old=>({...old,...batch}));
+        await Promise.all(Object.entries(batch).map(([s,p])=>writeRecord('income:'+s,{rows:p.rows,asOf:p.asOf,stamp:p.stamp})));
+      });
     }catch(e){
       setError(stop.signal.aborted?'Đã dừng. Bấm quét lại để dùng các lô còn trong bộ nhớ đệm.':
         e.status===400?'Cần khởi động lại máy chủ Node nếu vừa nâng cấp. '+e.message:e.message);
-    }finally{setBusy(false);}
+    }finally{setBusy(false);window.dispatchEvent(new Event('tplus-income'));}
   };
   const day=today(),cutoff=priceDay();
   const data=useMemo(()=>Object.entries(packets).map(([symbol,packet])=>{

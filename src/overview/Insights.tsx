@@ -13,7 +13,9 @@ import type {overviewMarket} from './market';
 import {cachedParticipants} from './evidence';
 import type {ScanSummary} from './signals';
 
-export interface Props {
+import type {FilterProps} from './LiquidityFilter';
+
+export interface Props extends FilterProps {
   apiKey:string;
   active:boolean;
   demo:boolean;

@@ -1,3 +1,4 @@
+import {liquidity20,type ValueBasis} from '../liquidity';
 import {relativeVolume20} from '../quant/relative-volume';
 import type {Feed} from '../model';
 import type {Candle} from '../quant/types';
@@ -13,11 +14,13 @@ export interface Quote {
   volume:number;
   rvol20:number|null;
   industry:string | null;
+  avgValue20?:number|null;
+  valueBasis?:ValueBasis;
   closes:number[];
   sessions:Candle[];
 }
 
-function daily(feed:Feed|undefined,demo:boolean) {
+export function daily(feed:Feed|undefined,demo:boolean) {
   if (!feed || !Array.isArray(feed.candles) || /demo/i.test(feed.source)!==demo ||
       (feed.frequency && !/^(?:D1?|1D)$/i.test(feed.frequency)) ||
       !(feed.fetchedAt>0 && feed.fetchedAt<8.64e15-86400000)) return [];
@@ -69,7 +72,7 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
     }
     const sessions=w.slice(-length);
     const rvol20=relativeVolume20(sessions.slice(-21));
-    quotes.push({symbol,sessions,rvol20,price:last.close,change:(last.close/prior.close-1)*100,volume:last.volume,
+    quotes.push({symbol,sessions,rvol20,...liquidity20(demo?undefined:feeds[symbol],sessions,feeds[symbol].fetchedAt),price:last.close,change:(last.close/prior.close-1)*100,volume:last.volume,
       industry:membership[symbol]?.name||null,closes:bars.map(b=>b.close)});
   }
   const up=quotes.filter(q=>q.change>0).length;
@@ -95,8 +98,12 @@ export function linePoints(values:number[],width:number,height:number){
 export const volumeFilters={all:'Tất cả',spike:'Bùng nổ ≥ 2×',dry:'KL thấp ≤ 0,7×'};
 export type VolumeFilter=keyof typeof volumeFilters;
 
-export function volumeLeaders(quotes:Quote[],filter:VolumeFilter) {
-  return quotes.filter((q):q is Quote & {rvol20:number}=>q.rvol20!==null &&
+export function passesLiquidity(q:Quote,floor:number|null){
+  return floor===null||(q.avgValue20!=null&&q.avgValue20>=floor);
+}
+
+export function volumeLeaders(quotes:Quote[],filter:VolumeFilter,floor:number|null=null) {
+  return quotes.filter((q):q is Quote & {rvol20:number}=>q.rvol20!==null && passesLiquidity(q,floor) &&
     (filter==='all'||(filter==='spike'?q.rvol20>=2:q.rvol20>0&&q.rvol20<=.7)))
     .sort((a,b)=>(filter==='dry'?a.rvol20-b.rvol20:b.rvol20-a.rvol20)||a.symbol.localeCompare(b.symbol));
 }

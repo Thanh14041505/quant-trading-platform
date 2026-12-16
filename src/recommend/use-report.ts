@@ -1,0 +1,56 @@
+import {useEffect,useMemo,useState} from 'react';
+import type {Analysis,Feed,Settings} from '../model';
+import type {TradingMembership} from '../workspace/industries';
+import {hydrateCompanies} from '../hold/client.mjs';
+import {readRecord} from '../hold/storage.mjs';
+import {buildRecommendations,type prepareSignals} from './engine';
+
+// One report for the two workspaces. Keep T+ execution, ranking and Hold evidence in sync.
+export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings:Settings,
+  mode:'live'|'demo',membership:TradingMembership,signals:ReturnType<typeof prepareSignals>|undefined,
+  scanScope:string[],scanning:boolean,holdOpen:boolean){
+  const [source,setSource]=useState<typeof import('./hold-data')>();
+  const [hydrated,setHydrated]=useState('');
+  const [companies,setCompanies]=useState<Record<string,any>>({});
+  const [packets,setPackets]=useState<Record<string,unknown>>({});
+  const scope=useMemo(()=>analyses.map(a=>a.row.symbol).sort().join(','),[analyses]);
+  useEffect(()=>{
+    if(scanning||mode!=='live'||!scope||holdOpen)return;
+    let alive=true;
+    const list=scope.split(',');
+    setHydrated('');
+    async function readIncome(){
+      const entries=await Promise.all(list.map(async s=>[s,await readRecord('income:'+s)] as const));
+      return Object.fromEntries(entries);
+    }
+    const refresh=()=>{void readIncome().then(rows=>{if(alive)setPackets(rows);});};
+    Promise.all([import('./hold-data'),hydrateCompanies(list),readIncome()]).then(([module,data,income])=>{
+      if(!alive)return;
+      setSource(module);
+      setCompanies(data);
+      setPackets(income);
+      setHydrated(scope);
+    }).catch(e=>{if(alive)console.error('Không thể đọc bằng chứng Hold',e);});
+    window.addEventListener('tplus-income',refresh);
+    return ()=>{alive=false;window.removeEventListener('tplus-income',refresh);};
+  },[scanning,mode,scope,holdOpen]);
+
+  const industryMap=useMemo(()=>Object.fromEntries(Object.entries(membership).flatMap(([symbol,industry])=>
+    industry?[[symbol,industry] as const]:[])),[membership]);
+  const {financials,missing,applied}=useMemo(()=>{
+    const missing:Record<string,string>={},applied:Record<string,'pe'|'pb'>={};
+    const day=feeds.VNINDEX?.sessionDate;
+    const financials=source&&!scanning&&mode==='live'&&hydrated===scope&&day?
+      source.holdEvidence(companies,industryMap,feeds,day,missing,applied):{};
+    for(const [symbol,e] of Object.entries(financials)){
+      e.income=source?.incomeAt(packets[symbol],symbol,companies[symbol]?.quote,day);
+    }
+    return {financials,missing,applied};
+  },[scanning,mode,hydrated,scope,companies,industryMap,feeds,packets,source]);
+  const report=useMemo(()=>{
+    if(scanning||!signals||!analyses.length)return null;
+    try{return buildRecommendations(analyses,feeds,settings,industryMap,mode,financials,Date.now(),undefined,signals,scanScope);}
+    catch(e){console.error(e);return null;}
+  },[scanning,analyses,feeds,settings,industryMap,mode,financials,signals,scanScope]);
+  return {report,scope,industryMap,financials,missing,applied,hydrated,companies,setCompanies};
+}

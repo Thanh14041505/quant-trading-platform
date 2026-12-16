@@ -8,13 +8,11 @@ import {ForwardBook,useForwardBook} from '../signal-events/ForwardBook';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Analysis, Feed, Settings } from '../model';
 import { price as priceFmt, fmt } from '../model';
-import { buildRecommendations,type prepareSignals } from './engine';
+import type {useReport} from './use-report';
 import type { HoldEvidence, Pick, RecommendReport } from './engine';
-import { hydrateCompanies } from '../hold/client.mjs';
 import { syncFundamentalBoard } from '../hold/fundamental-batch.mjs';
 import { tradingIndustryMembership } from '../workspace/industries';
 import { readRecord } from '../hold/storage.mjs';
-import { holdEvidence } from './fundamentals.mjs';
 import {SessionReview,Positions,MarkHeld,usePositions} from './SessionReview';
 import {sectorSpread} from './sector-spread';
 import {sectorRotation} from './sector-rotation';
@@ -100,6 +98,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
     </div>}
     {entry && <RangeEntryDetails read={entry} stop={p.stop} projectedTarget={p.projectedTarget}/>}
     {!entry && p.label && <p className="rc-thesis"><InfoKind of="indicator"/><b>{p.label}</b></p>}
+    {p.incomePlan&&<p className="rc-thesis">{p.incomePlan.detail}</p>}
     <MarkHeld symbol={p.symbol}/>
     {p.thesis && <p className="rc-thesis"><InfoKind of="evidence"/>{p.thesis}</p>}
     {volumeRead&&<div className="rc-effort"><InfoKind of="indicator"/><EffortReadout read={volumeRead} brief/></div>}
@@ -163,9 +162,9 @@ function HoldComparison({report, companies, financials, applied, missing}: {
 }
 
 export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, onBacktest, onRelativeScanner,
-  signals, active = true, scanning = false, auditInput, auditAvailable, scanStrength, peerGroups, participants, sectorContext }: {
+  research, active = true, scanning = false, auditInput, auditAvailable, scanStrength, peerGroups, participants, sectorContext }: {
   analyses: Analysis[]; feeds: Record<string, Feed>; settings: Settings; mode: 'live' | 'demo';
-  signals?:ReturnType<typeof prepareSignals>;
+  research:ReturnType<typeof useReport>;
   apiKey?: string; onOpen?: OpenSetup; active?: boolean; scanning?: boolean;
   auditInput: BuyAuditInput; auditAvailable: boolean;
   participants: ParticipantHistoryClient;
@@ -173,23 +172,16 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   scanStrength: ScanRelativeReport; peerGroups?: ScanPeerGroups; onBacktest?: (s:string)=>void; onRelativeScanner?:(period?:ScanRelativePeriod)=>void;
 }) {
   const holdings=usePositions(mode);
-  const [hydrated,setHydrated]=useState('');
+  const {report,scope,companies,setCompanies,financials,applied,missing,hydrated,industryMap}=research;
   const [tab, setTab] = useState<Tab>('plan');
   const [holdView,setHoldView] = useState<'technical'|'combined'>('technical');
   const {catalog}=sectorContext;
-  const [companies, setCompanies] = useState<Record<string, any>>({});
   const [status, setStatus] = useState(''), [syncing, setSyncing] = useState(false);
   const request = useRef<AbortController | null>(null);
-  const scope = analyses.map(a => a.row.symbol).sort().join(',');
-  useEffect(() => {
-    if (scanning || mode !== 'live' || !scope) return;
-    let alive = true;
-    setHydrated(''); setCompanies({}); setStatus('');
-    hydrateCompanies(scope.split(',')).then(data => {
-      if (alive) {setCompanies(data); setHydrated(scope); }
-    });
-    return () => { alive = false; request.current?.abort(); };
-  }, [scanning, mode, scope]);
+  useEffect(()=>{
+    setStatus('');
+    return ()=>request.current?.abort();
+  },[scanning,mode,scope]);
 
   async function sync() {
     if (request.current || !scope) return;
@@ -207,22 +199,6 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     finally { request.current = null; setSyncing(false); }
   }
 
-  const industryMap = useMemo(()=>Object.fromEntries(Object.entries(sectorContext.membership).flatMap(([symbol,industry])=>
-    industry ? [[symbol,industry] as const] : [])),[sectorContext.membership]);
-
-  const {financials, missing, applied} = useMemo(() => {
-    const missing: Record<string,string> = {};
-    const applied: Record<string,'pe'|'pb'> = {};
-    const financials = !scanning && mode === 'live'
-      ? holdEvidence(companies,industryMap,feeds,feeds.VNINDEX?.sessionDate,missing,applied) : {};
-    return {financials,missing,applied};
-  },[scanning,mode,companies,industryMap,feeds]);
-  // Tính nặng → chỉ chạy khi màn đang mở và có dữ liệu.
-  const report = useMemo<RecommendReport | null>(() => {
-    if ((!active && mode==='demo') || scanning || !analyses.length) return null;
-    try { return buildRecommendations(analyses, feeds, settings, industryMap, mode, financials, Date.now(),undefined,signals,auditInput.scope); }
-    catch (e) { console.error(e); return null; }
-  }, [active, scanning, analyses, feeds, settings, industryMap, mode, financials, signals,auditInput.scope]);
   const book=useForwardBook({report:mode==='live'?report:null,analyses,feeds,settings,active});
   const attention=useAttentionWorkspace({analyses,feeds,scope:auditInput.scope,settings,report,relative:scanStrength,
     industry:industryMap,mode,apiKey});
@@ -365,6 +341,9 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
           `Đã đối chiếu định giá theo ngành: ${report.covered}/${report.eligibleCount} mã đủ điều kiện về giá.`}</p>
         {mode === 'live' && <div><button className="button ghost" onClick={syncing ? () => request.current?.abort() : () => sync()}>
           {syncing ? 'Dừng đồng bộ' : 'Đồng bộ cơ bản danh sách đang quét'}</button> <span role="status">{status}</span></div>}
+        {mode==='live'&&<p>Ưu tiên gom cổ tức khi giá trong vùng MA20 tuần/tháng và định giá, vị thế ≤ 60% biên 252 phiên,
+          đáy 20 phiên không thấp hơn 20 phiên trước và chưa gãy nền. Cần cổ tức tiền mặt đều 3 năm, tỷ suất 12 tháng từ 4% đến dưới 10%.
+          Quét cổ tức để cập nhật cả Tổng quan. Kiểm tra dòng tiền chi trả và quyền bất thường trước khi tích sản.</p>}
         {mode==='live'&&<DividendBoard symbols={scope.split(',')} companies={companies} feeds={feeds}
           financials={financials} missing={missing} apiKey={apiKey} onOpen={(s:string)=>onOpen?.(s)} disabled={syncing} membership={industryMap}/>}
         {mode==='live' && !!Object.keys(companies).length && <PositionBoard symbols={scope.split(',')} feeds={feeds} financials={financials} missing={missing}/>}
