@@ -8,4 +8,5 @@ import './price-chart.css';
 import './strategy-lab/vsa-context.css';
 import './strategy-lab/wyckoff-phase.css';
 import './overview/overview.css';
+import './research/research.css';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);

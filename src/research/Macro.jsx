@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { validateMacro, macroFields } from '../cycle/monitor.mjs';
 import { today } from '../hold/catalog.mjs';
 import { Grid, num } from './ui.jsx';
-import './research.css';
 const links = {
   oil: [
     'Dịch vụ dầu khí có thể hưởng lợi, vận tải và hàng không chịu chi phí.',
