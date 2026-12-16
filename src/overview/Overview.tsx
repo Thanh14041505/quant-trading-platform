@@ -163,7 +163,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,parti
         </>:<p>Chưa có mã khớp hai phiên gần nhất.</p>}
         <div className="ov-note">So với đóng cửa phiên trước trong rổ quét.</div>
       </section>
-      {impact&&<ScreenBoundary><MarketRead filter={liquidity} onFilter={onFilter} {...{active,feeds,scope,market,membership,demo,ready,onOpen}} liquidity={impact}/></ScreenBoundary>}
+      {impact&&<ScreenBoundary><MarketRead apiKey={apiKey} filter={liquidity} onFilter={onFilter} {...{active,feeds,scope,market,membership,demo,ready,onOpen}} liquidity={impact}/></ScreenBoundary>}
       <ScanStrip data={data} working={working}/>
       <div ref={watchRef} className="ov-book"><Watch filter={liquidity} onFilter={onFilter} {...{quotes,ready,working,onOpen,sector}} reset={()=>setFilter('')}/></div>
       <section className="ov-card ov-sectors">
