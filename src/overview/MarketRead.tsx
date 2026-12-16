@@ -1,3 +1,4 @@
+import {Brief} from '../research/Rotation.jsx';
 import {Research} from '../research/Research.jsx';
 import {useMemo,useState} from 'react';
 import {Waves} from 'lucide-react';
@@ -12,7 +13,7 @@ import './market-read.css';
 import {LiquidityFilter,minimum,type FilterProps} from './LiquidityFilter';
 import {exitSessions} from './risk';
 
-type ReadProps=FilterProps&Pick<Props,'apiKey'|'active'|'market'|'feeds'|'membership'|'demo'|'ready'|'onOpen'>&{scope:string[];liquidity:Liquidity};
+type ReadProps=FilterProps&Pick<Props,'apiKey'|'active'|'market'|'feeds'|'membership'|'demo'|'ready'|'onOpen'|'participants'>&{report:import('../recommend/engine').RecommendReport|null;scope:string[];liquidity:Liquidity};
 const modes={up:'Nhạy tăng',down:'Nhạy giảm',lowUp:'Ít nhạy tăng',lowDown:'Ít nhạy giảm',average:'Amihud'};
 type Sort=keyof typeof modes;
 function cell(value:number|null,n:number,rank:number|null){
@@ -75,12 +76,14 @@ function ImpactTable({liquidity,ready,onOpen,filter,onFilter,market}:ReadProps){
 export default function MarketRead(props:ReadProps){
   const {market,feeds,scope,membership,demo,liquidity,active}=props;
   const [mood,setMood]=useState<number|null>(null);
+  const [priorMood,setPriorMood]=useState<number|null>(null);
   const m=useMemo(()=>marketInternals(feeds,scope,membership,demo),[feeds,scope,membership,demo]);
   return <>
+    <Brief {...{m,market,mood,priorMood,liquidity}}/>
     <section className="ov-card ov-wide">
       <HealthRead feeds={feeds} scope={scope} key={m.session} m={m} bars={market.benchmark} liquidity={liquidity} demo={demo} active={active}/>
     </section>
-    <SentimentCard onMood={setMood} key={market.asOf} bars={market.benchmark} {...{feeds,scope,demo}}/>
+    <SentimentCard onMood={setMood} onPrior={setPriorMood} key={market.asOf} bars={market.benchmark} {...{feeds,scope,demo}}/>
     <ImpactTable {...props}/>
     <Research mood={mood} {...props}/>
   </>;
