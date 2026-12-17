@@ -1,3 +1,4 @@
+import {advanceTrail,nextLeg,type Trail} from '../position-policy';
 import {meetsLimits,type Limits} from '../entry-pricing';
 import {fillPrice,firstTouch,lockedSide} from '../quant/fills';
 import {tradingCosts,longTradeEconomics} from '../trading-costs';
@@ -16,7 +17,7 @@ export type Scenario='BASE'|'CONSERVATIVE';
 export interface PortfolioOptions {exitPlan?:ExitPlan;id:SmartId;start:string;end:string;capital:number;riskPct:number;maxTotalRiskPct:number;maxPositionPct:number;maxSectorPct:number;maxPositions:number;participationPct:number;stopPct:number;maxHold:number;minSellSessions:number;cashSettlementSessions:number;gapCapPct:number;scenario:Scenario;maxCorrelation:number;exchanges:Record<string,'HOSE'|'HNX'|'UPCOM'>;sectors:Record<string,string>}
 export function portfolioDefaults(s:Settings):PortfolioOptions{return {id:'BREAK_RETEST',start:'',end:'',capital:s.capital,riskPct:s.risk,maxTotalRiskPct:4,maxPositionPct:s.maxPosition,maxSectorPct:40,maxPositions:5,participationPct:1,stopPct:6,maxHold:20,minSellSessions:3,cashSettlementSessions:2,gapCapPct:3,scenario:'CONSERVATIVE',maxCorrelation:.8,exchanges:{},sectors:{}};}
 export interface FrozenEntry {
- limits?:Limits;atr?:number;
+ limits?:Limits;atr?:number;tp2?:number;
  low:number;high:number;tp1:number;shares:number;riskMultiplier:number;requiredRR:number;
  decision:'BUY_NOW'|'PROBE';strategy:string;regime:string;
 }
@@ -45,7 +46,7 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
  const calendar=benchmark.filter(b=>(!o.start||day(b.time)>=o.start)&&(!o.end||day(b.time)<=o.end));if(calendar.length<2)throw Error('Cần ít nhất2 phiên VNINDEX trong khoảng.');
  const maps=new Map(series.map(x=>[x.symbol,new Map(x.candles.map((b,i)=>[day(b.time),{b,i}]))])),bySymbol=new Map(series.map(x=>[x.symbol,x]));
  const plan=o.exitPlan,context=(symbol:string)=>exitContext(bySymbol.get(symbol)!.candles,s);
- type Position={ticket?:FrozenEntry;originalShares:number;originalStop:number;signalIndex:number;entryIndex:number;oscillators:string[];partialSold:number;exitDetail?:string;exitSignalDate?:string;symbol:string;shares:number;entry:number;cost:number;stop:number;signal:string;entryDate:string;at:number;mark:number;mfe:number;mae:number;exitPending:boolean;exitReason:string};
+ type Position={trail?:Trail;ticket?:FrozenEntry;originalShares:number;originalStop:number;signalIndex:number;entryIndex:number;oscillators:string[];partialSold:number;exitDetail?:string;exitSignalDate?:string;symbol:string;shares:number;entry:number;cost:number;stop:number;signal:string;entryDate:string;at:number;mark:number;mfe:number;mae:number;exitPending:boolean;exitReason:string};
  const orders:OrderAudit[]=[];
  const positions=new Map<string,Position>(),settlements:{at:number;value:number}[]=[],trades:PortfolioTrade[]=[],equity:PortfolioResult['equity']=[],skipped:Record<string,number>={};let cash=o.capital,peak=o.capital,fees=0;
  const skip=(why:string)=>{skipped[why]=(skipped[why]??0)+1;},{slip,buyFeeRate:bf,sellFeeRate:sf}=tradingCosts(s,o.scenario==='CONSERVATIVE'?2:1);
@@ -59,20 +60,22 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
   // Freed room from today's exits or unfilled orders is not recycled until the next session.
   for(const p of positions.values()){const hit=maps.get(p.symbol)!.get(date);if(hit)p.mark=hit.b.open;}
   const allocationEquity=currentEquity(),allocationHoldings=[...positions.values()].map(p=>({...p}));
-  let allocationCash=cash,allocationRisk=allocationHoldings.reduce((a,p)=>a+Math.max(0,p.cost-p.stop*p.shares*(1-slip)*(1-sf)),0),allocationSlots=positions.size;
+  let allocationCash=cash,allocationRisk=allocationHoldings.reduce((a,p)=>a+Math.max(0,p.cost-fillPrice(p.stop,'SELL',slip,bySymbol.get(p.symbol)?.exchange)*p.shares*(1-sf)),0),allocationSlots=positions.size;
   const allocationSectors=new Map<string,number>();for(const p of allocationHoldings){const sector=bySymbol.get(p.symbol)!.sector;allocationSectors.set(sector,(allocationSectors.get(sector)??0)+p.mark*p.shares);}
   const allocationSymbols=allocationHoldings.map(p=>p.symbol);
 
   for(const p of [...positions.values()]){
    const x=bySymbol.get(p.symbol)!,hit=maps.get(p.symbol)!.get(date),age=at-p.at;
    if(!p.exitPending&&!plan&&previous&&x.signals.get(previous)?.sell){p.exitPending=true;p.exitReason='RULE_EXIT';}
-   if(!p.exitPending&&(!plan||plan.timeExit==='CAP')&&age>=o.maxHold){p.exitPending=true;p.exitReason='MAX_HOLD';}
+   if(!p.exitPending&&(!plan||plan.timeExit==='CAP')&&age>=Math.min(o.maxHold,p.ticket?.limits?.holdBars||Infinity)){p.exitPending=true;p.exitReason='MAX_HOLD';}
    if(!hit){
     skip(p.exitPending?'Thiếu nến khi chờ bán, chuyển lệnh sang phiên sau':'Thiếu giá vị thế, giữ giá đánh dấu gần nhất');
     continue;
    }
    const {b,i}=hit,prev=x.candles[i-1];
-   const touch=firstTouch(b,p.stop,age>=o.minSellSessions?p.ticket?.tp1??null:null);
+   const leg=p.trail&&p.ticket?nextLeg(p.originalShares,p.originalShares-p.shares,p.ticket.tp1,p.ticket.tp2,p.ticket.limits):undefined;
+   const active=leg===undefined?p.ticket?.tp1:leg&&(!p.ticket||leg.label==='TP1'||prev?.close>=p.ticket.tp1)?leg.target:null;
+   const touch=firstTouch(b,p.stop,age>=o.minSellSessions?active??null:null);
    const stopHit=touch?.barrier==='SL',openExit=p.exitPending;
    if(stopHit&&!openExit){p.exitPending=true;p.exitReason='STOP';if(plan){p.exitDetail=`Chạm stop đang có hiệu lực ${p.stop.toFixed(0)}; SL gốc ${p.originalStop.toFixed(0)}. Mức nâng ATR nếu có được tính ở close phiên trước.`;p.exitSignalDate=date;}}
     // T+ can delay a protective exit. A profit limit is active only once sellable.
@@ -81,9 +84,9 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
    if(p.exitPending||partialHit||targetHit){
     if(age<o.minSellSessions){skip('Chưa được bán theo giả định T+');}
     else if(lockedBar(b,prev?.close??0,x.exchange,'SELL',o.scenario)){skip('Không giả định khớp bán trong phiên khóa / một giá');}
-    else {const cap=Math.floor(Math.min((prev?.volume??0),b.volume)*o.participationPct/100/100)*100,qty=Math.min(partialHit?desired-p.partialSold:p.shares,cap);if(qty<100){skip('Thanh khoản không đủ một lô bán');}else{
+    else {const cap=Math.floor(Math.min((prev?.volume??0),b.volume)*o.participationPct/100/100)*100,qty=Math.min(partialHit?desired-p.partialSold:targetHit&&leg?leg.quantity:p.shares,cap);if(qty<100){skip('Thanh khoản không đủ một lô bán');}else{
      const raw=partialHit?target:openExit?b.open:touch!.price,fill=fillPrice(raw,'SELL',slip,x.exchange),cost=p.cost*qty/p.shares,proceeds=fill*qty*(1-sf),pnl=proceeds-cost;
-     fees+=fill*qty*sf;trades.push({symbol:p.symbol,signal:p.signal,entryDate:p.entryDate,exitDate:date,entry:p.entry,exit:fill,shares:qty,netPnl:pnl,returnPct:pnl/cost*100,reason:targetHit?'TP1':partialHit?'EXIT_PARTIAL_R':p.exitReason,...(plan?{positionId:p.symbol+':'+p.entryDate,partial:partialHit,exitDetail:partialHit?`Chốt ${plan.partialPct}% vị thế gốc tại ${plan.partialR}R; giữ phần còn lại.`:p.exitDetail,exitSignalDate:p.exitSignalDate}:{}),mfePct:p.mfe,maePct:Math.min(p.mae,(fill/p.entry-1)*100)});
+     fees+=fill*qty*sf;trades.push({symbol:p.symbol,signal:p.signal,entryDate:p.entryDate,exitDate:date,entry:p.entry,exit:fill,shares:qty,netPnl:pnl,returnPct:pnl/cost*100,reason:targetHit?leg?.label??'TP1':partialHit?'EXIT_PARTIAL_R':p.exitReason,...(plan?{positionId:p.symbol+':'+p.entryDate,partial:partialHit,exitDetail:partialHit?`Chốt ${plan.partialPct}% vị thế gốc tại ${plan.partialR}R; giữ phần còn lại.`:p.exitDetail,exitSignalDate:p.exitSignalDate}:{}),mfePct:p.mfe,maePct:Math.min(p.mae,(fill/p.entry-1)*100)});
      if(o.cashSettlementSessions===0)cash+=proceeds;else settlements.push({at:at+o.cashSettlementSessions,value:proceeds});p.shares-=qty;p.cost-=cost;if(partialHit)p.partialSold+=qty;capacityUsed.set(p.symbol,qty);if(p.shares===0)positions.delete(p.symbol);else if(!partialHit&&!targetHit)skip('Bán một phần; phần còn lại chờ phiên sau');
     }}
    }
@@ -119,10 +122,16 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
     const shares=Math.min(intended,Math.max(0,Math.floor((b.volume*o.participationPct/100-(capacityUsed.get(x.symbol)??0))/100)*100));
     if(shares<100){reject('Thiếu vốn / room rủi ro / room ngành / thanh khoản');continue;}
     if(order){order.fill=fill;order.shares=shares;order.reason=shares<intended?'Khớp một phần':'Đã khớp';}
-    const fee=fill*shares*bf,cost=fill*shares+fee;fees+=fee;cash-=cost;positions.set(x.symbol,{ticket:t,originalShares:shares,originalStop:stop,signalIndex:i-1,entryIndex:i,oscillators:signal!.oscillator?[signal!.oscillator]:plan?exitOscillators(context(x.symbol),i-1,{smartId:o.id,frame:'D'},plan):[],partialSold:0,symbol:x.symbol,shares,entry:fill,cost,stop,signal:previous,entryDate:date,at,mark:b.close,mfe:Math.max(0,(b.high/fill-1)*100),mae:Math.min(0,(b.low/fill-1)*100),exitPending:b.low<=stop,exitReason:'STOP'});
+    const fee=fill*shares*bf,cost=fill*shares+fee;fees+=fee;cash-=cost;positions.set(x.symbol,{ticket:t,
+     trail:!plan&&t?.limits?.tp1Pct&&t.atr?{atr:t.atr,peak:0,stop}:undefined,originalShares:shares,originalStop:stop,signalIndex:i-1,entryIndex:i,oscillators:signal!.oscillator?[signal!.oscillator]:plan?exitOscillators(context(x.symbol),i-1,{smartId:o.id,frame:'D'},plan):[],partialSold:0,symbol:x.symbol,shares,entry:fill,cost,stop,signal:previous,entryDate:date,at,mark:b.close,mfe:Math.max(0,(b.high/fill-1)*100),mae:Math.min(0,(b.low/fill-1)*100),exitPending:b.low<=stop,exitReason:'STOP'});
    }
   }
-  for(const p of positions.values()){const hit=maps.get(p.symbol)!.get(date);if(hit){p.mark=hit.b.close;p.mfe=Math.max(p.mfe,(hit.b.high/p.entry-1)*100);p.mae=Math.min(p.mae,(hit.b.low/p.entry-1)*100);if(plan){const ctx=context(p.symbol),r=exitAt(ctx,hit.i,{smartId:o.id,frame:'D'},plan,{entry:p.entry,entryIndex:p.entryIndex,signalIndex:p.signalIndex,originalStop:p.originalStop,stop:p.stop,oscillators:p.oscillators},!!bySymbol.get(p.symbol)!.signals.get(date)?.sell);p.stop=r.stop;if(r.reason&&!p.exitPending){p.exitPending=true;p.exitReason=r.reason;p.exitDetail=r.detail;p.exitSignalDate=date;}}}}
+  for(const p of positions.values()){const hit=maps.get(p.symbol)!.get(date);if(hit){if(p.trail){
+    const prior=bySymbol.get(p.symbol)!.candles[hit.i-1]?.close??p.entry;
+    p.trail=advanceTrail(p.trail,hit.b,prior,p.shares<p.originalShares,p.ticket?.limits);
+    p.stop=p.trail.stop;
+   }
+   p.mark=hit.b.close;p.mfe=Math.max(p.mfe,(hit.b.high/p.entry-1)*100);p.mae=Math.min(p.mae,(hit.b.low/p.entry-1)*100);if(plan){const ctx=context(p.symbol),r=exitAt(ctx,hit.i,{smartId:o.id,frame:'D'},plan,{entry:p.entry,entryIndex:p.entryIndex,signalIndex:p.signalIndex,originalStop:p.originalStop,stop:p.stop,oscillators:p.oscillators},!!bySymbol.get(p.symbol)!.signals.get(date)?.sell);p.stop=r.stop;if(r.reason&&!p.exitPending){p.exitPending=true;p.exitReason=r.reason;p.exitDetail=r.detail;p.exitSignalDate=date;}}}}
   const value=currentEquity();peak=Math.max(peak,value);benchmarkEquity=benchmarkCash+benchmarkShares*calendar[at].close;equity.push({date,equity:value,cash,unsettled:settlements.reduce((a,x)=>a+x.value,0),positions:positions.size,drawdown:(value/peak-1)*100,benchmark:benchmarkEquity});onProgress?.(at+1,calendar.length);
  }
  const grouped=new Map<string,PortfolioTrade[]>();if(plan)for(const t of trades){const k=t.positionId!;grouped.set(k,[...(grouped.get(k)??[]),t]);}const completed=[...grouped].filter(([k])=>![...positions.values()].some(p=>p.symbol+':'+p.entryDate===k)).map(([,rows])=>rows.reduce((n,t)=>n+t.netPnl,0));

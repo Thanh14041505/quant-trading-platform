@@ -1,3 +1,4 @@
+import {walkForward} from './walk-forward';
 import {capturePair,type Pair} from '../signal-events/rank-study';
 import {accountOptions,freezeDecision,runAccounts,scannerDefaults,type ScanDecision,type ScannerOptions} from '../portfolio/scanner';
 import type {TplusExecution} from '../recommend/engine';
@@ -20,7 +21,7 @@ import {feedFingerprint} from '../strategy-lab/backtest';
 import {horizons,partition,type Group,type Observation,type Exclusion} from './statistics';
 
 export interface StudyOptions {
- sessions:number; stride:number; lookback:number; allowUnverified:boolean;scanner?:ScannerOptions;
+ walkForward?:boolean;trainBars?:number;testBars?:number; sessions:number; stride:number; lookback:number; allowUnverified:boolean;scanner?:ScannerOptions;
 }
 export interface StudyInput {
  feeds:Record<string,Feed>; settings:Settings; options:StudyOptions; sectors:Record<string,string>; exchanges?:Record<string,'HOSE'|'HNX'|'UPCOM'>;
@@ -118,6 +119,9 @@ function measure(input:StudyInput,symbol:string,date:string,horizon:number){
 }
 
 export function runStudy(input:StudyInput,progress?:(done:number,total:number,date:string)=>void){
+ if(input.exchanges)input={...input,settings:{...input.settings,boardOverrides:[
+   ...Object.entries(input.exchanges).map(([code,board])=>code+','+board),input.settings.boardOverrides??''
+ ].join('\n')}};
  const {feeds,settings,options,sectors}=input;
  const {sessions,stride,lookback,allowUnverified}=options;
  const symbols=Object.keys(feeds).filter(s=>s!=='VNINDEX').sort();
@@ -137,6 +141,9 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
  const scans:{day:string;eligible:number;missing:string[];regime:string}[]=[];
  const regimeSignals:RegimeSignal[]=[];
  const rankPairs:Pair[]=[];
+ const frozen:ForwardSignal[]=[];
+ if(options.walkForward&&(stride!==1||allowUnverified||symbols.length<2))
+  throw Error('Walk-forward cần bước 1, ít nhất hai mã và giá đã xác minh.');
  const tickets:{ticket:ForwardSignal;segment:ReturnType<typeof partition>;horizon:number;result:Outcome}[]=[];
  const daily=stride===1&&symbols.length<=400;
  const scanner=options.scanner??scannerDefaults;
@@ -164,7 +171,8 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
   },(issued,pair)=>{
    if(pair)rankPairs.push({...pair,id:date});
    for(const t of issued){
-    const ticket={...t,exchange:input.exchanges?.[t.symbol]};
+    const ticket={...t,exchange:input.exchanges?.[t.symbol]??t.exchange};
+    if(options.walkForward)frozen.push(ticket);
     for(const horizon of horizons){
      if(i+horizon>=n||partition(i+horizon,n)!==segment)continue;
      // A sale delayed by T+ or a floor lock can use later sessions in the same partition only.
@@ -201,7 +209,8 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
   }
  }
  progress?.(scans.length,scans.length,days.at(-1)!);
- return {version,cost:COST_VERSION,engine:STRATEGY_VERSION,protocol:'OOS-1',options,settings,sectors,sources,symbols,
+ const rolling=options.walkForward?walkForward(frozen,feeds,days.slice(start),options.trainBars,options.testBars):null;
+ return {rolling,version,cost:COST_VERSION,engine:STRATEGY_VERSION,protocol:'OOS-1',options,settings,sectors,sources,symbols,
   config:RECOMMEND_CONFIG,weights:{TPLUS_WEIGHTS,ACCUMULATE_WEIGHTS,TECH_HOLD_WEIGHTS,REVERSAL_WEIGHTS},
   dates:{first:days[start],validation:days[start+Math.floor(.6*n)],test:days[start+Math.floor(.8*n)],last:days.at(-1)!,sessions:n},
   portfolio:daily?runAccounts(feeds,days.slice(start),decisions,settings,scanner,sectors,input.exchanges):null,

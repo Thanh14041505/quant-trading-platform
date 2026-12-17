@@ -253,11 +253,14 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
  const cc=closedDaily(candles,clock);
  if(enhanced){
   const series=ctx.features.atr14.slice(0,cc.length);
-  for(const level of targetCatalog.filter(l=>l.value>price&&!l.barrier)){
+  for(const level of targetCatalog.filter(l=>l.value>price)){
    const read=resistanceAt(cc,{low:level.value,high:level.upper??level.value,labels:[level.label],major:level.major},40,series);
+   const frames=new Set(targetCatalog.filter(other=>other.value>price&&
+     Math.abs(other.value-level.value)<=read.tolerance).map(other=>other.frame));
+   level.score=read.score==null?null:read.score?read.score+10*(frames.size-1):0;
    if(read.activeQualified>0&&(read.grade==='STRONG'||read.grade==='MODERATE')){
     level.major=level.barrier=true;
-    level.note=RESISTANCE_LABELS[read.grade]+' · '+read.activeQualified+' lần từ chối trong 40 phiên';
+    level.note=level.score+'/100 · '+[...frames].join('/')+' · '+RESISTANCE_LABELS[read.grade]+' · '+read.activeQualified+' lần từ chối trong 40 phiên';
    }
   }
  }
@@ -276,7 +279,7 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
  const baseBlock=[...dataBlockers,...(regime==='STRONG_BEAR'?['VNINDEX giảm mạnh: tạm dừng mở mua mới.']:[]),...(supply?['Nến phân phối/cung áp đảo: chưa mở lệnh mua.']:[])];
  const trendBlock=[...baseBlock,...((regime==='BEAR'&&!weakLeader)||regime==='STRONG_BEAR'?['VNINDEX bearish: chỉ xét leader RS20/60 dương, tăng20 phiên, giữ MA20/50, CMF không âm và bật thăm dò.']:[]),...(bearishDiv?['Phân kỳ âm xác nhận xung đột với mua thuận xu hướng.']:[])];
  const create=(p:Omit<Playbook,'score'|'decision'|'reason'>):Playbook=>{const result:Playbook={...p,score:0,decision:'WAIT_SETUP',reason:''};
-  if(enhanced&&result.ticket)result.ticket=priceTicket(result.ticket,price,s,limitsFor(planKind(p.id,p.countertrend),s,board),p.countertrend?.5:result.ticket.riskMultiplier);
+  if(enhanced&&result.ticket)result.ticket=priceTicket(result.ticket,price,s,limitsFor(planKind(p.id,p.countertrend),s,board),p.countertrend?.5:result.ticket.riskMultiplier,regime==='BEAR'||regime==='STRONG_BEAR');
   Object.assign(result,decide(result,price,s));
   if(enhanced&&result.ticket&&result.probeKind==='EARLY_SUPPORT')result.ticket=priceTicket(result.ticket,price,s,limitsFor('PROBE',s,board),.5);
   result.score=evidenceChecklist(result).score;

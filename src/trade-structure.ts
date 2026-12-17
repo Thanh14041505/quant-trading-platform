@@ -1,8 +1,8 @@
 import type {Level} from './technical';
 import type {Candle} from './quant/types';
 
-export interface TargetLevel {value:number;label:string;kind:'MA'|'DG'|'KUMO'|'TENKAN'|'KIJUN'|'VP'|'SWING'|'RANGE';frame:'D'|'W'|'M';major:boolean;reactionAtr?:number;upper?:number;note?:string;barrier?:boolean}
-export interface TargetZone {low:number;high:number;labels:string[];major:boolean;barrier?:boolean;notes?:string[]}
+export interface TargetLevel {value:number;label:string;kind:'MA'|'DG'|'KUMO'|'TENKAN'|'KIJUN'|'VP'|'SWING'|'RANGE';frame:'D'|'W'|'M';major:boolean;reactionAtr?:number;upper?:number;note?:string;score?:number|null;barrier?:boolean}
+export interface TargetZone {low:number;high:number;labels:string[];major:boolean;score?:number|null;barrier?:boolean;notes?:string[]}
 export interface TargetStructure {entryAnchor?:number;levels:TargetLevel[];atr:number;minProfitPct:number;stopSource:string}
 
 /** Bounded-span clustering: no chain of small gaps can merge a whole trend. */
@@ -13,8 +13,9 @@ export function clusterTargets(levels:TargetLevel[],reference:number,atr:number)
   const z=zones.at(-1),high=Math.max(l.value,l.upper ?? l.value);
   if(z&&l.value-start<=tolerance){
    if(l.major&&!z.major){z.low=l.value;z.high=high;}else if(l.major===z.major){z.low=Math.min(z.low,l.value);z.high=Math.max(z.high,high);}
+   if(l.score!=null&&(!z.major||l.major))z.score=l.major&&!z.major?l.score:Math.max(z.score??0,l.score);
    z.major ||= l.major;if(l.barrier)z.barrier=true;if(l.note)z.notes=[...new Set([...(z.notes??[]),l.note])];if(!z.labels.includes(l.label))z.labels.push(l.label);
-  }else {start=l.value;zones.push({low:l.value,high,labels:[l.label],major:l.major,...(l.barrier?{barrier:true}:{}),...(l.note?{notes:[l.note]}:{})});}
+  }else {start=l.value;zones.push({low:l.value,high,labels:[l.label],major:l.major,...(l.score!==undefined?{score:l.score}:{}),...(l.barrier?{barrier:true}:{}),...(l.note?{notes:[l.note]}:{})});}
  }
  return zones;
 }
