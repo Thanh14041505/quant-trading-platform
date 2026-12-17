@@ -1,9 +1,10 @@
 {
   "name": "tplus-lab",
-  "version": "1.114.0",
+  "version": "1.115.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version": "1.115.0", "date": "2026-12-17", "changes": ["Đo IC từng yếu tố theo phiên và chế độ thị trường"]},
     {"version": "1.114.0", "date": "2026-12-17", "changes": ["Dùng chung công thức tính số cổ phiếu"]},
     {
       "version": "1.113.0",
@@ -387,6 +388,7 @@
     }
   ],
   "scripts": {
+    "study:ic": "node --import tsx scripts/study-factor-ic.ts",
     "dev": "node --env-file-if-exists=.env.local server/local.mjs",
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env.local server/local.mjs --production",
