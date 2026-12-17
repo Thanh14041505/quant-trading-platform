@@ -87,6 +87,7 @@ export interface SectorFlow {
   coverage: number; members: number; baseSymbols: string[]; accumulation: number; leaders: string[]; rank: number | null; inflow: boolean; note: string;
 }
 export interface RecommendReport {
+  alpha?:ReadonlyMap<string,Alpha>;
   rotationLeaders?:(SectorRead&{symbols:string[]})[];
   issued?:Pick[];
   tplusExecution: ReadonlyMap<string, TplusExecution>;
@@ -823,7 +824,7 @@ export function buildRecommendations(
       .sort((a,b)=>Number(b!.grade==='A')-Number(a!.grade==='A')||b!.changePp!-a!.changePp!).slice(0,sectorConfig.limit)
       .map(s=>({...s!,symbols:[...alpha].filter(([,x])=>x.sector===s&&x.rank?.rating!=null)
         .sort((a,b)=>b[1].rank!.rating!-a[1].rank!.rating!||a[0].localeCompare(b[0])).slice(0,sectorConfig.limit).map(([symbol])=>symbol)})),
-    issued:ready, decisions, tplusExecution, holdReview, asOf: benchmark?.sessionDate ?? analyses[0]?.feed.sessionDate ?? '—',
+    alpha,issued:ready, decisions, tplusExecution, holdReview, asOf: benchmark?.sessionDate ?? analyses[0]?.feed.sessionDate ?? '—',
     provisional: benchmarkOpen || pool.some(a => a.priceBasis?.provisional), regime,
     summary: {
       headline, marketText: focus.marketText, exposure, topSectors,

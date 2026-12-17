@@ -1,3 +1,5 @@
+import {lazy,Suspense} from 'react';
+const TrendMatrix=lazy(()=>import('./TrendMatrix'));
 import {metricValue} from '../hold/engine.mjs';
 import {InfoKind} from './InfoKind';
 import {EffortReadout} from '../workspace/EffortReadout';
@@ -193,6 +195,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   scanStrength: ScanRelativeReport; peerGroups?: ScanPeerGroups; onBacktest?: (s:string)=>void; onRelativeScanner?:(period?:ScanRelativePeriod)=>void;
 }) {
   const holdings=usePositions(mode);
+  const [matrixOpen,openMatrix]=useState(false);
   const {report,scope,companies,setCompanies,financials,applied,missing,hydrated,industryMap}=research;
   const [tab, setTab] = useState<Tab>('plan');
   const [holdView,setHoldView] = useState<'technical'|'combined'|'cash'>('technical');
@@ -288,6 +291,10 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
   const volumeReads=new Map(analyses.map(a=>[a.row.symbol,a.priceVolume?.session===report.asOf?a.priceVolume:undefined]));
   const pickContext={sectorContext,asOf:report.asOf,volumeReads};
   return <Positions value={holdings}><section className="rc-screen">
+    <details className="panel" onToggle={e=>openMatrix(e.currentTarget.open)}>
+     <summary>Ma trận xu hướng ngày, tuần và tháng</summary>
+     {matrixOpen&&<Suspense fallback={<p>Đang mở ma trận…</p>}><TrendMatrix analyses={analyses} report={report}/></Suspense>}
+    </details>
     {/* ---- Tóm tắt: Hôm nay nên làm gì ---- */}
     <div className={'rc-summary' + (s.strongBear ? ' bear' : '')}>
       <div className="rc-summary-head">
