@@ -1,3 +1,5 @@
+import {reversalConfirmations,reversalConfig} from '../alpha/reversal';
+import {TURN_WEIGHTS} from './config';
 import {stage2Read,tranches,type Tranche} from './hold-stage2';
 import {closedWeekly} from '../money-flow/pack';
 import {sectorConfig,sectorScore,type SectorRead} from './sector-grade';
@@ -451,7 +453,7 @@ function buildAccumulate(a: Analysis, st: StructRead, settings: Settings): Pick 
 // Nhóm ĐẢO CHIỀU / HỒI KỸ THUẬT TỪ ĐÁY (v1.70).
 // Mã ở vị thế giá thấp + lực giảm yếu dần + mẫu hình đảo chiều tăng.
 // --------------------------------------------------------------------------
-function buildReversal(a: Analysis, st: StructRead, settings: Settings): Pick {
+function buildReversal(a: Analysis, st: StructRead, settings: Settings,index?:Feed,alpha?:Alpha,clock=a.feed.fetchedAt): Pick {
   const b = a.technical?.bands?.D, price = a.row.price, acc = a.accumulation;
   const c = a.feed.candles;
   const high120 = c.length ? c.slice(-120).reduce((m, x) => Math.max(m, x.high), 0) : price;
@@ -476,9 +478,12 @@ function buildReversal(a: Analysis, st: StructRead, settings: Settings): Pick {
     flow: { v: norm(a.cmf, -0.15, 0.1), label: 'Dòng tiền cải thiện', detail: a.cmf != null ? `CMF20 = ${a.cmf.toFixed(3)}` : 'Thiếu CMF' },
     support: { v: norm(RECOMMEND_CONFIG.nearSupportPct - distPct, 0, RECOMMEND_CONFIG.nearSupportPct), label: 'Sát hỗ trợ', detail: sup ? `Cách ${sup.label} ${distPct.toFixed(1)}%` : 'Chưa gần hỗ trợ' },
   };
-  const g = scoreGroup(REVERSAL_WEIGHTS, factors);
+  const confirmed=settings.alphaTurn?reversalConfirmations(closedDaily(c,Math.min(clock,a.feed.fetchedAt)),
+    index?closedDaily(index.candles,Math.min(clock,index.fetchedAt)):[],alpha?.flow?.turning):null;
+  const g=confirmed?scoreGroup(TURN_WEIGHTS,{...factors,confirm:{v:confirmed.count/reversalConfig.terms,
+   label:'Xác nhận đảo chiều',detail:confirmed.count+'/4 · '+confirmed.evidence.join(' · ')}}):scoreGroup(REVERSAL_WEIGHTS,factors);
   // Không ở vị thế giá thấp thì không phải bắt đáy — chặn điểm để lọc minScore loại ra.
-  const score = lowPosition ? g.score : Math.min(g.score, 20);
+  const score=lowPosition&&(!confirmed||confirmed.count>=reversalConfig.minimum)?g.score:Math.min(g.score,reversalConfig.cap);
 
   const top = st.topBull;
   const buyLo = num(top?.stop) ?? (Number.isFinite(low10) ? low10 : null) ?? num(acc?.floor);
@@ -506,12 +511,13 @@ function buildReversal(a: Analysis, st: StructRead, settings: Settings): Pick {
   if (st.topBull?.state !== 'Vừa xác nhận') risks.push('Mẫu hình chưa xác nhận breakout — chờ phá vùng kèm khối lượng.');
   risks.push('Tuân thủ cắt lỗ, vào từng phần, không bình quân giá xuống vô kỷ luật.');
 
-  const strategy = 'Theo dõi đảo chiều từ đáy';
+  if(confirmed)reasons.unshift(confirmed.count+'/4 xác nhận · '+confirmed.evidence.join(' · '));
+  const strategy = confirmed?.label??'Theo dõi đảo chiều từ đáy';
   return {
     symbol: a.row.symbol, category: 'reversal', score, confidence: confidenceLabel(score), timeframe: 'Ngắn–trung hạn · hồi kỹ thuật từ đáy',
     factors: g.bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
     buyZone:read.entry, stop:num(stop), targets:[], rangeEntry:read, rr:read.economics?.netRR ?? null, price, strategy,
-    label:RANGE_ENTRY_LABEL[read.state],
+    label:(confirmed?confirmed.label+' · ':'')+RANGE_ENTRY_LABEL[read.state],
 
     thesis: thesisFor(a, 'reversal', strategy, st),
   };
@@ -742,7 +748,7 @@ export function buildRecommendations(
     return [p];
   });
   const accumulate=ranked(allBase);
-  const reversals=pool.map(a=>buildReversal(a,st(a),settings)).filter(p=>p.score>=cfg.minScore.reversal);
+  const reversals=pool.map(a=>buildReversal(a,st(a),settings,benchmark,alpha.get(a.row.symbol),clock)).filter(p=>p.score>=cfg.minScore.reversal);
   const reversal=reversals.sort((x,y)=>y.score-x.score).slice(0,cfg.perGroupLimit);
   observe?.({ready,waiting,technical:[...techBySymbol.values()],bases:allBase,reversals},tplusExecution);
 

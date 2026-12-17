@@ -88,3 +88,6 @@ export const TPLUS_WEIGHTS_LEGACY=TPLUS_WEIGHTS;
 export const RECOMMEND_WEIGHTS_VERSION='RANK-1';
 export const TPLUS_RANK:WeightSet={strength:.30,pattern:.25,rank:.25,flowReal:.20};
 export const HOLD_RANK:WeightSet={week:.30,month:.25,relative:.10,flow:.10,pattern:.10,rank:.15};
+
+export const REVERSAL_WEIGHTS_LEGACY=REVERSAL_WEIGHTS;
+export const TURN_WEIGHTS:WeightSet={position:.15,fading:.15,pattern:.25,flow:.10,support:.10,confirm:.25};
