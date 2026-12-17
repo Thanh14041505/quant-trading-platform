@@ -1,3 +1,5 @@
+import {stage2Read,tranches,type Tranche} from './hold-stage2';
+import {closedWeekly} from '../money-flow/pack';
 import {sectorConfig,sectorScore,type SectorRead} from './sector-grade';
 import type {Universe} from '../alpha/universe';
 import type {FlowRead} from '../money-flow/real-flow';
@@ -47,6 +49,7 @@ function rankFactor(x?:Alpha):Record<string,{v:number;label:string;detail:string
 export interface Pick {
   sector?:SectorRead;flowReal?:FlowRead;
   rsRating?:number|null;rsLeadsPrice?:boolean;rankCoverage?:number;
+  tranches?:Tranche[];stage2?:ReturnType<typeof stage2Read>;
   ticketShares?:number;
   holdStructure?:ReturnType<typeof holdStructure>;
   incomePlan?:ReturnType<typeof incomePlan>;
@@ -393,12 +396,14 @@ export function combinedHoldPick(technical: Pick, e: HoldEvidence): Pick {
     reasons:[quality,valuation,...technical.reasons]};
 }
 
-function holdWithRoom(p:Pick,feed:Feed,s:Settings):Pick{
+function holdWithRoom(p:Pick,feed:Feed,s:Settings,alpha?:Alpha):Pick{
   if(!p.buyZone)return p;
   const {stop,read}=holdRoom(p.buyZone,feed,s,p.symbol);
   const inside=read.state==='IN_RANGE';
   const incomePlan=p.incomePlan&&{...p.incomePlan,eligible:p.incomePlan.eligible&&inside};
-  return {...p,stop,rangeEntry:read,rr:read.economics?.netRR??null,buyZone:read.entry,incomePlan,
+  const parts=s.alphaHold&&s.planMode!=='CLASSIC'?tranches(closedWeekly(closedDaily(feed.candles,feed.fetchedAt)),read.entry,stop,
+   {rating:alpha?.rank?.rating??null,grade:alpha?.sector?.grade},inside):undefined;
+  return {...p,tranches:parts,stop,rangeEntry:read,rr:read.economics?.netRR??null,buyZone:read.entry,incomePlan,
     label:incomePlan?.eligible?p.label:RANGE_ENTRY_LABEL[read.state]};
 }
 
@@ -667,9 +672,32 @@ export function buildRecommendations(
   const original=new Map(techBySymbol);
   for(const a of pool){
     const p=original.get(a.row.symbol);
-    if(p)techBySymbol.set(p.symbol,holdWithRoom(p,a.feed,settings));
+    if(p)techBySymbol.set(p.symbol,holdWithRoom(p,a.feed,settings,alpha.get(a.row.symbol)));
   }
-  const technicalHold = ranked([...techBySymbol.values()]);
+  // Giữ nguyên vùng MA20 khi đối chiếu định giá. Stage 2 chỉ thay cách vào ở nhóm kỹ thuật.
+  const technicalView=new Map(techBySymbol);
+  if(settings.alphaHold&&settings.planMode!=='CLASSIC')for(const a of pool){
+   const symbol=a.row.symbol,r=alpha.get(symbol);
+   if(settings.alphaSector&&r?.sector?.grade==='D'&&(r.rank?.rating??-1)<sectorConfig.leader)continue;
+   const daily=closedDaily(a.feed.candles,Math.min(a.feed.fetchedAt,clock));
+   const weekly=closedWeekly(daily),price=daily.at(-1)?.close;
+   if(!price||!weekly.length)continue;
+   const setup=stage2Read(weekly,daily,{rating:r?.rank?.rating??null,newHigh60:r?.line?.newHigh60});
+   const current=technicalView.get(symbol);
+   if(current)technicalView.set(symbol,{...current,stage2:setup});
+   if(!setup.zone||!setup.stop)continue;
+   const high=Math.max(...daily.slice(-253,-1).map(b=>b.high));
+   const {read,stop}=rangePlan({kind:'HOLD',symbol,reference:setup.zone,stageStop:setup.stop,
+     price,feed:a.feed,settings,barriers:high>price?[{price:high,source:'Đỉnh 252 phiên trước'}]:[]});
+   const score=current?.score??a.strength?.score;
+   if(score==null)continue;
+   technicalView.set(symbol,{symbol,category:'hold',strategy:'Hold · Stage 2 breakout',timeframe:'Tuần đã đóng',
+    score,confidence:confidenceLabel(score),price,stop,stage2:setup,rangeEntry:read,buyZone:read.entry,rr:read.economics?.netRR??null,
+    label:RANGE_ENTRY_LABEL[read.state],thesis:setup.reasons.join(' '),reasons:setup.reasons,targets:read.resistance?[read.resistance.price]:[],
+    risks:['Thoát khi hai tuần dưới MA30 phẳng hoặc giảm, hoặc đóng dưới Chandelier tuần.'],
+    factors:current?.factors??[{label:'STRENGTH-1',points:score,max:100,normalized:score/100,detail:'Sức mạnh kỹ thuật'}]});
+  }
+  const technicalHold = ranked([...technicalView.values()]);
   const holdPicks: Pick[] = [], nearValue: Pick[] = [];
 
   for (const a of covered) {
@@ -684,7 +712,7 @@ export function buildRecommendations(
       holdReview.set(a.row.symbol,'Multiple ngoài khoảng định giá được xét.');
       continue;
     }
-    const p = holdWithRoom(combinedHoldPick(tech,e),a.feed,settings);
+    const p = holdWithRoom(combinedHoldPick(tech,e),a.feed,settings,alpha.get(a.row.symbol));
     if (!p.rangeEntry?.reference) {
       holdReview.set(a.row.symbol,'Vùng test MA20 nằm trên trần định giá.');
       continue;
