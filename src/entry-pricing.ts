@@ -3,9 +3,15 @@ import type {Settings, Ticket} from './model';
 import {fillPrice, type Exchange} from './quant/fills';
 import {longTradeEconomics, tradingCosts, type TransactionCosts} from './trading-costs';
 
+export const PRICE_VERSION='PRICE-2';
+export const bufferConfig={volatility:.035,extra:.25};
 export type PlanMode = 'CLASSIC' | 'BALANCED' | 'STRICT';
 export type PlanKind = 'BREAKOUT' | 'PULLBACK' | 'SWING' | 'PROBE' | 'FAST' | 'BASE' | 'HOLD';
-export interface Limits {
+export interface Profile {
+  rr:number; minNet:number; maxLoss:number; maxAtr:number;
+  padAtr:number; adaptive:boolean; holdBars:number; tp1Pct:number; tp2Pct:number; trailAtr:number;
+}
+export interface Limits extends Partial<Profile> {
   kind: PlanKind;
   rr: number;
   minNet: number;
@@ -27,27 +33,52 @@ export const presets = {
 
 export function boardFor(s:Settings, symbol?:string):Exchange {
   const fallback=s.defaultExchange??'HOSE';
-  if (!symbol || !s.boardOverrides) return fallback;
+  if (!symbol) return fallback;
+  const detected=s.autoBoards?.[symbol];
+  if(!s.boardOverrides)return detected??fallback;
   for (const line of s.boardOverrides.split(/[;\n]/)) {
     const [key,board]=line.toUpperCase().split(',').map(x=>x.trim());
     if (key===symbol && (board==='HOSE'||board==='HNX'||board==='UPCOM')) return board;
   }
-  return fallback;
+  return detected??fallback;
+}
+
+export function profileFor(kind:PlanKind,s:Settings):Profile {
+  return {...presets[kind],padAtr:0,adaptive:false,holdBars:0,tp1Pct:50,tp2Pct:50,trailAtr:3,
+    ...s.pricingProfiles?.[kind]};
 }
 
 export function limitsFor(kind:PlanKind,s:Settings,board=boardFor(s)):Limits {
-  const base=presets[kind];
+  const base=s.pricingProfiles?.[kind]?profileFor(kind,s):presets[kind];
   const floor=kind==='PROBE'?s.probeMinRR:s.minRR;
   const strict=s.planMode==='STRICT' && kind!=='FAST';
   return {...base,kind,board,rr:Math.max(floor,base.rr,strict?2:0),
     minNet:Math.max(base.minNet,strict?5:0)};
 }
 
+const families:Record<PlanKind,string[]>={
+  BREAKOUT:['TREND_CONTINUATION','BREAKOUT','VSA_BREAKOUT_RETEST','BB_FLOW_BREAK','RISING_BASE',
+    'BB_BREAK','DONCHIAN_RS','BREAK_RETEST','NR7_BREAK','SQUEEZE_RS','VCP_TIGHTEN'],
+  SWING:['MA_SLOW','W_TREND_D_TEST','QUIET_RANGE','QUIET_FIB','WYCKOFF_SPRING_TEST','WYCKOFF_DRYUP','DG_W','DG_M'],
+  PULLBACK:['PULLBACK','RELIEF','REVERSAL','DG_RETEST','MA_BB','MA_RETEST','ICHI_RETEST','RULE_TRIGGER',
+    'VSA_STOP_TEST_SOS','VSA_PULLBACK_NS','VSA_EMA_RSI','VSA_CMF_MFI','VSA_KIJUN_RETEST','VSA_BB_DRY',
+    'VN_MOMENTUM_FLOW','MA_CROSS_RETEST','BB_MEAN_RECLAIM','FLOW_DIVERGENCE_RECLAIM','ICHI_DOUBLE_KUMO',
+    'ICHI_ATTRACTION','ICHI_TRIPLE_SWORD','ICHI_CHIKOU_CLEAR','VSA_TEST','DG_D','ICHI_RIDE','DIV_WATCH',
+    'DIV_RECLAIM','LEADER_REST','MA_FLOW','MA_FAST','BB_WATCH','ICHI_PULLBACK','RSI_PULLBACK','MACD_TREND',
+    'ACCUM_FVG_OB','BOTTOM_REVERSAL'],
+  BASE:['BASE','BASE_MA','BASE_BB','BASE_ICHIMOKU','BASE_RSI','BASE_MACD','BASE_MFI','BASE_CMF',
+    'BASE_WYCKOFF','BASE_SMC','BASE_CONFLUENCE','BB_BASE'],
+  PROBE:['PROBE'],FAST:['FAST'],HOLD:['HOLD'],
+};
+export const setupMap=new Map((Object.keys(families) as PlanKind[]).flatMap(k=>families[k].map(id=>[id,k] as const)));
 export function planKind(id:string,countertrend=false):PlanKind {
-  if(countertrend)return 'PROBE';
-  if(/BREAKOUT|CONTINUATION|BREAK|VCP|DONCHIAN|SQUEEZE|RISING_BASE/.test(id))return 'BREAKOUT';
-  if(/MA_SLOW|W_TREND|QUIET|WYCKOFF/.test(id))return 'SWING';
-  return 'PULLBACK';
+  return countertrend?'PROBE':setupMap.get(id.startsWith('RULE_TRIGGER:')?id.slice(13):id)??'PULLBACK';
+}
+
+// Không kéo SL vào trong mốc vô hiệu để đạt R:R.
+export function bufferedStop(base:number,atr:number,quote:number,rules:Limits,weak=false){
+  const extra=(rules.padAtr??0)+(rules.adaptive?bufferConfig.extra*(Number(weak)+Number(atr>quote*bufferConfig.volatility)):0);
+  return extra&&atr>0?roundDown(base-extra*atr,rules.board):base;
 }
 
 export const roundDown=(v:number,board:Exchange)=>fillPrice(v,'SELL',0,board);
@@ -122,6 +153,7 @@ export const limitNames = {
   ATR:'Khoảng cách SL theo ATR',ZONE:'Biên kỹ thuật và bước giá',PROJECTION:'Chưa có cản đã xác nhận',
 };
 export interface Pricing {
+  structuralStop:number; weak:boolean;
   rules:Limits;
   quote:number;
   binding:keyof typeof limitNames;
@@ -131,7 +163,10 @@ export interface Pricing {
   zone:{low:number;high:number}|null;
 }
 
-export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multiplier=t.riskMultiplier):Ticket {
+export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multiplier=t.riskMultiplier,weak=t.pricing?.weak??false):Ticket {
+  const structuralStop=t.pricing?.structuralStop??t.sl;
+  const sl=bufferedStop(structuralStop,t.minMove??0,quote,rules,weak);
+  t={...t,sl};
   const read=solveEntry(t.low,t.high,t.sl,t.tp1,t.minMove??0,rules,s);
   const projected=!t.tp1Zone;
   const zone=projected||t.state==='INVALIDATED'||t.state==='TARGET_PASSED'?null:read.zone;
@@ -146,7 +181,7 @@ export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multip
     maxBuyPrice:read.cap,netRRNow:atQuote?.netRR??null,rrNow:atQuote?.netRR??null,
     netRR:atCap?.netRR??0,rrWorst:atCap?.netRR??0,
     stopDistancePct:(1-t.sl/basis)*100,stopAtr:t.minMove?(basis-t.sl)/t.minMove:null,
-    pricing:{rules,quote,zone,atCap,atQuote,floor:read.floor,binding:projected?'PROJECTION':read.binding}};
+    pricing:{structuralStop,weak,rules,quote,zone,atCap,atQuote,floor:read.floor,binding:projected?'PROJECTION':read.binding}};
 }
 
 export function priceIssue(t:Ticket):string|null {

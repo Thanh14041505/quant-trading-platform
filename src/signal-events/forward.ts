@@ -1,3 +1,5 @@
+import {pricePath} from './path';
+import {advanceTrail,nextLeg} from '../position-policy';
 import {estimate,meetsLimits,type Limits} from '../entry-pricing';
 import {features} from '../research/analog.mjs';
 import type {Analysis, Feed, Settings} from '../model';
@@ -13,7 +15,7 @@ import {liquidity20} from '../liquidity';
 import type {Candle} from '../quant/types';
 
 export interface ForwardSignal {
-  vector?:number[]; id:string; symbol:string; session:string; observedAt:number; knownAt:number;
+  resistance?:number|null;zoneHigh?:number;vector?:number[]; id:string; symbol:string; session:string; observedAt:number; knownAt:number;
   source:'SCANNER'|'STRUCTURE'; status:'READY'|'PROBE'; score:number; regime:string;
   playbook:string; vsa:string; close:number; low:number; high:number; stop:number; target:number;
   shares?:number;target2?:number;limits?:Limits;atr?:number;costs:TransactionCosts; exchange?:Exchange; minSellSessions:number; provider:string;
@@ -47,17 +49,17 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
       provider:f.source,source:x.source,status:x.status==='READY'?'READY':'PROBE',
       playbook:x.source==='STRUCTURE'?p.strategy:a.primaryId??p.strategy,score:p.score,
       vsa:a.vsa,regime:report.regime,close:p.price,low,high,stop:p.stop,target,
-      ...(pricing?{limits:pricing.rules,exchange:pricing.rules.board,atr:ticket?.minMove,shares:ticket?.shares,
+      ...(pricing?{resistance:ticket?.tp1Zone?.score,zoneHigh:ticket?.tp1Zone?.high,limits:pricing.rules,exchange:pricing.rules.board,atr:ticket?.minMove,shares:ticket?.shares,
         target2:ticket?.tp2Zone&&!ticket.tp2Projected&&!ticket.tp2Conditional?ticket.tp2Zone.low:undefined}:{}),
       minSellSessions:3,costs:{buyFee,sellFee,sellTax,slippage}}];
   });
 }
 
-export type Scenario='OPEN'|'RETEST'|'SPLIT'|'STRESS';
+export type Scenario='MANAGED'|'OPEN'|'RETEST'|'SPLIT'|'STRESS';
 type Barrier='SL'|'TP1'|'TIME';
 export type Outcome={state:'MISSING'|'PENDING'|'LOCKED'}
  |{state:'NO_FILL';revisited?:boolean}
- |{state:'CLOSED';barrier:Barrier;entry:number;exit:number;held:number;netPct:number;deferred:boolean;partial?:{shares:number;price:number;index:number};knownOn?:string;mae?:number;mfe?:number};
+ |{state:'CLOSED';barrier:Barrier;entry:number;exit:number;held:number;netPct:number;deferred:boolean;partial?:{shares:number;price:number;index:number};path?:ReturnType<typeof pricePath>;knownOn?:string;mae?:number;mfe?:number};
 
 // bars[0] is the next market session. The primary book always uses OPEN.
 export function settleTicket(t:ForwardSignal,bars:Candle[],horizon:number,scenario:Scenario='OPEN'):Outcome {
@@ -71,7 +73,7 @@ export function settleTicket(t:ForwardSignal,bars:Candle[],horizon:number,scenar
   const first=bars[0];
   // No fill on a mere touch, an expired target, or an opening gap over 2.5%.
   // A strict cross remains a sensitivity test, never evidence of a real fill.
-  const cross=scenario!=='OPEN' && !!t.limits && first.open>t.high && first.open<t.target &&
+  const cross=scenario!=='OPEN'&&scenario!=='MANAGED' && !!t.limits && first.open>t.high && first.open<t.target &&
     first.open<=t.close*1.025 && first.low<t.high;
   const quote=cross?t.high:first.open;
   const entry=fillPrice(quote,'BUY',slip,t.exchange);
@@ -85,9 +87,11 @@ export function settleTicket(t:ForwardSignal,bars:Candle[],horizon:number,scenar
   if(t.limits&&!meetsLimits(estimate(quote,t.stop,t.target,costs,t.exchange??'HOSE'),
       entry,t.stop,t.atr??0,t.limits))return {state:'NO_FILL'};
   const shares=t.shares??0;
-  const cut=scenario==='SPLIT'&&t.atr&&t.atr>0?Math.floor(shares/200)*100:0;
+  const split=(scenario==='SPLIT'||scenario==='MANAGED')&&!!t.atr&&t.atr>0&&shares>=200;
+  if((scenario==='SPLIT'||scenario==='MANAGED')&&t.limits?.holdBars)horizon=Math.min(horizon,t.limits.holdBars);
+  let sold=0,proceeds=0;
   let partial:{shares:number;price:number;index:number}|undefined;
-  let stop=t.stop,atr=t.atr??0,peak=0;
+  let trail={stop:t.stop,atr:t.atr??0,peak:0};
   let barrier:Barrier|undefined;
   for (let i=0;i<bars.length;i++) {
     const b=bars[i],prior=i?bars[i-1].close:t.close;
@@ -95,24 +99,25 @@ export function settleTicket(t:ForwardSignal,bars:Candle[],horizon:number,scenar
     const deferred=!!barrier;
     const sellable=i>=t.minSellSessions&&!lockedSide(b,prior,t.exchange,'SELL');
     // A breached stop remains an exit request. An unavailable profit never does.
-    const target=partial?(t.target2&&t.target2>t.target&&prior>=t.target?t.target2:null):t.target;
-    let touch=deferred?null:firstTouch(b,stop,sellable?target:null);
-    if(!partial&&cut>0&&touch?.barrier==='TP1'&&i<horizon-1){
-      partial={shares:cut,price:fillPrice(t.target,'SELL',slip,t.exchange),index:i};
-      touch=null; // Never claim a second exit from the same OHLC bar.
+    const leg=split?nextLeg(shares,sold,t.target,t.target2,t.limits):{target:t.target,quantity:shares};
+    const target=sellable&&leg&&(!sold||prior>=t.target)?leg.target:null;
+    let touch=deferred?null:firstTouch(b,trail.stop,target);
+    if(leg&&touch?.barrier==='TP1'&&sold+leg.quantity<shares&&i<horizon-1){
+      const price=fillPrice(leg.target,'SELL',slip,t.exchange);
+      partial??={shares:leg.quantity,price,index:i};
+      sold+=leg.quantity;
+      proceeds+=price*leg.quantity;
+      touch=null;
     }
-    // Seed with signal ATR14, update on closed bars. Raise the stop for tomorrow only.
-    if(cut>0){
-      atr=(13*atr+Math.max(b.high-b.low,Math.abs(b.high-prior),Math.abs(b.low-prior)))/14;
-      // On a strict-cross entry the day's high might precede the fill.
-      peak=Math.max(peak,cross&&i===0?Math.max(quote,b.close):b.high);
-      if(partial)stop=Math.max(stop,Math.min(b.close,peak-3*atr));
+    if(split){
+      const observed=cross&&i===0?{...b,high:Math.max(quote,b.close)}:b;
+      trail=advanceTrail(trail,observed,prior,sold>0,t.limits);
     }
     barrier??=touch?.barrier??(i===horizon-1?'TIME':undefined);
     if (!barrier||!sellable) continue;
     const raw=deferred?b.open:touch?.price??b.close;
     const exit=fillPrice(raw,'SELL',slip,t.exchange);
-    const average=partial?(exit*(shares-cut)+partial.price*cut)/shares:exit;
+    const average=partial?(exit*(shares-sold)+proceeds)/shares:exit;
     const netPct=100*(average*(1-sellFeeRate)/(entry*(1+buyFeeRate))-1);
     return {state:'CLOSED',barrier,entry,exit,held:i,netPct,deferred,...(partial?{partial}:{})};
   }
@@ -133,8 +138,8 @@ export function scoreForward(t:ForwardSignal,feeds:Record<string,Feed>,horizon:n
       // Exclude exit-day extremes which can occur after the fill.
       // In a retest simulation the first high may have occurred before the entry.
       const held=w.bars.slice(0,result.held);
-      const highs=scenario!=='OPEN'&&w.bars[0].open>t.high?held.slice(1):held;
-      return {...result,knownOn:day(w.bars.at(-1)!.time),
+      const highs=scenario!=='OPEN'&&scenario!=='MANAGED'&&w.bars[0].open>t.high?held.slice(1):held;
+      return {...result,...(scenario==='OPEN'?{path:pricePath(t,result.entry,w.bars.slice(0,horizon))}:{}),knownOn:day(w.bars.at(-1)!.time),
         mae:100*(Math.min(result.entry,result.exit,...held.map(b=>b.low))/result.entry-1),
         mfe:100*(Math.max(result.entry,result.exit,...highs.map(b=>b.high))/result.entry-1)};
     }
@@ -145,7 +150,7 @@ export function scoreForward(t:ForwardSignal,feeds:Record<string,Feed>,horizon:n
 
 export function compareScenarios(records:ForwardSignal[],feeds:Record<string,Feed>,horizon:number){
   const signals=records.filter(t=>t.limits);
-  return (['OPEN','RETEST','SPLIT','STRESS'] as const).map(scenario=>{
+  return (['OPEN','MANAGED','RETEST','SPLIT','STRESS'] as const).map(scenario=>{
     let n=0,partial=0,missed=0,sum=0,totalR=0;
     for(const t of signals){
       const result=scoreForward(t,feeds,horizon,Infinity,scenario);

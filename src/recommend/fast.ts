@@ -1,4 +1,4 @@
-import {boardFor,estimate,limitsFor,meetsLimits,quoteForBudget,roundDown,roundUp} from '../entry-pricing';
+import {bufferedStop,boardFor,estimate,limitsFor,meetsLimits,quoteForBudget,roundDown,roundUp} from '../entry-pricing';
 import {fillPrice} from '../quant/fills';
 // Independent, one-session entry mandate. Inputs are immutable CLOSED prefixes.
 import type { Feed, Settings } from '../model';
@@ -185,7 +185,9 @@ export function fastBudget(
   weak: boolean,
   symbol?: string
 ) {
-  const stop = supportStop(support, atr);
+  const policy=limitsFor('FAST',s,boardFor(s,symbol));
+  const baseStop=supportStop(support,atr);
+  const stop=s.planMode==='CLASSIC'?baseStop:bufferedStop(baseStop,atr,close,policy,weak);
   const { buyFactor, sellFactor } = tradingCosts(s);
   const rr = Math.max(1, s.minRR),
     goal = 0.03;
@@ -199,7 +201,7 @@ export function fastBudget(
   )
     return null;
   if(s.planMode!=='CLASSIC'){
-    const rules=limitsFor('FAST',s,boardFor(s,symbol)),{board}=rules;
+    const rules=policy,{board}=rules;
     const {slip,buyFeeRate,sellFeeRate}=tradingCosts(s);
     const proceeds=(v:number)=>fillPrice(v,'SELL',slip,board)*(1-sellFeeRate);
     const maxLoss=Math.min(goal/rules.rr,rules.maxLoss/100);

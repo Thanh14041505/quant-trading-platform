@@ -5,12 +5,12 @@ import type {Analysis} from './model';
 import {computeFeatures} from './quant/indicators';
 import {closedDaily} from './money-flow/pack';
 import {vnDateFromUnix as day} from './quant/dates';
-export const RESISTANCE_VERSION='RES-1';
+export const RESISTANCE_VERSION='RES-2';
 export type ResistanceGrade='STRONG'|'MODERATE'|'THIN'|'UNTESTED'|'INSUFFICIENT';
 export const RESISTANCE_LABELS:Record<ResistanceGrade,string>={STRONG:'Cản mạnh theo phản ứng',MODERATE:'Có phản ứng cản',THIN:'Ít bằng chứng cản',UNTESTED:'Chưa được kiểm thử',INSUFFICIENT:'Chưa đủ dữ liệu'};
 export interface ResistanceEpisode {from:string;to:string;bars:number;rejectionDate:string|null;knownDate:string|null;rvol:number|null;retreatAtr:number|null;pending:boolean;missingPath:boolean}
 export interface ResistanceRead {
- zone:TargetZone;window:20|40;available:number;asOf:string|null;grade:ResistanceGrade;status:'OVERHEAD'|'TESTING'|'ABOVE'|'RETIRED';
+ score:number|null; zone:TargetZone;window:20|40;available:number;asOf:string|null;grade:ResistanceGrade;status:'OVERHEAD'|'TESTING'|'ABOVE'|'RETIRED';
  low:number;high:number;tolerance:number;episodes:ResistanceEpisode[];rejections:number;qualified:number;activeQualified:number;highVolumeRejections:number;lastRejection:string|null;lastBreak:string|null;
  contactVolumePct:number|null;estimatedVolumePct:number|null;zeroVolume:number;against:string[];reason:string;
 }
@@ -51,7 +51,10 @@ export function resistanceAt(c:Candle[],zone:TargetZone,window:20|40,atrSeries?:
  if(!highVolumeRejections)against.push('Chưa có nến từ chối với RVOL≥1.2; volume lớn ở vùng tự nó không chứng minh lực bán.');
  if(zone.high-zone.low>2*(atr??0))against.push('Vùng rộng hơn2 ATR; số đợt chạm/volume dễ tăng do độ rộng vùng, cần xem từng mép.');
  const reason=!enough?'Thiếu số phiên hoặc độ phủ giao dịch/ATR để gắn mức bằng chứng.':!episodes.length?'Giá chưa kiểm thử vùng này trong cửa sổ; không kết luận cản yếu.':`${activeQualified} đợt sau lần vượt gần nhất (${qualified}/${episodes.length} đợt trong cả cửa sổ) có từ chối và lùi≥0.75 ATR trong3 phiên hậu kiểm; ${highVolumeRejections} đợt từ chối RVOL≥1.2.`;
- return {zone,window,available:sample.length,asOf:last?day(last.time):null,grade,status,low,high,tolerance:tol,episodes,rejections:rejectionN,qualified,activeQualified,highVolumeRejections,lastRejection:lastRejectionI>=0?day(c[lastRejectionI].time):null,lastBreak:lastBreakI>=0?day(c[lastBreakI].time):null,contactVolumePct:totalVolume>0?contactVolume/totalVolume*100:null,estimatedVolumePct:totalVolume>0?estimated/totalVolume*100:null,zeroVolume,against,reason};
+ // Chỉ tính đợt từ chối đã hậu kiểm sau lần vượt gần nhất.
+ const score=!enough?null:status==='ABOVE'||status==='RETIRED'?0:
+   Math.min(3,activeQualified)*15+Math.min(2,qualifiedHighVolume)*10+(recentQualified?15:0);
+ return {score,zone,window,available:sample.length,asOf:last?day(last.time):null,grade,status,low,high,tolerance:tol,episodes,rejections:rejectionN,qualified,activeQualified,highVolumeRejections,lastRejection:lastRejectionI>=0?day(c[lastRejectionI].time):null,lastBreak:lastBreakI>=0?day(c[lastBreakI].time):null,contactVolumePct:totalVolume>0?contactVolume/totalVolume*100:null,estimatedVolumePct:totalVolume>0?estimated/totalVolume*100:null,zeroVolume,against,reason};
 }
 export function buildResistanceReport(a:Analysis){
  const c=closedDaily(a.feed.candles,a.feed.fetchedAt),features=computeFeatures(c),atr=features.atr14.at(-1)??0,reference=c.at(-1)?.close??0;

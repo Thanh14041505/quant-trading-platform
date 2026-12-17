@@ -94,3 +94,13 @@ Giá chạm đúng trần khi mở cao hơn chưa đủ để giả lập mua. N
 - [CME về vị trí SL và khối lượng](https://www.cmegroup.com/education/courses/trade-and-risk-management/proper-position-size.html) và [Fidelity về ATR](https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/atr).
 - [StockCharts về hỗ trợ và kháng cự](https://chartschool.stockcharts.com/table-of-contents/chart-analysis/support-and-resistance) và [Chandelier Exit](https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/chandelier-exit). Mô phỏng ở đây dùng ATR14 và đỉnh từ khi mua.
 - [TradingView về mô phỏng khớp, phí, trượt giá và thoát từng phần](https://www.tradingview.com/pine-script-docs/concepts/strategies/). Các ngưỡng trong bảng là lựa chọn của ứng dụng.
+
+## PRICE-2 và WF-1
+
+- [x] Validation giữ sàn của ticket. Thứ tự ưu tiên là sàn ghi riêng cho lần thử, ngoại lệ mã trong Cài đặt, danh sách tải thủ công từ nguồn niêm yết, rồi sàn mặc định. Danh mục sàn hiện tại có thể khác quá khứ.
+- [x] Hồ sơ riêng cho từng chiến thuật. Đệm ATR bắt đầu từ SL cấu trúc mỗi lần tính. Biên rủi ro quá rộng sẽ loại vùng mua. T+ nhanh vẫn giữ kỳ riêng và mục tiêu 3% ròng.
+- [x] Điểm cản tối đa 100 gồm 45 cho các đợt từ chối đã xác nhận, 20 cho khối lượng, 15 cho độ gần thời gian và 20 cho hợp lưu D/W/M. Không bỏ cản thực chỉ vì điểm thấp.
+- [x] Sổ forward có phân vị MFE và độ lớn MAE, khoảng Wilson cho TP và các mốc R. Ước lượng trước lệnh dùng cùng playbook, nhóm và chế độ thị trường, chỉ với kết quả biết trước phiên đang xét. Mẫu dưới 30 chỉ báo độ phủ.
+- [x] Mỗi cửa sổ WF-1 chọn bộ lọc R:R và cách thoát trên 120 phiên, rồi khóa và đánh giá 40 phiên tiếp theo. Cắt bỏ tín hiệu có kỳ 10 phiên chạm cửa sổ kế tiếp. Cần ít nhất 200 phiên xét ngoài 249 phiên khởi tạo với cấu hình mặc định. So sánh trên cùng cặp ticket khớp. Lệnh kẹt, lệch lịch, chưa đủ kỳ và không khớp không góp vào PnL. Không tái tạo tín hiệu bị loại bởi chiến lược gốc.
+- [x] Sổ forward và tài khoản Scanner chia lô theo tỷ lệ gốc. Không dùng TP2 dự phóng. Chỉ có một lần chốt trên một nến. Tài khoản còn kiểm tra tiền, ngày thanh toán và thanh khoản nên có thể khác sổ forward.
+- [x] Gợi ý theo nhóm được tạo từ các kỳ OOS đã quan sát. Đó là giả thuyết cần kiểm tra thêm. Mốc lọc R:R tại giá tín hiệu có thể khác chạy lại với trần mua tính lại. Không tự ghi đè cấu hình. WF-1 không dùng 20% cuối để chọn tham số. Các bảng kiểm định cố định khác vẫn có thể hiển thị đoạn này.

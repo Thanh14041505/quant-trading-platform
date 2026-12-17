@@ -1,4 +1,4 @@
-import {boardFor,limitsFor} from '../entry-pricing';
+import {bufferedStop,boardFor,limitsFor} from '../entry-pricing';
 import type {Feed,Settings} from '../model';
 import {closedDaily} from '../money-flow/pack';
 import {dailyAtr,heldRetest,supportStop} from '../risk-levels';
@@ -24,15 +24,18 @@ export function rangePlan({kind,symbol,reference,price,feed,settings,barriers,co
       reason='đáy kiểm định lại sau khi vượt mốc xác nhận';
     }
   }
-  const stop=anchor?supportStop(anchor,atr):null;
+  const policy=kind&&settings.planMode!=='CLASSIC'?limitsFor(kind,settings,boardFor(settings,symbol)):undefined;
+  const baseStop=anchor?supportStop(anchor,atr):null;
+  const stop=baseStop&&policy?bufferedStop(baseStop,atr??0,price,policy):baseStop;
   const swings=atr?confirmedHighTargets(candles,atr)
     .filter(level=>level.major&&level.value>price)
     .map(level=>({price:level.value,source:level.label})):[];
   // Keep the nearest actual barrier even when the economics there are poor.
   const overhead=[...barriers,...swings];
   const read=rangeEntry(reference,stop,price,overhead,settings,atr,minimumNetPct,
-    kind&&settings.planMode!=='CLASSIC'?limitsFor(kind,settings,boardFor(settings,symbol)):undefined);
+    policy);
   read.stopBasis=atr?'Dưới '+reason+' · đệm lớn hơn giữa 0,5 ATR14 và 0,5%':'Chưa đủ ATR14 · đệm 3%';
+  if(stop&&baseStop&&stop!==baseStop)read.stopBasis+=' · thêm đệm hồ sơ '+(baseStop-stop)+' đ';
   read.atr=atr;
   if(!reference||!read.resistance||['TARGET_PASSED','INVALIDATED','NO_LEVELS'].includes(read.state))return {stop,read};
   const top=read.resistance.price;

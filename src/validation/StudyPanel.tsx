@@ -1,3 +1,4 @@
+import {WalkPanel} from './WalkPanel';
 import {Adaptive} from '../research/Adaptive.jsx';
 import {RankStudy,TicketResults} from '../signal-events/ForwardBook';
 import {scannerLabels} from '../portfolio/scanner-labels';
@@ -45,6 +46,7 @@ export function StudyResults({report:r}:{report:StudyReport}){
   <div className="validation-header"><div><h3>Kết quả đã chụp · {r.symbols.length} mã · {r.scans.length} ngày lấy mẫu</h3>
    <p>{r.dates.first} → {r.dates.last} · xác thực từ {r.dates.validation} · kiểm tra cuối từ {r.dates.test}</p></div>
    <button className="button ghost" onClick={()=>download(r)}>Xuất JSON</button></div>
+  {r.rolling&&<WalkPanel study={r.rolling}/>}
   <details><summary>Nguồn, cấu hình và độ phủ</summary>
    <p>v{r.version} · {r.protocol} · {r.engine} · {r.cost} · bước {r.options.stride} · lịch sử tối đa {r.options.lookback} nến · {r.scans.reduce((n,x)=>n+x.missing.length,0)} lượt mã thiếu phiên hoặc chưa đủ 250 nến.</p>
    <p>Phí mua {r.settings.buyFee}% · bán {r.settings.sellFee}% · thuế {r.settings.sellTax}% · trượt giá {r.settings.slippage}% mỗi chiều.</p>
@@ -127,8 +129,8 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
    };
    w.onerror=e=>{if(worker.current===w)stop(e.message||'Không chạy được worker.')};
    w.onmessageerror=()=>{if(worker.current===w)stop('Không đọc được kết quả.')};
-   const captured=whole?{...options,stride:1}:options;
-   if(whole)setOptions(captured);
+   const captured=whole||options.walkForward?{...options,stride:1}:options;
+   if(whole||options.walkForward)setOptions(captured);
    w.postMessage({feeds:subset,sectors,exchanges:manual.exchanges,settings,options:captured});
   }catch(e){stop(e instanceof Error?e.message:String(e));}
  };
@@ -149,7 +151,11 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
      <label key={k}>{name}<input type="number" min={min} max={max} value={options[k]} disabled={!!progress}
       onChange={e=>setOptions({...options,[k]:+e.target.value})}/></label>)}
    </div>
-   <label><input type="checkbox" disabled={!!progress} checked={options.allowUnverified}
+   <label><input type="checkbox" disabled={!!progress} checked={!!options.walkForward}
+    onChange={e=>setOptions({...options,walkForward:e.target.checked,stride:1,allowUnverified:false})}/> Walk-forward theo phiên · giữ riêng 20% cuối</label>
+   {options.walkForward&&<div className="validation-fields">{(['trainBars','testBars'] as const).map(k=><label key={k}>{k==='trainBars'?'Phiên huấn luyện':'Phiên kiểm tra'}
+     <input type="number" disabled={!!progress} min={20} value={options[k]??(k==='trainBars'?120:40)} onChange={e=>setOptions({...options,[k]:+e.target.value})}/></label>)}</div>}
+   <label><input type="checkbox" disabled={!!progress||options.walkForward} checked={options.allowUnverified}
     onChange={e=>setOptions({...options,allowUnverified:e.target.checked})}/> Cho phép khảo sát cả giá thô hoặc chưa xác minh điều chỉnh</label>
    <AccountControls options={options.scanner??scannerDefaults} disabled={!!progress} settings={settings}
     update={scanner=>setOptions({...options,scanner})}/>

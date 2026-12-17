@@ -1,4 +1,4 @@
-import {PlanRisk} from './PlanPrice';
+import {PlanRisk} from './PlanRisk';
 import {ticketEntry} from './execution';
 import {tradingCosts} from './trading-costs';
 import type { Analysis, Settings, Ticket } from './model';

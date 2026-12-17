@@ -48,7 +48,7 @@ export function freezeDecision(a:Analysis,execution:TplusExecution|undefined,o:S
   r.reason='Thiếu vùng vào hợp lệ, hết hạn hoặc chưa đủ một lô';return r;
  }
  r.stop=t.sl;
- r.ticket={...zone,...(t.pricing?{limits:t.pricing.rules,atr:t.minMove}:{}),tp1:t.tp1,shares:t.shares,decision:probe?'PROBE':'BUY_NOW',
+ r.ticket={...zone,...(t.pricing?{limits:t.pricing.rules,atr:t.minMove,tp2:t.tp2Zone&&!t.tp2Projected&&!t.tp2Conditional?t.tp2Zone.low:undefined}:{}),tp1:t.tp1,shares:t.shares,decision:probe?'PROBE':'BUY_NOW',
   riskMultiplier:Math.min(probe?.5:1,t.riskMultiplier??1),requiredRR:t.requiredRR??s.minRR,strategy,regime:a.row.regime};
  return r;
 }

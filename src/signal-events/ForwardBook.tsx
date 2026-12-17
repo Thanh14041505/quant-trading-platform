@@ -1,3 +1,4 @@
+import {PathPanel} from './PathPanel';
 import {Adaptive} from '../research/Adaptive.jsx';
 import {useEffect,useMemo,useState} from 'react';
 import type {Analysis,Feed,Settings} from '../model';
@@ -27,10 +28,11 @@ export function RankStudy({pairs,score,replay=false}:{pairs:Pair[];score:(t:Forw
 type Row={ticket:ForwardSignal;result:Outcome};
 const pct=(v:number|null)=>v==null?'—':v.toFixed(2)+'%';
 const stateText={NO_FILL:'Không khớp',LOCKED:'Hoãn bán',PENDING:'Chưa đủ phiên',MISSING:'Thiếu hoặc lệch dữ liệu'};
-export function TicketResults({rows}:{rows:Row[]}) {
+export function TicketResults({rows,asOf}:{rows:Row[];asOf?:string}) {
   const [by,setBy]=useState<'score'|'setup'|'regime'|'vsa'>('score');
   const groups=calibration(rows,by);
   return <>
+    <PathPanel rows={rows} asOf={asOf}/>
     <label>Nhóm kết quả <select value={by} onChange={e=>setBy(e.target.value as typeof by)}>
       <option value="setup">Kiểu vào và ngưỡng ròng</option>
       <option value="score">Trạng thái và mức đạt tiêu chí</option>
@@ -77,19 +79,19 @@ export function useForwardBook({report,analyses,feeds,settings,active}:{
     sync().catch(e=>{if(current)setError('Không đọc hoặc lưu được sổ forward. '+String(e));});
     return ()=>{current=false;};
   },[active,report,analyses,feeds,settings]);
-  return {records,error,pairs};
+  return {records,error,pairs,asOf:report?.asOf};
 }
 function Scenarios({records,feeds,h}:{records:ForwardSignal[];feeds:Record<string,Feed>;h:number}){
   const [open,setOpen]=useState(false);
   const rows=useMemo(()=>open?compareScenarios(records,feeds,h):[],[open,records,feeds,h]);
-  const names={OPEN:'Mở cửa',RETEST:'Chờ về vùng',SPLIT:'Chờ về vùng + chia lô',STRESS:'Chờ về vùng + trượt giá ×2'};
+  const names={MANAGED:'Mở cửa · chia lô theo hồ sơ',OPEN:'Mở cửa',RETEST:'Chờ về vùng',SPLIT:'Chờ về vùng + chia lô',STRESS:'Chờ về vùng + trượt giá ×2'};
   return <details onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary>So sánh cách vào và chốt lời · mô phỏng</summary>
     <p>Chỉ xét tín hiệu lưu theo chế độ mới. Cùng một tập tín hiệu, mỗi dòng tính trung bình trên các lệnh đóng của dòng đó.
       Ngoài mở cửa, thử mua ở trần vùng nếu mở phía trên, chưa tới TP1, gap ≤ 2,5% và giá xuyên xuống qua trần ngay phiên sau.
       Dữ liệu ngày không xác nhận thứ tự khớp. Sổ chính vẫn xét mở cửa.</p>
-    <p>Chia lô khi có ít nhất 200 cp và ATR14. Chốt một nửa số lô làm tròn xuống tại TP1.
-      Từ phiên sau, nâng SL theo đỉnh từ khi mua trừ 3 ATR14, tối đa tới giá đóng. Chỉ xét TP2 đã quan sát nếu phiên trước đóng từ TP1 trở lên.</p>
+    <p>Chia lô khi có ít nhất 200 cp và ATR14. Chốt theo hồ sơ đã chụp, mặc định 50% tại TP1, làm tròn lô.
+      Từ phiên sau, nâng SL theo đỉnh từ khi mua trừ hệ số hồ sơ × ATR14 (mặc định 3), tối đa tới giá đóng. Chỉ xét TP2 đã quan sát nếu phiên trước đóng từ TP1 trở lên.</p>
     <div className="table-scroll"><table><thead><tr><th>Kịch bản</th><th>Đã đóng</th><th>Không khớp</th>
       <th>Chưa chấm</th><th>Chia lô</th><th>TB ròng</th><th>TB theo R</th></tr></thead>
       <tbody>{rows.map(r=><tr key={r.scenario}><td>{names[r.scenario]}</td><td>{r.n}</td><td>{r.missed}</td>
@@ -110,7 +112,7 @@ export function ForwardBook({book,feeds}:{book:ReturnType<typeof useForwardBook>
       <label>Kỳ đánh giá <select value={h} onChange={e=>setH(Number(e.target.value))}>
         {HORIZONS.map(n=><option value={n} key={n}>{n} phiên</option>)}</select></label>
       {open&&<RankStudy pairs={book.pairs} score={t=>scoreForward(t,feeds,h)}/>}
-      <TicketResults rows={rows}/>
+      <TicketResults rows={rows} asOf={book.asOf}/>
       {open&&<Scenarios records={records} feeds={feeds} h={h}/>}
       <Adaptive rows={rows} horizon={h}/>
       <details><summary>Chi tiết 100 tín hiệu gần nhất</summary>
