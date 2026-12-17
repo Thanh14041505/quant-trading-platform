@@ -43,8 +43,8 @@ export interface CohortRow {
 }
 export function buildCohort(runs:LedgerRun[],feeds:Record<string,Feed>,config:CohortConfig,mode:string,now=Date.now()){
  if(!validCohortConfig(config))throw Error('Cấu hình theo dõi không hợp lệ.');
- const today=vnToday(now),history=runs.filter(r=>compatible(r)&&r.mode===mode&&r.observedDate<=today&&(config.phase==='ALL'||r.phase===config.phase)).sort((a,b)=>a.observedAt-b.observedAt),latestRun=history.at(-1);
- const valid=history.filter(r=>r.version===latestRun?.version);
+ const today=vnToday(now),eligibleRuns=runs.filter(r=>compatible(r)&&r.mode===mode&&r.observedDate<=today&&(config.phase==='ALL'||r.phase===config.phase)).sort((a,b)=>a.observedAt-b.observedAt),latestRun=eligibleRuns.at(-1);
+ const valid=eligibleRuns.filter(r=>r.version===latestRun?.version);
  const bm=feeds.VNINDEX,calendar=bm?closedDaily(bm.candles,bm.fetchedAt).map(b=>day(b.time)).filter(d=>d<=today):[];
  const dates=calendar.length?calendar:[...new Set(valid.map(r=>r.observedDate))].sort(),windowDates=new Set(dates.slice(-config.window)),cutoff=dates[Math.max(0,dates.length-config.retention)]??today;
  const history=new Map<string,Recorded[]>(),candidates=new Map<string,Recorded[]>(),allSelections:Recorded[]=[],seenSelections=new Set<string>();
