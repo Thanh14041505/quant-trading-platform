@@ -84,6 +84,11 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
       </div>
     </div>
     <small>Ngành {p.sector?.grade??'C'} · {p.sector?.name} · {p.sector?.changePp==null?'chưa đủ dữ liệu ngành':'Δ '+p.sector.changePp.toFixed(2)+' đpt'}</small>
+    {p.stage2&&<p>Stage 2 · {p.stage2.state} · {p.stage2.reasons.join(' ')}</p>}
+    {p.tranches&&<details><summary>Giải ngân theo tuần · 40 / 30 / 30</summary>
+     <p>{p.tranches[0].invalidation}. Cần đối chiếu đã mua T1 trong sổ thực tế trước khi xét T2 hoặc T3.</p>
+     {p.tranches.map(t=><p key={t.id}>{t.id} · {t.pct}% · {t.trigger} {t.zone?.map(v=>priceFmt(v)).join(' – ')} · {t.ready?'đủ điều kiện kỹ thuật':'chờ'}</p>)}
+    </details>}
     {p.flowReal&&<small>{p.flowReal.state} · Ngoại 10 phiên {p.flowReal.windows[1].foreign?(100*p.flowReal.windows[1].foreign.netRatio).toFixed(2)+'% GTGD khớp':'thiếu dữ liệu ngoại'} · Tự doanh {p.flowReal.windows[1].prop?(100*p.flowReal.windows[1].prop.netRatio).toFixed(2)+'%':'thiếu'}{p.flowReal.warning?' · GTGD bị méo bởi thỏa thuận':''}</small>}
     <SymbolSectorWave context={sectorContext} symbol={p.symbol} asOf={asOf} detail={open}/>
     <div className="rc-meta">
