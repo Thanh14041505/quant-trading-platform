@@ -197,7 +197,7 @@ interface StructRead {
 
 // Điểm mẫu hình 0–1: chọn mẫu hình TĂNG mạnh nhất (vừa xác nhận 1.0 / đang tạo 0.6);
 // nếu mẫu hình giảm nhiều hơn mẫu hình tăng thì giảm một nửa điểm.
-function patternScore(patterns: PatternRead[]): { score: number; top: PatternRead | null } {
+export function patternScore(patterns: PatternRead[]): { score: number; top: PatternRead | null } {
   let bull = 0, bear = 0, best = 0; let top: PatternRead | null = null;
   for (const p of patterns) {
     if (p.sign === 'tăng') {
