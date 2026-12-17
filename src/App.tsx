@@ -151,8 +151,12 @@ export function App(){
  const scanStrength=useMemo(()=>scanRelative(busy?{}:feeds,scanScope),[busy,feeds,scanScope]);
  const scanPeerGroups=useMemo(()=>createScanPeerGroups(feeds,scanScope,scanStrength,sectorContext.membership),
   [feeds,scanScope,scanStrength,sectorContext.membership]);
- const signals=useMemo(()=>scanWorking||!analyses.length?undefined:prepareSignals(analyses,feeds,settings,mode),
-   [scanWorking,analyses,feeds,settings,mode]);
+ const [alphaModule,setAlphaModule]=useState<typeof import('./alpha/universe')>();
+ useEffect(()=>{void import('./alpha/universe').then(setAlphaModule).catch(()=>setMessage('Thiếu bộ dữ liệu xếp hạng.'));},[]);
+ const universe=useMemo(()=>scanWorking||!analyses.length?undefined:alphaModule?.universe(feeds,scanScope,sectorContext.membership,participants.rows,Date.now()),
+  [alphaModule,analyses,feeds,scanScope,sectorContext.membership,participants.rows,scanWorking]);
+ const signals=useMemo(()=>scanWorking||!analyses.length?undefined:prepareSignals(analyses,feeds,settings,mode,Date.now(),universe),
+   [scanWorking,analyses,feeds,settings,mode,universe]);
  const research=useReport(analyses,feeds,settings,mode,sectorContext.membership,signals,scanScope,scanWorking,screen==='hold');
  const scannerRows=useMemo(()=>analyses.map(a=>scannerSignal(a,signals?.tplusExecution.get(a.row.symbol))),[analyses,signals]);
  const auditInput=useMemo(()=>({scope:scanScope,analyses,feeds,quoteErrors:errors,analysisErrors,settings,scanIssue}),[scanScope,analyses,feeds,errors,analysisErrors,settings,scanIssue]);

@@ -83,6 +83,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
         <span className={'rc-conf ' + confClass(p.confidence)}>Mức đạt tiêu chí · {p.confidence}</span>
       </div>
     </div>
+    {p.flowReal&&<small>{p.flowReal.state} · Ngoại 10 phiên {p.flowReal.windows[1].foreign?(100*p.flowReal.windows[1].foreign.netRatio).toFixed(2)+'% GTGD khớp':'thiếu dữ liệu ngoại'} · Tự doanh {p.flowReal.windows[1].prop?(100*p.flowReal.windows[1].prop.netRatio).toFixed(2)+'%':'thiếu'}{p.flowReal.warning?' · GTGD bị méo bởi thỏa thuận':''}</small>}
     <SymbolSectorWave context={sectorContext} symbol={p.symbol} asOf={asOf} detail={open}/>
     <div className="rc-meta">
       <span><InfoKind of="price"/>Giá <b>{priceFmt(p.price)}</b></span>

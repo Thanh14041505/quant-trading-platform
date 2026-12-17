@@ -1,3 +1,5 @@
+import type {Universe} from '../alpha/universe';
+import type {FlowRead} from '../money-flow/real-flow';
 import {rsRating,relativeStrength,rsLineState,type RankRead} from '../alpha/rs-rank';
 import {TPLUS_RANK,HOLD_RANK} from './config';
 import {holdStructure,incomePlan,type Income} from './income';
@@ -36,12 +38,13 @@ import type { RangeEntry, Resistance } from './range-entry';
 export type Category = 'tplus' | 'hold' | 'accumulate' | 'reversal';
 
 export interface Factor { normalized?:number; label: string; points: number; max: number; detail: string }
-type Alpha={rank?:RankRead;line?:ReturnType<typeof rsLineState>};
+type Alpha={flow?:FlowRead;rank?:RankRead;line?:ReturnType<typeof rsLineState>};
 function rankFactor(x?:Alpha):Record<string,{v:number;label:string;detail:string}>{
  const r=x?.rank;
  return r?.rating==null?{}:{rank:{v:r.rating/100,label:'RS theo rổ',detail:r.rating.toFixed(1)+' · '+r.n+' mã'}};
 }
 export interface Pick {
+  flowReal?:FlowRead;
   rsRating?:number|null;rsLeadsPrice?:boolean;rankCoverage?:number;
   ticketShares?:number;
   holdStructure?:ReturnType<typeof holdStructure>;
@@ -169,6 +172,12 @@ export function scoreGroup(weights: WeightSet, factors: Record<string, { v: numb
     total += pts;
     bars.push({ normalized:clamp01(f.v), label: f.label, points: Math.round(pts * 10) / 10, max: Math.round(w * 100 * 10) / 10, detail: f.detail });
   }
+  // Dồn sai số làm tròn vào dòng cuối để tổng tỷ trọng hiển thị đúng 100%.
+  const last=bars.at(-1);
+  if(last&&keys.length<Object.keys(weights).length){
+    last.max=(1000-bars.slice(0,-1).reduce((s,b)=>s+Math.round(b.max*10),0))/10;
+    last.points=Math.round(last.max*last.normalized!*10)/10;
+  }
   return { score: round(total), bars };
 }
 
@@ -286,7 +295,10 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
     strength: { v: (a.strength?.score ?? 0) / 100, label: 'Sức mạnh kỹ thuật', detail: `STRENGTH-1 ${a.strength?.score ?? '—'}/100` },
     pattern: { v: st.dScore, label: 'Mẫu hình khung D', detail: st.topBull ? `${st.topBull.name} · ${st.topBull.state}` : 'Chưa có mẫu hình tăng' },
   };
-  const g = scoreGroup(settings.alphaRank?TPLUS_RANK:TPLUS_WEIGHTS, {...factors,...rankFactor(alpha)});
+  const weights=settings.alphaRank||settings.alphaFlow?TPLUS_RANK:TPLUS_WEIGHTS;
+  const extra:Record<string,{v:number;label:string;detail:string}>={};
+  if(settings.alphaFlow&&alpha?.flow?.score!=null)extra.flowReal={v:alpha.flow.score,label:'Dòng tiền báo cáo',detail:alpha.flow.state};
+  const g=scoreGroup(weights,{...factors,...(settings.alphaRank?rankFactor(alpha):{}),...extra});
   const bars = g.bars;
   const score = g.score;
   const reasons: string[] = [], risks: string[] = [];
@@ -523,7 +535,7 @@ export function scannerSignal(a:Analysis,execution?:TplusExecution):Analysis {
 }
 
 // Shared admission, Focus and structure routing. No mutation of the underlying strategy reads.
-export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,settings:Settings,mode:'live'|'demo',clock=Date.now()) {
+export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,settings:Settings,mode:'live'|'demo',clock=Date.now(),universe?:Universe) {
   const benchmark = feeds.VNINDEX;
   const benchmarkClosed = benchmark ? closedDaily(benchmark.candles,Math.min(clock,benchmark.fetchedAt)) : [];
   const benchmarkOpen = !!benchmark && benchmarkClosed.length < benchmark.candles.length;
@@ -560,7 +572,7 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
     const c=closedDaily(a.feed.candles,Math.min(clock,a.feed.fetchedAt));
     if(!c.length||vnDateFromUnix(c.at(-1)!.time)!==vnDateFromUnix(benchmarkClosed.at(-1)!.time))return [];
     const rs=(period:number)=>relativeStrength(c,benchmarkClosed,period);
-    alpha.set(a.row.symbol,{line:rsLineState(c,benchmarkClosed)});
+    alpha.set(a.row.symbol,{flow:mode==='live'?universe?.flow.get(a.row.symbol):undefined,line:rsLineState(c,benchmarkClosed)});
     return [{symbol:a.row.symbol,rs20:rs(20),rs60:rs(60),rs120:rs(120)}];
   }):[];
   for(const [symbol,rank] of rsRating(aligned))alpha.get(symbol)!.rank=rank;
@@ -711,6 +723,8 @@ export function buildRecommendations(
   const sectorByName = new Map(sectorFlow.map(sec => [sec.name, sec]));
   for (const p of [...tplus, ...watch, ...hold, ...technicalHold, ...holdWatch, ...accumulate, ...reversal]) {
     const read=alpha.get(p.symbol);
+    p.flowReal=read?.flow;
+    if(read?.flow?.warning)p.risks.push('GTGD bị méo bởi thỏa thuận.');
     p.rsRating=read?.rank?.rating??null;
     p.rankCoverage=read?.rank?.coverage;
     p.rsLeadsPrice=read?.line?.leadsPrice;

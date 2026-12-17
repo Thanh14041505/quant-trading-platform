@@ -1,0 +1,34 @@
+import type {ParticipantHistoryRow} from '../institutional/participant-history';
+import type {Feed} from '../model';
+import {closedDaily} from '../money-flow/pack';
+import {vnDateFromUnix as day} from '../quant/dates';
+import {readFlow,type FlowRead} from '../money-flow/real-flow';
+import {moneyFlowMatchedShares} from '../money-flow/matched-share';
+import {flowPersistence} from '../money-flow/flow-persistence';
+import {classifyFlow} from '../money-flow/intelligence';
+import {strengthRelative} from '../strength';
+
+type Membership=Record<string,{id:string;name:string}|null|undefined>;
+export function universe(feeds:Record<string,Feed>,scope:string[],membership:Membership,rows:readonly ParticipantHistoryRow[],clock:number){
+ const bm=feeds.VNINDEX;
+ const index=bm?closedDaily(bm.candles,Math.min(clock,bm.fetchedAt)):[];
+ const days=index.slice(-21).map(b=>day(b.time));
+ const matched=moneyFlowMatchedShares(feeds,scope,days).bySymbol;
+ const flow=new Map<string,FlowRead>();
+ const members=scope.flatMap(symbol=>{
+  const f=feeds[symbol];if(!f||f.fetchedAt>clock||!days.length)return [];
+  const c=closedDaily(f.candles,Math.min(clock,f.fetchedAt));
+  if(!c.length||day(c.at(-1)!.time)!==days.at(-1))return [];
+  return [{symbol,sector:membership[symbol]?.id,read:strengthRelative(c,index,5)}];
+ });
+ for(const {symbol,sector,read} of members){
+  const peers=members.filter(p=>sector&&p.sector===sector&&p.symbol!==symbol&&p.read);
+  const sector5=peers.length>=2&&read?read.stock-peers.reduce((sum,x)=>sum+x.read!.stock,0)/peers.length:null;
+  const price5=read?.stock??null;
+  const {state}=classifyFlow({symbol,price5,rs5:read?read.stock-read.benchmark:null,sector5,
+   matched:matched[symbol],flow:flowPersistence(feeds[symbol],days,clock)});
+  flow.set(symbol,readFlow(feeds[symbol],rows.filter(r=>r.symbol===symbol),days,clock,state));
+ }
+ return {flow};
+}
+export type Universe=ReturnType<typeof universe>;
