@@ -148,15 +148,16 @@ export function App(){
   [feeds,scanScope,scanStrength,sectorContext.membership]);
  const [alphaModule,setAlphaModule]=useState<typeof import('./alpha/universe')>();
  useEffect(()=>{void import('./alpha/universe').then(setAlphaModule).catch(()=>setMessage('Thiếu bộ dữ liệu xếp hạng.'));},[]);
- const universe=useMemo(()=>scanWorking||!analyses.length?undefined:alphaModule?.universe(feeds,scanScope,sectorContext.membership,participants.rows,Date.now()),
-  [alphaModule,analyses,feeds,scanScope,sectorContext.membership,participants.rows,scanWorking]);
+ const universe=useMemo(()=>scanWorking||!analyses.length?undefined:alphaModule?.universe(feeds,scanScope,sectorContext.membership,participants.rows,Date.now(),settings.alphaExposure),
+  [alphaModule,analyses,feeds,scanScope,sectorContext.membership,participants.rows,scanWorking,settings.alphaExposure]);
  const signals=useMemo(()=>scanWorking||!analyses.length?undefined:prepareSignals(analyses,feeds,settings,mode,Date.now(),universe),
    [scanWorking,analyses,feeds,settings,mode,universe]);
  const research=useReport(analyses,feeds,settings,mode,sectorContext.membership,signals,scanScope,scanWorking,screen==='hold');
  const scannerRows=useMemo(()=>analyses.map(a=>scannerSignal(a,signals?.tplusExecution.get(a.row.symbol))),[analyses,signals]);
  const auditInput=useMemo(()=>({scope:scanScope,analyses,feeds,quoteErrors:errors,analysisErrors,settings,scanIssue}),[scanScope,analyses,feeds,errors,analysisErrors,settings,scanIssue]);
  const auditAvailable=Boolean(analyses.length||scanIssue||Object.keys(errors).length||Object.keys(analysisErrors).length);
- const active=screen==='scanner'&&analysis.detail?.row.symbol===selected?analysis.detail:undefined;
+ const active=screen==='scanner'&&analysis.detail?.row.symbol===selected&&analysis.detail?
+  settings.alphaExposure?scannerSignal(analysis.detail,signals?.tplusExecution.get(analysis.detail.row.symbol)):analysis.detail:undefined;
  const setupInChart=useRef<{row:StructureConfluenceRow;fetchedAt?:number;settingsKey:string}|null>(null);
  const requestedSetup=setupInChart.current;
  const requestedChartSetup=active&&requestedSetup?.row.symbol===active.row.symbol
@@ -168,7 +169,9 @@ export function App(){
  const selectedProfile=active?history.get(active.row.symbol):undefined;
  const focus=useMemo(()=>signals?.focus??buildFocusReport(analyses,feeds.VNINDEX,settings),[signals,analyses,feeds.VNINDEX,settings]);
  const focusSymbols=useMemo(()=>focus.shortlist.map(r=>r.symbol),[focus]);
- const ledger=useLedger(analyses,feeds,settings,symbols,mode,busy||analysis.working||analysis.pending>0,focusSymbols);
+ const ledgerRows=settings.alphaExposure?scannerRows:analyses;
+ const ledgerBusy=busy||analysis.working||analysis.pending>0||!!settings.alphaExposure&&!universe;
+ const ledger=useLedger(ledgerRows,feeds,settings,symbols,mode,ledgerBusy,focusSymbols);
  const focusRows=focusView==='holding'?focus.holdingReview:focus.shortlist;
  const focusOrder=useMemo(()=>new Map(focusRows.map((r,i)=>[r.symbol,i])),[focusRows]);
  const activateFocus=()=>{setScenario('all');setStrengthBand('all');setQuery('');setSetupFilter('all');setResearchFilter({...emptyResearchFilter});setSort('default');setFocusView('watch');setFilter('focus');};
@@ -268,7 +271,7 @@ export function App(){
     ready={availableCharts} working={scanWorking} onOpen={openOverviewChart} onSettings={()=>setOpenSettings(true)}/>
   </WorkspaceSlot>
   <WorkspaceSlot name="institutional" active={screen==='institutional'}><Institutional mode={mode} participants={participants} scope={symbols} feeds={mode==='live'?feeds:{}} analyses={mode==='live'?analyses:[]} industries={sectorContext.membership} onOpen={select}/></WorkspaceSlot>
-  <WorkspaceSlot name="desk"  active={screen==='desk'}><Desk working={busy||analysis.working||analysis.pending>0} analyses={analyses} feeds={feeds} settings={settings} mode={mode} runs={ledger.runs} ledgerStatus={ledger.status} onRestore={ledger.restore} apiKey={key} onOpen={select}/></WorkspaceSlot>
+  <WorkspaceSlot name="desk"  active={screen==='desk'}><Desk working={ledgerBusy} analyses={ledgerRows} feeds={feeds} settings={settings} mode={mode} runs={ledger.runs} ledgerStatus={ledger.status} onRestore={ledger.restore} apiKey={key} onOpen={select}/></WorkspaceSlot>
   <WorkspaceSlot name="strategy" active={screen==='strategy'}><StudyPanel feeds={feeds} settings={settings} mode={mode} membership={sectorContext.membership} scanning={scanWorking}/><StrategyLab analyses={analyses} feeds={feeds} settings={settings} mode={mode} launch={strategyLaunch} onOpen={select}/></WorkspaceSlot>
   {/* Keep the background attention ledger running for completed live scans. */}
   <WorkspaceSlot name="recommend" active={screen==='recommend'} background={mode==='live'&&!scanWorking&&analyses.length>0}><Recommend research={research} participants={participants} sectorContext={sectorContext} scanning={scanWorking} apiKey={key} analyses={analyses} feeds={feeds} settings={settings} mode={mode} onOpen={openRecommended} onBacktest={symbol=>{setBtLaunch(null);openBacktest(symbol);}} onRelativeScanner={openRelativeScanner} scanStrength={scanStrength} peerGroups={scanPeerGroups} auditInput={auditInput} auditAvailable={auditAvailable} active={screen==='recommend'}/></WorkspaceSlot>

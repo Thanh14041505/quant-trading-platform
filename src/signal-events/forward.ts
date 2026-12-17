@@ -41,7 +41,7 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
       !p.buyZone||p.stop==null||p.price!==f.candles.at(-1)?.close) return [];
     const [low,high]=p.buyZone,target=p.targets[0];
     if (![low,high,target,p.stop,p.score].every(Number.isFinite)||!(p.stop>0&&p.stop<low&&low<=p.price&&p.price<=high&&high<target)) return [];
-    const ticket=x.source==='STRUCTURE'?x.structure?.ticket:a.ticket;
+    const ticket=x.sized??(x.source==='STRUCTURE'?x.structure?.ticket:a.ticket);
     const pricing=ticket?.pricing;
     const matchedAt=liquidity20(f,f.candles,now).valueBasis==='MATCHED'?f.activity!.fetchedAt:0;
     return [{id:session+'/'+p.symbol,symbol:p.symbol,session,observedAt:now,knownAt:Math.max(f.fetchedAt,bm.fetchedAt,matchedAt),
