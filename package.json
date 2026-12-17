@@ -1,9 +1,10 @@
 {
   "name": "tplus-lab",
-  "version": "1.113.0",
+  "version": "1.114.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version": "1.114.0", "date": "2026-12-17", "changes": ["Dùng chung công thức tính số cổ phiếu"]},
     {
       "version": "1.113.0",
       "date": "2026-12-16",

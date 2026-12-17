@@ -1,3 +1,4 @@
+import {sizeShares} from './risk-sizing';
 import {boardFor,limitsFor,planKind,priceTicket,priceIssue} from './entry-pricing';
 import {resistanceAt,RESISTANCE_LABELS} from './resistance';
 import {retestStop} from './risk-levels';
@@ -71,7 +72,7 @@ export function makeLongTicket(seed:PlanSeed,current:number,s:Settings):Ticket|n
  const {sellFactor:factor,buyFactor}=tradingCosts(s),buy=high*buyFactor,unitLoss=buy-sl*factor;
  if(!(unitLoss>0))return null;
  const maxProfitBuyPrice=seed.structure?Math.min(tp1/(1+seed.structure.minProfitPct/100),tp1-seed.structure.atr):undefined;
- const shares=Math.max(0,Math.floor(Math.min(s.capital*s.risk/100*(seed.riskMultiplier ?? 1)/unitLoss,s.capital*s.maxPosition/100/buy)/100)*100);
+ const shares=sizeShares({capital:s.capital,riskPct:s.risk,riskMultiplier:seed.riskMultiplier??1,maxPositionPct:s.maxPosition,unitLoss,unitBuyCost:buy});
  return {low,high,entry,sl,tp1,tp2,...(seed.projectedTargetSource?{projectionSource:seed.projectedTargetSource}:{}),rr:netRewardRisk(entry,sl,tp1,s),rrWorst:netRewardRisk(high,sl,tp1,s),rrNow:rrFrom(current,sl,tp1,s),netRR:netRewardRisk(high,sl,tp1,s),netRRNow:current>sl&&current<tp1?netRewardRisk(current,sl,tp1,s):null,maxBuyPrice:Math.min(maxEntryAtNetRR(sl,tp1,s.minRR,s),maxProfitBuyPrice ?? Infinity),targetSource,entrySource:seed.entrySource,invalidation:'Hủy khi giá xuyên SL; gap / thanh khoản có thể làm lỗ thực tế vượt kế hoạch.',shares,position:shares*high,loss:shares*unitLoss,state,riskMultiplier:seed.riskMultiplier ?? 1,requiredRR:s.minRR,...(seed.structure?{tp1Zone,tp2Zone,obstacles:[...zones.filter(z=>z!==tp1Zone&&z!==tp2Zone&&z.low<(tp2 ?? tp1)),...clusterTargets(classified.filter(l=>!l.major&&l.value>Math.max(low,seed.structure!.entryAnchor ?? low)&&l.value<(tp2 ?? tp1)),high,seed.structure.atr).filter(z=>!zones.some(old=>!old.major&&old.low===z.low))].sort((a,b)=>a.low-b.low),tp2Projected,blockingResistance:zones.find(z=>z.barrier&&z.high>current&&z.low<=Math.max(high,seed.structure!.entryAnchor??high)+Math.max(high*seed.structure!.minProfitPct/100,seed.structure!.atr)),stopDistancePct:(1-sl/high)*100,stopAtr:seed.structure.atr>0?(high-sl)/seed.structure.atr:null,tp2Conditional:tp2Projected||!!tp2Zone&&zones.some(z=>z.major&&z!==tp1Zone&&z!==tp2Zone&&z.low>tp1&&z.low<tp2Zone.low),minProfitPct:seed.structure.minProfitPct,minMove:seed.structure.atr,maxProfitBuyPrice,stopSource:seed.structure.stopSource}:{})};
 }
 /** Remove invalid reference levels from all inherited strategy outputs, not just the main table. */
@@ -101,7 +102,7 @@ export function sanitizeSmcLong(smc:SmcSummary|null,costs=DEFAULT_COSTS):SmcSumm
 export function ticketPolicy(t:Ticket,s:Settings,requiredRR=s.minRR,riskMultiplier=t.riskMultiplier):Ticket {
  if(t.pricing)return priceTicket(t,t.pricing.quote,s,t.pricing.rules,riskMultiplier);
  const {sellFactor:factor,buyFactor}=tradingCosts(s),buy=t.high*buyFactor,unitLoss=buy-t.sl*factor;
- const shares=unitLoss>0?Math.max(0,Math.floor(Math.min(s.capital*s.risk/100*riskMultiplier/unitLoss,s.capital*s.maxPosition/100/buy)/100)*100):0;
+ const shares=sizeShares({capital:s.capital,riskPct:s.risk,riskMultiplier:riskMultiplier,maxPositionPct:s.maxPosition,unitLoss,unitBuyCost:buy});
  return {...t,requiredRR,riskMultiplier,shares,position:shares*t.high,loss:shares*unitLoss,maxBuyPrice:Math.min(maxEntryAtNetRR(t.sl,t.tp1,requiredRR,s),t.maxProfitBuyPrice ?? Infinity)};
 }
 const outsideChase = (p:Playbook,price:number) => !!p.entryReferenceHigh && price > p.entryReferenceHigh * (1 + (p.maxChasePct ?? 2.5) / 100);

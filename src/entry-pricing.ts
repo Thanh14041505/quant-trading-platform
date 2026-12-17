@@ -1,3 +1,4 @@
+import {sizeShares} from './risk-sizing';
 import type {Settings, Ticket} from './model';
 import {fillPrice, type Exchange} from './quant/fills';
 import {longTradeEconomics, tradingCosts, type TransactionCosts} from './trading-costs';
@@ -136,8 +137,8 @@ export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multip
   const zone=projected||t.state==='INVALIDATED'||t.state==='TARGET_PASSED'?null:read.zone;
   const atCap=zone?read.atCap:null;
   const atQuote=estimate(quote,t.sl,t.tp1,s,rules.board);
-  const shares=atCap?100*Math.floor(Math.min(s.capital*s.risk*multiplier/100/atCap.risk,
-    s.capital*s.maxPosition/100/atCap.buy)/100):0;
+  const shares=atCap?sizeShares({capital:s.capital,riskPct:s.risk,riskMultiplier:multiplier,
+    maxPositionPct:s.maxPosition,unitLoss:atCap.risk,unitBuyCost:atCap.buy}):0;
   const basis=atCap?.fill??atQuote?.fill??quote;
   const state=zone?(quote<zone.low?'WAIT_BREAKOUT':quote>zone.high?'WAIT_RETEST':'IN_ZONE'):t.state;
   return {...t,state,requiredRR:rules.rr,riskMultiplier:multiplier,shares,
