@@ -21,19 +21,62 @@ export function streak(q:Quote){
   return count>=3?{count,change:(q.price/bars.at(-1-count)!.close-1)*100}:null;
 }
 
-export function contraction(q:Quote){
-  for(const age of [3,5]){
-    const before=q.sessions.slice(0,-age),after=q.sessions.slice(-age);
-    const ratio=relativeVolume20(before.slice(-21));
-    if(ratio==null||ratio<1.5)continue;
-    const spike=before.at(-1)!;
-    const rise=(spike.close/before.at(-2)!.close-1)*100;
-    if(rise<3-1e-9||after.some(b=>!(b.volume>0&&Number.isFinite(b.volume))||b.close<.97*spike.close))continue;
-    const avg=after.reduce((s,b)=>s+b.volume,0)/age;
-    if(avg>.7*spike.volume||after.at(-1)!.volume>=after[0].volume)continue;
-    return {symbol:q.symbol,age,rise,ratio,drop:100*(1-avg/spike.volume),change:(q.price/spike.close-1)*100};
+export const contractionConfig={version:'CONTRACTION-2',risePct:3,minRatio:1.5,minDropPct:30} as const;
+
+type Surge={index:number;rise:number;ratio:number;total:number};
+export function contraction({symbol,sessions,price}:Quote){
+  const {risePct,minRatio,minDropPct}=contractionConfig;
+  const pending:Surge[]=[];
+  let active:(Surge&{confirmedAt:number;confirmedDrop:number;count:number})|undefined;
+  // Phát lại từng phiên đã chốt. Một lần vượt biên kết thúc tín hiệu vĩnh viễn,
+  // kể cả khi giá đã quay vào biên lúc mở bảng Tổng quan.
+  for(let i=20;i<sessions.length;i++){
+    const {close,volume}=sessions[i];
+    const traded=Number.isFinite(volume)&&volume>0;
+    if(active){
+      const origin=sessions[active.index];
+      if(!traded)continue;
+      if(close>=origin.low&&close<=origin.high){
+        active.total+=volume;
+        active.count++;
+        continue;
+      }
+      active=undefined;
+    }
+    if(!traded){
+      pending.length=0;
+      continue;
+    }
+    // Nếu nhiều nến cùng xác nhận hôm nay, ưu tiên nến gần nhất. Sau đó
+    // giữ nguyên mốc gốc và mức co lúc xác nhận, không lọc lại theo KL mỗi ngày.
+    for(let k=pending.length-1;k>=0;k--){
+      const candidate=pending[k],origin=sessions[candidate.index];
+      if(close<origin.low||close>origin.high){
+        pending.splice(k,1);
+        continue;
+      }
+      candidate.total+=volume;
+      const average=candidate.total/(i-candidate.index);
+      if(volume<sessions[candidate.index+1].volume&&average<=origin.volume*(100-minDropPct)/100){
+        active={...candidate,count:i-candidate.index,confirmedAt:sessions[i].time,confirmedDrop:100*(1-average/origin.volume)};
+        pending.length=0;
+        break;
+      }
+    }
+    if(active)continue;
+    // Phiên vượt đỉnh có thể tự mở một chu kỳ mới nếu đạt cả hai ngưỡng.
+    const rise=(close/sessions[i-1].close-1)*100;
+    if(rise<risePct-1e-9)continue;
+    const {high,low}=sessions[i];
+    if(!(Number.isFinite(high)&&low>0&&low<=close&&close<=high))continue;
+    const ratio=relativeVolume20(sessions.slice(i-20,i+1));
+    if(ratio!=null&&ratio>=minRatio)pending.push({index:i,rise,ratio,total:0});
   }
-  return null;
+  if(!active)return null;
+  const {index,ratio,rise,confirmedAt,confirmedDrop,total,count}=active;
+  const {time,high,low,close,volume}=sessions[index];
+  const drop=100*(1-total/count/volume);
+  return {symbol,age:sessions.length-index-1,time,high,low,rise,ratio,confirmedAt,confirmedDrop,drop,change:(price/close-1)*100};
 }
 
 // A listed-HOSE approximation only. Never scale the scanned subset to index points.

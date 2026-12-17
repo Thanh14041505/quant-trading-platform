@@ -1,9 +1,10 @@
 {
   "name": "tplus-lab",
-  "version": "1.126.0",
+  "version": "1.127.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version": "1.127.0", "date": "2026-12-17", "changes": ["Theo dõi co khối lượng đến khi giá đóng cửa vượt đỉnh hoặc thủng đáy phiên tăng gốc."]},
     {"version": "1.126.0", "date": "2026-12-17", "changes": ["Điều chỉnh cỡ lệnh theo thị trường và độ rộng"]},
     {"version": "1.125.0", "date": "2026-12-17", "changes": ["Đảo chiều theo bốn xác nhận"]},
     {"version": "1.124.0", "date": "2026-12-17", "changes": ["Ma trận xu hướng ngày, tuần và tháng"]},
