@@ -1,0 +1,1744 @@
+{
+  "note": "Chỉ dùng cache giá đã xác minh. GTGD lịch sử ước tính bằng giá đóng × khối lượng. Rổ hiện tại có thiên lệch sống sót, thiếu mã hủy niêm yết. Đoạn test cũ đã được xem. Giữ riêng dữ liệu sau 2026-12-17 cho kiểm định tương lai. Không phải khuyến nghị đầu tư.",
+  "data": {
+    "settings": {
+      "version": "IC-1",
+      "horizons": [
+        5,
+        10,
+        20,
+        40
+      ],
+      "minBars": 250,
+      "duplicate": 0.7,
+      "bars": 400,
+      "stride": 5,
+      "minValue": 5000000000,
+      "freeze": "2026-12-17",
+      "costs": {
+        "buyFee": 0.15,
+        "sellFee": 0.15,
+        "sellTax": 0.1,
+        "slippage": 0.1
+      }
+    },
+    "baseline": {
+      "version": "MOM-1",
+      "period": 20,
+      "top": 0.2,
+      "weights": [
+        0.25,
+        0.4,
+        0.35
+      ],
+      "year": 252,
+      "capital": 10000000000
+    },
+    "symbols": [
+      "ACB",
+      "BID",
+      "CTG",
+      "DCM",
+      "DGC",
+      "DPM",
+      "DXG",
+      "EIB",
+      "FPT",
+      "FRT",
+      "GAS",
+      "GMD",
+      "GVR",
+      "HCM",
+      "HDB",
+      "HPG",
+      "KBC",
+      "KDH",
+      "MBB",
+      "MSN",
+      "MWG",
+      "PDR",
+      "PLX",
+      "PNJ",
+      "REE",
+      "SAB",
+      "SSI",
+      "STB",
+      "TCB",
+      "VCB",
+      "VCI",
+      "VHM",
+      "VIB",
+      "VIC",
+      "VIX",
+      "VND",
+      "VNM",
+      "VPB",
+      "VRE"
+    ],
+    "results": [
+      {
+        "mode": "B1",
+        "net": -0.19275748250000002,
+        "cagr": -0.30552677349130575,
+        "drawdown": -0.20012856808837554,
+        "sharpe": -1.8298321358329523,
+        "turnover": 1.9823633576013664,
+        "trades": 39,
+        "fills": [
+          {
+            "symbol": "ACB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "BID",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "CTG",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "DCM",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "DGC",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "DPM",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "DXG",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "EIB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "FPT",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GAS",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GVR",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HPG",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "KBC",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "KDH",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "MBB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "MSN",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "MWG",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "PDR",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "PLX",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "PNJ",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "REE",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "SAB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "SSI",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VCB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VCI",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIX",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VND",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VNM",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VPB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VRE",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "BID",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "CTG",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "DCM",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "DGC",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "DPM",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "DXG",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "EIB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "FPT",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GAS",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GVR",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HPG",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "KBC",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "KDH",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "MBB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "MSN",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "MWG",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "PDR",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "PLX",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "PNJ",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "REE",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "SAB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "SSI",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VCB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VCI",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VIB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VIX",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VND",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VNM",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VPB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VRE",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          }
+        ]
+      },
+      {
+        "mode": "B2",
+        "net": -0.22274197575,
+        "cagr": -0.34887391424931913,
+        "drawdown": -0.22713417209907028,
+        "sharpe": -2.0246832241463983,
+        "turnover": 15.934982735900476,
+        "trades": 64,
+        "fills": [
+          {
+            "symbol": "VIC",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GVR",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VRE",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GVR",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VRE",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "SAB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VND",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VCB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "SAB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VND",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VCB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VND",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VND",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VNM",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "SAB",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VCB",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "SELL"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VNM",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "SELL"
+          },
+          {
+            "symbol": "SAB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VCB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VPB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GAS",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VPB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GAS",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VPB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GVR",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "MSN",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "MWG",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VPB",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "SELL"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GVR",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "SELL"
+          },
+          {
+            "symbol": "MSN",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "SELL"
+          },
+          {
+            "symbol": "MWG",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "SELL"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "BUY"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "BUY"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIB",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VPB",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "BUY"
+          },
+          {
+            "symbol": "SSI",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HPG",
+            "date": "2026-11-05",
+            "decision": "2026-11-04",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "SELL"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "SELL"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VIB",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VPB",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "SELL"
+          },
+          {
+            "symbol": "SSI",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HPG",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "SELL"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "BUY"
+          },
+          {
+            "symbol": "SAB",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VNM",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "BUY"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "BUY"
+          },
+          {
+            "symbol": "CTG",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-12-04",
+            "decision": "2026-12-03",
+            "side": "BUY"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "SAB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VNM",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "CTG",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-12-16",
+            "decision": "2026-12-15",
+            "side": "SELL"
+          }
+        ]
+      },
+      {
+        "mode": "B3",
+        "net": -0.12054852625000001,
+        "cagr": -0.19645645066548534,
+        "drawdown": -0.13407421358401128,
+        "sharpe": -1.3035237155247696,
+        "turnover": 7.91341367966239,
+        "trades": 32,
+        "fills": [
+          {
+            "symbol": "VIC",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GVR",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VRE",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-05-18",
+            "decision": "2026-05-15",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GVR",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VRE",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "SELL"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "SAB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VND",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VCB",
+            "date": "2026-06-15",
+            "decision": "2026-06-12",
+            "side": "BUY"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "SAB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VND",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VCB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VND",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-07-13",
+            "decision": "2026-07-10",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VHM",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GMD",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VND",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "ACB",
+            "date": "2026-08-10",
+            "decision": "2026-08-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VPB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "GAS",
+            "date": "2026-09-10",
+            "decision": "2026-09-09",
+            "side": "BUY"
+          },
+          {
+            "symbol": "VIC",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HCM",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "VPB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "TCB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "STB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "FRT",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "HDB",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          },
+          {
+            "symbol": "GAS",
+            "date": "2026-10-08",
+            "decision": "2026-10-07",
+            "side": "SELL"
+          }
+        ]
+      },
+      {
+        "mode": "VNINDEX",
+        "net": -0.1380598572442291,
+        "cagr": -0.22350851725144327,
+        "drawdown": -0.15194955018339285,
+        "sharpe": -1.2734726791253754,
+        "turnover": 0,
+        "trades": 0,
+        "fills": []
+      }
+    ]
+  }
+}
