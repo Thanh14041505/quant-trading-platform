@@ -32,7 +32,7 @@ test('Chia ba phần không bịa TP2, SL chỉ tăng và R gộp tính phí',()
 });
 
 test('Đường giá sau TP1 chỉ xét TP2 từ phiên sau và trước SL',()=>{
- const t={stop:9000,target:11000,target2:12000,minSellSessions:1,costs:defaults,session:'2026-01-01'} as ForwardSignal;
+ const t={id:'t',symbol:'AAA',observedAt:0,knownAt:0,source:'SCANNER',status:'READY',score:88,regime:'BULL',playbook:'PULLBACK',vsa:'NONE',close:10000,low:9900,high:10000,provider:'test',stop:9000,target:11000,target2:12000,minSellSessions:1,costs:defaults,session:'2026-01-01'} as ForwardSignal;
  const bars=[0,1,2].map(i=>({time:i+1,open:10000,low:9500,high:12500,close:11000,volume:1e6}));
  assert.equal(pricePath(t,10000,bars.slice(0,2)).second,false);
  const path=pricePath(t,10000,bars);
