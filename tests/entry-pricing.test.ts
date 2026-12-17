@@ -173,4 +173,11 @@ test('scale-out sells whole lots, ignores same-bar TP2 and activates the trailin
  bars[4].low=10200;
  const stopped=settleTicket(t,bars,6,'SPLIT');
  assert.ok(stopped.state==='CLOSED'&&stopped.barrier==='SL'&&stopped.exit>t.stop&&stopped.held===4);
+ // An early high on the retest day must not ratchet a later stop before the fill.
+ Object.assign(bars[0],{open:10050,high:11900});
+ Object.assign(bars[3],{high:11100,close:11000});
+ Object.assign(bars[4],{low:10400,high:11100,close:10800});
+ Object.assign(bars[5],{open:10800,high:11100,low:10700,close:10900});
+ const retest=settleTicket(t,bars,6,'SPLIT');
+ assert.ok(retest.state==='CLOSED'&&retest.barrier==='TIME'&&retest.held===5);
 });

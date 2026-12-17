@@ -104,7 +104,8 @@ export function settleTicket(t:ForwardSignal,bars:Candle[],horizon:number,scenar
     // Seed with signal ATR14, update on closed bars. Raise the stop for tomorrow only.
     if(cut>0){
       atr=(13*atr+Math.max(b.high-b.low,Math.abs(b.high-prior),Math.abs(b.low-prior)))/14;
-      peak=Math.max(peak,b.high);
+      // On a strict-cross entry the day's high might precede the fill.
+      peak=Math.max(peak,cross&&i===0?Math.max(quote,b.close):b.high);
       if(partial)stop=Math.max(stop,Math.min(b.close,peak-3*atr));
     }
     barrier??=touch?.barrier??(i===horizon-1?'TIME':undefined);
