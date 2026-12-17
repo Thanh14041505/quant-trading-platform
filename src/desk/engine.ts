@@ -12,7 +12,7 @@ import {SMART_PRESETS} from '../smart-filters';
 import {closedDaily} from '../money-flow/pack';
 import {vnDateFromUnix as day} from '../quant/dates';
 import {detectRegime,regimeHistory} from '../quant/regime';
-export const DESK_VERSION='DESK-11';
+export const DESK_VERSION='DESK-12';
 export const deskRegime=(c:Candle[])=>c.length<200?'UNKNOWN':detectRegime(c).regime;
 export function regimeTimeline(c:Candle[]){const regimes=regimeHistory(c);return new Map(c.map((b,i)=>[day(b.time),regimes[i]]));}
 export interface Observation {frozen?:FrozenSetup;primaryTrigger?:boolean;selectionSources?:('FOCUS'|'BUY_NOW'|'PROBE')[];focusRank?:number|null;scoreSession?:string|null;scoreAvailable?:boolean;scoreVersion?:string;symbol:string;session:string;source:string;fetchedAt:number;price:number;score:number;action:string;reason:string;setup:string;state:string;rank:number;matches:string[];triggers:string[];signalSession:string|null;entryLow:number|null;entryHigh:number|null;stop:number|null;target:number|null;maxBuy:number|null;eligible?:boolean;ticketState?:string;decision?:string;issue?:string;flowTags?:string[];primaryRule?:string|null;missing?:boolean;baseDays?:number}

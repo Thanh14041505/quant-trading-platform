@@ -1,3 +1,5 @@
+import {rsRating,relativeStrength,rsLineState,type RankRead} from '../alpha/rs-rank';
+import {TPLUS_RANK,HOLD_RANK} from './config';
 import {holdStructure,incomePlan,type Income} from './income';
 import {liquidity20,liquidityFloor} from '../liquidity';
 import {intersectZone} from '../hold/position-plan.mjs';
@@ -34,7 +36,13 @@ import type { RangeEntry, Resistance } from './range-entry';
 export type Category = 'tplus' | 'hold' | 'accumulate' | 'reversal';
 
 export interface Factor { normalized?:number; label: string; points: number; max: number; detail: string }
+type Alpha={rank?:RankRead;line?:ReturnType<typeof rsLineState>};
+function rankFactor(x?:Alpha):Record<string,{v:number;label:string;detail:string}>{
+ const r=x?.rank;
+ return r?.rating==null?{}:{rank:{v:r.rating/100,label:'RS theo rổ',detail:r.rating.toFixed(1)+' · '+r.n+' mã'}};
+}
 export interface Pick {
+  rsRating?:number|null;rsLeadsPrice?:boolean;rankCoverage?:number;
   ticketShares?:number;
   holdStructure?:ReturnType<typeof holdStructure>;
   incomePlan?:ReturnType<typeof incomePlan>;
@@ -149,11 +157,13 @@ const norm = (v: number | null | undefined, lo: number, hi: number) =>
 const round = (v: number) => Math.round(v);
 
 // Điểm từ một nhóm yếu tố đã chuẩn hoá về 0–1, dùng trọng số trong config.
-function scoreGroup(weights: WeightSet, factors: Record<string, { v: number; label: string; detail: string }>): { score: number; bars: Factor[] } {
+export function scoreGroup(weights: WeightSet, factors: Record<string, { v: number; label: string; detail: string }>): { score: number; bars: Factor[] } {
   const bars: Factor[] = [];
   let total = 0;
-  for (const key of Object.keys(weights)) {
-    const w = weights[key];
+  const keys=Object.keys(weights).filter(k=>Number.isFinite(factors[k]?.v));
+  const mass=keys.reduce((s,k)=>s+weights[k],0);
+  for (const key of keys) {
+    const w = weights[key]/mass;
     const f = factors[key] ?? { v: 0, label: key, detail: '—' };
     const pts = w * clamp01(f.v) * 100;
     total += pts;
@@ -268,7 +278,7 @@ function strategyFor(a: Analysis, cat: Category): string {
 // --------------------------------------------------------------------------
 // Dựng một Pick cho từng nhóm.
 // --------------------------------------------------------------------------
-function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, execution: TplusExecution,settings:Settings): Pick {
+function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, execution: TplusExecution,settings:Settings,alpha?:Alpha): Pick {
   const b = a.technical?.bands?.D;
   const selected = execution.source==='STRUCTURE' ? execution.structure : undefined;
   const strategy = selected ? selected.formation.name : strategyFor(a, 'tplus');
@@ -276,7 +286,7 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
     strength: { v: (a.strength?.score ?? 0) / 100, label: 'Sức mạnh kỹ thuật', detail: `STRENGTH-1 ${a.strength?.score ?? '—'}/100` },
     pattern: { v: st.dScore, label: 'Mẫu hình khung D', detail: st.topBull ? `${st.topBull.name} · ${st.topBull.state}` : 'Chưa có mẫu hình tăng' },
   };
-  const g = scoreGroup(TPLUS_WEIGHTS, factors);
+  const g = scoreGroup(settings.alphaRank?TPLUS_RANK:TPLUS_WEIGHTS, {...factors,...rankFactor(alpha)});
   const bars = g.bars;
   const score = g.score;
   const reasons: string[] = [], risks: string[] = [];
@@ -322,12 +332,12 @@ function trendFrame(a: Analysis, frame: 'W'|'M') {
     detail: `Đóng ${frame} ${Math.round(close)} · MA9 ${Math.round(band.ma9)} · MA20 ${Math.round(ma)} đ`};
 }
 
-function technicalHoldPick(a: Analysis, st: StructRead): Pick | null {
+function technicalHoldPick(a: Analysis, st: StructRead,alpha?:Alpha): Pick | null {
   const w = trendFrame(a,'W'), m = trendFrame(a,'M'), price = a.row.price;
   if (!w || !m || !w.above || !m.above || price < w.ma || price < m.ma) return null;
   const frameValue = (f: typeof w) => (.5 + Number(f.aligned)*.3 + Number(f.rising)*.2);
   const rs = rsRead(a,60);
-  const {score,bars} = scoreGroup(TECH_HOLD_WEIGHTS,{
+  const {score,bars} = scoreGroup(alpha?HOLD_RANK:TECH_HOLD_WEIGHTS,{...rankFactor(alpha),
     week:{v:frameValue(w),label:'Xu hướng tuần',detail:w.detail},
     month:{v:frameValue(m),label:'Xu hướng tháng',detail:m.detail},
     relative:{v:norm(rs,0,12),label:'RS60 so VNINDEX',detail:rs == null ? 'Thiếu RS60' : rs.toFixed(1)+'%'},
@@ -545,6 +555,15 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
     return !gate;
   });
   const excluded = analyses.length - pool.length;
+  const alpha=new Map<string,Alpha>();
+  const aligned=benchmarkClosed.length?pool.flatMap(a=>{
+    const c=closedDaily(a.feed.candles,Math.min(clock,a.feed.fetchedAt));
+    if(!c.length||vnDateFromUnix(c.at(-1)!.time)!==vnDateFromUnix(benchmarkClosed.at(-1)!.time))return [];
+    const rs=(period:number)=>relativeStrength(c,benchmarkClosed,period);
+    alpha.set(a.row.symbol,{line:rsLineState(c,benchmarkClosed)});
+    return [{symbol:a.row.symbol,rs20:rs(20),rs60:rs(60),rs120:rs(120)}];
+  }):[];
+  for(const [symbol,rank] of rsRating(aligned))alpha.get(symbol)!.rank=rank;
 
   for (const a of pool) {
     const f = focusBySymbol.get(a.row.symbol);
@@ -570,7 +589,7 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
     execution.reason = status==='WAIT' ? execution.gates[0]?.detail || a.reason : useStructure ? structure!.reason : f?.buyText;
     tplusExecution.set(a.row.symbol,execution);
   }
-  return {benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded};
+  return {alpha,benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded};
 }
 
 // Optional observer for research. It sees the eligible rows before the presentation limit.
@@ -581,7 +600,7 @@ export function buildRecommendations(
   clock = Date.now(), observe?:(picks:ResearchPicks,execution:ReadonlyMap<string,TplusExecution>)=>void,
   signals?:ReturnType<typeof prepareSignals>,scope?:readonly string[],
 ): RecommendReport {
-  const {benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded}
+  const {alpha,benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded}
     = signals??prepareSignals(analyses,feeds,settings,mode,clock);
   // Đọc cấu trúc / mẫu hình một lần cho mỗi mã trong pool (dùng chung cho các nhóm).
   const structBySymbol = new Map<string, StructRead>();
@@ -598,7 +617,7 @@ export function buildRecommendations(
     const f=focusBySymbol.get(a.row.symbol);
     const execution=tplusExecution.get(a.row.symbol)!;
     const {status,source}=execution;
-    const p = buildTplus(a, f, st(a), execution,settings);
+    const p = buildTplus(a, f, st(a), execution,settings,alpha.get(a.row.symbol));
     if (status==='READY'||status==='PROBE') {
       p.label = signalLabel[status]+(source==='STRUCTURE'?' theo cấu trúc':'');
       ready.push(p);
@@ -611,7 +630,7 @@ export function buildRecommendations(
   const covered = pool.filter(a => mode === 'live' && financials[a.row.symbol]?.day === a.feed.sessionDate);
   const techBySymbol = new Map<string,Pick>();
   for (const a of pool) {
-    const p = technicalHoldPick(a,st(a));
+    const p = technicalHoldPick(a,st(a),settings.alphaRank?alpha.get(a.row.symbol):undefined);
     if (p) techBySymbol.set(p.symbol,p);
   }
   // Preserve the original MA support for the valuation intersection, then apply costs once.
@@ -691,6 +710,10 @@ export function buildRecommendations(
 
   const sectorByName = new Map(sectorFlow.map(sec => [sec.name, sec]));
   for (const p of [...tplus, ...watch, ...hold, ...technicalHold, ...holdWatch, ...accumulate, ...reversal]) {
+    const read=alpha.get(p.symbol);
+    p.rsRating=read?.rank?.rating??null;
+    p.rankCoverage=read?.rank?.coverage;
+    p.rsLeadsPrice=read?.line?.leadsPrice;
     const name = industryMap?.[p.symbol]?.name, sec = name && sectorByName.get(name);
     p.sectorContext = !sec ? (name || 'Chưa phân ngành') + ' · thiếu độ phủ ngành' :
       sec.name + ' · ' + sec.note;
