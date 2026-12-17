@@ -39,9 +39,14 @@ export function ledger(text, asOf) {
       r.realized += gross - fee - cost;
       r.basis -= cost;
       r.qty -= qty;
+      r.sold = (r.sold ?? 0) + qty;
     } else if (type === 'CT') r.cash += gross - fee;
     else {
       if (type === 'TANG' && !r.qty) return invalid('Chưa có vị thế để điều chỉnh cổ phiếu thưởng.');
+      // Lần mua thêm thay đổi giá vốn nên bắt đầu theo dõi lại, tránh áp SL cũ.
+      r.opened = day;
+      r.sold = 0;
+      r.adjusted = type === 'TANG';
       r.basis += gross + fee;
       r.qty += qty;
     }
