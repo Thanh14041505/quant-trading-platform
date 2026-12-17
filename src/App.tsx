@@ -3,7 +3,7 @@ import {evidenceChecklist,ticketEntry} from './execution';
 import {prepareSignals,scannerSignal} from './recommend/engine';
 import {legacyApiHint} from './market-feed';
 import {useReport} from './recommend/use-report';
-import {Overview} from './overview/Overview';
+const Overview=lazy(()=>import('./overview/Overview').then(m=>({default:m.Overview})));
 import './validation/study.css';
 import './recommend/decision-trace.css';
 import {sessionKey} from './session-clock.mjs';
