@@ -42,6 +42,7 @@ export function PlanRisk({t,s}:{t:Ticket;s:Settings}){
   <p>Vùng kỹ thuật {price(t.low)}–{price(t.high)} · {zone?'giới hạn bởi '+limitNames[p.binding]:'chưa có vùng mua'}</p>
   <p>R:R ≥ {rules.rr}× · lãi ròng ≥ {rules.minNet}% · lỗ ròng ≤ {rules.maxLoss}% · SL ≤ {rules.maxAtr} ATR</p>
   {t.tp1Zone&&<p>Phản ứng tại TP1 · {t.tp1Zone.score==null?'chưa đủ dữ liệu':t.tp1Zone.score+'/100'} · {t.tp1Zone.labels.join(' + ')}</p>}
+  {t.gapRisk&&<p>Rủi ro gap 3 phiên (P95) −{fmt(t.gapRisk.p95Pct,2)}% · {t.gapRisk.source==='EMPIRICAL'?'thực nghiệm':'ước lượng theo ATR'} · n={t.gapRisk.n} · giá stress {price(t.gapRisk.stressPrice)} · giảm cỡ lệnh {fmt(t.gapRisk.reduction,1)}%.</p>}
   {t.managed&&<p>TP1 {fmt(atCap?.netRR,2)}R · R:R hỗn hợp {t.managed.runnerR==null||!atCap?'chưa dùng':
     fmt(blendedRR(atCap.netRR,t.managed.partialPct/100,t.managed.runnerR),2)+'R'} · giả định phần còn lại {t.managed.runnerR??'chưa đủ bằng chứng'} · {t.managed.runnerRSource}</p>}
   {split&&<p>Chia {t.shares} CP · TP1 {split.first} · TP2 {split.next} · theo đỉnh {split.runner}. Nếu đạt các TP rồi bán phần dư tại SL gốc, R:R gộp {fmt(split.rr,2)}×.</p>}
