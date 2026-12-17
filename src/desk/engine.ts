@@ -12,7 +12,7 @@ import {SMART_PRESETS} from '../smart-filters';
 import {closedDaily} from '../money-flow/pack';
 import {vnDateFromUnix as day} from '../quant/dates';
 import {detectRegime,regimeHistory} from '../quant/regime';
-export const DESK_VERSION='DESK-11';
+export const DESK_VERSION='DESK-12';
 export const deskRegime=(c:Candle[])=>c.length<200?'UNKNOWN':detectRegime(c).regime;
 export function regimeTimeline(c:Candle[]){const regimes=regimeHistory(c);return new Map(c.map((b,i)=>[day(b.time),regimes[i]]));}
 export interface Observation {frozen?:FrozenSetup;primaryTrigger?:boolean;selectionSources?:('FOCUS'|'BUY_NOW'|'PROBE')[];focusRank?:number|null;scoreSession?:string|null;scoreAvailable?:boolean;scoreVersion?:string;symbol:string;session:string;source:string;fetchedAt:number;price:number;score:number;action:string;reason:string;setup:string;state:string;rank:number;matches:string[];triggers:string[];signalSession:string|null;entryLow:number|null;entryHigh:number|null;stop:number|null;target:number|null;maxBuy:number|null;eligible?:boolean;ticketState?:string;decision?:string;issue?:string;flowTags?:string[];primaryRule?:string|null;missing?:boolean;baseDays?:number}
@@ -126,7 +126,7 @@ export function validateLedgerBackup(value:unknown,now=Date.now()):LedgerRun[]{
  const finite=(v:unknown)=>typeof v==='number'&&Number.isFinite(v);
  const symbols=(v:unknown)=>Array.isArray(v)&&v.length<=500&&v.every(s=>typeof s==='string'&&/^[A-Z][A-Z0-9]{1,7}$/.test(s))&&new Set(v).size===v.length;
  for(const r of data.runs){
-  if(!r||!['DESK-1','DESK-2','DESK-3','DESK-4','DESK-5','DESK-6','DESK-7','DESK-8','DESK-9','DESK-10',DESK_VERSION].includes(r.version)||!string(r.id,50000)||!finite(r.observedAt)||r.observedAt>now||r.observedAt<Date.parse('2000-01-01')||!date(r.observedDate)||r.observedDate!==vnToday(r.observedAt)||(r as LedgerRun&{origin?:string}).origin==='RECONSTRUCTED'||!['live','demo'].includes(r.mode)||!['EARLY','CLOSED'].includes(r.phase)||typeof r.partial!=='boolean'||!string(r.regime,30)||!symbols(r.scope)||!Array.isArray(r.rows)||!r.rows.length||r.rows.length>500||!r.settings||!string(r.settings.watchlist)||!string(r.settingsKey)||r.settingsKey!==settingsKey(r.settings))fail();
+  if(!r||!['DESK-1','DESK-2','DESK-3','DESK-4','DESK-5','DESK-6','DESK-7','DESK-8','DESK-9','DESK-10',...Array.from({length:Number(DESK_VERSION.slice(5))-10},(_,i)=>'DESK-'+(11+i))].includes(r.version)||!string(r.id,50000)||!finite(r.observedAt)||r.observedAt>now||r.observedAt<Date.parse('2000-01-01')||!date(r.observedDate)||r.observedDate!==vnToday(r.observedAt)||(r as LedgerRun&{origin?:string}).origin==='RECONSTRUCTED'||!['live','demo'].includes(r.mode)||!['EARLY','CLOSED'].includes(r.phase)||typeof r.partial!=='boolean'||!string(r.regime,30)||!symbols(r.scope)||!Array.isArray(r.rows)||!r.rows.length||r.rows.length>500||!r.settings||!string(r.settings.watchlist)||!string(r.settingsKey)||r.settingsKey!==settingsKey(r.settings))fail();
   try{leadFamilies(r.settings);}catch{fail();}
   if(r.settings.smcSwingPct!==undefined){try{smcSwingPercent(r.settings);}catch{fail();}}
   for(const v of Object.values(r.settings))if(typeof v==='number'&&!Number.isFinite(v))fail();

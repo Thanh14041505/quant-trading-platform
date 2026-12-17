@@ -1,3 +1,4 @@
+import {rsRating} from '../src/alpha/rs-rank';
 import {pathToFileURL} from 'node:url';
 import {cache,publish,config} from './study-cache';
 import {strengthRelative} from '../src/strength';
@@ -22,10 +23,9 @@ export function selection(series:Series,bm:Candle[],i:number,minValue:number,mod
   return mode==='B1'||rs.every(v=>v!=null)?[{symbol,rs}]:[];
  });
  if(mode==='B1')return pool.map(x=>x.symbol);
- const ratings=pool.map(x=>({symbol:x.symbol,rating:x.rs.reduce<number>((sum,r,k)=>{
-  const percentile=pool.reduce((s,y)=>s+(x===y?0:y.rs[k]!<r!?1:y.rs[k]===r?.5:0),0)/Math.max(1,pool.length-1);
-  return sum+baseline.weights[k]*percentile;
- },0)}));
+ // Đối chứng vẫn chạy được trên rổ nhỏ để kiểm tra chi phí, không phát tín hiệu.
+ const rank=rsRating(pool.map(({symbol,rs})=>({symbol,rs20:rs[0]!,rs60:rs[1]!,rs120:rs[2]!})),2);
+ const ratings=pool.map(x=>({symbol:x.symbol,rating:rank.get(x.symbol)?.rating??0}));
  return ratings.sort((a,b)=>b.rating-a.rating||a.symbol.localeCompare(b.symbol)).slice(0,Math.ceil(pool.length*baseline.top)).map(x=>x.symbol);
 }
 

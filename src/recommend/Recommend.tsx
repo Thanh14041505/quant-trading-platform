@@ -75,6 +75,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
       <div className="rc-sym">
         <button className="rc-ticker" onClick={e => { e.stopPropagation(); showChart(); }}>{p.symbol}</button>
         <small>{p.strategy}</small>
+        <small>RS {p.rsRating==null?'thiếu':p.rsRating.toFixed(1)+' · phủ '+Math.round((p.rankCoverage??0)*100)+'%'}{p.rsLeadsPrice?' · dẫn giá':''}</small>
       </div>
       <div className="rc-score">
         <InfoKind of="score"/>
