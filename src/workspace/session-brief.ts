@@ -20,11 +20,11 @@ export function nextWatch(analyses:Analysis[],feeds:Record<string,Feed>,settings
   for(const p of a.playbooks??[]){
    if(!playbookIsLead(p,settings))continue;
    const t=p.ticket;if(!p.candidate||!t||['INVALIDATED','TARGET_PASSED'].includes(t.state)||p.decision==='EXTENDED'||p.blockers.some(x=>!marketBlock(x)))continue;
-   const cap=Math.min(t.high,t.maxBuyPrice);if(cap<t.low||a.row.price<=t.sl||a.row.price>=t.tp1)continue;
-   const distance=(a.row.price/cap-1)*100,below=(t.low/a.row.price-1)*100;
+   const cap=Math.min(t.high,t.maxBuyPrice),low=t.pricing?.zone?.low??t.low;if((t.pricing&&!t.pricing.zone)||cap<low||a.row.price<=t.sl||a.row.price>=t.tp1)continue;
+   const distance=(a.row.price/cap-1)*100,below=(low/a.row.price-1)*100;
    if(distance>5||below>5)continue; // A distant/expired idea is not a near-session candidate.
    const group:WatchGroup=p.blockers.length?'MARKET':p.decision==='COUNTERTREND_OFF'?'DISABLED':['BUY_NOW','PROBE'].includes(p.decision)?'READY':a.row.price>cap?'RETEST':'TRIGGER';
-   candidates.push({strength:a.strength?.score??null,symbol:a.row.symbol,group,name:p.name,reason:p.reason,confirm:p.trigger+(t.blockingResistance?` Cần vượt cản có phản ứng cung ${t.blockingResistance.low.toFixed(0)}–${t.blockingResistance.high.toFixed(0)} và xác nhận theo setup.`:'')+(group==='RETEST'?' Giá phải trở lại vùng và xác nhận lại, không đặt mua tự động tại cap.':group==='MARKET'?' Cần thị trường qua điều kiện chặn của chiến thuật.':group==='DISABLED'?' Chỉ xét nếu chủ động cho phép; không tự bật thăm dò.':''),invalidate:`Mất SL ${t.sl.toFixed(0)}; tới TP1 ${t.tp1.toFixed(0)} hoặc giá vượt cap thì kế hoạch mua mới phải đánh giá lại.`,low:t.low,cap,stop:t.sl,distance,value20:turnover20(a),session:a.feed.sessionDate});
+   candidates.push({strength:a.strength?.score??null,symbol:a.row.symbol,group,name:p.name,reason:p.reason,confirm:p.trigger+(t.blockingResistance?` Cần vượt cản có phản ứng cung ${t.blockingResistance.low.toFixed(0)}–${t.blockingResistance.high.toFixed(0)} và xác nhận theo setup.`:'')+(group==='RETEST'?' Giá phải trở lại vùng và xác nhận lại, không đặt mua tự động tại cap.':group==='MARKET'?' Cần thị trường qua điều kiện chặn của chiến thuật.':group==='DISABLED'?' Chỉ xét nếu chủ động cho phép; không tự bật thăm dò.':''),invalidate:`Mất SL ${t.sl.toFixed(0)}; tới TP1 ${t.tp1.toFixed(0)} hoặc giá vượt cap thì kế hoạch mua mới phải đánh giá lại.`,low,cap,stop:t.sl,distance,value20:turnover20(a),session:a.feed.sessionDate});
   }
   const supply=a.vsa!=='DISTRIBUTION'&&(a.rvol!=null&&a.rvol>=1.5&&a.feed.candles.at(-1)!.close<a.feed.candles.at(-1)!.open&&(a.feed.candles.at(-1)!.close-a.feed.candles.at(-1)!.low)/Math.max(1,a.feed.candles.at(-1)!.high-a.feed.candles.at(-1)!.low)<=.3);
   if(!supply)for(const preset of SMART_PRESETS){

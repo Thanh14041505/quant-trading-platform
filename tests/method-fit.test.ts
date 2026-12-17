@@ -7,7 +7,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {methodFit,methodReadiness} from '../src/method-fit';
 import type {Playbook} from '../src/execution';
-import {analyze,defaults, type Feed} from '../src/model';
+import {analyze,defaults as currentDefaults, type Feed} from '../src/model';
+// Preserve the original policy for historical decision fixtures.
+const defaults={...currentDefaults,planMode:'CLASSIC' as const};
+
 import {replayClock,replayPrefix,replaySymbol} from '../src/replay/engine';
 import type {RuleProfile} from '../src/strategy-lab/profiles';
 

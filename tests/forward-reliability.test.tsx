@@ -69,7 +69,11 @@ test('barrier priority, delayed exits, invalid prices, zero volume, no entry ret
  const first=settle(amb);
  assert.ok(first.state==='CLOSED'&&first.barrier==='SL'&&first.exit===simulateTicket(amb).trades[0].exit);
  const tp=settle([bar(1),bar(2,22000),bar(3),bar(4,21000),bar(5)]);
- assert.ok(tp.state==='CLOSED'&&tp.barrier==='TP1'&&tp.deferred&&tp.exit===21000);
+ assert.deepEqual(tp,closed);
+ const reversal=settle([bar(1),bar(2,22000),bar(3,18000),bar(4,19000),bar(5)]);
+ assert.ok(reversal.state==='CLOSED'&&reversal.barrier==='SL'&&reversal.deferred&&reversal.exit===19000);
+ const reachable=settle([...bars.slice(0,3),bar(4,22000),bar(5)]);
+ assert.ok(reachable.state==='CLOSED'&&reachable.barrier==='TP1'&&!reachable.deferred);
  const suspended=[bar(1),{...bar(2),high:23000,volume:0},...bars.slice(2)];
  assert.deepEqual(settle(suspended),closed);
  assert.equal(simulateTicket(suspended).trades.length,0);

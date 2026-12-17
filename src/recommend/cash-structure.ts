@@ -172,7 +172,7 @@ export function cashScreen(
     if (caution) reasons.push(caution);
     const scale=quote.price/bars.at(-1)!.close;
     const ceiling=Math.min(priceLimit,cash/.05);
-    const room=holdRoom([frame.support/scale,ceiling/scale],f,settings).read;
+    const room=holdRoom([frame.support/scale,ceiling/scale],f,settings,symbol).read;
     if(room.state!=='IN_RANGE')reasons.push(room.entry?'Chờ về vùng đủ R:R':'Thiếu dư địa đến cản gần');
     result.rows.push({
       rr:room.economics?.netRR??null,

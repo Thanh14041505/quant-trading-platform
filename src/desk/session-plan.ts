@@ -171,7 +171,7 @@ function structureReference(row:StructureConfluenceRow, price:number):FrozenSess
 function capturedTicket(a: Analysis, playbook: Playbook | undefined, quoteSession: string | null, closedQuote: boolean, structure?:StructureConfluenceRow): FrozenSessionTicket | null {
   const t = structure ? structure.ticket : a.ticket ?? playbook?.ticket;
   if (structure && !t) return structureReference(structure,a.row.price);
-  if (!t || ![t.low, t.high, t.maxBuyPrice, t.sl, t.tp1].every(Number.isFinite)) return null;
+  if (!t || (t.pricing&&!t.pricing.zone) || ![t.low, t.high, t.maxBuyPrice, t.sl, t.tp1].every(Number.isFinite)) return null;
   const triggerOk = structure?.triggerOk ?? playbook?.triggerOk ?? null;
   const confirmed = closedQuote && triggerOk === true;
   return {
@@ -179,7 +179,7 @@ function capturedTicket(a: Analysis, playbook: Playbook | undefined, quoteSessio
     name: structure?.formation.name ?? playbook?.name ?? null, trigger: structure?.trigger ?? playbook?.trigger ?? null, triggerOk,
     confirmationSession: confirmed ? sessionDate(structure?.formation.triggerAt ?? playbook?.signalSession) ?? quoteSession : null,
     confirmationAt: confirmed ? a.feed.fetchedAt : null,
-    entryLow: t.low, entryHigh: t.high, maxBuyPrice: t.maxBuyPrice,
+    entryLow: t.pricing?.zone?.low??t.low, entryHigh: t.pricing?.zone?.high??t.high, maxBuyPrice: t.maxBuyPrice,
     cap: Math.min(t.high, t.maxBuyPrice), stop: t.sl, target: t.tp1, target2: finite(t.tp2),
     validFromSession: sessionDate(t.planSession) ?? quoteSession, validUntilSession: sessionDate(t.validUntilSession),
     remainingBars: t.validForBars != null && Number.isFinite(t.validForBars)

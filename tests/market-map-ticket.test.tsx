@@ -8,7 +8,7 @@ import {researchMethodLeaders} from '../src/market-map/ResearchMethods';
 import {analyze, defaults, type Feed} from '../src/model';
 import {replayClock, replayPrefix, replaySymbol} from '../src/replay/engine';
 
-const settings = {...defaults, minProfitPct: 6};
+const settings = {...defaults,planMode:"CLASSIC" as const, minProfitPct: 6};
 const load = (symbol: string): Feed => JSON.parse(readFileSync(new URL(`../docs/entry-v143/${symbol}.json`, import.meta.url), 'utf8'));
 const benchmark = load('VNINDEX');
 const vix = load('VIX');

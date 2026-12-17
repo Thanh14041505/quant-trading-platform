@@ -76,7 +76,7 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
               <SymbolSectorWave context={sectorContext} symbol={row.symbol} asOf={row.date} detail/>
               {row.ticket && <p><InfoKind of="levels"/>Vùng kỹ thuật {price(row.ticket.low)}–{price(row.ticket.high)} ·
                 {row.ticket.state==='INVALIDATED'||row.ticket.state==='TARGET_PASSED' ? 'Ticket đã vô hiệu' :
-                  row.ticket.maxBuyPrice<row.ticket.low ? 'Chưa có giá đạt trong vùng' :
+                  (row.ticket.pricing&&!row.ticket.pricing.zone)||row.ticket.maxBuyPrice<row.ticket.low ? 'Chưa có giá đạt trong vùng' :
                     `Giá mua tối đa ${price(Math.min(row.ticket.high,row.ticket.maxBuyPrice))}`} ·
                 SL {price(row.ticket.sl)} · TP1 {price(row.ticket.tp1)} ·
                 <InfoKind of="economics"/>R:R ròng tại giá hiện tại {fmt(row.ticket.netRRNow,2)}</p>}

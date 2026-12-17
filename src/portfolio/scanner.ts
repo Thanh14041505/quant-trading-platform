@@ -1,3 +1,4 @@
+import {boardFor} from '../entry-pricing';
 import type {Analysis,Feed,Settings} from '../model';
 import {ticketEntry} from '../execution';
 import {recommendationTicket,type TplusExecution} from '../recommend/engine';
@@ -47,7 +48,7 @@ export function freezeDecision(a:Analysis,execution:TplusExecution|undefined,o:S
   r.reason='Thiếu vùng vào hợp lệ, hết hạn hoặc chưa đủ một lô';return r;
  }
  r.stop=t.sl;
- r.ticket={...zone,tp1:t.tp1,shares:t.shares,decision:probe?'PROBE':'BUY_NOW',
+ r.ticket={...zone,...(t.pricing?{limits:t.pricing.rules,atr:t.minMove}:{}),tp1:t.tp1,shares:t.shares,decision:probe?'PROBE':'BUY_NOW',
   riskMultiplier:Math.min(probe?.5:1,t.riskMultiplier??1),requiredRR:t.requiredRR??s.minRR,strategy,regime:a.row.regime};
  return r;
 }
@@ -58,7 +59,7 @@ export function runAccounts(feeds:Record<string,Feed>,dates:string[],decisions:S
  const calendar=closedDaily(feeds.VNINDEX.candles,feeds.VNINDEX.fetchedAt);
  const series:PortfolioSeries[]=Object.keys(feeds).filter(x=>x!=='VNINDEX').sort().map(symbol=>({
   symbol,candles:closedDaily(feeds[symbol].candles,feeds[symbol].fetchedAt),sector:sectors[symbol]||'CHƯA PHÂN NGÀNH',
-  exchange:exchanges[symbol],signals:new Map<string,PortfolioSignal>()}));
+  exchange:exchanges[symbol]??(s.planMode==='CLASSIC'?undefined:boardFor(s,symbol)),signals:new Map<string,PortfolioSignal>()}));
  const bySymbol=new Map(series.map(x=>[x.symbol,x]));
  const counts:Record<string,number>={};
  for(const d of decisions){

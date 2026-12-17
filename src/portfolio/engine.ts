@@ -1,3 +1,4 @@
+import {meetsLimits,type Limits} from '../entry-pricing';
 import {fillPrice,firstTouch,lockedSide} from '../quant/fills';
 import {tradingCosts,longTradeEconomics} from '../trading-costs';
 import {validateExitPlan,exitContext,exitAt,exitOscillators,partialQuantity,exitDescription,EXIT_VERSION} from '../exit-engine';
@@ -15,6 +16,7 @@ export type Scenario='BASE'|'CONSERVATIVE';
 export interface PortfolioOptions {exitPlan?:ExitPlan;id:SmartId;start:string;end:string;capital:number;riskPct:number;maxTotalRiskPct:number;maxPositionPct:number;maxSectorPct:number;maxPositions:number;participationPct:number;stopPct:number;maxHold:number;minSellSessions:number;cashSettlementSessions:number;gapCapPct:number;scenario:Scenario;maxCorrelation:number;exchanges:Record<string,'HOSE'|'HNX'|'UPCOM'>;sectors:Record<string,string>}
 export function portfolioDefaults(s:Settings):PortfolioOptions{return {id:'BREAK_RETEST',start:'',end:'',capital:s.capital,riskPct:s.risk,maxTotalRiskPct:4,maxPositionPct:s.maxPosition,maxSectorPct:40,maxPositions:5,participationPct:1,stopPct:6,maxHold:20,minSellSessions:3,cashSettlementSessions:2,gapCapPct:3,scenario:'CONSERVATIVE',maxCorrelation:.8,exchanges:{},sectors:{}};}
 export interface FrozenEntry {
+ limits?:Limits;atr?:number;
  low:number;high:number;tp1:number;shares:number;riskMultiplier:number;requiredRR:number;
  decision:'BUY_NOW'|'PROBE';strategy:string;regime:string;
 }
@@ -101,7 +103,9 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
     if(b.open>prev.close*(1+o.gapCapPct/100)){reject('Gap vượt mức cho phép; không đuổi');continue;}
     const fill=fillPrice(b.open,'BUY',slip,x.exchange),stop=signal!.stop??fill*(1-o.stopPct/100);if(!(stop>0&&stop<fill)){reject('Gap dưới SL / SL không hợp lệ');continue;}
     if(t){
-     const rr=longTradeEconomics(fill,fillPrice(stop,'SELL',slip,x.exchange),fillPrice(t.tp1,'SELL',slip,x.exchange),{...s,slippage:0})?.netRR;
+     const economics=longTradeEconomics(fill,fillPrice(stop,'SELL',slip,x.exchange),fillPrice(t.tp1,'SELL',slip,x.exchange),{...s,slippage:0});
+     const rr=economics?.netRR;
+     if(t.limits&&!meetsLimits(economics,fill,stop,t.atr??0,t.limits)){reject('Giá khớp vi phạm giới hạn R:R, lãi ròng hoặc SL');continue;}
      if(!(rr!=null&&rr+1e-10>=t.requiredRR)){reject('R:R ròng tại giá mở không đủ');continue;}
     }
     if(allocationSymbols.some(symbol=>{const corr=correlation(x.candles,bySymbol.get(symbol)!.candles,date);return corr!=null&&corr>o.maxCorrelation;})){reject('Tương quan60 phiên vượt ngưỡng');continue;}

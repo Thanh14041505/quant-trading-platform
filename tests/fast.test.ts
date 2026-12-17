@@ -95,7 +95,8 @@ test('3% at the worst entry accounts for all costs, lot, stop and R:R. No distan
   assert.ok(econ.netRR >= defaults.minRR && econ.netGainPct >= 3);
   assert.ok(plan.earlyRR < defaults.minRR);
   assert.ok(longTradeEconomics(plan.cap, plan.stop, plan.lower, defaults)!.netGainPct >= 2);
-  assert.equal(fastBudget(10000, 11000, 150, 10100, { ...defaults, minProfitPct: 6 }, false), null);
+  assert.deepEqual(fastBudget(10000, 11000, 150, 10100, { ...defaults, minProfitPct: 6 }, false), plan);
+  assert.equal(fastBudget(10000, 11000, 150, 10100, { ...defaults, planMode:'CLASSIC', minProfitPct: 6 }, false), null);
   assert.equal(fastBudget(10000, 10300, 150, 10100, defaults, false), null);
   assert.equal(fastBudget(10000, 11000, 700, 10100, defaults, false), null);
   assert.equal(fastBudget(10000, Infinity, 150, 10100, defaults, false), null);
@@ -135,7 +136,7 @@ test('T+2 uses the third session after the signal, never credits a prior high no
   const o = settleFast(r, future, future, defaults);
   assert.ok(o.status === 'OBSERVED' && o.filled && o.breached && o.tradeNet! < 0);
   const costs = tradingCosts(defaults);
-  assert.equal(o.tradeNet, 100 * ((10020 * costs.sellFactor) / (10010 * costs.buyFactor) - 1));
+  assert.equal(o.tradeNet, 100 * ((10000 * (1-costs.sellFeeRate)) / (10050 * (1+costs.buyFeeRate)) - 1));
   assert.equal(settleFast(r, future.slice(0, 2), future, defaults).status, 'PENDING');
   assert.equal(settleFast(r, future.slice(1), future, defaults).status, 'UNAVAILABLE');
   assert.equal(
@@ -170,8 +171,9 @@ test('Hold and accumulation reserve minimum net room at cap, respecting tighter 
   const f = feed();
   f.candles[55].high = 11200;
   const hold = holdRoom([10000, 10500], f, defaults).read;
-  assert.equal(hold.state, 'IN_RANGE');
-  assert.ok(hold.atEntry!.netRR >= 1.5 && hold.atEntry!.netGainPct >= 5);
+  assert.equal(holdRoom([10000,10500], f, {...defaults,planMode:'CLASSIC'}).read.state,'IN_RANGE');
+  assert.equal(hold.state, 'WAIT_PULLBACK');
+  assert.ok(hold.atEntry!.netRR >= 2 && hold.atEntry!.netGainPct >= 10);
   assert.equal(holdRoom([10000, 10500], f, { ...defaults, minRR: 2 }).read.minimumRR, 2);
   f.candles[55].high = 10550;
   assert.equal(holdRoom([10000, 10500], f, defaults).read.state, 'THIN_REWARD');

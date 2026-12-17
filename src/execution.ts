@@ -1,3 +1,5 @@
+import {boardFor,limitsFor,planKind,priceTicket,priceIssue} from './entry-pricing';
+import {resistanceAt,RESISTANCE_LABELS} from './resistance';
 import {retestStop} from './risk-levels';
 import {DEFAULT_COSTS,netRewardRisk,maxEntryAtNetRR,rrFrom,tradingCosts,type TransactionCosts} from './trading-costs';
 import {closedDaily} from './money-flow/pack';
@@ -39,6 +41,7 @@ export function validLongLevels(low:number,high:number,sl:number,tp1:number,tp2:
 export function ticketEntry(ticket:Ticket|null) {
  if (!ticket || ticket.state==='INVALIDATED'||ticket.state==='TARGET_PASSED'||
     !validLongLevels(ticket.low,ticket.high,ticket.sl,ticket.tp1,ticket.tp2))return null;
+ if(ticket.pricing)return ticket.pricing.zone;
  const high=Math.min(ticket.high,ticket.maxBuyPrice);
  return Number.isFinite(high)&&high>=ticket.low?{low:ticket.low,high}:null;
 }
@@ -96,6 +99,7 @@ export function sanitizeSmcLong(smc:SmcSummary|null,costs=DEFAULT_COSTS):SmcSumm
 }
 /** Recompute size and executable cap together; never alter entry/SL/targets to improve R:R. */
 export function ticketPolicy(t:Ticket,s:Settings,requiredRR=s.minRR,riskMultiplier=t.riskMultiplier):Ticket {
+ if(t.pricing)return priceTicket(t,t.pricing.quote,s,t.pricing.rules,riskMultiplier);
  const {sellFactor:factor,buyFactor}=tradingCosts(s),buy=t.high*buyFactor,unitLoss=buy-t.sl*factor;
  const shares=unitLoss>0?Math.max(0,Math.floor(Math.min(s.capital*s.risk/100*riskMultiplier/unitLoss,s.capital*s.maxPosition/100/buy)/100)*100):0;
  return {...t,requiredRR,riskMultiplier,shares,position:shares*t.high,loss:shares*unitLoss,maxBuyPrice:Math.min(maxEntryAtNetRR(t.sl,t.tp1,requiredRR,s),t.maxProfitBuyPrice ?? Infinity)};
@@ -130,7 +134,9 @@ export function fullBuyGates(p:Playbook,price:number,s:Settings):{gates:BuyGate[
  }
  if(stopBreached(t,price))return {gates:[...gates,{id:'plan',detail:'Giá đã chạm hoặc xuyên SL. Chờ cấu trúc mới.'}],complete:false};
 
- const full=ticketPolicy(t,s,s.minRR,p.countertrend?.5:1);
+ const full=t.pricing && p.probeKind==='EARLY_SUPPORT'
+   ? priceTicket(t,price,s,limitsFor(planKind(p.id,p.countertrend),s,t.pricing.rules.board),1)
+   : ticketPolicy(t,s,s.minRR,p.countertrend?.5:1);
  const inZone=price>=t.low&&price<=t.high;
  if(!inZone)gates.push({id:'price',detail:`Giá ${price>t.high?'trên':'dưới'} vùng kỹ thuật ${t.low.toFixed(0)}–${t.high.toFixed(0)} VNĐ.`});
  const evidence=tradeEvidence(p);
@@ -141,6 +147,14 @@ export function fullBuyGates(p:Playbook,price:number,s:Settings):{gates:BuyGate[
  }
  if(resistanceBlocks(t,price))gates.push({id:'confirmation',detail:`Cần vượt cản cung ${t.blockingResistance!.high.toFixed(0)} VNĐ và xác nhận theo setup.`});
 
+ if(full.pricing){
+  const {zone,binding}=full.pricing;
+  const issue=priceIssue(full);
+  if(issue)gates.push({id:binding==='RR'?'rr':binding==='PROJECTION'?'plan':'reward',detail:issue});
+  if(zone&&inZone&&(price<zone.low||price>zone.high))gates.push({id:'price',detail:`Chờ giá trong vùng sau phí ${zone.low}–${zone.high} đ.`});
+  if(zone&&full.shares<100)gates.push({id:'budget',detail:'Ngân sách không đủ một lô tại trần mua.'});
+  return {gates,complete:true};
+ }
  // Out of the technical zone, test economics at its lowest price for feasibility.
  const quote=inZone?price:t.low;
  if(rewardBelow(t,quote))gates.push({id:'reward',detail:`Dư địa tới TP1 chưa đạt ${t.minProfitPct}% và 1 ATR14 ở ${quote.toFixed(0)} VNĐ.`});
@@ -165,6 +179,24 @@ export function decide(p:Playbook,price:number,s:Settings):{decision:DecisionCod
  const supportCap=t.high;
  const early=!!s.allowEarlyProbe&&(!p.countertrend||s.allowCountertrend&&['DG_RETEST','MA_BB','MA_RETEST','ICHI_RETEST'].includes(p.id))&&!!p.earlySupportEligible&&['MA_BB','DG_RETEST','PULLBACK','MA_RETEST','ICHI_RETEST'].includes(p.id)
   &&price<=supportCap&&lead.length>0&&lead.every(x=>x.ok)&&(p.triggerOk||p.earlyTriggerOk)&&confirm.filter(x=>!x.ok).length<=1;
+ if(t.pricing){
+  // Only substitute the half-risk ticket when this quote qualifies. A waiting plan
+  // keeps its full-buy thresholds, so the displayed zone and reason stay aligned.
+  const candidate=early&&!confirmed?priceTicket(t,price,s,limitsFor('PROBE',s,t.pricing.rules.board),.5):null;
+  const band=candidate?.pricing?.zone;
+  const probe=!!band&&price>=band.low&&price<=band.high;
+  const test=probe?candidate!:t;
+  const {zone,binding,rules}=test.pricing!;
+  if(!zone)return {decision:binding==='PROJECTION'?'NO_PLAN':binding==='RR'?'LOW_RR':'LOW_REWARD',reason:priceIssue(test)!};
+  if(!confirmed&&!probe)return {decision:p.id==='BREAKOUT'&&price<zone.low?'WAIT_BREAKOUT':'WAIT_CONFIRMATION',
+   reason:[...lead,...confirm].filter(x=>!x.ok).map(x=>x.label).join(' · ')||p.trigger};
+  if(price<zone.low||price>zone.high)return {decision:'WAIT_PRICE',reason:`Chờ giá trong vùng ${zone.low}–${zone.high} đ và xác nhận lại.`};
+  if(resistanceBlocks(t,price))return {decision:'WAIT_CONFIRMATION',reason:`Chờ vượt cản cung ${t.blockingResistance!.high.toFixed(0)} đ và xác nhận lại.`};
+  if(test.shares<100)return {decision:'NO_PLAN',reason:probe?'Ngân sách thăm dò không đủ một lô tại trần mua.':'Ngân sách không đủ một lô tại trần mua.'};
+  const reason=`${p.name} · R:R ròng tại trần ${test.netRR.toFixed(2)}× ≥ ${rules.rr}×.`;
+  if(probe||p.countertrend)return {decision:'PROBE',probeKind:probe?'EARLY_SUPPORT':'COUNTERTREND',reason:reason+' Thăm dò với 50% ngân sách rủi ro.'};
+  return {decision:'BUY_NOW',reason};
+ }
  const floor=Math.max(1,Math.min(s.minRR,s.probeMinRR ?? 1));
  const earlyTicket=early?ticketPolicy(t,s,floor,.5):null;
  const fullTicket=ticketPolicy(t,s,s.minRR,p.countertrend?.5:1);
@@ -215,6 +247,19 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
   ...[smc.swingHigh].flatMap(v=>{if(v==null)return [];const h=pivots.filter(p=>p.kind==='H'&&Math.abs(p.price/v-1)<.001).at(-1);return [{value:v,label:'SMC major high',kind:'SWING' as const,frame:'D' as const,reactionAtr:h?reaction(h):undefined,barrier:recentRejection(candles,v,atr)||supplyRejections(candles,v,atr)>=2,major:h?swingIsActive(candles,v,h.confirmedI,atr):true}];})
  ];
  for(const scale of ['SHORT','MEDIUM'] as const){const r=rangeAt(candles,undefined,scale);if(r&&r.high>price&&swingIsActive(candles,r.high,r.knownAt,atr))targetCatalog.push({value:r.high,label:`Biên trên range ${scale} · ${r.highTouches} swing test`,kind:'RANGE',frame:'D',major:true});}
+ const enhanced=s.planMode!=='CLASSIC',board=boardFor(s,ctx.symbol);
+ // Only completed daily bars can promote a checkpoint to a supply barrier.
+ const cc=closedDaily(candles,clock);
+ if(enhanced){
+  const series=ctx.features.atr14.slice(0,cc.length);
+  for(const level of targetCatalog.filter(l=>l.value>price&&!l.barrier)){
+   const read=resistanceAt(cc,{low:level.value,high:level.upper??level.value,labels:[level.label],major:level.major},40,series);
+   if(read.activeQualified>0&&(read.grade==='STRONG'||read.grade==='MODERATE')){
+    level.major=level.barrier=true;
+    level.note=RESISTANCE_LABELS[read.grade]+' · '+read.activeQualified+' lần từ chối trong 40 phiên';
+   }
+  }
+ }
  const structure=(id:Playbook['id'],stopSource:string,entryAnchor:number,excluded:string[]=[],hasProjection=false):TargetStructure=>({
   levels:contextualTargets(targetCatalog.filter(l=>l.value>price&&!excluded.includes(l.label)),contextual,hasProjection),
   entryAnchor,atr,minProfitPct:s.minProfitPct ?? 3,stopSource
@@ -230,9 +275,11 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
  const baseBlock=[...dataBlockers,...(regime==='STRONG_BEAR'?['VNINDEX giảm mạnh: tạm dừng mở mua mới.']:[]),...(supply?['Nến phân phối/cung áp đảo: chưa mở lệnh mua.']:[])];
  const trendBlock=[...baseBlock,...((regime==='BEAR'&&!weakLeader)||regime==='STRONG_BEAR'?['VNINDEX bearish: chỉ xét leader RS20/60 dương, tăng20 phiên, giữ MA20/50, CMF không âm và bật thăm dò.']:[]),...(bearishDiv?['Phân kỳ âm xác nhận xung đột với mua thuận xu hướng.']:[])];
  const create=(p:Omit<Playbook,'score'|'decision'|'reason'>):Playbook=>{const result:Playbook={...p,score:0,decision:'WAIT_SETUP',reason:''};
+  if(enhanced&&result.ticket)result.ticket=priceTicket(result.ticket,price,s,limitsFor(planKind(p.id,p.countertrend),s,board),p.countertrend?.5:result.ticket.riskMultiplier);
   Object.assign(result,decide(result,price,s));
+  if(enhanced&&result.ticket&&result.probeKind==='EARLY_SUPPORT')result.ticket=priceTicket(result.ticket,price,s,limitsFor('PROBE',s,board),.5);
   result.score=evidenceChecklist(result).score;
-  if(result.ticket){result.ticket=ticketPolicy(result.ticket,s,result.probeKind==='EARLY_SUPPORT'?Math.max(1,Math.min(s.minRR,s.probeMinRR ?? 1)):s.minRR,result.decision==='PROBE'?.5:result.ticket.riskMultiplier);}if(result.decision==='EXTENDED')result.ticket=null;if(weakLeader&&['BREAKOUT','PULLBACK'].includes(result.id)&&result.decision==='PROBE')result.reason='Leader trong thị trường yếu; chỉ 50% ngân sách rủi ro. '+result.reason;return result;};
+  if(!enhanced&&result.ticket){result.ticket=ticketPolicy(result.ticket,s,result.probeKind==='EARLY_SUPPORT'?Math.max(1,Math.min(s.minRR,s.probeMinRR ?? 1)):s.minRR,result.decision==='PROBE'?.5:result.ticket.riskMultiplier);}if(result.decision==='EXTENDED')result.ticket=null;if(weakLeader&&['BREAKOUT','PULLBACK'].includes(result.id)&&result.decision==='PROBE')result.reason='Leader trong thị trường yếu; chỉ 50% ngân sách rủi ro. '+result.reason;return result;};
  const breakoutCross=price>high20,breakoutVolume=rvol>=1.3,breakoutClose=loc>=.65;
  const breakoutDemand=(c.cmf20 ?? 0)>0||(c.relativeStrength60d ?? -1)>0;
  const breakoutTrigger=breakoutCross&&breakoutVolume&&breakoutClose;
@@ -249,7 +296,7 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
  const breakoutLow=high20-buffer*.3,breakoutHigh=high20+Math.max(buffer,atr*.4);
  const breakoutSl=Math.min(breakoutLow-buffer,Math.min(...candles.slice(-6,-1).map(x=>x.low))-buffer);
  const breakout=create({...methodVariants&&Number.isFinite(high20)?{watchLevels:[{label:'Đỉnh 20 phiên trước',value:high20,frame:'D'}]}:{},entryReferenceHigh:breakoutHigh,id:'BREAKOUT',setup:'UPTREND_BREAKOUT_CONTINUATION',name:'Breakout / tiếp diễn',sources:[sources.trend,sources.location,sources.live],thesis:'Nền giá có bối cảnh tăng; chỉ theo cú phá đỉnh 20 phiên trước khi volume và vị trí đóng cửa xác nhận.',trigger:`Đóng cửa vượt ${high20.toFixed(0)} VNĐ, RVOL ≥1.3 và đóng ở ≥65% biên nến.`,triggerOk:breakoutTrigger,triggerChecks:breakoutChecks,candidate:breakoutCandidate,countertrend:regime==='BEAR',blockers:trendBlock,evidence:[ev('Giá trên MA50 và MA50 đang tăng',trendUp,'lead',sources.trend,3),ev('Nền hẹp / co biên hoặc cạn cung',compressed,'context',sources.live,1),ev('Đóng cửa vượt đỉnh 20 phiên trước',breakoutCross,'lead',sources.trend,3),ev('RVOL ≥1.3 và đóng gần đỉnh nến',breakoutVolume&&breakoutClose,'confirm',sources.live,2),ev('CMF >0 hoặc RS60 vượt VNINDEX',breakoutDemand,'confirm',sources.location,2)],ticket:breakoutCandidate?makeLongTicket({structure:structure('BREAKOUT','Dưới đáy nền 5 phiên trước, có đệm ATR',high20,[],true),low:breakoutLow,high:breakoutHigh,sl:breakoutSl,entrySource:'Đỉnh 20 phiên TRƯỚC phiên hiện tại',targets:structuralTargets,projectedTarget:breakoutHigh+baseSpan,targetSource:'Kháng cự swing high xác nhận phía trên'},price,s):null});
- const cc=closedDaily(candles,clock),ca=continuationAnchor(cc,cc.length===candles.length?ctx.features:computeFeatures(cc),s),caActive=!!ca&&!ca.invalidated&&!ca.expired&&cc.length===candles.length;
+ const ca=continuationAnchor(cc,cc.length===candles.length?ctx.features:computeFeatures(cc),s),caActive=!!ca&&!ca.invalidated&&!ca.expired&&cc.length===candles.length;
  const ct=ca&&caActive?makeLongTicket({low:ca.low,high:ca.high,sl:ca.sl,entrySource:`CONT-1 · vượt đỉnh nền ${ca.period} phiên ${ca.ceiling.toFixed(0)} · neo ${ca.session}`,targets:[],projectedTarget:ca.projectedTarget,projectedTargetSource:ca.projectionSource,targetSource:'Cản tại ngày hình thành CONT-1',structure:{levels:continuationLevels(candles,ca,s).filter(l=>l.value>Math.max(candles[ca.index].close,ca.ceiling)),entryAnchor:ca.ceiling,atr:ca.atr,minProfitPct:s.minProfitPct??3,stopSource:`${ca.period===20?'Dưới đáy nến breakout và mốc vượt nền':'Dưới đáy nền5 phiên '+ca.floor.toFixed(0)} tại ${ca.session}; trừ đệm max(0.25 ATR, 0.3% đỉnh nền)`}},candles[ca.index].close,s):null;
  if(ct&&ca){ct.state=price<=ct.sl?'INVALIDATED':price>=ct.tp1?'TARGET_PASSED':price>=ct.low&&price<=ct.high?'IN_ZONE':price>ct.high?'WAIT_RETEST':'WAIT_BREAKOUT';ct.rrNow=ct.netRRNow=rrFrom(price,ct.sl,ct.tp1,s);ct.planId=`CONT-1:${ca.session}:${ca.period}`;ct.planSession=ca.session;ct.validUntilSession=candles[ca.expiresIndex]?vnDateFromUnix(candles[ca.expiresIndex].time):undefined;ct.validForBars=8;ct.ageBars=n-1-ca.index;}
  const continuation=create({...methodVariants&&ca?{watchLevels:[{label:'Mốc breakout CONT-1',value:ca.ceiling,frame:'D'}]}:{},id:'TREND_CONTINUATION',signalSession:ca?.session,setup:'UPTREND_BREAKOUT_CONTINUATION',name:'Tiếp diễn xu hướng · mốc cố định CONT-1',sources:['CONT-1 · breakout20 hoặc nền nghỉ5 trong xu hướng MA20/50'],candidate:caActive,countertrend:regime==='BEAR',entryReferenceHigh:ca?.high,maxChasePct:0,triggerOk:caActive&&price>=(ca?.ceiling??Infinity),blockers:trendBlock,thesis:'Mua tiếp diễn sau một sự kiện vượt nền đã chốt; giữ nguyên entry, SL, bản đồ cản và phép chiếu trong8 phiên. Không đòi volume breakout lặp lại mỗi ngày.',trigger:ca?`Giữ trên mốc cố định ${ca.ceiling.toFixed(0)} của ${ca.session}, không vi phạm SL ${ca.sl.toFixed(0)}; chỉ xét trong entry và cap sau phí. Hết8 phiên cần sự kiện mới.`:'Cần vượt nền20 có RVOL≥1.3 hoặc nền nghỉ5 (≥2 phiên không tăng, range≤4 ATR) có RVOL≥1; close xanh ở≥55% biên, trên MA20>MA50 tăng và CMF≥0.',evidence:[ev('Xu hướng MA50 còn tăng',trendUp,'lead','MA50',3),ev('Có breakout đã chốt, chưa hết8 phiên hoặc thủng SL',caActive,'lead','CONT-1',3),ev('Giữ trên mốc breakout cố định',caActive&&price>=(ca?.ceiling??Infinity),'confirm','CONT-1',2),ev('Giá giữ MA20, CMF không âm',c.aboveMa20&&(c.cmf20??-1)>=0,'confirm','MA20 / CMF',2)],ticket:caActive?ct:null});
@@ -261,8 +308,9 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
  const drySupply=rvol<1||ctx.dryup.dryup||vsa==='DRY_VOLUME',pullbackDemand=drySupply||demand||(c.cmf20 ?? 0)>0;
  const pullbackTrigger=bullBar&&(price>=prev.close||hiddenBull||ichi.tenkanCrossUp);
  const pLow=anchor?anchor.v-buffer:0,pHigh=anchor?anchor.v+Math.max(buffer,atr*.5):0;
- const pSl=anchor?Math.min(pLow-buffer,support&&support.price>=anchor.v-atr*2?support.price-buffer:anchor.v-atr):0;
- const pullback=create({...methodVariants&&anchor?{watchLevels:[{label:anchor.label,value:anchor.v,frame:anchor.frame}]}:{},earlySupportEligible:earlyContext&&!!anchor&&price>=anchor.v&&!technical.bands.D.maLoss&&!bearishDiv&&(c.cmf20 ?? -1)>=-.03,entryReferenceHigh:pHigh,id:'PULLBACK',setup:'PULLBACK_UPTREND',name:'Pullback / hồi phục từ hỗ trợ',sources:[sources.location,sources.trend,sources.scanner],thesis:'Giữ xu hướng MA50; mua nhịp điều chỉnh về EMA20/Tenkan/Kijun/swing low sau khi cung hạ nhiệt và có nến phục hồi. Không tự thay entry bằng OTE SMC.',trigger:'Nến xanh đóng ở nửa trên, phục hồi so với phiên trước hoặc có phân kỳ ẩn / Tenkan cross.',triggerOk:pullbackTrigger,candidate:pullbackCandidate,countertrend:regime==='BEAR',blockers:trendBlock,evidence:[ev('Xu hướng MA50 còn tăng',trendUp,'lead',sources.trend,3),ev('Có hỗ trợ EMA20/Tenkan/Kijun/swing low gần giá',!!anchor,'lead',sources.scanner),ev('Cung co lại hoặc có cầu / CMF dương',pullbackDemand,'confirm',sources.live,2),ev('Có nến phục hồi được xác nhận',pullbackTrigger,'confirm',sources.location,3),ev('D1 trên mây hoặc phân kỳ ẩn dương',ichi.d.aboveCloud||hiddenBull,'context',sources.scanner)],ticket:pullbackCandidate?makeLongTicket({...waveSeed,structure:structure('PULLBACK','Dưới hỗ trợ pullback / swing low liên quan, có đệm ATR',anchor!.v,[],!!wave),low:pLow,high:pHigh,sl:pSl,entrySource:anchor!.label+' · hỗ trợ pullback',targets:structuralTargets,targetSource:'Swing high / Kijun-Kumo phía trên'},price,s):null});
+ const pBaseline=anchor?Math.min(pLow-buffer,support&&support.price>=anchor.v-atr*2?support.price-buffer:anchor.v-atr):0;
+ const pSl=enhanced&&anchor&&cc.length===n?retestStop(cc,anchor.v,pLow,atr,pBaseline):pBaseline;
+ const pullback=create({...methodVariants&&anchor?{watchLevels:[{label:anchor.label,value:anchor.v,frame:anchor.frame}]}:{},earlySupportEligible:earlyContext&&!!anchor&&price>=anchor.v&&!technical.bands.D.maLoss&&!bearishDiv&&(c.cmf20 ?? -1)>=-.03,entryReferenceHigh:pHigh,id:'PULLBACK',setup:'PULLBACK_UPTREND',name:'Pullback / hồi phục từ hỗ trợ',sources:[sources.location,sources.trend,sources.scanner],thesis:'Giữ xu hướng MA50; mua nhịp điều chỉnh về EMA20/Tenkan/Kijun/swing low sau khi cung hạ nhiệt và có nến phục hồi. Không tự thay entry bằng OTE SMC.',trigger:'Nến xanh đóng ở nửa trên, phục hồi so với phiên trước hoặc có phân kỳ ẩn / Tenkan cross.',triggerOk:pullbackTrigger,candidate:pullbackCandidate,countertrend:regime==='BEAR',blockers:trendBlock,evidence:[ev('Xu hướng MA50 còn tăng',trendUp,'lead',sources.trend,3),ev('Có hỗ trợ EMA20/Tenkan/Kijun/swing low gần giá',!!anchor,'lead',sources.scanner),ev('Cung co lại hoặc có cầu / CMF dương',pullbackDemand,'confirm',sources.live,2),ev('Có nến phục hồi được xác nhận',pullbackTrigger,'confirm',sources.location,3),ev('D1 trên mây hoặc phân kỳ ẩn dương',ichi.d.aboveCloud||hiddenBull,'context',sources.scanner)],ticket:pullbackCandidate?makeLongTicket({...waveSeed,structure:structure('PULLBACK',pSl!==pBaseline?'Dưới đáy kiểm thử hỗ trợ đã đóng, có đệm ATR. SL gốc '+pBaseline.toFixed(0):'Dưới hỗ trợ pullback / swing low liên quan, có đệm ATR',anchor!.v,[],!!wave),low:pLow,high:pHigh,sl:pSl,entrySource:anchor!.label+' · hỗ trợ pullback',targets:structuralTargets,targetSource:'Swing high / Kijun-Kumo phía trên'},price,s):null});
  const spring=vsa==='SPRING';
  const reliefEvidence=[regularBull,spring,demand].filter(Boolean).length;
  const reliefCandidate=trendDown&&(regularBull||spring||demand);
@@ -338,13 +386,18 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
   if(!r||!r.trigger||!r.ready||r.anchor==null||r.stop==null||r.stop>=r.anchor||(preset.id.startsWith('DG_')||preset.id.startsWith('ICHI_'))&&(allLeading(s)||!familyIsLead(SMART_FAMILIES[preset.id],s)))continue;
   const low=r.anchor*.995,high=r.anchor+Math.max(buffer,Math.min(atr*.6,r.anchor*.025));
   const counter=regime==='BEAR'||!trendUp||preset.id.startsWith('DIV');
-  rulePlans.push(create({...methodVariants?{watchLevels:[{label:preset.id==='MA_FLOW'?'MA retest D':`Mốc ${preset.id}`,value:r.anchor,frame:preset.id==='DG_W'?'W':preset.id==='DG_M'?'M':'D'}]}:{},id:`RULE_TRIGGER:${preset.id}`,ruleId:preset.id,signalSession:r.knownAt,setup:counter?'DOWNTREND_RELIEF_RALLY':preset.id==='WYCKOFF_DRYUP'?'PULLBACK_UPTREND':'UPTREND_BREAKOUT_CONTINUATION',name:preset.name+' · trigger đã chốt',candidate:true,countertrend:counter,entryReferenceHigh:high,maxChasePct:1.5,triggerOk:r.trigger,blockers:[...baseBlock,...(r.knownAt<vnDateFromUnix(last.time)&&last.low<=r.stop?['SL của tín hiệu phiên trước đã bị vi phạm; cần trigger mới.']:[]),...(bearishDiv?['Phân kỳ âm kèm suy yếu: chưa mở long theo trigger.']:[])],sources:['Cùng smartExecutionAt với Strategy Lab; '+r.knownAt],thesis:r.reason,trigger:r.next,evidence:[ev('Quy tắc kích hoạt đã đạt trên nến đã chốt',r.trigger,'lead',preset.id,3),ev('Đã có anchor và SL của chính quy tắc',r.stop>0&&r.stop<r.anchor,'confirm',preset.id,2),ev('MA50 xác nhận bối cảnh',trendUp,'context','MA50',1)],ticket:makeLongTicket({low,high,sl:Math.min(low-buffer,r.stop),structure:structure('RULE_TRIGGER','SL của '+preset.name+'; dưới anchor và đệm ATR',r.anchor),projectedTarget:r.projectedTarget,targets:[],entrySource:preset.name+' · anchor tín hiệu '+r.knownAt,targetSource:'Cản cấu trúc gần nhất; không nâng TP để đủ R:R',riskMultiplier:counter?.5:1},price,s)}));
+  const baseline=Math.min(low-buffer,r.stop);
+  const stop=enhanced&&preset.id==='BREAK_RETEST'&&cc.length===n
+   ?retestStop(cc,r.anchor,low,atr,baseline):baseline;
+  const source=stop===baseline?'SL của '+preset.name+' dưới anchor và đệm ATR'
+   :'Dưới đáy kiểm thử breakout đã đóng, có đệm ATR. SL gốc '+baseline.toFixed(0);
+  rulePlans.push(create({...methodVariants?{watchLevels:[{label:preset.id==='MA_FLOW'?'MA retest D':`Mốc ${preset.id}`,value:r.anchor,frame:preset.id==='DG_W'?'W':preset.id==='DG_M'?'M':'D'}]}:{},id:`RULE_TRIGGER:${preset.id}`,ruleId:preset.id,signalSession:r.knownAt,setup:counter?'DOWNTREND_RELIEF_RALLY':preset.id==='WYCKOFF_DRYUP'?'PULLBACK_UPTREND':'UPTREND_BREAKOUT_CONTINUATION',name:preset.name+' · trigger đã chốt',candidate:true,countertrend:counter,entryReferenceHigh:high,maxChasePct:1.5,triggerOk:r.trigger,blockers:[...baseBlock,...(r.knownAt<vnDateFromUnix(last.time)&&last.low<=r.stop?['SL của tín hiệu phiên trước đã bị vi phạm; cần trigger mới.']:[]),...(bearishDiv?['Phân kỳ âm kèm suy yếu: chưa mở long theo trigger.']:[])],sources:['Cùng smartExecutionAt với Strategy Lab; '+r.knownAt],thesis:r.reason,trigger:r.next,evidence:[ev('Quy tắc kích hoạt đã đạt trên nến đã chốt',r.trigger,'lead',preset.id,3),ev('Đã có anchor và SL của chính quy tắc',r.stop>0&&r.stop<r.anchor,'confirm',preset.id,2),ev('MA50 xác nhận bối cảnh',trendUp,'context','MA50',1)],ticket:makeLongTicket({low,high,sl:stop,structure:structure('RULE_TRIGGER',source,r.anchor),projectedTarget:r.projectedTarget,targets:[],entrySource:preset.name+' · anchor tín hiệu '+r.knownAt,targetSource:'Cản cấu trúc gần nhất; không nâng TP để đủ R:R',riskMultiplier:counter?.5:1},price,s)}));
  }
  return [continuation,breakout,pullback,relief,reversal,dgPlan,maPlan,maRetest,ichiRetest,...rulePlans];
 }
 export function selectPlaybook(playbooks:Playbook[],settings?:Settings):Playbook|null {
  const priority:Record<DecisionCode,number>={BUY_NOW:10,PROBE:9,WAIT_PRICE:8,WAIT_BREAKOUT:7,WAIT_CONFIRMATION:6,LOW_RR:5,LOW_REWARD:5,COUNTERTREND_OFF:4,EXTENDED:3,NO_PLAN:2,WAIT_SETUP:1,BLOCKED:0};
- const value=(p:Playbook)=>{if(p.decision==='COUNTERTREND_OFF')return p.ticket?.state==='IN_ZONE'&&p.ticket.maxBuyPrice>=p.ticket.low?14:.5;const immediate=['BUY_NOW','PROBE'].includes(p.decision);const viable=!!p.ticket&&p.ticket.maxBuyPrice>=p.ticket.low&&p.ticket.state!=='INVALIDATED'&&p.ticket.state!=='TARGET_PASSED';return immediate?priority[p.decision]+20:priority[p.decision]+(viable?10:0);};
+ const value=(p:Playbook)=>{if(p.decision==='COUNTERTREND_OFF')return p.ticket?.state==='IN_ZONE'&&ticketEntry(p.ticket)?14:.5;const immediate=['BUY_NOW','PROBE'].includes(p.decision);const viable=p.ticket?.pricing?!!p.ticket.pricing.zone:!!p.ticket&&p.ticket.maxBuyPrice>=p.ticket.low&&p.ticket.state!=='INVALIDATED'&&p.ticket.state!=='TARGET_PASSED';return immediate?priority[p.decision]+20:priority[p.decision]+(viable?10:0);};
  // Retain the existing relative importance of leading and confirming rules for variant ties.
  const tieBreak=(p:Playbook)=>{
   const checks=tradeEvidence(p),total=checks.reduce((n,e)=>n+e.weight,0);

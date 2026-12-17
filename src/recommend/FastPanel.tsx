@@ -49,8 +49,8 @@ function Replay({
   settings: Settings;
 }) {
   const rows = useMemo(
-    () => replayFast({ ...feed, candles: daily(feed, false) }, daily(index, false), settings),
-    [feed, index, settings]
+    () => replayFast({ ...feed, candles: daily(feed, false) }, daily(index, false), settings, 21, undefined, symbol),
+    [feed, index, settings, symbol]
   );
   return (
     <div className="fast-history">

@@ -1,3 +1,4 @@
+import {fillPrice} from '../quant/fills';
 import type { Feed, Settings } from '../model';
 import type { Candle } from '../quant/types';
 import { vnDateFromUnix as day } from '../quant/dates';
@@ -42,16 +43,22 @@ export function settleFast(signal: FastRead, future: Candle[], calendar: Candle[
     !(exit.high > exit.low && exit.close > 0)
   )
     return { status: 'UNAVAILABLE' } as const;
+  const net=(quote:number)=>{
+    if(!plan?.board)return 100*((exit.close*sellFactor)/(quote*buyFactor)-1);
+    const {slip,buyFeeRate,sellFeeRate}=tradingCosts(s);
+    const buy=fillPrice(quote,'BUY',slip,plan.board)*(1+buyFeeRate);
+    return 100*(fillPrice(exit.close,'SELL',slip,plan.board)*(1-sellFeeRate)/buy-1);
+  };
   return {
     status: 'OBSERVED',
     filled,
     fill,
-    tradeNet: fill ? 100 * ((exit.close * sellFactor) / (fill * buyFactor) - 1) : null,
+    tradeNet: fill ? net(fill) : null,
     open: entry.open,
     close: exit.close,
     buyDate: day(entry.time),
     sellDate: day(exit.time),
-    net: 100 * ((exit.close * sellFactor) / (entry.open * buyFactor) - 1),
+    net: net(entry.open),
     breached: future.slice(0, 3).some((b) => b.low <= signal.stop)
   } as const;
 }
@@ -61,7 +68,7 @@ export function replayFast(
   index: Candle[],
   s: Settings,
   count = 21,
-  regimes = new Map<string, string>()
+  regimes = new Map<string, string>(),symbol?:string
 ) {
   const result = [];
   const c = feed.candles,
@@ -84,7 +91,7 @@ export function replayFast(
       activity: undefined,
       jumps: feed.jumps?.filter((d) => d <= sessionDate)
     };
-    const read = fastAt(snapshot, benchmark, regime, s);
+    const read = fastAt(snapshot, benchmark, regime, s, symbol);
     if (!read) continue;
     const outcome = settleFast(read, c.slice(i + 1, i + 4), index.slice(j + 1, j + 4), s);
     result.push({ read, outcome });

@@ -762,3 +762,25 @@ test('low long-term structure and recurring cash reach overview without a fundam
   await expect(page.locator('.ov-ideas .yield-board')).toContainText('FPT');
   await noOverflow(page);
 });
+
+test('pricing policy and exchange overrides validate and persist in settings',async({page})=>{
+  await page.goto('/');
+  const open=page.getByRole('button',{name:'Chỉnh danh sách'});
+  await open.click();
+  const dialog=page.getByRole('dialog');
+  await expect(dialog.getByLabel('Chế độ giá mua')).toHaveValue('BALANCED');
+  await dialog.getByLabel('Chế độ giá mua').selectOption('STRICT');
+  await dialog.getByLabel('Sàn mặc định').selectOption('HNX');
+  const overrides=dialog.getByLabel('Ngoại lệ theo mã');
+  await overrides.fill('MML,UPCOM\nMML,HOSE');
+  const save=dialog.getByRole('button',{name:'Lưu cài đặt'});
+  await save.click();
+  await expect(dialog.getByRole('alert')).toContainText('mã duy nhất');
+  await overrides.fill('MML,UPCOM');
+  await save.click();
+  await expect(dialog).toHaveCount(0);
+  await open.click();
+  await expect(dialog.getByLabel('Chế độ giá mua')).toHaveValue('STRICT');
+  await expect(dialog.getByLabel('Sàn mặc định')).toHaveValue('HNX');
+  await expect(overrides).toHaveValue('MML,UPCOM');
+});

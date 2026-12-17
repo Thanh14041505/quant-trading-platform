@@ -18,7 +18,7 @@ export function RangeEntryDetails({read, stop, projectedTarget}: {read:RangeEntr
     {read.atEntry&&read.entry&&<p className="rc-at-entry"><InfoKind of="levels"/>Tại giá vào tối đa <b>{money.format(read.entry[1])} đ</b> · <InfoKind of="economics"/>R:R ròng tới TP1 <b>{fmt(read.atEntry.netRR,2)}×</b> · lãi {fmt(read.atEntry.netGainPct,2)}% / lỗ {fmt(read.atEntry.netLossPct,2)}%</p>}
     {read.economics && <p><InfoKind of="economics"/>Tại giá phiên sau chi phí · tới cản <b>{fmt(read.economics.netGainPct,2)}%</b> · tại mốc vô hiệu <b>−{fmt(read.economics.netLossPct,2)}%</b> · R:R <b>{fmt(read.economics.netRR,2)}×</b> / cần {fmt(read.minimumRR,2)}×</p>}
     {read.state === 'THIN_REWARD' && read.maxEntry != null && read.reference &&
-      <p><InfoKind of="economics"/>Để đạt R:R{read.minimumNetPct?', lãi ròng '+read.minimumNetPct+'%':''} và dư địa gộp {fmt(read.minimumMovePct,1)}%{read.atr?' cùng biên tối thiểu 1 ATR':''}, giá cần ≤ {money.format(Math.floor(read.maxEntry))} đ, dưới vùng quan sát. Chờ cấu trúc mới.</p>}
+      <p><InfoKind of="economics"/>{read.constraint&&<b>{read.constraint} · </b>}Để đạt R:R{read.minimumNetPct?', lãi ròng '+read.minimumNetPct+'%':''} và dư địa gộp {fmt(read.minimumMovePct,1)}%{read.atr?' cùng biên tối thiểu 1 ATR':''}, giá cần ≤ {money.format(Math.floor(read.maxEntry))} đ{read.maxEntry<read.reference[0]?', dưới vùng quan sát':'. Chưa có giá khả thi trong vùng quan sát'}. Chờ cấu trúc mới.</p>}
     {read.state === 'WAIT_PULLBACK' && <p>Canh nhịp lùi về vùng đủ biên và kiểm tra phản ứng cầu.</p>}
     {read.state === 'WAIT_RECLAIM' && <p>Chờ giá lấy lại vùng quan sát rồi đánh giá lại cầu và đáy.</p>}
     {read.state === 'NO_LEVELS' && <p>Cần vùng quan sát, mốc vô hiệu và cản đã xác định.</p>}

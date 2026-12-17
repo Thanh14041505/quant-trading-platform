@@ -1,5 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {defaults,analyze,confirmedPivots} from '../src/model';import type {Candle} from '../src/quant/types';import type {Playbook} from '../src/execution';
+import {defaults as currentDefaults,analyze,confirmedPivots} from '../src/model';
+// Preserve the original policy for historical decision fixtures.
+const defaults={...currentDefaults,planMode:'CLASSIC' as const};
+import type {Candle} from '../src/quant/types';import type {Playbook} from '../src/execution';
 import {buildPlaybooks,decide,exactRelativeStrength,makeLongTicket,selectPlaybook} from '../src/execution';import {buildContext} from '../src/quant/context';import {DEFAULT_CONFIG} from '../src/quant/config';import {buildTechnicalMap} from '../src/technical';
 const series=(n=400):Candle[]=>Array.from({length:n},(_,i)=>({time:Date.parse('2024-01-01')/1000+i*86400,open:10000+i*2-10,close:10000+i*2,high:10000+i*2+20,low:10000+i*2-40,volume:1e6}));
 function leader(){const c=series(),oldHigh=Math.max(...c.slice(-21,-1).map(b=>b.high));c[c.length-1]={...c.at(-1)!,open:oldHigh-15,close:oldHigh+5,high:oldHigh+10,low:oldHigh-25,volume:2e6};const bm=c.map((b,i)=>({...b,open:2000-i*.2,close:2000-i*.2,high:2001-i*.2,low:1999-i*.2})),ctx=buildContext('AAA',c,bm,'BEAR',40,DEFAULT_CONFIG);Object.assign(ctx.snap,{aboveMa20:true,aboveMa50:true,ma50Slope:.01,cmf20:.1});ctx.divergence.confirmed=false;ctx.vsa='NONE';ctx.smc.swingHigh=null;ctx.vp.vah=0;ctx.ichi.d.cloudTop=ctx.ichi.w.cloudTop=null;const technical=buildTechnicalMap(c,defaults);technical.levels=[{id:'H',kind:'MA',frame:'D',label:'MA50 D',value:12500,strength:1,distancePct:0,role:'RESISTANCE',near:false,broken:false,tested:false}];return {c,bm,ctx,technical};}

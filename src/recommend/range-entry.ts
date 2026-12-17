@@ -1,3 +1,4 @@
+import {estimate, limitNames, solveEntry, type Limits} from '../entry-pricing';
 import {longTradeEconomics, maxEntryAtNetRR} from '../execution';
 import {tradingCosts} from '../trading-costs';
 import type {Settings} from '../model';
@@ -7,6 +8,7 @@ export interface Resistance { price: number; source: string }
 export type RangeEntryState = 'IN_RANGE' | 'WAIT_PULLBACK' | 'WAIT_RECLAIM' | 'THIN_REWARD' | 'NO_LEVELS' | 'TARGET_PASSED' | 'INVALIDATED';
 export interface RangeEntry {
   state: RangeEntryState;
+  constraint?:string;
   stopBasis?:string;
   atr?:number|null;
   next?:Resistance;
@@ -31,9 +33,10 @@ export const RANGE_ENTRY_LABEL: Record<RangeEntryState, string> = {
   INVALIDATED: 'Đã mất vùng tham chiếu',
 };
 
-export function rangeEntry(reference: Zone | null, stop: number | null, quote: number, overhead: Resistance[], settings: Settings,atr:number|null=null,minimumNetPct=0): RangeEntry {
+export function rangeEntry(reference: Zone | null, stop: number | null, quote: number, overhead: Resistance[], settings: Settings,atr:number|null=null,minimumNetPct=0,limits?:Limits): RangeEntry {
   const minimumMovePct = settings.minProfitPct ?? 3;
-  const minimumRR = settings.minRR;
+  const minimumRR = limits?.rr??settings.minRR;
+  minimumNetPct=Math.max(minimumNetPct,limits?.minNet??0);
   const resistance = overhead.filter(level => Number.isFinite(level.price) && level.price > (reference?.[0] ?? 0))
     .sort((left, right) => left.price - right.price)[0] ?? null;
   if(reference&&resistance&&reference[1]>resistance.price)reference=[reference[0],resistance.price];
@@ -44,6 +47,13 @@ export function rangeEntry(reference: Zone | null, stop: number | null, quote: n
   if (!resistance) return read;
   if (quote >= resistance.price) return {...read, state: 'TARGET_PASSED'};
 
+  if(limits){
+    const {cap,zone,atCap,binding}=solveEntry(reference[0],reference[1],stop,resistance.price,atr??0,{...limits,minNet:minimumNetPct},settings);
+    const economics=estimate(quote,stop,resistance.price,settings,limits.board);
+    if(!zone)return {...read,constraint:limitNames[binding],state:'THIN_REWARD',economics,maxEntry:cap};
+    const state=quote<zone.low?'WAIT_RECLAIM':quote>zone.high?'WAIT_PULLBACK':'IN_RANGE';
+    return {...read,state,economics,maxEntry:cap,entry:[zone.low,zone.high],atEntry:atCap};
+  }
   const economics = longTradeEconomics(quote, stop, resistance.price, settings);
   const costs=tradingCosts(settings);
   const netCap=minimumNetPct>0?resistance.price*costs.sellFactor/costs.buyFactor/(1+minimumNetPct/100):Infinity;

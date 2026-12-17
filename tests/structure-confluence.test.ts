@@ -106,8 +106,12 @@ test('a confirmed box retest plus strict support earns a bounded, after-fee tick
   const nextAnalysis=fixture(next);
   nextAnalysis.research.frames.D.divergences=[strict(next)];
   const later=read(nextAnalysis).find(candidate=>candidate.id===row.id);
-  assert.equal(later?.ticket?.planId,row.ticket.planId);
-  assert.notEqual(later?.ticket?.planSession,row.ticket.planSession);
+  assert.equal(later?.ticket,null);
+  assert.equal(later?.entry,null);
+  assert.ok(later?.gates.some(g=>g.id==='reward'));
+  const legacy=read(nextAnalysis,{},{...defaults,planMode:'CLASSIC'}).find(candidate=>candidate.id===row.id);
+  assert.equal(legacy?.ticket?.planId,row.ticket.planId);
+  assert.notEqual(legacy?.ticket?.planSession,row.ticket.planSession);
 });
 
 test('a structure ticket reaches the session shortlist and freezes its own levels',()=>{
@@ -175,7 +179,7 @@ test('early divergence, weak volume, stale market, supply and lot size never byp
 test('an unbuyable close distinguishes an attainable lower cap from chasing',()=>{
   const candles=boxBars(),a=fixture(candles);
   a.research.frames.D.divergences=[strict(candles)];
-  const [lowerPrice]=read(a,{}, {...defaults,minRR:13});
+  const [lowerPrice]=read(a,{}, {...defaults,planMode:"CLASSIC",minRR:13});
   assert.equal(lowerPrice.status,'WAIT_PRICE');
   assert.ok(lowerPrice.entry&&lowerPrice.cap!>=lowerPrice.entry[0]&&lowerPrice.cap!<a.row.price);
   assert.equal(lowerPrice.ticket,null);
@@ -216,7 +220,7 @@ test('a same-period FVG can support a watch after a reaction, and a completed fi
   Object.assign(candles[43],{open:10_185,close:10_260,low:10_180,high:10_300});
   for(let i=44;i<=48;i++)Object.assign(candles[i],{open:10_165,close:10_160,low:10_125,high:10_200});
   Object.assign(candles[49],{open:10_100,high:10_190,low:10_035,close:10_130});
-  const watch=read(fixture(candles)).find(candidate=>candidate.formation.name==='Hộp Darvas');
+  const watch=read(fixture(candles),{},{...defaults,planMode:"CLASSIC"}).find(candidate=>candidate.formation.name==='Hộp Darvas');
   assert.ok(watch);
   assert.equal(watch.evidence.divergence,null);
   assert.deepEqual(watch.evidence.zone,{kind:'FVG',low:10_020,high:10_180,role:'TRIGGER',
@@ -239,8 +243,12 @@ test('the first quiet retest retains the real neckline and trades only on its ow
   assert.equal(retest.formation.retest.firstRetestAt,retest.asOf);
   assert.equal(retest.formation.triggerAt,retest.asOf);
   assert.ok(retest.formation.retest.rvol!<.9);
-  assert.equal(retest.status,'READY');
-  assert.equal(retest.ticket?.planSession,retest.asOf);
+  const original=read(analysis,{},{...defaults,planMode:'CLASSIC'}).find(row=>row.id===retest.id)!;
+  assert.equal(original.status,'READY');
+  assert.equal(original.ticket?.planSession,retest.asOf);
+  assert.equal(retest.status,'WATCH');
+  assert.equal(retest.entry,null);
+  assert.equal(retest.ticket,null);
 
   const next={...bars[51],time:Date.parse(`${dates[52]}T00:00:00Z`)/1000};
   const nextAnalysis=patternFixture([...bars,next]);

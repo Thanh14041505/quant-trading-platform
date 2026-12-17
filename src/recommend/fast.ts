@@ -1,3 +1,5 @@
+import {boardFor,estimate,limitsFor,meetsLimits,quoteForBudget,roundDown,roundUp} from '../entry-pricing';
+import {fillPrice} from '../quant/fills';
 // Independent, one-session entry mandate. Inputs are immutable CLOSED prefixes.
 import type { Feed, Settings } from '../model';
 import type { Candle } from '../quant/types';
@@ -180,7 +182,8 @@ export function fastBudget(
   atr: number,
   close: number,
   s: Settings,
-  weak: boolean
+  weak: boolean,
+  symbol?: string
 ) {
   const stop = supportStop(support, atr);
   const { buyFactor, sellFactor } = tradingCosts(s);
@@ -195,6 +198,25 @@ export function fastBudget(
     resistance <= close
   )
     return null;
+  if(s.planMode!=='CLASSIC'){
+    const rules=limitsFor('FAST',s,boardFor(s,symbol)),{board}=rules;
+    const {slip,buyFeeRate,sellFeeRate}=tradingCosts(s);
+    const proceeds=(v:number)=>fillPrice(v,'SELL',slip,board)*(1-sellFeeRate);
+    const maxLoss=Math.min(goal/rules.rr,rules.maxLoss/100);
+    const budget=Math.min(proceeds(stop)/(1-maxLoss),proceeds(roundDown(resistance,board))/(1+goal),
+      (stop+atr*rules.maxAtr)*(1+buyFeeRate));
+    const floor=roundUp(Math.max(support,s.minPrice),board);
+    const cap=Math.min(quoteForBudget(budget,s,board),roundDown(close*1.01,board));
+    if(cap<floor)return null;
+    const buy=fillPrice(cap,'BUY',slip,board)*(1+buyFeeRate);
+    const target=(net:number)=>roundUp(roundUp(buy*(1+net)/(1-sellFeeRate),board)/(1-slip),board);
+    const tp=target(goal),lower=target(.02);
+    const econ=estimate(cap,stop,tp,s,board),early=estimate(cap,stop,lower,s,board);
+    if(!econ||!early||tp>resistance||!meetsLimits(econ,econ.fill,stop,atr,rules))return null;
+    const shares=100*Math.floor(Math.min(s.capital*s.maxPosition/100/buy,
+      s.capital*s.risk/100*(weak?.25:.5)/econ.risk)/100);
+    return {board,floor,cap,stop,tp,lower,rr:econ.netRR,earlyRR:early.netRR,loss:econ.netLossPct,shares};
+  }
   const byRisk = (stop * sellFactor) / buyFactor / (1 - goal / rr);
   const byRoom = resistance / Math.max(1 + s.minProfitPct / 100, ((1 + goal) * buyFactor) / sellFactor);
   const floor = Math.ceil(Math.max(support, s.minPrice));
@@ -223,7 +245,7 @@ export function fastBudget(
         (((s.capital * s.risk) / 100) * (weak ? 0.25 : 0.5)) / risk
       ) / 100
     );
-  return { floor, cap, stop, tp, lower, rr: econ.netRR, earlyRR: early.netRR, loss: econ.netLossPct, shares };
+  return { board:undefined, floor, cap, stop, tp, lower, rr: econ.netRR, earlyRR: early.netRR, loss: econ.netLossPct, shares };
 }
 export const fastStates = {
   BUY: 'Canh mua',
@@ -237,7 +259,7 @@ export const fastStates = {
 };
 export type FastState = keyof typeof fastStates;
 
-export function fastAt(feed: Feed, index: Candle[], regime: string, s: Settings) {
+export function fastAt(feed: Feed, index: Candle[], regime: string, s: Settings, symbol?:string) {
   const c = feed.candles,
     b = c.at(-1),
     n = c.length;
@@ -297,7 +319,7 @@ export function fastAt(feed: Feed, index: Candle[], regime: string, s: Settings)
     pivot > a.support &&
     price >= pivot + atr * 0.25;
   const support = held ? pivot : a.support;
-  const plan = fastBudget(support, resistance, atr, price, s, weak);
+  const plan = fastBudget(support, resistance, atr, price, s, weak, symbol);
   const change = pct(price, c.at(-2)!.close);
   const extended =
     change >= 4 || pct(price, c.at(-4)!.close) >= 8 || (pv.stretchAtr != null && pv.stretchAtr > 3);

@@ -291,12 +291,12 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
   if (!selected && focus?.exclusions?.length) risks.push(focus.exclusions[0]);
   const ticket = recommendationTicket(a,execution);
   const zone=ticketEntry(ticket);
-  const t = ticket && ticket.state !== 'INVALIDATED' && ticket.state !== 'TARGET_PASSED' ? ticket : null;
+  const t = ticket && (!ticket.pricing||zone) && ticket.state !== 'INVALIDATED' && ticket.state !== 'TARGET_PASSED' ? ticket : null;
   return {
     symbol: a.row.symbol, ticketShares:ticket?.shares, category: 'tplus', score, confidence: confidenceLabel(score), timeframe: 'Ngắn hạn · vài phiên → ~2 tuần',
     factors: bars, reasons: reasons.slice(0, 4), risks: risks.slice(0, 3),
     buyZone: zone ? [zone.low,zone.high] : null,
-    entryRR:zone&&t?longTradeEconomics(zone.high,t.sl,t.tp1,settings)?.netRR:undefined,
+    entryRR:t?.pricing?.atCap?.netRR??(zone&&t?longTradeEconomics(zone.high,t.sl,t.tp1,settings)?.netRR:undefined),
     stopBasis:t?.stopSource,
     stop: num(t?.sl), targets: [num(t?.tp1), num(t?.tp2)].filter((x): x is number => x != null), targetSource: t?.targetSource,
     target1Projected: !!t?.targetSource && !t.tp1Zone && (t.projectionSource === t.targetSource || /dự phóng/i.test(t.targetSource)),
@@ -371,7 +371,7 @@ export function combinedHoldPick(technical: Pick, e: HoldEvidence): Pick {
 
 function holdWithRoom(p:Pick,feed:Feed,s:Settings):Pick{
   if(!p.buyZone)return p;
-  const {stop,read}=holdRoom(p.buyZone,feed,s);
+  const {stop,read}=holdRoom(p.buyZone,feed,s,p.symbol);
   const inside=read.state==='IN_RANGE';
   const incomePlan=p.incomePlan&&{...p.incomePlan,eligible:p.incomePlan.eligible&&inside};
   return {...p,stop,rangeEntry:read,rr:read.economics?.netRR??null,buyZone:read.entry,incomePlan,
@@ -404,7 +404,7 @@ function buildAccumulate(a: Analysis, st: StructRead, settings: Settings): Pick 
   const ceiling = short ? num(a.shortBase?.ceiling) : num(acc?.ceiling);
   const reference: [number,number] | null = floor != null && top != null && top >= floor ? [floor,top] : null;
   const {stop,read}=rangePlan({
-    reference,price,feed:a.feed,settings:{...settings,minRR:Math.max(1.5,settings.minRR)},minimumNetPct:3,
+    kind:"BASE",symbol:a.row.symbol,reference,price,feed:a.feed,settings:{...settings,minRR:Math.max(1.5,settings.minRR)},minimumNetPct:3,
     barriers:ceiling==null?[]:[{price:ceiling,source:short?'Đỉnh nền ngắn':'Đỉnh nền tích lũy'}],
     projection:ceiling&&floor&&ceiling>floor?ceiling+(ceiling-floor):undefined,
   });
@@ -460,7 +460,7 @@ function buildReversal(a: Analysis, st: StructRead, settings: Settings): Pick {
   if (a.shortBase?.ceiling && a.shortBase.state === 'PREPARE') overhead.push({price:a.shortBase.ceiling,source:'Đỉnh nền ngắn'});
   if (b?.ma50 && b.ma50 > price) overhead.push({price:b.ma50,source:'MA50 ngày'});
   const {read,stop}=rangePlan({
-    reference,price,feed:a.feed,settings,barriers:overhead,
+    kind:"PROBE",symbol:a.row.symbol,reference,price,feed:a.feed,settings,barriers:overhead,
     confirmedReclaim:top?.state==='Vừa xác nhận'?top.level:undefined,
     projection:top?.target??undefined,
   });

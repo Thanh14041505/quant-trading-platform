@@ -21,7 +21,7 @@ const vnd = new Intl.NumberFormat('vi-VN', {maximumFractionDigits: 0});
 const vietnamTime = new Intl.DateTimeFormat('vi-VN', {dateStyle:'short', timeStyle:'short', timeZone:VN_TZ});
 const amount = (value: number) => vnd.format(value);
 const ratio = (value: number | null) => value == null ? 'N/A' : `${fmt(value, 2)}×`;
-const priceBand = (ticket: Ticket, cap: number) => `${amount(Math.ceil(ticket.low))}–${amount(Math.floor(cap))} VNĐ`;
+const priceBand = (ticket: Ticket, cap: number) => `${amount(Math.ceil(ticket.pricing?.zone?.low??ticket.low))}–${amount(Math.floor(cap))} VNĐ`;
 
 function nextCondition(a: Analysis, primary: Playbook | undefined, ticket: Ticket | null, cap: number | null) {
   const band = ticket && cap != null && cap >= ticket.low ? priceBand(ticket, cap) : null;
@@ -55,7 +55,7 @@ export function readTicket(a?: Analysis) {
   const t = a?.ticket;
   const sourceId = a?.row.tradePlan?.ticketSource ?? a?.primaryId ?? null;
   const primary = a?.playbooks.find(p => p.id === sourceId);
-  const ticket = t && a?.decision !== 'EXTENDED' && t.state !== 'INVALIDATED' && t.state !== 'TARGET_PASSED'
+  const ticket = t && (!t.pricing||t.pricing.zone) && a?.decision !== 'EXTENDED' && t.state !== 'INVALIDATED' && t.state !== 'TARGET_PASSED'
     && Number.isFinite(t.maxBuyPrice) && validLongLevels(t.low, t.high, t.sl, t.tp1, t.tp2) ? t : null;
   const cap = ticket ? Math.min(ticket.high, ticket.maxBuyPrice) : null;
   const capBelowEntry = ticket != null && cap != null && cap < ticket.low;
@@ -116,7 +116,7 @@ export function ResearchTicket({a, settings, symbol, sectionRef, id='map-researc
         {overCap && <p className="research-ticket-cap-warning"><b>Giá D1 vượt giá mua tối đa</b> · {amount(a.row.price)} &gt; {amount(Math.floor(cap))} VNĐ. {a.decision === 'WAIT_CONFIRMATION' && `Cần giá quay về ${priceBand(ticket, cap)} cùng điều kiện xác nhận của setup.`}</p>}
         <p className="research-ticket-unit">Mốc giá · VNĐ</p>
         <dl className="research-ticket-levels">
-          <div><dt>Vùng entry</dt><dd>{amount(ticket.low)}–{amount(ticket.high)}</dd><small>{ticket.entrySource}</small></div>
+          <div><dt>Vùng entry</dt><dd>{amount(ticket.pricing?.zone?.low??ticket.low)}–{amount(ticket.pricing?.zone?.high??ticket.high)}</dd><small>{ticket.entrySource}</small></div>
           <div><dt>Giá mua tối đa</dt><dd className={overCap || capBelowEntry ? 'amber-text' : undefined}>{amount(Math.floor(cap))}</dd>{capBelowEntry && <small>Thấp hơn đáy vùng entry</small>}</div>
           <div><dt>SL</dt><dd className="negative">{amount(ticket.sl)}</dd><small>{ticket.stopSource}</small></div>
           <div><dt>TP1</dt><dd>{amount(ticket.tp1)}</dd><small>{ticket.targetSource}</small></div>
