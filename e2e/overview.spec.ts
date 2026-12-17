@@ -738,6 +738,16 @@ test('low long-term structure and recurring cash reach overview without a fundam
   await page.getByRole('button',{name:'Quét 8 mã',exact:true}).click();
   await expect(page.locator('main .analysis-status').filter({hasText:'Giá đã tải'})).toContainText('Phân tích xong: 8');
   await page.goto('/#recommend');
+  await page.getByRole('button',{name:/^Mua T\+/}).click();
+  const panel=page.locator('.fast-panel:visible');
+  await expect(panel.locator('.fast-audit')).toContainText('2/20 lần khớp đạt ≥2% ròng');
+  await expect(panel).toContainText('VNINDEX chưa đủ chỉ báo');
+  await panel.getByLabel('Tìm mã T+ nhanh').fill('FPT');
+  await panel.getByRole('button',{name:'Xem lại 21 phiên'}).click();
+  await expect(panel.locator('.fast-history')).toContainText('FPT · Tín hiệu trong 21 phiên');
+  await panel.getByLabel('Nhóm T+ nhanh').selectOption('buy');
+  await expect(panel.locator('.fast-row:not(.BUY)')).toHaveCount(0);
+  await noOverflow(page);
   await page.getByRole('button',{name:/^Hold dài hạn/}).click();
   await page.getByRole('button',{name:/^Cấu trúc giá/}).click();
   await page.getByRole('button',{name:'Quét cổ tức'}).click();

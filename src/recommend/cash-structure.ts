@@ -1,3 +1,5 @@
+import {holdRoom} from './range-plan';
+import {defaults} from '../model';
 import type { Feed } from '../model';
 import type { Candle } from '../quant/types';
 import { calendarLagDays, vnDateFromUnix as date } from '../quant/dates';
@@ -21,6 +23,9 @@ export interface CashSetup {
   caution: string;
   coverage: string;
   ceiling: number;
+  rr:number|null;
+  entryCap:number|null;
+  barrier:number|null;
   reasons: string[];
 }
 export type CashScreen = {
@@ -84,7 +89,7 @@ export function cashScreen(
   companies: Record<string, any>,
   packets: Record<string, any>,
   membership: Record<string, unknown>,
-  clock = Date.now()
+  clock = Date.now(),settings=defaults
 ): CashScreen {
   const bm = feeds.VNINDEX;
   const usable = (f: Feed | undefined) =>
@@ -165,7 +170,14 @@ export function cashScreen(
           ? 'Lợi suất ≥10%, kiểm tra tính bền vững'
           : '';
     if (caution) reasons.push(caution);
+    const scale=quote.price/bars.at(-1)!.close;
+    const ceiling=Math.min(priceLimit,cash/.05);
+    const room=holdRoom([frame.support/scale,ceiling/scale],f,settings).read;
+    if(room.state!=='IN_RANGE')reasons.push(room.entry?'Chờ về vùng đủ R:R':'Thiếu dư địa đến cản gần');
     result.rows.push({
+      rr:room.economics?.netRR??null,
+      entryCap:room.entry?room.entry[1]*scale:null,
+      barrier:room.resistance?room.resistance.price*scale:null,
       symbol,
       price: quote.price,
       ...structure,
@@ -174,7 +186,7 @@ export function cashScreen(
       recurring: d.recurring,
       caution,
       coverage: coverage.text,
-      ceiling: Math.min(priceLimit, cash / 0.05),
+      ceiling,
       reasons
     });
   }

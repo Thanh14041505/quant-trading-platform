@@ -1,0 +1,287 @@
+{
+  "examples": [
+    "GEE",
+    "KLB",
+    "AAS",
+    "PAN",
+    "ANV",
+    "BFC",
+    "PNJ"
+  ],
+  "A": {
+    "end": "2026-12-16",
+    "older": "2025-04-11",
+    "recent": "2026-04-29",
+    "symbols": [
+      "ACB",
+      "BID",
+      "BSI",
+      "BSR",
+      "CTG",
+      "CTS",
+      "DBC",
+      "DCM",
+      "DGC",
+      "DGW",
+      "DPM",
+      "DXG",
+      "EIB",
+      "FPT",
+      "FRT",
+      "GAS",
+      "GEX",
+      "GMD",
+      "GVR",
+      "HAH",
+      "HCM",
+      "HDB",
+      "HHV",
+      "HPG",
+      "HSG",
+      "HUT",
+      "IDC",
+      "KBC",
+      "KDH",
+      "LPB",
+      "MBB",
+      "MCH",
+      "MSN",
+      "MWG",
+      "NKG",
+      "NLG",
+      "PDR",
+      "PVD",
+      "PVS",
+      "PVT",
+      "REE",
+      "SAB",
+      "SHB",
+      "SSB",
+      "SSI",
+      "STB",
+      "TCB",
+      "TCX",
+      "VCB",
+      "VCG",
+      "VCI",
+      "VGC",
+      "VGT",
+      "VHC",
+      "VHM",
+      "VIB",
+      "VIC",
+      "VIX",
+      "VJC",
+      "VND",
+      "VNM",
+      "VPB",
+      "VPL",
+      "VRE"
+    ],
+    "periods": [
+      {
+        "baseline": {
+          "n": 16315,
+          "mean": -0.445,
+          "at2": 3622,
+          "at3": 2558,
+          "negative": 9522
+        },
+        "alerts": {
+          "n": 5786,
+          "mean": -0.636,
+          "at2": 1032,
+          "at3": 676,
+          "negative": 3544
+        },
+        "trades": {
+          "n": 17,
+          "mean": 0.194,
+          "at2": 2,
+          "at3": 1,
+          "negative": 11
+        },
+        "plans": 55,
+        "locked": 8,
+        "checkedPlans": 39,
+        "checkedTrades": {
+          "n": 11,
+          "mean": 0.324,
+          "at2": 1,
+          "at3": 1,
+          "negative": 7
+        },
+        "checkedLocked": 6,
+        "checkedUnavailable": 0,
+        "unavailable": 1
+      },
+      {
+        "baseline": {
+          "n": 10044,
+          "mean": -0.912,
+          "at2": 1480,
+          "at3": 972,
+          "negative": 6647
+        },
+        "alerts": {
+          "n": 4551,
+          "mean": -0.985,
+          "at2": 594,
+          "at3": 385,
+          "negative": 3080
+        },
+        "trades": {
+          "n": 5,
+          "mean": 0.441,
+          "at2": 2,
+          "at3": 2,
+          "negative": 3
+        },
+        "plans": 45,
+        "locked": 3,
+        "checkedPlans": 36,
+        "checkedTrades": {
+          "n": 3,
+          "mean": -0.083,
+          "at2": 1,
+          "at3": 1,
+          "negative": 2
+        },
+        "checkedLocked": 2,
+        "checkedUnavailable": 0,
+        "unavailable": 0
+      }
+    ]
+  },
+  "B": {
+    "end": "2026-12-16",
+    "older": "2025-04-11",
+    "recent": "2026-04-29",
+    "symbols": [
+      "ABB",
+      "AGR",
+      "ASM",
+      "BAB",
+      "BAF",
+      "BCM",
+      "BMP",
+      "BVH",
+      "CII",
+      "CSV",
+      "DBD",
+      "DPG",
+      "DRC",
+      "DSE",
+      "ELC",
+      "EVF",
+      "FTS",
+      "GIL",
+      "HAG",
+      "HHS",
+      "HNG",
+      "HVN",
+      "IJC",
+      "KDC",
+      "KSB",
+      "LAS",
+      "LCG",
+      "MBS",
+      "MSB",
+      "NAB",
+      "OCB",
+      "ORS",
+      "PC1",
+      "PET",
+      "PHR",
+      "PLX",
+      "POW",
+      "QNS",
+      "SBT",
+      "SHS",
+      "SIP",
+      "SJS",
+      "SZC",
+      "TCH",
+      "TPB",
+      "VDS",
+      "VOS",
+      "VPI",
+      "VTO",
+      "VTP"
+    ],
+    "periods": [
+      {
+        "baseline": {
+          "n": 12920,
+          "mean": -0.57,
+          "at2": 2446,
+          "at3": 1715,
+          "negative": 7844
+        },
+        "alerts": {
+          "n": 5310,
+          "mean": -0.614,
+          "at2": 831,
+          "at3": 540,
+          "negative": 3310
+        },
+        "trades": {
+          "n": 8,
+          "mean": -0.641,
+          "at2": 1,
+          "at3": 0,
+          "negative": 5
+        },
+        "plans": 30,
+        "locked": 3,
+        "checkedPlans": 26,
+        "checkedTrades": {
+          "n": 4,
+          "mean": -1.336,
+          "at2": 0,
+          "at3": 0,
+          "negative": 3
+        },
+        "checkedLocked": 2,
+        "checkedUnavailable": 0,
+        "unavailable": 0
+      },
+      {
+        "baseline": {
+          "n": 7784,
+          "mean": -0.817,
+          "at2": 1079,
+          "at3": 742,
+          "negative": 5108
+        },
+        "alerts": {
+          "n": 3761,
+          "mean": -0.845,
+          "at2": 470,
+          "at3": 306,
+          "negative": 2498
+        },
+        "trades": {
+          "n": 3,
+          "mean": -0.744,
+          "at2": 0,
+          "at3": 0,
+          "negative": 2
+        },
+        "plans": 18,
+        "locked": 1,
+        "checkedPlans": 12,
+        "checkedTrades": {
+          "n": 2,
+          "mean": -1.472,
+          "at2": 0,
+          "at3": 0,
+          "negative": 2
+        },
+        "checkedLocked": 1,
+        "checkedUnavailable": 0,
+        "unavailable": 0
+      }
+    ]
+  }
+}

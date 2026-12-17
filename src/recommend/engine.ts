@@ -27,7 +27,7 @@ import {
 import type { WeightSet } from './config';
 import { structureConfluence } from './structure-confluence';
 import type { StructureConfluenceRow } from './structure-confluence';
-import {rangePlan} from './range-plan';
+import {rangePlan,holdRoom} from './range-plan';
 import { RANGE_ENTRY_LABEL } from './range-entry';
 import type { RangeEntry, Resistance } from './range-entry';
 
@@ -99,6 +99,7 @@ export interface RecommendReport {
   watch: Pick[];
   holdWatch: Pick[];
   technicalHold: Pick[];
+  fast?:import('./fast-report').FastReport;
   cashScreen?:import('./cash-structure').CashScreen;
   missingFinancials: string[];
   exclusionReasons: Record<string,number>;
@@ -368,6 +369,15 @@ export function combinedHoldPick(technical: Pick, e: HoldEvidence): Pick {
     reasons:[quality,valuation,...technical.reasons]};
 }
 
+function holdWithRoom(p:Pick,feed:Feed,s:Settings):Pick{
+  if(!p.buyZone)return p;
+  const {stop,read}=holdRoom(p.buyZone,feed,s);
+  const inside=read.state==='IN_RANGE';
+  const incomePlan=p.incomePlan&&{...p.incomePlan,eligible:p.incomePlan.eligible&&inside};
+  return {...p,stop,rangeEntry:read,rr:read.economics?.netRR??null,buyZone:read.entry,incomePlan,
+    label:incomePlan?.eligible?p.label:RANGE_ENTRY_LABEL[read.state]};
+}
+
 function buildAccumulate(a: Analysis, st: StructRead, settings: Settings): Pick {
   const b = a.technical?.bands?.D, price = a.row.price, acc = a.accumulation;
   const sup = nearestSupport(a);
@@ -394,7 +404,7 @@ function buildAccumulate(a: Analysis, st: StructRead, settings: Settings): Pick 
   const ceiling = short ? num(a.shortBase?.ceiling) : num(acc?.ceiling);
   const reference: [number,number] | null = floor != null && top != null && top >= floor ? [floor,top] : null;
   const {stop,read}=rangePlan({
-    reference,price,feed:a.feed,settings,
+    reference,price,feed:a.feed,settings:{...settings,minRR:Math.max(1.5,settings.minRR)},minimumNetPct:3,
     barriers:ceiling==null?[]:[{price:ceiling,source:short?'Đỉnh nền ngắn':'Đỉnh nền tích lũy'}],
     projection:ceiling&&floor&&ceiling>floor?ceiling+(ceiling-floor):undefined,
   });
@@ -581,7 +591,8 @@ export function buildRecommendations(
   const st = (a: Analysis) => structBySymbol.get(a.row.symbol) ?? EMPTY_STRUCT;
 
   const cfg = RECOMMEND_CONFIG;
-  const ranked = (picks: Pick[]) => picks.sort((x,y) => Number(!!y.incomePlan?.eligible)-Number(!!x.incomePlan?.eligible) || y.score-x.score || x.symbol.localeCompare(y.symbol)).slice(0,cfg.perGroupLimit);
+  const order=(p:Pick)=>p.rangeEntry?.state==='IN_RANGE'?0:p.rangeEntry&&!p.buyZone?2:1;
+  const ranked = (picks: Pick[]) => picks.sort((x,y) => order(x)-order(y)||Number(!!y.incomePlan?.eligible)-Number(!!x.incomePlan?.eligible) || y.score-x.score || x.symbol.localeCompare(y.symbol)).slice(0,cfg.perGroupLimit);
   const ready: Pick[] = [], waiting: Pick[] = [];
   for (const a of pool) {
     const f=focusBySymbol.get(a.row.symbol);
@@ -603,12 +614,18 @@ export function buildRecommendations(
     const p = technicalHoldPick(a,st(a));
     if (p) techBySymbol.set(p.symbol,p);
   }
+  // Preserve the original MA support for the valuation intersection, then apply costs once.
+  const original=new Map(techBySymbol);
+  for(const a of pool){
+    const p=original.get(a.row.symbol);
+    if(p)techBySymbol.set(p.symbol,holdWithRoom(p,a.feed,settings));
+  }
   const technicalHold = ranked([...techBySymbol.values()]);
   const holdPicks: Pick[] = [], nearValue: Pick[] = [];
   const holdReview = new Map<string,string>();
   for (const a of covered) {
     const e = financials[a.row.symbol];
-    const tech = techBySymbol.get(a.row.symbol);
+    const tech = original.get(a.row.symbol);
     if (!tech) continue;
     if (!e.quality) {
       holdReview.set(a.row.symbol,e.qualityFailures?.join(' · ') || 'Chưa đạt chất lượng cơ bản.');
@@ -618,8 +635,8 @@ export function buildRecommendations(
       holdReview.set(a.row.symbol,'Multiple ngoài khoảng định giá được xét.');
       continue;
     }
-    const p = combinedHoldPick(tech,e);
-    if (!p.buyZone) {
+    const p = holdWithRoom(combinedHoldPick(tech,e),a.feed,settings);
+    if (!p.rangeEntry?.reference) {
       holdReview.set(a.row.symbol,'Vùng test MA20 nằm trên trần định giá.');
       continue;
     }
@@ -632,7 +649,7 @@ export function buildRecommendations(
       holdReview.set(a.row.symbol,p.label);
       nearValue.push(p);
     } else {
-      holdReview.set(a.row.symbol,p.incomePlan?.eligible?'Đạt vùng gom cổ tức.':'Đạt PTKT + cơ bản.');
+      holdReview.set(a.row.symbol,p.incomePlan?.eligible?'Đạt vùng gom cổ tức.':'Đạt PTKT + cơ bản · '+p.label);
       holdPicks.push(p);
     }
   }
@@ -686,8 +703,9 @@ export function buildRecommendations(
     if (!arr.some(x => x.symbol === p.symbol)) arr.push(p);
     byStratMap.set(p.strategy, arr);
   }
+  const lacksRoom=(p:Pick)=>Number(!!p.rangeEntry&&p.rangeEntry.state!=='IN_RANGE');
   const byStrategy = [...byStratMap.entries()]
-    .map(([strategy, picks]) => ({ strategy, picks: picks.sort((a, b) => b.score - a.score).slice(0, 8) }))
+    .map(([strategy, picks]) => ({ strategy, picks: picks.sort((a, b) => lacksRoom(a)-lacksRoom(b)||b.score-a.score).slice(0, 8) }))
     .sort((a, b) => b.picks.length - a.picks.length);
 
   const readyBy = new Map(ready.map(p=>[p.symbol,p])), gomBy = new Map(allBase.map(p=>[p.symbol,p]));
@@ -722,7 +740,7 @@ export function buildRecommendations(
     summary: {
       headline, marketText: focus.marketText, exposure, topSectors,
       topTplus: tplus.slice(0, 3).map(p => p.symbol),
-      topHold: hold.slice(0, 3).map(p => p.symbol),
+      topHold: hold.filter(p=>p.rangeEntry?.state==='IN_RANGE').slice(0, 3).map(p => p.symbol),
       topAccumulate: allBase.filter(p => p.rangeEntry?.state === 'IN_RANGE').slice(0, 3).map(p => p.symbol),
       topReversal: reversal.slice(0, 3).map(p => p.symbol),
       strongBear,

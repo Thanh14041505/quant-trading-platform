@@ -1,0 +1,117 @@
+.fast-panel {
+  margin: 16px 0;
+  padding: 18px;
+  color: #c2d5e8;
+  line-height: 1.5;
+  font-size: 14px;
+  overflow-x: auto;
+}
+.fast-panel .fast-title,
+.fast-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.fast-title h3 {
+  margin: 4px 0;
+  color: #eff7ff;
+  font-size: 21px;
+}
+.fast-controls {
+  justify-content: flex-start;
+  margin: 15px 0;
+}
+.fast-controls input,
+.fast-controls select {
+  padding: 9px 12px;
+  border: 1px solid #29445e;
+  border-radius: 8px;
+  background: #091728;
+  color: #dbeafe;
+}
+.fast-panel summary {
+  cursor: pointer;
+  color: #89dce8;
+  padding: 10px 0;
+}
+.fast-grid {
+  display: grid;
+  grid-template-columns: 0.72fr 1.55fr 1.95fr 1.15fr 1.1fr 0.62fr 0.83fr;
+  align-items: center;
+  gap: 12px;
+  min-width: 930px;
+  padding: 12px 8px;
+}
+.fast-heading {
+  background: #17273b;
+  color: #a8c8e5;
+  font-size: 13px;
+}
+.fast-row {
+  border-bottom: 1px solid #273b52;
+}
+.fast-row b {
+  color: #ffc26e;
+}
+.fast-row.BUY {
+  background: #10302d;
+}
+.fast-row.BUY b {
+  color: #70f0c8;
+}
+.fast-row.LATE b,
+.fast-row.BLOCK b {
+  color: #ff90a1;
+}
+.fast-grid small,
+.fast-history small {
+  display: block;
+  font-size: 12px;
+  color: #9ab2ca;
+  font-weight: 400;
+}
+.fast-grid .rc-chip {
+  font-size: 12px;
+  margin: 2px;
+}
+.fast-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 18px;
+  background: #101f31;
+}
+.fast-detail p,
+.fast-panel p {
+  margin: 6px 0;
+}
+.fast-history {
+  padding: 14px;
+  margin-top: 8px;
+  background: #0c1828;
+  border-left: 3px solid #489fbc;
+}
+.fast-history table {
+  width: 100%;
+  font-size: 13px;
+}
+.fast-history td,
+.fast-history th {
+  white-space: normal;
+  min-width: 100px;
+  text-align: left;
+  padding: 10px;
+}
+.fast-history details {
+  max-width: 225px;
+}
+.fast-movers {
+  font-size: 13px;
+  padding: 10px 0 15px;
+  color: #abc2da;
+}
+.fast-movers button {
+  margin: 6px 5px 0 0;
+}

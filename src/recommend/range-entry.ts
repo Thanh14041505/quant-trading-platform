@@ -1,4 +1,5 @@
 import {longTradeEconomics, maxEntryAtNetRR} from '../execution';
+import {tradingCosts} from '../trading-costs';
 import type {Settings} from '../model';
 
 type Zone = [number, number];
@@ -16,6 +17,7 @@ export interface RangeEntry {
   economics: ReturnType<typeof longTradeEconomics>;
   maxEntry: number | null;
   minimumRR: number;
+  minimumNetPct?:number;
   minimumMovePct: number;
 }
 
@@ -29,13 +31,13 @@ export const RANGE_ENTRY_LABEL: Record<RangeEntryState, string> = {
   INVALIDATED: 'Đã mất vùng tham chiếu',
 };
 
-export function rangeEntry(reference: Zone | null, stop: number | null, quote: number, overhead: Resistance[], settings: Settings,atr:number|null=null): RangeEntry {
+export function rangeEntry(reference: Zone | null, stop: number | null, quote: number, overhead: Resistance[], settings: Settings,atr:number|null=null,minimumNetPct=0): RangeEntry {
   const minimumMovePct = settings.minProfitPct ?? 3;
   const minimumRR = settings.minRR;
   const resistance = overhead.filter(level => Number.isFinite(level.price) && level.price > (reference?.[0] ?? 0))
     .sort((left, right) => left.price - right.price)[0] ?? null;
   if(reference&&resistance&&reference[1]>resistance.price)reference=[reference[0],resistance.price];
-  const read: RangeEntry = {state: 'NO_LEVELS', reference, resistance, entry: null, economics: null, maxEntry: null, minimumRR, minimumMovePct};
+  const read: RangeEntry = {state: 'NO_LEVELS', reference, resistance, entry: null, economics: null, maxEntry: null, minimumNetPct, minimumRR, minimumMovePct};
   if (!reference || stop == null || ![...reference,stop,quote].every(Number.isFinite) ||
       stop <= 0 || stop >= reference[0] || reference[0] > reference[1] || quote <= 0) return read;
   if (quote <= stop) return {...read, state: 'INVALIDATED'};
@@ -43,7 +45,9 @@ export function rangeEntry(reference: Zone | null, stop: number | null, quote: n
   if (quote >= resistance.price) return {...read, state: 'TARGET_PASSED'};
 
   const economics = longTradeEconomics(quote, stop, resistance.price, settings);
-  const maxEntry = Math.min(maxEntryAtNetRR(stop, resistance.price, minimumRR, settings), resistance.price / (1 + minimumMovePct / 100),resistance.price-(atr??0));
+  const costs=tradingCosts(settings);
+  const netCap=minimumNetPct>0?resistance.price*costs.sellFactor/costs.buyFactor/(1+minimumNetPct/100):Infinity;
+  const maxEntry = Math.min(netCap,maxEntryAtNetRR(stop, resistance.price, minimumRR, settings), resistance.price / (1 + minimumMovePct / 100),resistance.price-(atr??0));
   if (!economics || !Number.isFinite(maxEntry)) return read;
   const floor = Math.ceil(reference[0]);
   const cap = Math.floor(Math.min(reference[1], maxEntry));
