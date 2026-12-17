@@ -1,3 +1,4 @@
+import {PositionGuide} from './PositionGuide';
 import { useMemo, useState } from 'react';
 import { ledger, risk } from './portfolio.mjs';
 import { aligned, sum, change } from './market.mjs';
@@ -93,6 +94,7 @@ export function Portfolio({ market, feeds, demo, apply, settings }) {
       ) : (
         book.stocks.length > 0 && (
           <>
+            {held.map(p=><PositionGuide key={key+p.symbol+p.opened} position={p} storage={key} settings={settings} feed={feeds[p.symbol]}/>)}
             {missing.length > 0 && (
               <p className="lab-note">
                 Thiếu giá {missing.map((p) => p.symbol).join(', ')}. Thêm vào rổ để tính toàn bộ danh mục.

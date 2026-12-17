@@ -1,3 +1,4 @@
+import {managedLimits} from './alpha/manage';
 import {sizeShares} from './risk-sizing';
 import type {Settings, Ticket} from './model';
 import {fillPrice, type Exchange} from './quant/fills';
@@ -164,6 +165,9 @@ export interface Pricing {
 }
 
 export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multiplier=t.riskMultiplier,weak=t.pricing?.weak??false):Ticket {
+  const managed=rules.kind==='PROBE'?undefined:t.managed;
+  const original=rules;
+  if(s.planMode!=='CLASSIC')rules=managedLimits(original,managed);
   const structuralStop=t.pricing?.structuralStop??t.sl;
   const sl=bufferedStop(structuralStop,t.minMove??0,quote,rules,weak);
   t={...t,sl};
@@ -176,7 +180,8 @@ export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multip
     maxPositionPct:s.maxPosition,unitLoss:atCap.risk,unitBuyCost:atCap.buy}):0;
   const basis=atCap?.fill??atQuote?.fill??quote;
   const state=zone?(quote<zone.low?'WAIT_BREAKOUT':quote>zone.high?'WAIT_RETEST':'IN_ZONE'):t.state;
-  return {...t,state,requiredRR:rules.rr,riskMultiplier:multiplier,shares,
+  if(original!==rules&&shares<200)return priceTicket({...t,managed:undefined},quote,s,original,multiplier,weak);
+  return {...t,managed,state,requiredRR:rules.rr,riskMultiplier:multiplier,shares,
     position:shares*(atCap?.buy??0),loss:shares*(atCap?.risk??0),
     maxBuyPrice:read.cap,netRRNow:atQuote?.netRR??null,rrNow:atQuote?.netRR??null,
     netRR:atCap?.netRR??0,rrWorst:atCap?.netRR??0,

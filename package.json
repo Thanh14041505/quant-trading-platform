@@ -1,9 +1,10 @@
 {
   "name": "tplus-lab",
-  "version": "1.120.0",
+  "version": "1.121.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version": "1.121.0", "date": "2026-12-17", "changes": ["Kiểm định phần giữ theo xu hướng và theo dõi SL thực tế"]},
     {"version": "1.120.0", "date": "2026-12-17", "changes": ["Hồ sơ giá, điểm cản, chia lô và walk-forward ngoài mẫu"]},
     {"version": "1.119.0", "date": "2026-12-17", "changes": ["Phân hạng dòng tiền ngành và chọn mã dẫn dắt"]},
     {"version": "1.118.0", "date": "2026-12-17", "changes": ["Đo dòng tiền ngoại, tự doanh và cảnh báo thỏa thuận"]},
@@ -394,6 +395,7 @@
   ],
   "scripts": {
     "study:baseline": "node --import tsx scripts/baseline-momentum.ts",
+    "study:runner": "node --import tsx scripts/study-runner.ts",
     "study:ic": "node --import tsx scripts/study-factor-ic.ts",
     "dev": "node --env-file-if-exists=.env.local server/local.mjs",
     "build": "tsc --noEmit && vite build",

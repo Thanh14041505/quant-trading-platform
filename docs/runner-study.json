@@ -1,0 +1,87 @@
+{
+  "asOf": "2026-12-16",
+  "symbols": [
+    "ACB",
+    "BID",
+    "CTG",
+    "DCM",
+    "DGC",
+    "DPM",
+    "DXG",
+    "EIB",
+    "FPT",
+    "FRT",
+    "GAS",
+    "GMD",
+    "GVR",
+    "HCM",
+    "HDB",
+    "HPG",
+    "KBC",
+    "KDH",
+    "MBB",
+    "MSN",
+    "MWG",
+    "PDR",
+    "PLX",
+    "PNJ",
+    "REE",
+    "SAB",
+    "SSI",
+    "STB",
+    "TCB",
+    "VCB",
+    "VCI",
+    "VHM",
+    "VIB",
+    "VIC",
+    "VIX",
+    "VND",
+    "VNM",
+    "VPB",
+    "VRE"
+  ],
+  "settings": {
+    "version": "IC-1",
+    "horizons": [
+      5,
+      10,
+      20,
+      40
+    ],
+    "minBars": 250,
+    "duplicate": 0.7,
+    "bars": 400,
+    "stride": 1,
+    "minValue": 5000000000,
+    "freeze": "2026-12-17",
+    "costs": {
+      "buyFee": 0.15,
+      "sellFee": 0.15,
+      "sellTax": 0.1,
+      "slippage": 0.1
+    }
+  },
+  "plan": {
+    "mode": "HYBRID",
+    "frame": "ENTRY",
+    "atrPeriod": 22,
+    "atrMultiple": 3,
+    "swingBars": 10,
+    "partialPct": 0,
+    "partialR": 2,
+    "timeExit": "NONE",
+    "strongResistance": true
+  },
+  "issued": 4,
+  "params": {
+    "BREAKOUT": {
+      "n": 1,
+      "p25": -0.24219845722300173
+    },
+    "PULLBACK": {
+      "n": 1,
+      "p25": -0.8372093023255814
+    }
+  }
+}
