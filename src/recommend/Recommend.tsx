@@ -83,6 +83,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
         <span className={'rc-conf ' + confClass(p.confidence)}>Mức đạt tiêu chí · {p.confidence}</span>
       </div>
     </div>
+    <small>Ngành {p.sector?.grade??'C'} · {p.sector?.name} · {p.sector?.changePp==null?'chưa đủ dữ liệu ngành':'Δ '+p.sector.changePp.toFixed(2)+' đpt'}</small>
     {p.flowReal&&<small>{p.flowReal.state} · Ngoại 10 phiên {p.flowReal.windows[1].foreign?(100*p.flowReal.windows[1].foreign.netRatio).toFixed(2)+'% GTGD khớp':'thiếu dữ liệu ngoại'} · Tự doanh {p.flowReal.windows[1].prop?(100*p.flowReal.windows[1].prop.netRatio).toFixed(2)+'%':'thiếu'}{p.flowReal.warning?' · GTGD bị méo bởi thỏa thuận':''}</small>}
     <SymbolSectorWave context={sectorContext} symbol={p.symbol} asOf={asOf} detail={open}/>
     <div className="rc-meta">
@@ -248,6 +249,9 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     <p>Chi tiết bổ sung về sóng ngành và tỷ trọng giao dịch 5 phiên. Kết luận ngành dùng RS20 và CMF20 ở trên khi có đủ dữ liệu.</p>
     <SectorWaveBoard context={sectorContext} onOpen={onOpen}/>
     <a className="button ghost" href="#money-flow">Xem độ bền dòng tiền từng mã</a>
+    {!!report?.rotationLeaders?.length&&<section className="panel"><h3>Tiền đang chảy vào đâu</h3>
+      {report.rotationLeaders.map(r=><p key={r.id}>{r.name} · {r.grade} · Δ {r.changePp?.toFixed(2)} đpt · {r.symbols.join(', ')||'thiếu RS'}</p>)}
+    </section>}
     {rotation && <SectorRotationView report={rotation} analyses={analyses} mode={mode} participants={participants} calendar={calendar} onOpen={onOpen} sectorContext={sectorContext}/>}
   </>;
   if (tab==='divergence') return <section className="rc-screen">
