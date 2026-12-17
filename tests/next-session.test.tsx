@@ -9,7 +9,7 @@ import {NextSessionBoard} from '../src/workspace/NextSessionBoard';
 import {defaults,type Feed} from '../src/model';
 
 const load=(s:string):Feed=>JSON.parse(readFileSync('docs/entry-v143/'+s+'.json','utf8'));
-const date='2025-07-22', next='2025-07-23', settings={...defaults,minProfitPct:6};
+const date='2025-07-22', next='2025-07-23', settings={...defaults,planMode:"CLASSIC" as const,minProfitPct:6};
 const stock=load('VND'), market=load('VNINDEX');
 const analysis=replaySymbol('VND',stock,market,settings,date,false);
 const originFeeds={VND:analysis.feed,VNINDEX:replayPrefix(market,date)};

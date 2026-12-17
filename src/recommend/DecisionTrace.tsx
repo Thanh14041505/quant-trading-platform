@@ -1,3 +1,4 @@
+import {estimate} from '../entry-pricing';
 import {useState} from 'react';
 import type {Analysis, Settings, Ticket} from '../model';
 import {fmt} from '../model';
@@ -20,7 +21,8 @@ function Estimate({ticket:t,settings:s}:{ticket:Ticket;settings:Settings}){
  const [input,setInput]=useState('');
  if(!zone)return null;
  const quote=input===''?zone.high:Number(input);
- const read=longTradeEconomics(quote,t.sl,t.tp1,s);
+ const priced=t.pricing?estimate(quote,t.sl,t.tp1,s,t.pricing.rules.board):null;
+ const read=t.pricing?priced:longTradeEconomics(quote,t.sl,t.tp1,s);
  const {buyFactor,sellFactor}=tradingCosts(s);
  const valid=quote>=zone.low&&quote<=zone.high;
  return <details>
@@ -29,7 +31,7 @@ function Estimate({ticket:t,settings:s}:{ticket:Ticket;settings:Settings}){
    placeholder={String(zone.high)} onChange={e=>setInput(e.target.value)}/></label>
   <p>Mặc định dùng trần vùng vào. Trượt giá {s.slippage}% mỗi chiều, phí mua {s.buyFee}%, phí bán {s.sellFee}% và thuế bán {s.sellTax}% trên giá khớp.</p>
   <div aria-live="polite">{read?<><b>{valid?'Trong vùng giá':'Ngoài vùng giá'} · R:R ròng {fmt(read.netRR,3)}×</b>
-   <p>Vốn {currency.format(100*quote*buyFactor)} đ · Lãi/lỗ tại TP1 {currency.format(100*(t.tp1*sellFactor-quote*buyFactor))} đ · Rủi ro tới SL {currency.format(100*(quote*buyFactor-t.sl*sellFactor))} đ</p></>:
+   <p>Vốn {currency.format(100*(priced?.buy??quote*buyFactor))} đ · Lãi/lỗ tại TP1 {currency.format(100*(priced?.gain??(t.tp1*sellFactor-quote*buyFactor)))} đ · Rủi ro tới SL {currency.format(100*(priced?.risk??(quote*buyFactor-t.sl*sellFactor)))} đ</p></>:
    'Giá thử phải trên SL và dưới TP1.'}</div>
   <p>Phép thử giữ nguyên trạng thái, tín hiệu và ngân sách. Giá khớp khi có khoảng trống giá có thể khác dự kiến.</p>
  </details>;

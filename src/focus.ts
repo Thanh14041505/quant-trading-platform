@@ -65,16 +65,16 @@ export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=da
  const weak=marketRegime==='BEAR'||marketRegime==='STRONG_BEAR';
  if(weak)gateDetails.push({id:'policy',detail:marketRegime==='STRONG_BEAR'?'Focus tạm dừng mua mới khi VNINDEX giảm mạnh.':'Focus chỉ xét thăm dò khi VNINDEX yếu.'});
  const early=primary?.probeKind==='EARLY_SUPPORT'&&!!s.allowEarlyProbe&&marketRegime!=='BEAR'&&marketRegime!=='STRONG_BEAR'&&decide(primary,price,s).probeKind==='EARLY_SUPPORT';
- const requiredRR=early?Math.max(1,Math.min(s.minRR,s.probeMinRR ?? 1)):s.minRR;
+ const requiredRR=t?.pricing?t.pricing.rules.rr:early?Math.max(1,Math.min(s.minRR,s.probeMinRR ?? 1)):s.minRR;
  const economicRoom=!!t&&(t.maxProfitBuyPrice==null||price<=t.maxProfitBuyPrice);
  const zone=ticketEntry(t);
- const executable=economicRoom&&!!t&&!!zone&&t.tp1>price&&price>=zone.low&&price<=zone.high&&t.shares>=100&&primary?.candidate&&(primary.triggerOk||early)&&netRewardRisk(price,t.sl,t.tp1,s)>=requiredRR&&!primary?.blockers.length;
+ const executable=economicRoom&&!!t&&!!zone&&t.tp1>price&&price>=zone.low&&price<=zone.high&&t.shares>=100&&primary?.candidate&&(primary.triggerOk||early)&&(t.pricing?t.netRRNow??0:netRewardRisk(price,t.sl,t.tp1,s))>=requiredRR&&!primary?.blockers.length;
  let buy:FocusRead['buy']='WAIT',buyText='Chỉ theo dõi; chờ nến kích hoạt và ticket long/R:R hợp lệ, chưa mua theo điểm shortlist.';
  if(exclusions.length||marketRegime==='STRONG_BEAR'){buy='NO_NEW';buyText=marketRegime==='STRONG_BEAR'?'Tạm dừng mua mới theo bộ ưu tiên; chờ thị trường ổn định.':exclusions[0];}
  else if(a.decision==='PROBE'&&(early||s.allowCountertrend)&&executable){buy='PROBE';buyText=early?`Thăm dò tại hỗ trợ với 50% ngân sách rủi ro; R:R ròng tối thiểu ${requiredRR}. Chưa mua đầy đủ, chỉ gia tăng sau xác nhận và tính lại ticket.`:'Có thể xem xét thăm dò hồi / đảo chiều theo ticket hiện có; giữ mức ngân sách rủi ro giảm, không tự tăng vốn.';}
  else if(a.decision==='BUY_NOW'&&!weak&&executable){buy='READY';buyText='Có thể xem xét mở mua khi giá thực còn trong vùng và dưới giá mua tối đa; kiểm tra lại giá / khối lượng / khả năng bán T+.';}
  else if(weak){buyText='Thị trường yếu: chờ; chỉ xét thăm dò nếu engine cấp PROBE, đã bật thăm dò và ticket còn hợp lệ.';}
- else if(a.decision==='WAIT_PRICE'&&t&&Math.min(t.high,t.maxBuyPrice)>=t.low)buyText=`Chờ pullback về ${Math.round(t.low).toLocaleString('vi-VN')}–${Math.round(Math.min(t.high,t.maxBuyPrice)).toLocaleString('vi-VN')} đ rồi xác nhận giữ vùng; không mua đuổi.`;
+ else if(a.decision==='WAIT_PRICE'&&t&&zone)buyText=`Chờ pullback về ${Math.round(zone.low).toLocaleString('vi-VN')}–${Math.round(Math.min(t.high,t.maxBuyPrice)).toLocaleString('vi-VN')} đ rồi xác nhận giữ vùng; không mua đuổi.`;
  else if(a.decision==='LOW_REWARD')buyText='Biên lợi nhuận đến cản chính quá mỏng: chờ điểm vào tốt hơn hoặc vượt cản rồi retest; không mua chỉ vì R:R đẹp hoặc nới SL/TP.';
  else if(a.decision==='LOW_RR')buyText='R:R chưa đủ: chờ giá vào tốt hơn hoặc setup mới; không nâng TP để đạt điểm.';
  let held:FocusRead['held']='REVIEW',heldText='Kiểm tra hỗ trợ và SL gốc của lệnh đã mua; chưa đủ cơ sở khuyến nghị giữ nguyên hoặc gia tăng.';

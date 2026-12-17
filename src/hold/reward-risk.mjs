@@ -1,6 +1,7 @@
+import {boardFor,estimate} from '../entry-pricing';
 import {netRewardRisk} from '../trading-costs';
 
-export function holdRewardRisk(tech,plan,feed,settings) {
+export function holdRewardRisk(tech,plan,feed,settings,symbol=undefined) {
  if(feed?.priceBasis!=='ADJUSTED_OHLC'||feed.unit!=='VND')return {reason:'Tải OHLCV Hold để có cùng cơ sở giá điều chỉnh VNĐ cho giá và các mốc W/M.'};
  const current=tech?.price,last=feed.candles?.at(-1);
  if(!Number.isFinite(current)||current<=0||last?.close!==current||!tech.asOf)return {reason:'Chưa có giá D1 hợp lệ từ cùng chuỗi OHLCV Hold.'};
@@ -11,7 +12,8 @@ export function holdRewardRisk(tech,plan,feed,settings) {
  const {buyFee,sellFee,sellTax,slippage}=settings||{};
  if(![buyFee,sellFee,sellTax,slippage].every(n=>Number.isFinite(n)&&n>=0)||sellFee+sellTax+slippage>=100)return {reason:'Chưa có cấu hình chi phí hợp lệ.'};
  // Legacy export only. The workspace displays the configured net result.
- const gross=netRewardRisk(current,stop,target,{buyFee:0,sellFee:0,sellTax:0,slippage:0}),net=netRewardRisk(current,stop,target,settings);
+ const gross=netRewardRisk(current,stop,target,{buyFee:0,sellFee:0,sellTax:0,slippage:0});
+ const net=tech.atr&&settings.planMode!=='CLASSIC'?estimate(current,stop,target,settings,boardFor(settings,symbol))?.netRR:netRewardRisk(current,stop,target,settings);
  if(![gross,net].every(Number.isFinite))return {reason:'Biên lợi nhuận hoặc rủi ro chưa tính được.'};
  return {current,stop,target,support:plan.support,resistance:plan.resistance,session:tech.asOf,
   gross,net,abovePullback:current>plan.support.value*1.015};

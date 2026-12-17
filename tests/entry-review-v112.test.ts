@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {clusterTargets,swingIsActive} from '../src/trade-structure';
-import {analyze,defaults,confirmedPivots} from '../src/model';
+import {analyze,defaults as currentDefaults,confirmedPivots} from '../src/model';
+// Preserve the original policy for historical decision fixtures.
+const defaults={...currentDefaults,planMode:'CLASSIC' as const};
+
 import {buildContext} from '../src/quant/context';
 import {DEFAULT_CONFIG} from '../src/quant/config';
 import {buildTechnicalMap} from '../src/technical';

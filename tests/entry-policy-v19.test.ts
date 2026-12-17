@@ -60,7 +60,7 @@ test('builder applies the early policy to the actual MA9 BB ticket and strong be
  ctx.ichi.d.kijun=ctx.ichi.d.cloudTop=ctx.ichi.w.kijun=ctx.ichi.w.cloudTop=null;ctx.vp.vah=0;ctx.smc.swingHigh=null;
  const plans=buildPlaybooks(ctx,[],defaults,[],tech),ma=plans.find(x=>x.id==='MA_BB')!;
  assert.equal(ma.candidate,true);
- assert.equal(ma.triggerOk,false);assert.equal(ma.earlyTriggerOk,true);assert.equal(ma.decision,'PROBE');assert.equal(ma.probeKind,'EARLY_SUPPORT');assert.equal(ma.ticket!.riskMultiplier,.5);assert.equal(ma.ticket!.requiredRR,1);
+ assert.equal(ma.triggerOk,false);assert.equal(ma.earlyTriggerOk,true);assert.equal(ma.decision,'PROBE');assert.equal(ma.probeKind,'EARLY_SUPPORT');assert.equal(ma.ticket!.riskMultiplier,.5);assert.equal(ma.ticket!.requiredRR,1.5);
  ctx.regime='STRONG_BEAR';
  for(const plan of buildPlaybooks(ctx,confirmedPivots(c),{...defaults,allowCountertrend:true},[],tech))if(plan.candidate)assert.equal(plan.decision,'BLOCKED');
 });

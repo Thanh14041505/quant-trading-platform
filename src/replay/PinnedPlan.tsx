@@ -12,7 +12,7 @@ export function PinnedPlanReview({pin,current,feed,benchmark,settings,onClear}: 
   return <section className="panel">
     <h3>Đối chiếu kế hoạch đã ghim · {pin.symbol} · {pin.asOf}</h3>
     <p>{pin.name} · {t.planId??'Snapshot cố định tại ngày ghim'}</p>
-    <p>Entry {price(t.low)}–{price(t.high)} · cap {price(r.cap)} · SL {price(t.sl)} · TP1 {price(t.tp1)} · TP2 {price(t.tp2)}</p>
+    <p>Entry {price(t.pricing?.zone?.low??t.low)}–{price(t.pricing?.zone?.high??t.high)} · cap {price(r.cap)} · SL {price(t.sl)} · TP1 {price(t.tp1)} · TP2 {price(t.tp2)}</p>
     <p><b>{r.status}</b> · {r.reason}</p>
     {next && <p>{next.session} · {next.open==null?'Thiếu giá mở đúng phiên kế':`Mở ${price(next.open)} nghìn đồng`}
       {gap!=null&&` · mở vượt mua tối đa khoảng ${gap} đồng · lợi suất tại giá mở —`}

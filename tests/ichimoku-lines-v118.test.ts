@@ -5,7 +5,10 @@ import {buildTechnicalMap} from '../src/technical';
 import {prepareFrame,ruleAt,supportTouches} from '../src/research';
 import {buildContext} from '../src/quant/context';
 import {DEFAULT_CONFIG} from '../src/quant/config';
-import {defaults,confirmedPivots,analyze,demoFeeds} from '../src/model';
+import {defaults as currentDefaults,confirmedPivots,analyze,demoFeeds} from '../src/model';
+// Preserve the original policy for historical decision fixtures.
+const defaults={...currentDefaults,planMode:'CLASSIC' as const};
+
 import {buildPlaybooks} from '../src/execution';
 import {targetLevel} from '../src/trade-structure';
 import {closedFrameSeries,holdFrameAnalysis} from '../src/hold/technical.mjs';

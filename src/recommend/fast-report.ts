@@ -81,7 +81,7 @@ export function fastReport(
           five = 100 * (recent[5].close / recent[0].close - 1);
         if (change >= 4 || five >= 6) movers.push({ symbol, change, five });
       }
-      const read = fastAt(feed, market.benchmark, report.regime, s);
+      const read = fastAt(feed, market.benchmark, report.regime, s, symbol);
       if (!read) return [];
       const scan = report.tplusExecution.get(symbol);
       const veto = scan?.gates.find((g) =>

@@ -3,7 +3,7 @@ import {useEffect,useMemo,useState} from 'react';
 import type {Analysis,Feed,Settings} from '../model';
 import type {RecommendReport} from '../recommend/engine';
 import {appendRecords,loadRecords} from '../desk/storage';
-import {calibration,captureForward,FORWARD_BOOK,HORIZONS,scoreForward,type ForwardSignal,type Outcome} from './forward';
+import {calibration,compareScenarios,captureForward,FORWARD_BOOK,HORIZONS,scoreForward,type ForwardSignal,type Outcome} from './forward';
 
 import {capturePair,comparePairs,PAIRS,type Pair} from './rank-study';
 
@@ -28,21 +28,24 @@ type Row={ticket:ForwardSignal;result:Outcome};
 const pct=(v:number|null)=>v==null?'—':v.toFixed(2)+'%';
 const stateText={NO_FILL:'Không khớp',LOCKED:'Hoãn bán',PENDING:'Chưa đủ phiên',MISSING:'Thiếu hoặc lệch dữ liệu'};
 export function TicketResults({rows}:{rows:Row[]}) {
-  const [by,setBy]=useState<'score'|'regime'|'vsa'>('score');
+  const [by,setBy]=useState<'score'|'setup'|'regime'|'vsa'>('score');
   const groups=calibration(rows,by);
   return <>
     <label>Nhóm kết quả <select value={by} onChange={e=>setBy(e.target.value as typeof by)}>
+      <option value="setup">Kiểu vào và ngưỡng ròng</option>
       <option value="score">Trạng thái và mức đạt tiêu chí</option>
       <option value="regime">Chiến thuật và xu hướng VNINDEX</option>
       <option value="vsa">Cảnh báo phân phối VSA</option>
     </select></label>
-    <p>Chỉ xét giá mở phiên kế tiếp trong vùng sau trượt giá và làm tròn. T+3, ưu tiên SL nếu cùng nến chạm cả hai mốc.
-      Tỷ lệ lãi ròng cần 30 lệnh đã đóng mỗi nhóm. Các tín hiệu cùng mã có thể chồng lấn.</p>
+    <p>Xét giá mở phiên sau. Với vùng mới, kiểm tra lại khớp sau trượt giá và bước giá. Bỏ qua TP trước T+3, giữ yêu cầu thoát khi thủng SL. Cùng nến ưu tiên SL.
+      R thực nhận là lãi/lỗ ròng chia cho rủi ro ban đầu tại giá khớp. MAE/MFE là mức giảm/tăng lớn nhất trong lệnh, loại cực trị phiên thoát.
+      “Quay lại vùng” đếm phiên mở trên trần mua rồi lùi về vùng. Vẫn ghi nhận không khớp. Tỷ lệ lãi ròng cần 30 lệnh đã đóng mỗi nhóm. Các tín hiệu cùng mã có thể chồng lấn.</p>
     {by==='vsa'&&<p>Đối chiếu mô tả trên ticket đã phát. Cảnh báo VSA đơn lẻ chưa đủ bằng chứng để chặn mua.</p>}
     {!groups.length?<p>Chưa đủ dữ liệu.</p>:<div className="table-scroll"><table><thead><tr>
-      <th>Nhóm</th><th>Đã phát</th><th>Đã đóng</th><th>TP1 trước</th><th>SL trước</th><th>Hết hạn</th><th>TB ròng</th><th>Tỷ lệ có lãi</th>
-    </tr></thead><tbody>{groups.map(g=><tr key={g.label}><td>{g.label}</td><td>{g.issued}</td><td>{g.n}</td>
-      <td>{g.TP1}</td><td>{g.SL}</td><td>{g.TIME}</td><td>{pct(g.mean)}</td>
+      <th>Nhóm</th><th>Đã phát</th><th>Không khớp</th><th>Quay lại vùng</th><th>Đã đóng</th><th>TP1 trước</th><th>SL trước</th><th>Hết hạn</th><th>SL bị hoãn</th><th>TB ròng</th><th>R thực nhận TB</th><th>MAE / MFE TB</th><th>Tỷ lệ có lãi</th>
+    </tr></thead><tbody>{groups.map(g=><tr key={g.label}><td>{g.label}</td><td>{g.issued}</td><td>{g.missed}</td><td>{g.revisited}</td><td>{g.n}</td>
+      <td>{g.TP1}</td><td>{g.SL}</td><td>{g.TIME}</td><td>{g.earlyStops}</td><td>{pct(g.mean)}</td>
+      <td>{g.meanR==null?'—':g.meanR.toFixed(2)+'R'}</td><td>{pct(g.meanMae)} / {pct(g.meanMfe)}</td>
       <td>{g.winRate==null?'Chưa đủ dữ liệu':pct(g.winRate)}</td></tr>)}</tbody></table></div>}
     <p>{Object.entries(stateText).map(([id,label])=>label+' '+rows.filter(r=>r.result.state===id).length).join(' · ')}</p>
   </>;
@@ -76,6 +79,25 @@ export function useForwardBook({report,analyses,feeds,settings,active}:{
   },[active,report,analyses,feeds,settings]);
   return {records,error,pairs};
 }
+function Scenarios({records,feeds,h}:{records:ForwardSignal[];feeds:Record<string,Feed>;h:number}){
+  const [open,setOpen]=useState(false);
+  const rows=useMemo(()=>open?compareScenarios(records,feeds,h):[],[open,records,feeds,h]);
+  const names={OPEN:'Mở cửa',RETEST:'Chờ về vùng',SPLIT:'Chờ về vùng + chia lô',STRESS:'Chờ về vùng + trượt giá ×2'};
+  return <details onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary>So sánh cách vào và chốt lời · mô phỏng</summary>
+    <p>Chỉ xét tín hiệu lưu theo chế độ mới. Cùng một tập tín hiệu, mỗi dòng tính trung bình trên các lệnh đóng của dòng đó.
+      Ngoài mở cửa, thử mua ở trần vùng nếu mở phía trên, chưa tới TP1, gap ≤ 2,5% và giá xuyên xuống qua trần ngay phiên sau.
+      Dữ liệu ngày không xác nhận thứ tự khớp. Sổ chính vẫn xét mở cửa.</p>
+    <p>Chia lô khi có ít nhất 200 cp và ATR14. Chốt một nửa số lô làm tròn xuống tại TP1.
+      Từ phiên sau, nâng SL theo đỉnh từ khi mua trừ 3 ATR14, tối đa tới giá đóng. Chỉ xét TP2 đã quan sát nếu phiên trước đóng từ TP1 trở lên.</p>
+    <div className="table-scroll"><table><thead><tr><th>Kịch bản</th><th>Đã đóng</th><th>Không khớp</th>
+      <th>Chưa chấm</th><th>Chia lô</th><th>TB ròng</th><th>TB theo R</th></tr></thead>
+      <tbody>{rows.map(r=><tr key={r.scenario}><td>{names[r.scenario]}</td><td>{r.n}</td><td>{r.missed}</td>
+        <td>{r.pending}</td><td>{r.partial}</td><td>{pct(r.mean)}</td><td>{r.meanR==null?'—':r.meanR.toFixed(2)+'R'}</td></tr>)}</tbody></table></div>
+    {rows.some(r=>r.n<30)&&<p>Mẫu dưới 30 lệnh ở ít nhất một dòng. Chưa đủ để chọn cách giao dịch.</p>}
+  </details>;
+}
+
 export function ForwardBook({book,feeds}:{book:ReturnType<typeof useForwardBook>;feeds:Record<string,Feed>}) {
   const {records,error}=book;
   const [open,setOpen]=useState(false),[h,setH]=useState(5);
@@ -89,6 +111,7 @@ export function ForwardBook({book,feeds}:{book:ReturnType<typeof useForwardBook>
         {HORIZONS.map(n=><option value={n} key={n}>{n} phiên</option>)}</select></label>
       {open&&<RankStudy pairs={book.pairs} score={t=>scoreForward(t,feeds,h)}/>}
       <TicketResults rows={rows}/>
+      {open&&<Scenarios records={records} feeds={feeds} h={h}/>}
       <Adaptive rows={rows} horizon={h}/>
       <details><summary>Chi tiết 100 tín hiệu gần nhất</summary>
         {rows.slice(-100).reverse().map(({ticket:t,result:r})=><p key={t.id}>

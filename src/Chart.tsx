@@ -1,3 +1,4 @@
+import {ticketEntry} from './execution';
 import {darvasAt} from './structure/boxes.mjs';
 import {channel,formations} from './structure/engine.mjs';
 import {FormationDetail,FormationOverlay,FormationPicker,formationId as shapeId,formationPrices,formationStart} from './structure/FormationOverlay';
@@ -148,7 +149,7 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  const zz=frame==='D'?a.row.smc?.zigzag??[]:significantZigZag(series,smcSwingFraction(a.technical.config));
  const lastH=zz.filter(z=>z.kind==='H').at(-1),lastL=zz.filter(z=>z.kind==='L').at(-1),rangeHigh=lastH?.price,rangeLow=lastL?.price;
  const currentFib=frame==='D'?a.row.smc:(rangeHigh!=null&&rangeLow!=null&&rangeHigh>rangeLow?{fib236:rangeHigh-(rangeHigh-rangeLow)*.236,fib382:rangeHigh-(rangeHigh-rangeLow)*.382,fib500:(rangeHigh+rangeLow)/2,fib618:rangeHigh-(rangeHigh-rangeLow)*.618,fib786:rangeHigh-(rangeHigh-rangeLow)*.786}:null);
- const smc=latest?currentFib:null,t=latest&&frame==='D'?planTicket:null;
+ const smc=latest?currentFib:null,t=latest&&frame==='D'?planTicket:null,entryZone=ticketEntry(t??null);
  const {width:W,height:H}=navigation.size,L=navigation.left,end=navigation.right,T=17,B=91,pw=end-L,ph=H-T-B;
  const visible=new Map(c.map((x,i)=>[x.time,i]));
  const major=zz.filter(x=>visible.has(x.time)&&(latest||x.confirmedI!=null&&x.confirmedI<windowEnd));
@@ -171,7 +172,8 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  const cursorY=navigation.cursor&&navigation.cursor.y>=T&&navigation.cursor.y<=H-B?navigation.cursor.y:null;
  const lines:{label:string;value:number;color:string;tip?:string}[]=[];
  if(layers.fib&&smc){for(const [label,value] of [['0.236',smc.fib236],['0.382',smc.fib382],['0.500',smc.fib500],['0.618',smc.fib618],['0.786',smc.fib786]] as [string,number|null][])if(value!=null)lines.push({label,value,color:'#a9a0d9'});}
- if(layers.plan&&t){lines.push({label:'SL',value:t.sl,color:'#f17c88'},{label:'TP1',value:t.tp1,color:'#4dd6a6'});if(t.maxBuyPrice>=t.low&&t.maxBuyPrice<t.high)lines.push({label:'Giá mua tối đa',value:t.maxBuyPrice,color:'#e4af4b'});if(t.tp2)lines.push({label:t.tp2Projected?'TP2 DỰ PHÓNG':t.tp2Conditional?'TP2 *':'TP2',value:t.tp2,color:'#4dd6a6'});}
+ if(layers.plan&&t&&!entryZone){lines.push({label:'Vô hiệu',value:t.sl,color:'#f17c88'},{label:t.tp1Zone?'Cản':'Dự phóng',value:t.tp1,color:'#e4af4b'});}
+ if(layers.plan&&t&&entryZone){lines.push({label:'SL',value:t.sl,color:'#f17c88'},{label:'TP1',value:t.tp1,color:'#4dd6a6'});if(t.maxBuyPrice>=t.low&&t.maxBuyPrice<t.high)lines.push({label:'Giá mua tối đa',value:t.maxBuyPrice,color:'#e4af4b'});if(t.tp2)lines.push({label:t.tp2Projected?'TP2 DỰ PHÓNG':t.tp2Conditional?'TP2 *':'TP2',value:t.tp2,color:'#4dd6a6'});}
  if(layers.plan&&t?.obstacles){for(const [i,z] of t.obstacles.slice(0,3).entries()){const e=matchResistance(resistance,z),retired=e&&(e.status==='ABOVE'||e.status==='RETIRED'),badge=!e?'':retired?' · Đã vượt':e.grade==='STRONG'?' · Mạnh':e.grade==='MODERATE'?' · Có phản ứng':e.grade==='UNTESTED'?' · Chưa test':e.grade==='INSUFFICIENT'?' · N/A':' · Ít chứng cứ';lines.push({label:`Cản ${i+1}${badge}`,value:z.low,color:retired?'#a2b1c3':e?.grade==='STRONG'?'#f092a3':'#d9a569',tip:e?`${resistanceWindow}D · ${RESISTANCE_LABELS[e.grade]} · ${e.reason} ${e.against.join(' ')}`:`Cản ${i+1}`});}}
  if(latest&&(layers.tkD||layers.tkW||layers.tkM))for(const level of a.technical.levels){if((level.kind==='TENKAN'||level.kind==='KIJUN')&&layers[('tk'+level.frame) as 'tkD'|'tkW'|'tkM'])lines.push({label:level.label+' hiện tại'+(level.frame==='D'?'':' · đã đóng'),value:level.value,color:level.kind==='TENKAN'?'#5ccebc':'#d6a1ed'});}
  if(latest&&(layers.dgD||layers.dgW||layers.dgM)){const pool=[...a.technical.levels].sort((a,b)=>b.strength-a.strength);for(const l of pool){if((l.kind!=='DG65'&&l.kind!=='DG129')||!layers[('dg'+l.frame) as 'dgD'|'dgW'|'dgM']||l.value<lo||l.value>hi)continue;if(lines.some(x=>Math.abs(x.value/l.value-1)<.002))continue;lines.push({label:l.label,value:l.value,color:l.role==='SUPPORT'?'#5faacc':'#d9a569'});}}
@@ -283,9 +285,9 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
  })}
  {layers.fib&&smc?.fib618&&smc.fib786?zone(Math.min(smc.fib786,smc.fib618),Math.max(smc.fib786,smc.fib618),'#a9a0d9','OTE 0.618–0.786'):null}
  {latest&&layers.volumeArea&&volumeArea&&<g clipPath={clipPlot}>{zone(volumeArea.val,volumeArea.vah,'#8eaedc','Vùng 70% KL ước lượng')}</g>}
- {layers.plan&&t?zone(t.low,t.high,'#4dd6a6','ENTRY'):null}
- {layers.plan&&t?.tp1Zone?zone(t.tp1Zone.low,t.tp1Zone.high,'#4dd6a6','VÙNG TP1'):null}
- {layers.plan&&t?.tp2Zone?zone(t.tp2Zone.low,t.tp2Zone.high,'#4dd6a6',t.tp2Projected?'VÙNG TP2 · DỰ PHÓNG':t.tp2Conditional?'VÙNG TP2 · có điều kiện':'VÙNG TP2'):null}
+ {layers.plan&&entryZone?zone(entryZone.low,entryZone.high,'#4dd6a6','ENTRY'):null}
+ {layers.plan&&(entryZone||!t?.pricing)&&t?.tp1Zone?zone(t.tp1Zone.low,t.tp1Zone.high,'#4dd6a6','VÙNG TP1'):null}
+ {layers.plan&&(entryZone||!t?.pricing)&&t?.tp2Zone?zone(t.tp2Zone.low,t.tp2Zone.high,'#4dd6a6',t.tp2Projected?'VÙNG TP2 · DỰ PHÓNG':t.tp2Conditional?'VÙNG TP2 · có điều kiện':'VÙNG TP2'):null}
  {ordered.map(ln=>{const label=W<520&&ln.label.length>6?`${ln.label.slice(0,6)}…`:ln.label;return <g key={ln.label}>
   <title>{`${ln.tip??ln.label} · ${price(ln.value)}`}</title>
   <line x1={L} x2={end} y1={y(ln.value)} y2={y(ln.value)} stroke={ln.color} strokeOpacity=".5" strokeDasharray="4 5"/>

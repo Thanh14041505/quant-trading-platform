@@ -1,3 +1,4 @@
+import {boardFor,limitsFor,priceTicket} from '../entry-pricing';
 import {prepareFrame} from '../research';
 import {technicalContext,type TechnicalContext} from '../structure/technical-context';
 import {fullBuyGates, makeLongTicket, netRewardRisk, type BuyGate, type Playbook} from '../execution';
@@ -292,17 +293,19 @@ function observedTargets(bars:Candle[],atr:number,a:Analysis,freshQuote:boolean)
   return levels;
 }
 
-function planFor(candidate:Candidate, catalog:TargetLevel[], last:Candle, atr:number, s:Settings) {
+function planFor(candidate:Candidate, catalog:TargetLevel[], last:Candle, atr:number, s:Settings,symbol:string) {
   const {name,trigger,projection,target}=candidate,setupAtr=candidate.retestAtr??atr;
   const buffer=Math.max(trigger*.003,setupAtr*.25),low=trigger,high=trigger+Math.max(buffer,setupAtr*.4);
   const stop=candidate.kind==='PATTERN'?candidate.stop-buffer:candidate.stop;
   const levels=catalog.filter(l=>l.value>trigger+1e-8);
   if(target&&!projection)levels.push({value:target,label:`Biên trên ${name}`,kind:'RANGE',frame:'D',major:true});
-  const ticket=makeLongTicket({low,high,sl:stop,entrySource:`${name} D1 · mốc xác nhận cấu trúc`,targets:[],
+  const raw=makeLongTicket({low,high,sl:stop,entrySource:`${name} D1 · mốc xác nhận cấu trúc`,targets:[],
     targetSource:'Cản xác nhận phía trên cấu trúc D1',
     ...(projection&&target?{projectedTarget:target,projectedTargetSource:`${name} · mục tiêu dự phóng`}:{}),
     structure:{levels,entryAnchor:trigger,atr,minProfitPct:s.minProfitPct,stopSource:`Dưới mốc vô hiệu ${name}, có đệm giá.`}},
   last.close,s);
+  const ticket=raw&&s.planMode!=='CLASSIC'
+    ?priceTicket(raw,last.close,s,limitsFor(candidate.kind==='PATTERN'?'BREAKOUT':'PULLBACK',s,boardFor(s,symbol))):raw;
   return {ticket,stop,hasObservedTarget:!!ticket?.tp1Zone};
 }
 
@@ -341,7 +344,7 @@ function classify(
   if(ticket.state==='INVALIDATED'||ticket.maxBuyPrice<ticket.low||!hasObservedTarget
     ||gates.some(g=>['budget','plan','veto'].includes(g.id)))return 'WATCH';
   if(!triggerOk||gates.some(g=>['confirmation','volume'].includes(g.id)))return 'WAIT_CONFIRMATION';
-  if(last.close<ticket.low||last.close>Math.min(ticket.high,ticket.maxBuyPrice))return 'WAIT_PRICE';
+  if(last.close<(ticket.pricing?.floor??ticket.low)||last.close>Math.min(ticket.high,ticket.maxBuyPrice))return 'WAIT_PRICE';
   return gates.length?'WATCH':'READY';
 }
 
@@ -373,16 +376,16 @@ export function structureConfluence(a:Analysis,s:Settings,options:StructureConfl
     if(!divergence&&!zone)continue;
     const {trigger,triggerChecks,triggerOk}=checksFor(candidate,divergence,zone);
     catalog??=observedTargets(bars,atr,a,freshQuote);
-    const {ticket,stop,hasObservedTarget}=planFor(candidate,catalog,last,atr,s);
+    const {ticket,stop,hasObservedTarget}=planFor(candidate,catalog,last,atr,s,a.row.symbol);
     const playbook:Playbook={id:'RULE_TRIGGER:STRUCTURE_CONFLUENCE',ruleId:'STRUCTURE_CONFLUENCE',
       setup:candidate.kind==='PATTERN'?'UPTREND_BREAKOUT_CONTINUATION':'PULLBACK_UPTREND',
       name:candidate.name,sources:['Cấu trúc và OHLCV D1'],thesis:candidate.name,trigger,triggerOk,triggerChecks,
       candidate:true,countertrend:false,evidence:[],score:0,ticket,blockers:[],decision:'WAIT_SETUP',reason:''};
     const policy=fullBuyGates(playbook,last.close,s);
     const gates=[...blockers,...policy.gates];
-    if(ticket&&!hasObservedTarget)gates.push({id:'plan',detail:'Mục tiêu dự phóng. Chờ kháng cự đã quan sát trước khi cấp ticket.'});
-    if(ticket&&ticket.maxBuyPrice<ticket.low)gates.push({id:'rr',detail:'Giá mua tối đa sau phí thấp hơn đáy vùng vào.'});
-    if(ticket&&ticket.maxBuyPrice>=ticket.low&&last.close>ticket.maxBuyPrice&&last.close<=ticket.high){
+    if(ticket&&!ticket.pricing&&!hasObservedTarget)gates.push({id:'plan',detail:'Mục tiêu dự phóng. Chờ kháng cự đã quan sát trước khi cấp ticket.'});
+    if(ticket&&!ticket.pricing&&ticket.maxBuyPrice<ticket.low)gates.push({id:'rr',detail:'Giá mua tối đa sau phí thấp hơn đáy vùng vào.'});
+    if(ticket&&!ticket.pricing&&ticket.maxBuyPrice>=ticket.low&&last.close>ticket.maxBuyPrice&&last.close<=ticket.high){
       gates.push({id:'price',detail:`Chờ giá ≤${vnNumber(ticket.maxBuyPrice)} đ trong vùng vào và xác nhận lại.`});
     }
     const status=classify(ticket,last,gates,blockers,triggerOk,hasObservedTarget);
@@ -391,10 +394,10 @@ export function structureConfluence(a:Analysis,s:Settings,options:StructureConfl
     const {startTime:_start,closeOk:_close,retestAtr:_retestAtr,anchors,...formation}=candidate;
     indicators??=prepareFrame(bars,'D',s);
     const technical=technicalContext(indicators,bars.length-1,{sign:'tăng',anchors});
-    const maxBuy=ticket?Math.min(ticket.high,ticket.maxBuyPrice):null;
+    const maxBuy=ticket?.pricing?ticket.pricing.zone?.high??null:ticket?Math.min(ticket.high,ticket.maxBuyPrice):null;
     rows.push({id,technical,symbol:a.row.symbol,frame:'D',asOf,formation,evidence:{divergence,zone},status,trigger,triggerOk,
-      entry:ticket&&maxBuy!==null&&maxBuy>=ticket.low?[ticket.low,maxBuy]:null,
-      stop:ticket?.sl??stop,target:ticket?.tp1??candidate.target,cap:maxBuy,netRR:ticket
+      entry:ticket&&maxBuy!==null&&maxBuy>=ticket.low?[ticket.pricing?.zone?.low??ticket.low,maxBuy]:null,
+      stop:ticket?.sl??stop,target:ticket?.tp1??candidate.target,cap:maxBuy,netRR:ticket?.pricing?ticket.pricing.atCap?.netRR??null:ticket
         ?netRewardRisk(last.close>=ticket.low&&last.close<=ticket.high?last.close:ticket.low,ticket.sl,ticket.tp1,s):null,
       ticket:executable,gates,reason:status==='READY'
         ?'Cấu trúc và tín hiệu cùng nhịp đã xác nhận. Giá đóng còn trong vùng, đạt R:R sau phí và đủ một lô.'

@@ -50,13 +50,13 @@ function LineChart({points,label,reference=[],format=num,color='#4dd6a6'}){
 function HoldTechnicalDetail({row,feed,settings}){
  const [frame,setFrame]=useState('W'),[overlay,setOverlay]=useState('MA'),lens=row?.tech.frames?.[frame],plan=row?.plan;
  const chart=useMemo(()=>feed?.candles?closedFrameSeries(feed.candles,frame,feed.fetchedAt).bars:[],[feed,frame]);
- const riskRead=holdRewardRisk(row?.tech,plan,feed,settings);
+ const riskRead=holdRewardRisk(row?.tech,plan,feed,settings,row?.symbol);
  if(!lens)return <Empty>Tải OHLCV Hold để xem kỹ thuật tuần/tháng. 2.000–3.000 phiên giúp phủ thêm chỉ báo tháng; mã niêm yết ngắn vẫn có thể thiếu.</Empty>;
  return <section className="panel hl-section"><div className="hl-section-head"><div><span className="eyebrow">HOLD · CLOSED WEEK / MONTH</span><h3>Kế hoạch theo dõi {row.symbol}</h3></div><label>Khung xem<select value={frame} onChange={e=>setFrame(e.target.value)}><option value="W">Tuần W</option><option value="M">Tháng M</option></select></label><label>Mốc trên chart<select value={overlay} onChange={e=>setOverlay(e.target.value)}>{['MA','ICHIMOKU','SMC','WYCKOFF'].map(x=><option key={x}>{x}</option>)}</select></label></div>
  {plan&&<div className="hl-plan"><b>{plan.state}</b><p><b>Pullback:</b> {plan.pullback}</p><p><b>Breakout:</b> {plan.breakout}</p><p><b>Đi vốn:</b> {plan.allocation}</p><p><b>Thoát / chốt lời:</b> {plan.exit}</p></div>}
  <div className="hl-risk-read"><h4>R:R tham chiếu Hold</h4>{riskRead.reason?<p>N/A · {riskRead.reason}</p>:<>
   <p><b>{num(riskRead.net)}× ròng</b> · giá D1 {px(riskRead.current)} ngày {riskRead.session} · nghìn VNĐ điều chỉnh.</p>
-  <p>Hỗ trợ {riskRead.support.label} {riskRead.support.frame} {px(riskRead.support.value)} · vô hiệu {px(riskRead.stop)} (hỗ trợ −2%) · cản gần nhất {riskRead.resistance.label} {riskRead.resistance.frame} {px(riskRead.target)}.</p>
+  <p>Hỗ trợ {riskRead.support.label} {riskRead.support.frame} {px(riskRead.support.value)} · vô hiệu {px(riskRead.stop)} ({row?.tech?.atr?'đệm 0,5 ATR14 hoặc 0,5%, lấy mức lớn hơn':'đệm 2%'}) · cản gần nhất {riskRead.resistance.label} {riskRead.resistance.frame} {px(riskRead.target)}.</p>
   <p>{riskRead.abovePullback?'Giá D1 đang trên vùng pullback. ':''}{riskRead.net<=0?'Biên ở cản gần nhất không dương sau chi phí. ':''}Tính phí, thuế và trượt giá theo Cài đặt. Kiểm tra lại R:R tại giá khớp và khi các mốc thay đổi.</p>
  </>}</div>
  <div className="hl-kpis">{['W','M'].map(f=><Tile key={f} label={'Kỹ thuật '+f} value={num(row.tech.frames[f].score,0)+'/100'} sub={`Phủ ${num(row.tech.frames[f].coverage,0)}% · ${row.tech.frames[f].bars} nến · đến ${row.tech.frames[f].asOf||'N/A'}`}/>)}<Tile label={'BB '+frame} value={lens.band?.squeeze?'Đang nén':'Chưa nén / thiếu mẫu'} sub={`Percentile ${num(lens.band?.percentile,0)} · nền MA9 ${lens.band?.maBase?'có':'chưa'}`}/><Tile label={'SMC / Wyckoff '+frame} value={lens.structure||'N/A'} sub={`${lens.wyckoff?.phase||'UNKNOWN'} · ${(lens.wyckoff?.event||'NONE')+' · '+(lens.wyckoff?.reason||'Chưa có nến đã đóng')}`}/></div>

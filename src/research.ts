@@ -1,3 +1,4 @@
+import {boardFor,limitsFor,priceTicket} from './entry-pricing';
 import {smcSwingFraction,smcSwingPercent} from './quant/smc-config';
 import type {SmcSwingConfig} from './quant/smc-config';
 import type {QuietEvidence} from './strategy-lab/quiet-base';
@@ -103,7 +104,7 @@ export function ruleAt(pack:FramePack,i:number,family:Family,config:IchiConfig&S
  void ma200;
  return {...(['RSI','MACD','MFI','CMF'].includes(family)?{oscillator:family}:{}),ready,buy:ready&&buy,sell:ready&&sell,reason,anchor,stop};
 }
-function readFrame(pack:FramePack,s:Settings,divIndex=pack.candles.length-1):FrameResearch {
+function readFrame(pack:FramePack,s:Settings,divIndex=pack.candles.length-1,symbol?:string):FrameResearch {
  const c=pack.candles,i=c.length-1,b=c[i],price=b?.close ?? 0,frame=pack.frame;
  const ichi=computeTf(c,s),band=bandRead(c,frame!=='D');
  const levels:Level[]=[];
@@ -114,7 +115,9 @@ function readFrame(pack:FramePack,s:Settings,divIndex=pack.candles.length-1):Fra
  const signals=FAMILIES.map(family=>{const r=ruleAt(pack,['RSI','MACD','MFI','CMF'].includes(family)?divIndex:i,family,s,s.dgTolerance);const state:SignalRead['state']=!r.ready?'NO_DATA':r.sell?'REDUCE':r.buy?'BUY_CANDIDATE':family==='MA'&&pack.ma[20][i]!=null&&price>pack.ma[20][i]!? 'HOLD':'WATCH';
  const anchor=r.anchor,low=anchor!=null?anchor*(1-s.dgTolerance/100):0,high=anchor!=null?anchor*(1+s.dgTolerance/100):0;
  const targets=levels.filter(l=>l.role==='RESISTANCE').map(l=>l.value);
- const plan=state==='BUY_CANDIDATE'&&anchor!=null&&r.stop!=null?makeLongTicket({low,high,sl:Math.min(r.stop,low*.995),targets:[],structure:{levels:targetLevels,entryAnchor:anchor,atr,minProfitPct:s.minProfitPct,stopSource:`Dưới mốc vô hiệu của ${family} ${frame}; không thu hẹp stop để nâng R:R`},entrySource:`${family} ${frame}`,targetSource:'Mục tiêu có cấu trúc; mốc động sát entry là checkpoint, cản đã có phản ứng vẫn cần vượt'},price,s):null;
+ const raw=state==='BUY_CANDIDATE'&&anchor!=null&&r.stop!=null?makeLongTicket({low,high,sl:Math.min(r.stop,low*.995),targets:[],structure:{levels:targetLevels,entryAnchor:anchor,atr,minProfitPct:s.minProfitPct,stopSource:`Dưới mốc vô hiệu của ${family} ${frame}; không thu hẹp stop để nâng R:R`},entrySource:`${family} ${frame}`,targetSource:'Mục tiêu có cấu trúc; mốc động sát entry là checkpoint, cản đã có phản ứng vẫn cần vượt'},price,s):null;
+ const plan=raw&&s.planMode!=='CLASSIC'?priceTicket(raw,price,s,
+  limitsFor(frame==='D'?'PULLBACK':'SWING',s,boardFor(s,symbol))):raw;
  return {family,state,entryCondition:r.reason,exitCondition:family==='ICHIMOKU'?'2 nến liên tiếp mất Kijun trên khung đang xét; SL cứng ưu tiên. Mất Tenkan là cảnh báo động lượng, không tự mở short.':family==='MA'||family==='BB'?'2 nến mất MA9 trên khung đang xét; SL cứng ưu tiên.':'Tín hiệu thoát của chiến thuật trên khung đó; SL cứng/trailing quản trị riêng.',reason:!r.ready?'Thiếu lịch sử, không tự giảm chu kỳ.':state==='BUY_CANDIDATE'?'Đủ tín hiệu kỹ thuật của riêng góc nhìn này; chưa phải lệnh mua T+ và cần kiểm tra rủi ro/vốn.':r.reason,plan};});
  return {frame,bars:c.length,provisional:frame!=='D',signals,divergences:divs,divergenceBars:divIndex+1,divergenceAsOf:c[divIndex]?.time??null,wyckoff:wyckoffAt(c),maTrend:pack.ma[50][i]==null?'N/A':price>pack.ma[50][i]!?(pack.ma[200][i]!=null&&price>pack.ma[200][i]!? 'Trên MA50 & MA200':'Trên MA50'):'Dưới MA50',bbSqueeze:band.squeeze,bbBreakout:signals.find(s=>s.family==='BB')?.state==='BUY_CANDIDATE',levels};
 }
@@ -160,19 +163,19 @@ function earlyFrame(pack:FramePack,candles:Candle[],availableTimes?:number[]) {
   earlyDivergenceAsOf:asOf,earlyDivergenceKnownAt:availableTimes?.at(-1)??asOf};
 }
 
-export function buildResearch(c:Candle[],s:Settings,includeTouches=true,onPacks?:(p:Record<Frame,FramePack>)=>void,fetchedAt=Date.now()):Research {
+export function buildResearch(c:Candle[],s:Settings,includeTouches=true,onPacks?:(p:Record<Frame,FramePack>)=>void,fetchedAt=Date.now(),symbol?:string):Research {
  const frames={} as Record<Frame,FrameResearch>,packs={} as Record<Frame,FramePack>,closed=closedDaily(c,fetchedAt);
  const earlyDaily=closedEarlyPrefix(c,fetchedAt);
  for(const frame of ['D','W','M'] as const){
   const series=frame==='D'?c:resample(c,frame==='W'?'week':'month');
   const pack=packs[frame]=prepareFrame(series,frame,s);
   if(frame==='D'){
-   frames.D={...readFrame(pack,s,closed.length-1),...earlyFrame(pack,earlyDaily)};
+   frames.D={...readFrame(pack,s,closed.length-1,symbol),...earlyFrame(pack,earlyDaily)};
    continue;
   }
   const available=closedFrameSeries(closed,frame,fetchedAt);
   const early=earlyDaily.length===closed.length?available:closedFrameSeries(earlyDaily,frame,fetchedAt);
-  frames[frame]={...readFrame(pack,s,available.bars.length-1),
+  frames[frame]={...readFrame(pack,s,available.bars.length-1,symbol),
    ...earlyFrame(pack,early.bars,early.available.map((at:number)=>earlyDaily[at].time))};
  }
  const conflicts:string[]=[];for(const frame of ['D','W','M'] as Frame[]){const signals=frames[frame].signals;if(signals.some(s=>s.state==='BUY_CANDIDATE')&&signals.some(s=>s.state==='REDUCE'))conflicts.push(`${frame}: có góc nhìn mua và góc nhìn giảm/thoát đồng thời; xem riêng từng chiến thuật.`);}

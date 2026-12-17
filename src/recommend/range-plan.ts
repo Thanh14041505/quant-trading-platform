@@ -1,3 +1,4 @@
+import {boardFor,limitsFor} from '../entry-pricing';
 import type {Feed,Settings} from '../model';
 import {closedDaily} from '../money-flow/pack';
 import {dailyAtr,heldRetest,supportStop} from '../risk-levels';
@@ -6,11 +7,12 @@ import {rangeEntry,type Resistance} from './range-entry';
 
 type Zone=[number,number];
 type PlanInput={
+  kind?:'HOLD'|'BASE'|'PROBE';symbol?:string;
   reference:Zone|null;price:number;feed:Feed;settings:Settings;
   minimumNetPct?:number; barriers:Resistance[];confirmedReclaim?:number;projection?:number;
 };
 
-export function rangePlan({reference,price,feed,settings,barriers,confirmedReclaim,projection,minimumNetPct}:PlanInput) {
+export function rangePlan({kind,symbol,reference,price,feed,settings,barriers,confirmedReclaim,projection,minimumNetPct}:PlanInput) {
   const candles=closedDaily(feed.candles,feed.fetchedAt);
   const atr=dailyAtr(candles);
   let anchor=reference?.[0],reason='đáy vùng quan sát';
@@ -28,7 +30,8 @@ export function rangePlan({reference,price,feed,settings,barriers,confirmedRecla
     .map(level=>({price:level.value,source:level.label})):[];
   // Keep the nearest actual barrier even when the economics there are poor.
   const overhead=[...barriers,...swings];
-  const read=rangeEntry(reference,stop,price,overhead,settings,atr,minimumNetPct);
+  const read=rangeEntry(reference,stop,price,overhead,settings,atr,minimumNetPct,
+    kind&&settings.planMode!=='CLASSIC'?limitsFor(kind,settings,boardFor(settings,symbol)):undefined);
   read.stopBasis=atr?'Dưới '+reason+' · đệm lớn hơn giữa 0,5 ATR14 và 0,5%':'Chưa đủ ATR14 · đệm 3%';
   read.atr=atr;
   if(!reference||!read.resistance||['TARGET_PASSED','INVALIDATED','NO_LEVELS'].includes(read.state))return {stop,read};
@@ -45,12 +48,12 @@ export function rangePlan({reference,price,feed,settings,barriers,confirmedRecla
 
 // Use the closest active D1 swing or observed 52-week high. Never extrapolate
 // a valuation multiple or add a future dividend to the price objective.
-export function holdRoom(reference:Zone,feed:Feed,s:Settings){
+export function holdRoom(reference:Zone,feed:Feed,s:Settings,symbol?:string){
  const c=closedDaily(feed.candles,feed.fetchedAt);
  const price=c.at(-1)?.close??0;
  const high=Math.max(...c.slice(-253,-1).map(b=>b.high));
- const plan=rangePlan({reference,price,feed,settings:{...s,minRR:Math.max(1.5,s.minRR)},minimumNetPct:5,
+ const plan=rangePlan({kind:"HOLD",symbol,reference,price,feed,settings:{...s,minRR:Math.max(1.5,s.minRR)},minimumNetPct:5,
   barriers:c.length>=252&&high>price?[{price:high,source:'Đỉnh trước hôm nay · '+Math.min(252,c.length-1)+' phiên'}]:[]});
- plan.read.stopBasis='Dưới hỗ trợ · đệm lớn hơn giữa 0,5 ATR14 và 0,5%';
+ if(plan.read.atr)plan.read.stopBasis='Dưới hỗ trợ · đệm lớn hơn giữa 0,5 ATR14 và 0,5%';
  return plan;
 }

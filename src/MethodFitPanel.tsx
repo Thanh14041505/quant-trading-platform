@@ -8,7 +8,7 @@ export function MethodFitPanel({a,cohort}: {a: Analysis;cohort?:Analysis[]}) {
   const p = fit && a.playbooks.find(plan => plan.id === fit.id);
   if (!fit || !p) return <section className="panel"><MarketContextRead a={a} cohort={cohort}/><h3>Phương pháp theo cấu trúc giá</h3><p>Chưa đủ bằng chứng dẫn dắt trong các họ đang chọn.</p></section>;
   const ticket = p.candidate ? p.ticket : null;
-  const cap = ticket && Math.min(ticket.high, ticket.maxBuyPrice);
+  const cap = ticket?.pricing?ticket.pricing.zone?.high:ticket && Math.min(ticket.high, ticket.maxBuyPrice);
   const closed = !a.moneyFlow.excludedIntraday;
   const flow = a.moneyFlow.reads.D20;
   const lead = p.evidence.filter(e => e.role === 'lead');
@@ -29,7 +29,7 @@ export function MethodFitPanel({a,cohort}: {a: Analysis;cohort?:Analysis[]}) {
     {!!fit.tied.length && <p>Đồng hạng theo checklist · {fit.tied.join(' · ')}</p>}
     {!!fit.supporting.length && <p>Họ khác có trigger cùng phiên phân tích · {fit.supporting.join(' · ')}</p>}
     <p><b>Đánh giá của phương pháp</b> · {a.decision === 'BLOCKED' ? a.reason : p.candidate ? DECISIONS[p.decision] + ' · ' + p.reason : 'Chờ điều kiện hình thành setup.'}</p>
-    {ticket && <p><b>Mốc của {p.name}</b> (nghìn VNĐ) · Entry {price(ticket.low)}–{price(ticket.high)} · {cap != null && cap >= ticket.low ? 'Cap '+price(cap) : 'Không có giá trong vùng đạt cap'} · SL {price(ticket.sl)} · TP1 {price(ticket.tp1)}. {ticket.entrySource}</p>}
+    {ticket && <p><b>Mốc của {p.name}</b> (nghìn VNĐ) · Vùng kỹ thuật {price(ticket.low)}–{price(ticket.high)} · {cap != null && cap >= ticket.low ? 'Cap '+price(cap) : 'Không có giá trong vùng đạt cap'} · SL {price(ticket.sl)} · TP1 {price(ticket.tp1)}. {ticket.entrySource}</p>}
     <p><b>Kế hoạch Scanner đang chọn</b> · {a.playbooks.find(plan => plan.id === a.primaryId)?.name || 'Chưa có kế hoạch'} · {a.action}. {a.reason}</p>
     <details><summary>Cách chọn phương pháp</summary><p>Trong các họ chủ đạo, xếp setup đã nhận diện trước, sau đó so tỷ lệ trọng số đạt của bằng chứng dẫn dắt. Khi hai tỷ lệ bằng nhau, ưu tiên phương pháp phù hợp với bối cảnh rồi mới so bằng chứng xác nhận. Đồng hạng hiển thị theo mã rule. Đây là mức khớp checklist tại snapshot, chưa đo hiệu quả lịch sử của riêng mã.</p></details>
   </section>;
