@@ -1,3 +1,5 @@
+import {gapRisk} from '../alpha/gap-risk';
+import {sizeShares} from '../risk-sizing';
 import {bufferedStop,boardFor,estimate,limitsFor,meetsLimits,quoteForBudget,roundDown,roundUp} from '../entry-pricing';
 import {fillPrice} from '../quant/fills';
 // Independent, one-session entry mandate. Inputs are immutable CLOSED prefixes.
@@ -322,6 +324,15 @@ export function fastAt(feed: Feed, index: Candle[], regime: string, s: Settings,
     price >= pivot + atr * 0.25;
   const support = held ? pivot : a.support;
   const plan = fastBudget(support, resistance, atr, price, s, weak, symbol);
+  if(plan&&s.alphaGap&&s.planMode!=='CLASSIC'){
+    const board=boardFor(s,symbol);
+    const gap=gapRisk(c,board,feed.fetchedAt);
+    if(gap){
+      const e=estimate(plan.cap,Math.min(plan.stop,plan.cap*(1-gap.p95)),plan.tp,s,board);
+      if(e)plan.shares=Math.min(plan.shares,sizeShares({capital:s.capital,riskPct:s.risk,
+        riskMultiplier:weak?.25:.5,maxPositionPct:s.maxPosition,unitLoss:e.risk,unitBuyCost:e.buy}));
+    }
+  }
   const change = pct(price, c.at(-2)!.close);
   const extended =
     change >= 4 || pct(price, c.at(-4)!.close) >= 8 || (pv.stretchAtr != null && pv.stretchAtr > 3);

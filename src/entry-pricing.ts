@@ -1,3 +1,4 @@
+import {sizeForGap} from './alpha/gap-risk';
 import {managedLimits} from './alpha/manage';
 import {sizeShares} from './risk-sizing';
 import type {Settings, Ticket} from './model';
@@ -180,13 +181,15 @@ export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multip
     maxPositionPct:s.maxPosition,unitLoss:atCap.risk,unitBuyCost:atCap.buy}):0;
   const basis=atCap?.fill??atQuote?.fill??quote;
   const state=zone?(quote<zone.low?'WAIT_BREAKOUT':quote>zone.high?'WAIT_RETEST':'IN_ZONE'):t.state;
-  if(original!==rules&&shares<200)return priceTicket({...t,managed:undefined},quote,s,original,multiplier,weak);
-  return {...t,managed,state,requiredRR:rules.rr,riskMultiplier:multiplier,shares,
+  const priced:Ticket={...t,managed,state,gapRisk:undefined,requiredRR:rules.rr,riskMultiplier:multiplier,shares,
     position:shares*(atCap?.buy??0),loss:shares*(atCap?.risk??0),
     maxBuyPrice:read.cap,netRRNow:atQuote?.netRR??null,rrNow:atQuote?.netRR??null,
     netRR:atCap?.netRR??0,rrWorst:atCap?.netRR??0,
     stopDistancePct:(1-t.sl/basis)*100,stopAtr:t.minMove?(basis-t.sl)/t.minMove:null,
     pricing:{structuralStop,weak,rules,quote,zone,atCap,atQuote,floor:read.floor,binding:projected?'PROJECTION':read.binding}};
+  const sized=t.gapSample?sizeForGap(priced,s,t.gapSample):priced;
+  if(original!==rules&&sized.shares<200)return priceTicket({...t,managed:undefined},quote,s,original,multiplier,weak);
+  return sized;
 }
 
 export function priceIssue(t:Ticket):string|null {

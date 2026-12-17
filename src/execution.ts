@@ -1,3 +1,4 @@
+import {gapRisk} from './alpha/gap-risk';
 import {managedPlan} from './alpha/manage';
 import {sizeShares} from './risk-sizing';
 import {boardFor,limitsFor,planKind,priceTicket,priceIssue} from './entry-pricing';
@@ -279,7 +280,9 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
  const earlyContext=regime!=='BEAR'||weakLeader;
  const baseBlock=[...dataBlockers,...(regime==='STRONG_BEAR'?['VNINDEX giảm mạnh: tạm dừng mở mua mới.']:[]),...(supply?['Nến phân phối/cung áp đảo: chưa mở lệnh mua.']:[])];
  const trendBlock=[...baseBlock,...((regime==='BEAR'&&!weakLeader)||regime==='STRONG_BEAR'?['VNINDEX bearish: chỉ xét leader RS20/60 dương, tăng20 phiên, giữ MA20/50, CMF không âm và bật thăm dò.']:[]),...(bearishDiv?['Phân kỳ âm xác nhận xung đột với mua thuận xu hướng.']:[])];
+ const gapSample=enhanced&&s.alphaGap?gapRisk(cc,board,clock):null;
  const create=(p:Omit<Playbook,'score'|'decision'|'reason'>):Playbook=>{const result:Playbook={...p,score:0,decision:'WAIT_SETUP',reason:''};
+  if(gapSample&&result.ticket)result.ticket={...result.ticket,gapSample};
   if(enhanced&&result.ticket&&contextual&&s.alphaRunner&&!p.countertrend&&cc.length){
    const kind=planKind(p.id);
    result.ticket={...result.ticket,managed:managedPlan(kind,vnDateFromUnix(cc.at(-1)!.time),s.pricingProfiles?.[kind]?.tp1Pct)};

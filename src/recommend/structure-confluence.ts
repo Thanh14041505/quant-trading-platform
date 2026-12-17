@@ -1,3 +1,4 @@
+import {gapRisk,type Gap} from '../alpha/gap-risk';
 import {boardFor,limitsFor,priceTicket} from '../entry-pricing';
 import {prepareFrame} from '../research';
 import {technicalContext,type TechnicalContext} from '../structure/technical-context';
@@ -293,7 +294,7 @@ function observedTargets(bars:Candle[],atr:number,a:Analysis,freshQuote:boolean)
   return levels;
 }
 
-function planFor(candidate:Candidate, catalog:TargetLevel[], last:Candle, atr:number, s:Settings,symbol:string) {
+function planFor(candidate:Candidate, catalog:TargetLevel[], last:Candle, atr:number, s:Settings,symbol:string,gapSample?:Gap) {
   const {name,trigger,projection,target}=candidate,setupAtr=candidate.retestAtr??atr;
   const buffer=Math.max(trigger*.003,setupAtr*.25),low=trigger,high=trigger+Math.max(buffer,setupAtr*.4);
   const stop=candidate.kind==='PATTERN'?candidate.stop-buffer:candidate.stop;
@@ -305,8 +306,8 @@ function planFor(candidate:Candidate, catalog:TargetLevel[], last:Candle, atr:nu
     structure:{levels,entryAnchor:trigger,atr,minProfitPct:s.minProfitPct,stopSource:`Dưới mốc vô hiệu ${name}, có đệm giá.`}},
   last.close,s);
   const ticket=raw&&s.planMode!=='CLASSIC'
-    ?priceTicket(raw,last.close,s,limitsFor(candidate.kind==='PATTERN'?'BREAKOUT':'PULLBACK',s,boardFor(s,symbol))):raw;
-  return {ticket,stop,hasObservedTarget:!!ticket?.tp1Zone};
+    ?priceTicket({...raw,gapSample},last.close,s,limitsFor(candidate.kind==='PATTERN'?'BREAKOUT':'PULLBACK',s,boardFor(s,symbol))):raw;
+  return {ticket,stop:ticket?.sl??stop,hasObservedTarget:!!ticket?.tp1Zone};
 }
 
 function checksFor(candidate:Candidate, divergence:ConfluenceDivergence|null, zone:ConfluenceZone|null) {
@@ -367,6 +368,7 @@ export function structureConfluence(a:Analysis,s:Settings,options:StructureConfl
   if(divergences.confirmed.some(read=>read.kind.startsWith('bear'))&&((a.cmf??0)<0||a.technical?.bands?.D?.maLoss)){
     blockers.push({id:'veto',detail:'Phân kỳ âm xác nhận xung đột với mua mới khi CMF âm hoặc mất MA9.'});
   }
+  const gap=s.alphaGap?gapRisk(daily,boardFor(s,a.row.symbol),clock):null;
   const rows:StructureConfluenceRow[]=[];
   let catalog:TargetLevel[]|undefined;
   let indicators:ReturnType<typeof prepareFrame>|undefined;
@@ -376,7 +378,7 @@ export function structureConfluence(a:Analysis,s:Settings,options:StructureConfl
     if(!divergence&&!zone)continue;
     const {trigger,triggerChecks,triggerOk}=checksFor(candidate,divergence,zone);
     catalog??=observedTargets(bars,atr,a,freshQuote);
-    const {ticket,stop,hasObservedTarget}=planFor(candidate,catalog,last,atr,s,a.row.symbol);
+    const {ticket,stop,hasObservedTarget}=planFor(candidate,catalog,last,atr,s,a.row.symbol,gap??undefined);
     const playbook:Playbook={id:'RULE_TRIGGER:STRUCTURE_CONFLUENCE',ruleId:'STRUCTURE_CONFLUENCE',
       setup:candidate.kind==='PATTERN'?'UPTREND_BREAKOUT_CONTINUATION':'PULLBACK_UPTREND',
       name:candidate.name,sources:['Cấu trúc và OHLCV D1'],thesis:candidate.name,trigger,triggerOk,triggerChecks,
