@@ -36,9 +36,10 @@
 .ov-pair>div:first-child strong {text-align:right}
 .ov-pair>div:first-child b {text-align:left}
 .ov-cyan {color:var(--ice)}
-.ov-contractions {overflow-x:auto}
-.ov-contractions>* {min-width:570px;display:grid;grid-template-columns:1fr repeat(5,1.3fr);width:100%;gap:10px;align-items:center;text-align:right;font-size:13px;padding:12px 5px;border-bottom:var(--ov-border)}
-.ov-contractions>div {color:var(--muted);font-size:12px}
+.ov-contractions {overflow:auto;max-height:32rem;margin-top:8px}
+.ov-contractions small {display:block;margin-top:3px}
+.ov-contractions>* {min-width:850px;display:grid;grid-template-columns:.7fr 1fr .9fr 1fr 1.35fr 1fr 1fr 1.8fr;width:100%;gap:10px;align-items:center;text-align:right;font-size:13px;padding:12px 5px;border-bottom:var(--ov-border)}
+.ov-contractions>div {position:sticky;top:0;background:#101927;color:var(--muted);font-size:12px}
 .ov-contractions>*>:first-child {text-align:left}
 .ov-highlights :is(.ov-pair,.ov-contractions) button:disabled {opacity:1;cursor:default}
 .ov-highlights :is(.ov-pair,.ov-contractions) button:enabled:hover {background:#1a2b3e}

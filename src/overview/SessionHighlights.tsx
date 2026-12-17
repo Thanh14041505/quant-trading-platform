@@ -1,10 +1,10 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {ChartColumn,ScanLine} from 'lucide-react';
 import {loadUniverse} from '../hold/client.mjs';
 import {fmt} from '../model';
-import {calendarLagDays,vnDateFromUnix} from '../quant/dates';
+import {calendarLagDays,formatVnSession,vnDateFromUnix} from '../quant/dates';
 import {loadMarketCaps} from '../workspace/market-caps';
-import {closeExtreme,contraction,impact,streak} from './highlights';
+import {closeExtreme,contraction,contractionConfig as dry,impact,streak} from './highlights';
 import {signed,tint} from './IndexChart';
 import type {Props} from './Insights';
 import {volumeLeaders} from './market';
@@ -12,7 +12,7 @@ import {volumeLeaders} from './market';
 const tabs={
   extremes:['Sát đỉnh / đáy','Tăng sát đỉnh','Giảm sát đáy','Giá tăng đóng ở 10% trên cùng hoặc giá giảm đóng ở 10% dưới cùng biên độ phiên.'],
   streaks:['Chuỗi tăng / giảm','Tăng liên tiếp','Giảm liên tiếp','Từ 3 phiên liên tiếp, xét tối đa 10 phiên. Hiển thị biến động lũy kế của chuỗi.'],
-  dry:['Co khối lượng','','','Sau phiên tăng ≥ 3% với RVOL20 ≥ 1,5× cách đây 3 hoặc 5 phiên. KL bình quân sau đó giảm ≥ 30%, phiên cuối thấp hơn phiên đầu và giá đóng cửa giữ ≥ 97% giá phiên tăng.'],
+  dry:['Co khối lượng','','',`Phiên gốc tăng ≥ ${dry.risePct}% và RVOL20 ≥ ${fmt(dry.minRatio,1)}×. Xác nhận từ phiên thứ 2 khi KL bình quân sau đó giảm ≥ ${dry.minDropPct}% so với phiên gốc và KL phiên xét thấp hơn phiên đầu sau đó. Giữ mã đến khi giá đóng cửa vượt đỉnh hoặc thủng đáy phiên gốc.`],
   moves:['Top giá','Tăng mạnh','Giảm mạnh','Thay đổi so với đóng cửa phiên trước · Khối lượng triệu cổ phiếu.'],
   volume:['Bùng nổ / KL thấp','Bùng nổ ≥ 2×','KL thấp ≤ 0,7×','RVOL20 so với 20 phiên trước. Loại phiên không có giao dịch.'],
   impact:['Tác động VN-Index','Kéo lên','Kéo xuống',''],
@@ -36,14 +36,25 @@ function Pair({tab,left,right,format,ready,onOpen}:Click&{
 }
 
 function Contractions({market,ready,onOpen}:Props){
-  const rows=market.quotes.flatMap(q=>contraction(q)??[]).sort((a,b)=>a.age-b.age||b.ratio-a.ratio||a.symbol.localeCompare(b.symbol));
-  return rows.length?<div className="ov-contractions">
-    <div><span>Mã</span><span>Phiên tăng</span><span>RVOL20</span><span>Cách đây</span><span>KL giảm</span><span>Giá từ đó</span></div>
-    {rows.slice(0,10).map(r=><button key={r.symbol} disabled={!ready.has(r.symbol)} onClick={()=>onOpen(r.symbol)}>
-      <strong>{r.symbol}</strong><b className="rise">{signed(r.rise)}%</b><span>{fmt(r.ratio,2)}×</span>
-      <span>{r.age} phiên</span><b>{fmt(r.drop,1)}%</b><span className={tint(r.change)}>{signed(r.change)}%</span>
-    </button>)}
-  </div>:<p>Không có mã thỏa điều kiện trong rổ khớp phiên.</p>;
+  const rows=useMemo(()=>market.quotes.flatMap(q=>contraction(q)??[])
+    .sort((a,b)=>a.age-b.age||b.ratio-a.ratio||a.symbol.localeCompare(b.symbol)),[market.quotes]);
+  if(!rows.length)return <p>Không có mã thỏa điều kiện trong rổ khớp phiên.</p>;
+  return <>
+    <div className="ov-head"><h3>Đang theo dõi · {rows.length} mã</h3>
+      <small>KL bình quân so với phiên gốc · Giá tính bằng đồng</small></div>
+    <div className="ov-contractions">
+      <div><span>Mã</span><span>Phiên gốc</span><span>RVOL20</span><span>Cách đây</span>
+        <span>KL khi xác nhận</span><span>KL từ đó</span><span>Giá từ đó</span><span>Đáy – đỉnh gốc</span></div>
+      {rows.map(r=><button key={r.symbol} disabled={!ready.has(r.symbol)} onClick={()=>onOpen(r.symbol)}>
+        <strong>{r.symbol}</strong>
+        <span><b className="rise">{signed(r.rise)}%</b><small>{formatVnSession(r.time)}</small></span>
+        <span>{fmt(r.ratio,2)}×</span><span>{r.age} phiên</span>
+        <span><b>−{fmt(r.confirmedDrop,1)}%</b><small>{formatVnSession(r.confirmedAt)}</small></span>
+        <span>{signed(-r.drop)}%</span><span className={tint(r.change)}>{signed(r.change)}%</span>
+        <span>{r.low.toLocaleString('vi-VN')} – {r.high.toLocaleString('vi-VN')}</span>
+      </button>)}
+    </div>
+  </>;
 }
 
 function Impact({market,demo,apiKey,active,ready,onOpen}:Props){

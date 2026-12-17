@@ -811,3 +811,39 @@ test('Tỷ trọng và ma trận dùng dữ liệu đã quét khi bật các tù
   await expect(matrix.getByRole('combobox')).toHaveValue('4');
   await noOverflow(page);
 });
+
+test('Co khối lượng giữ đủ mã qua nhiều phiên và hiển thị biên nến gốc',async({page})=>{
+  const {demoSeries}=await import('../src/quant/demo-data');
+  const fetchedAt=Date.parse('2026-12-11T16:15:00+07:00');
+  const list=['FPT','SSI','VCB','TCB','VNM','HPG','GAS','VIC','MBB','BID','STB','VPB'];
+  const packet=(symbol:string)=>{
+    const candles=demoSeries(symbol,400,fetchedAt);
+    if(symbol!=='VNINDEX'){
+      for(const b of candles)Object.assign(b,{open:10000,low:9900,high:10100,close:10000,volume:1e6});
+      Object.assign(candles.at(-81)!,{high:10800,low:9800,close:10600,volume:2e6});
+      candles.slice(-80).forEach((b,i)=>Object.assign(b,{open:10400,close:10400,high:10500,low:10300,
+        volume:i===0?1.6e6:i===1?1.2e6:2.5e6}));
+    }
+    return {source:'VNDirect',sessionDate:'2026-12-11',fetchedAt,cached:false,unit:symbol==='VNINDEX'?'INDEX_POINTS':'VND',
+      priceBasis:symbol==='VNINDEX'?'INDEX_RAW':'ADJUSTED_OHLC',candles};
+  };
+  await page.route(/\/api\/market\?/,route=>{
+    const symbols=new URL(route.request().url()).searchParams.get('symbols')!.split(',');
+    return route.fulfill({json:{series:Object.fromEntries(symbols.map(s=>[s,packet(s)]))}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Chỉnh danh sách'}).click();
+  const dialog=page.getByRole('dialog');
+  await dialog.getByLabel('Danh sách mã',{exact:true}).fill(list.join(', '));
+  await dialog.getByRole('button',{name:'Lưu cài đặt'}).click();
+  await page.getByRole('button',{name:'Quét 12 mã',exact:true}).click();
+  await page.getByRole('button',{name:'Co khối lượng',exact:true}).click();
+  const rows=page.locator('.ov-contractions button');
+  await expect(rows).toHaveCount(12);
+  await expect(rows.last()).toContainText('80 phiên');
+  await expect(rows.last()).toContainText('−30.0%');
+  await expect(rows.last()).toContainText('9.800 – 10.800');
+  await noOverflow(page);
+  await page.setViewportSize({width:390,height:844});
+  await noOverflow(page);
+});

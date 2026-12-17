@@ -62,9 +62,9 @@ test('extremes require direction, valid range and trades',()=>{
 test('drying after a surge uses the prior 20 bars and all following closes at both 3 and 5 sessions',()=>{
   for(const age of [3,5]){
     const f=series(),pop=f.candles.at(-age-1)!;
-    pop.close=103;
+    pop.close=103;pop.high=104;
     pop.volume=150;
-    f.candles.slice(-age).forEach((b,i)=>{b.close=102;b.volume=100-i*5;});
+    f.candles.slice(-age).forEach((b,i)=>{b.close=102;b.high=103;b.volume=100-i*5;});
     const read=contraction(quote(f))!;
     assert.equal(read.ratio,1.5);
     assert.equal(read.age,age);
@@ -72,7 +72,8 @@ test('drying after a surge uses the prior 20 bars and all following closes at bo
     f.candles.at(-2)!.close=98;
     assert.equal(contraction(quote(f)),null);
     f.candles.at(-2)!.close=102;
-    f.candles.at(-2)!.volume=0;
+    // Phiên đầu sau nến gốc phải có khớp lệnh để so khối lượng.
+    f.candles.at(-age)!.volume=0;
     assert.equal(contraction(quote(f)),null);
   }
 });

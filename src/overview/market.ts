@@ -46,7 +46,7 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
   const scope=[...new Set(symbols)].filter(s=>s!=='VNINDEX' && s!=='VN30');
   const quotes:Quote[]=[];
   const calendar=benchmark.slice(-50);
-  const dates=calendar.map(b=>vnDateFromUnix(b.time));
+  const dates=benchmark.map(b=>vnDateFromUnix(b.time));
   const ma50:Record<string,boolean>={};
   let above=0,covered=0;
   const excluded:string[]=[];
@@ -64,15 +64,16 @@ export function overviewMarket(feeds:Record<string,Feed>,symbols:string[],member
       excluded.push(symbol);
       continue;
     }
-    // Keep only the unbroken tail. Gaps before a streak must never count as daily moves.
+    // Giữ toàn bộ chuỗi khớp lịch liên tục để theo dõi cả nến tăng cũ.
+    // Không nối qua phiên thiếu vì có thể đã có giá đóng cửa phá biên.
     let length=0;
-    while(length<Math.min(26,w.length,dates.length)){
-      const b=w.at(-length-1)!;
+    while(length<Math.min(closed.length,dates.length)){
+      const b=closed.at(-length-1)!;
       if(!(b.time>0&&b.time<8.64e12-86400&&b.close>0&&Number.isFinite(b.close))||
         vnDateFromUnix(b.time)!==dates.at(-length-1))break;
       length++;
     }
-    const sessions=w.slice(-length);
+    const sessions=length===closed.length?closed:closed.slice(-length);
     const rvol20=relativeVolume20(sessions.slice(-21));
     quotes.push({symbol,sessions,rvol20,...liquidity20(demo?undefined:feeds[symbol],sessions,feeds[symbol].fetchedAt),price:last.close,change:(last.close/prior.close-1)*100,volume:last.volume,
       industry:membership[symbol]?.name||null,closes:bars.map(b=>b.close)});
