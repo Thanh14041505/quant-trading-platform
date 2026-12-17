@@ -62,15 +62,16 @@ export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=da
   const gaps=[...(coverage<80?[`độ phủ ${coverage}/100, cần ≥80`]:[]),...(score<60?[`điểm ${score}/100, cần ≥60`]:[]),...(custom?!leadSetup?['thiếu setup họ chủ đạo']:[]:setupPoints<15?[`điểm nền ${setupPoints}, cần ≥15`]:[])];
   gateDetails.push({id:'focus',detail:`Focus: ${gaps.join(' · ')}.`});
  }
+ const permittedProbe=!!s.alphaExposure&&s.allowCountertrend&&a.decision==='PROBE'&&primary?.countertrend;
  const weak=marketRegime==='BEAR'||marketRegime==='STRONG_BEAR';
- if(weak)gateDetails.push({id:'policy',detail:marketRegime==='STRONG_BEAR'?'Focus tạm dừng mua mới khi VNINDEX giảm mạnh.':'Focus chỉ xét thăm dò khi VNINDEX yếu.'});
+ if(weak&&!permittedProbe)gateDetails.push({id:'policy',detail:marketRegime==='STRONG_BEAR'?'Focus tạm dừng mua mới khi VNINDEX giảm mạnh.':'Focus chỉ xét thăm dò khi VNINDEX yếu.'});
  const early=primary?.probeKind==='EARLY_SUPPORT'&&!!s.allowEarlyProbe&&marketRegime!=='BEAR'&&marketRegime!=='STRONG_BEAR'&&decide(primary,price,s).probeKind==='EARLY_SUPPORT';
  const requiredRR=t?.pricing?t.pricing.rules.rr:early?Math.max(1,Math.min(s.minRR,s.probeMinRR ?? 1)):s.minRR;
  const economicRoom=!!t&&(t.maxProfitBuyPrice==null||price<=t.maxProfitBuyPrice);
  const zone=ticketEntry(t);
  const executable=economicRoom&&!!t&&!!zone&&t.tp1>price&&price>=zone.low&&price<=zone.high&&t.shares>=100&&primary?.candidate&&(primary.triggerOk||early)&&(t.pricing?t.netRRNow??0:netRewardRisk(price,t.sl,t.tp1,s))>=requiredRR&&!primary?.blockers.length;
  let buy:FocusRead['buy']='WAIT',buyText='Chỉ theo dõi; chờ nến kích hoạt và ticket long/R:R hợp lệ, chưa mua theo điểm shortlist.';
- if(exclusions.length||marketRegime==='STRONG_BEAR'){buy='NO_NEW';buyText=marketRegime==='STRONG_BEAR'?'Tạm dừng mua mới theo bộ ưu tiên; chờ thị trường ổn định.':exclusions[0];}
+ if(exclusions.length||marketRegime==='STRONG_BEAR'&&!permittedProbe){buy='NO_NEW';buyText=marketRegime==='STRONG_BEAR'?'Tạm dừng mua mới theo bộ ưu tiên; chờ thị trường ổn định.':exclusions[0];}
  else if(a.decision==='PROBE'&&(early||s.allowCountertrend)&&executable){buy='PROBE';buyText=early?`Thăm dò tại hỗ trợ với 50% ngân sách rủi ro; R:R ròng tối thiểu ${requiredRR}. Chưa mua đầy đủ, chỉ gia tăng sau xác nhận và tính lại ticket.`:'Có thể xem xét thăm dò hồi / đảo chiều theo ticket hiện có; giữ mức ngân sách rủi ro giảm, không tự tăng vốn.';}
  else if(a.decision==='BUY_NOW'&&!weak&&executable){buy='READY';buyText='Có thể xem xét mở mua khi giá thực còn trong vùng và dưới giá mua tối đa; kiểm tra lại giá / khối lượng / khả năng bán T+.';}
  else if(weak){buyText='Thị trường yếu: chờ; chỉ xét thăm dò nếu engine cấp PROBE, đã bật thăm dò và ticket còn hợp lệ.';}
@@ -85,9 +86,15 @@ export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=da
  return {symbol:a.row.symbol,strengthScore:a.strength?.score??null,score,coverage,terms,eligible:!exclusions.length,exclusions,gateDetails,buy,buyText,held,heldText,trigger:primary?.trigger||'Chờ breakout/retest có xác nhận; chưa có playbook kích hoạt.',avgValue,rs20,rank:null};
 }
 export function buildFocusReport(analyses:Analysis[],benchmark:Feed|undefined,s:Settings,{limit=10,asOf=day(),clock=Date.now()}={}){
- const regime=benchmark&&days(benchmark.sessionDate,asOf)>=0&&days(benchmark.sessionDate,asOf)<=3?detectRegime(benchmark.candles).regime:'UNKNOWN',reads=analyses.map(a=>focusRead(a,benchmark,s,asOf,regime,clock)),priority={READY:3,PROBE:2,WAIT:1,NO_NEW:0};
- const shortlist=reads.filter(r=>r.eligible).sort((a,b)=>priority[b.buy]-priority[a.buy]||(allLeading(s)?(b.strengthScore??-1)-(a.strengthScore??-1):b.score-a.score)||b.score-a.score||(b.strengthScore??-1)-(a.strengthScore??-1)||(b.rs20??-Infinity)-(a.rs20??-Infinity)||b.avgValue-a.avgValue||a.symbol.localeCompare(b.symbol)).slice(0,Math.max(1,Math.min(20,limit))).map((r,i)=>({...r,rank:i+1}));
+ const regime=benchmark&&days(benchmark.sessionDate,asOf)>=0&&days(benchmark.sessionDate,asOf)<=3?detectRegime(benchmark.candles).regime:'UNKNOWN',reads=analyses.map(a=>focusRead(a,benchmark,s,asOf,regime,clock));
+ const shortlist=focusShortlist(reads,s,limit);
  const holdingReview=reads.filter(r=>['REDUCE','PROTECT'].includes(r.held)).sort((a,b)=>(a.held==='REDUCE'?0:1)-(b.held==='REDUCE'?0:1)||a.score-b.score||a.symbol.localeCompare(b.symbol));
  const marketText=regime==='UNKNOWN'?'Chưa có VNINDEX đủ dữ liệu: chưa mở mua theo bộ ưu tiên.':regime==='STRONG_BEAR'?'Thị trường giảm mạnh: ưu tiên giữ tiền và quản trị vị thế; shortlist chỉ để theo dõi.':regime==='BEAR'?'Thị trường yếu: hạn chế mở mới; chỉ xét PROBE đã được engine cho phép.':regime==='SIDEWAYS'?'Thị trường đi ngang: chọn lọc nền/retest, tránh mua đuổi; chỉ mở mới khi trigger và R:R đều đạt.':'Thị trường thuận hơn: có thể xem xét mua mới có chọn lọc khi ticket còn hiệu lực, vẫn tuân thủ ngân sách rủi ro.';
  return {reads,shortlist,holdingReview,regime,marketText,ready:shortlist.filter(r=>r.buy==='READY').length,probe:shortlist.filter(r=>r.buy==='PROBE').length,minValue:liquidityFloor('entry',s.minValue*1e6)};
+}
+
+export function focusShortlist(reads:FocusRead[],s:Settings,limit=10){
+ const priority={READY:3,PROBE:2,WAIT:1,NO_NEW:0};
+ const shortlist=reads.filter(r=>r.eligible).sort((a,b)=>priority[b.buy]-priority[a.buy]||(allLeading(s)?(b.strengthScore??-1)-(a.strengthScore??-1):b.score-a.score)||b.score-a.score||(b.strengthScore??-1)-(a.strengthScore??-1)||(b.rs20??-Infinity)-(a.rs20??-Infinity)||b.avgValue-a.avgValue||a.symbol.localeCompare(b.symbol)).slice(0,Math.max(1,Math.min(20,limit))).map((r,i)=>({...r,rank:i+1}));
+ return shortlist;
 }

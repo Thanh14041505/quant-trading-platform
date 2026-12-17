@@ -784,3 +784,30 @@ test('pricing policy and exchange overrides validate and persist in settings',as
   await expect(dialog.getByLabel('Sàn mặc định')).toHaveValue('HNX');
   await expect(overrides).toHaveValue('MML,UPCOM');
 });
+
+test('Tỷ trọng và ma trận dùng dữ liệu đã quét khi bật các tùy chọn thử nghiệm',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'Chỉnh danh sách'}).click();
+  const modal=page.getByRole('dialog');
+  for(const name of [/Thử chấm điểm RS/,/Thử dùng dòng tiền/,/Thử cổng ngành/,/Thử R:R hỗn hợp/,
+    /Giảm cỡ lệnh T\+/,/Thử Hold theo ATR/,/Thử điểm đảo chiều/,/Thử thang tỷ trọng/]){
+    const toggle=modal.getByRole('checkbox',{name});
+    await expect(toggle).not.toBeChecked();
+    await toggle.check();
+  }
+  await modal.getByRole('button',{name:'Lưu cài đặt'}).click();
+  await expect(modal).toHaveCount(0);
+  await page.getByRole('button',{name:'Thử Demo'}).click();
+  await expect(page.locator('.ov-storage summary')).toContainText('8/8');
+  await page.goto('/#recommend');
+  await expect(page.locator('.rc-summary')).toContainText('Thiếu lịch sử hoặc chỉ báo VNINDEX');
+  await page.getByText('Ma trận xu hướng ngày, tuần và tháng').click();
+  const matrix=page.locator('.rc-screen details.panel').filter({hasText:'Ma trận xu hướng ngày'});
+  await expect(matrix.locator('tbody tr')).toHaveCount(8);
+  const first=matrix.locator('tbody td details').first();
+  await first.locator('summary').click();
+  await expect(first.locator('p').first()).toBeVisible();
+  await matrix.getByRole('combobox').selectOption('4');
+  await expect(matrix.getByRole('combobox')).toHaveValue('4');
+  await noOverflow(page);
+});

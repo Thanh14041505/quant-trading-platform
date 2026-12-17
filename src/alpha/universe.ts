@@ -1,3 +1,4 @@
+import {exposure} from './exposure';
 import {buildMarketMap,quadrant,sectorConclusion} from '../market-map/engine.mjs';
 import {sectorRotation} from '../recommend/sector-rotation';
 import {sectorGrade,type SectorRead} from '../recommend/sector-grade';
@@ -12,7 +13,7 @@ import {classifyFlow} from '../money-flow/intelligence';
 import {strengthRelative} from '../strength';
 
 type Membership=Record<string,{id:string;name:string}|null|undefined>;
-export function universe(feeds:Record<string,Feed>,scope:string[],membership:Membership,rows:readonly ParticipantHistoryRow[],clock:number){
+export function universe(feeds:Record<string,Feed>,scope:string[],membership:Membership,rows:readonly ParticipantHistoryRow[],clock:number,scale=false){
  const bm=feeds.VNINDEX;
  const index=bm?closedDaily(bm.candles,Math.min(clock,bm.fetchedAt)):[];
  const days=index.slice(-21).map(b=>day(b.time));
@@ -46,6 +47,6 @@ export function universe(feeds:Record<string,Feed>,scope:string[],membership:Mem
    sectors.set(s.id,{id:s.id,name:s.name,grade,changePp});
   }
  }
- return {flow,sectors:new Map(scope.map(symbol=>[symbol,sectors.get(membership[symbol]?.id??'')]))};
+ return {market:scale?exposure(feeds,scope,clock):null,flow,sectors:new Map(scope.map(symbol=>[symbol,sectors.get(membership[symbol]?.id??'')]))};
 }
 export type Universe=ReturnType<typeof universe>;

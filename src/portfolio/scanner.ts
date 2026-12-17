@@ -1,3 +1,4 @@
+import {applyExposure} from '../alpha/position-limit';
 import {boardFor} from '../entry-pricing';
 import type {Analysis,Feed,Settings} from '../model';
 import {ticketEntry} from '../execution';
@@ -29,16 +30,20 @@ export interface ScanDecision {
 // Freeze the actionable plan at close. Never construct a ticket from the following open.
 export function freezeDecision(a:Analysis,execution:TplusExecution|undefined,o:ScannerOptions,s:Settings):ScanDecision{
  const f=a.feed,probe=o.source==='TPLUS'?execution?.status==='PROBE':a.decision==='PROBE';
- const t=o.source==='TPLUS'?recommendationTicket(a,execution):a.ticket;
+ // Scanner có ticket riêng, có thể khác nguồn cấu trúc được T+ chọn.
+ const limit=execution?.exposure;
+ const scaled=o.source==='SCANNER'&&s.alphaExposure&&a.ticket&&['BUY_NOW','PROBE'].includes(a.decision)
+   ?applyExposure(a.ticket,limit?.level??0,limit?.leader??false):null;
+ const t=o.source==='TPLUS'?recommendationTicket(a,execution):scaled?.ticket??a.ticket;
  const structure=o.source==='TPLUS'&&execution?.source==='STRUCTURE';
  const p=a.playbooks.find(x=>x.id===a.primaryId);
  const strategy=structure?execution.structure?.formation.name??'STRUCTURE':p?.ruleId??a.primaryId??'—';
- const status=o.source==='SCANNER'?a.decision:execution?.status??'WAIT';
+ const status=o.source==='SCANNER'?(scaled?.reason?'WAIT':a.decision):execution?.status??'WAIT';
  const valid=a.row.status==='OK'&&!a.scanGates?.length&&f.candles.at(-1)!.volume>0&&!a.priceBasis?.provisional;
  const r:ScanDecision={symbol:a.row.symbol,day:f.sessionDate,scanner:a.decision,focus:execution?.status??'WAIT',status,
   strategy,priority:Number.isFinite(a.score)?a.score:0,reason:'',stop:null,sell:valid&&['SELL','EXIT'].includes(a.row.consensus.signal)};
  if(!valid||!['BUY_NOW','READY','PROBE'].includes(status)||o.source==='TPLUS'&&execution?.excluded){
-  r.reason=o.source==='TPLUS'&&execution?.gates?.length?execution.gates.map(g=>g.detail).join(' · '):a.reason;
+  r.reason=scaled?.reason??(o.source==='TPLUS'&&execution?.gates?.length?execution.gates.map(g=>g.detail).join(' · '):a.reason);
   return r;
  }
  if(probe&&!o.includeProbes){r.reason='Tắt thăm dò';return r;}

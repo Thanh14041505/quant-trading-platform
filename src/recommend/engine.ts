@@ -1,3 +1,5 @@
+import {isLeader,applyExposure} from '../alpha/position-limit';
+import type {ExposureRead} from '../alpha/exposure';
 import {reversalConfirmations,reversalConfig} from '../alpha/reversal';
 import {TURN_WEIGHTS} from './config';
 import {stage2Read,tranches,type Tranche} from './hold-stage2';
@@ -23,7 +25,7 @@ import { familyIsLead } from '../strategy-profile';
 import type { StrategyFamily } from '../strategy-profile';
 import { vnDateFromUnix } from '../quant/dates';
 import type { BuyGate } from '../execution';
-import { buildFocusReport } from '../focus';
+import { buildFocusReport,focusShortlist } from '../focus';
 import type { FocusRead } from '../focus';
 import { buildMarketMap,sectorConclusion } from '../market-map/engine.mjs';
 import { impulse } from '../structure/engine.mjs';
@@ -89,6 +91,7 @@ export interface SectorFlow {
   coverage: number; members: number; baseSymbols: string[]; accumulation: number; leaders: string[]; rank: number | null; inflow: boolean; note: string;
 }
 export interface RecommendReport {
+  market?:ExposureRead|null;
   alpha?:ReadonlyMap<string,Alpha>;
   rotationLeaders?:(SectorRead&{symbols:string[]})[];
   issued?:Pick[];
@@ -127,6 +130,8 @@ export interface RecommendReport {
   excluded: number;
 }
 export interface TplusExecution {
+  sized?:Ticket;
+  exposure?:{level:ExposureRead['level'];leader:boolean};
   status:'READY'|'PROBE'|'WAIT'|'BLOCKED';
   reason?:string;
   gates: BuyGate[];
@@ -138,6 +143,7 @@ export interface TplusExecution {
 }
 
 export function recommendationTicket(a: {ticket:Ticket|null}, execution?: TplusExecution): Ticket | null {
+  if(execution?.sized)return execution.sized;
   return execution?.source === 'STRUCTURE' ? execution.structure?.ticket ?? null : a.ticket;
 }
 
@@ -613,9 +619,35 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
       execution.status='BLOCKED';
     }
     execution.reason = status==='WAIT' ? execution.gates[0]?.detail || a.reason : useStructure ? structure!.reason : f?.buyText;
+    if(settings.alphaExposure){
+      const t=recommendationTicket(a,execution),ctx=alpha.get(a.row.symbol);
+      const leader=isLeader(ctx?.rank?.rating??null,ctx?.flow?.score!=null?ctx.flow.state:undefined,
+       ctx?.sector?.grade,a.trendMatrix?.D.state,a.trendMatrix?.W.state);
+      const market=universe?.market;
+      execution.exposure={level:market?.level??0,leader};
+      if(execution.status==='PROBE'||execution.status==='READY'){
+        const size=t?applyExposure(t,execution.exposure.level,leader):null;
+        execution.sized=size?.ticket;
+        const blocked=!market?'Thiếu dữ liệu thang tỷ trọng.':!size?'Thiếu ticket.':size.reason;
+        if(blocked){
+          execution.status='WAIT';execution.reason=blocked;
+          execution.gates.unshift({id:'policy',detail:blocked});
+          if(f){
+            f.buy='WAIT';f.buyText=blocked;
+            f.gateDetails.unshift({id:'policy',detail:blocked});
+          }
+        }
+      }
+    }
     tplusExecution.set(a.row.symbol,execution);
   }
-  return {alpha,benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded};
+  if(settings.alphaExposure){
+    // Danh sách ưu tiên đã sao chép từng dòng trước khi chặn, cần xếp lại từ kết quả cuối.
+    focus.shortlist=focusShortlist(focus.reads,settings);
+    focus.ready=focus.shortlist.filter(r=>r.buy==='READY').length;
+    focus.probe=focus.shortlist.filter(r=>r.buy==='PROBE').length;
+  }
+  return {market:universe?.market,alpha,benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded};
 }
 
 // Optional observer for research. It sees the eligible rows before the presentation limit.
@@ -626,7 +658,7 @@ export function buildRecommendations(
   clock = Date.now(), observe?:(picks:ResearchPicks,execution:ReadonlyMap<string,TplusExecution>)=>void,
   signals?:ReturnType<typeof prepareSignals>,scope?:readonly string[],
 ): RecommendReport {
-  const {alpha,benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded}
+  const {market,alpha,benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded}
     = signals??prepareSignals(analyses,feeds,settings,mode,clock);
   // Đọc cấu trúc / mẫu hình một lần cho mỗi mã trong pool (dùng chung cho các nhóm).
   const structBySymbol = new Map<string, StructRead>();
@@ -813,7 +845,7 @@ export function buildRecommendations(
 
   // --- Tóm tắt ---
   const topSectors = sectorFlow.filter(s => s.inflow).slice(0, 3).map(s => s.name);
-  const exposure = strongBear
+  const exposure=settings.alphaExposure?(market?'Tỷ trọng tối đa '+market.level+'% · '+market.score.toFixed(1)+'/100 · phủ '+market.coverage+' mã. '+market.reasons.join(' '):'Thiếu lịch sử hoặc chỉ báo VNINDEX đã chốt để tính tỷ trọng. Tạm dừng mua mới.'):strongBear
     ? 'Giữ tỷ trọng tiền mặt cao. Chỉ gom thăm dò ở vùng nền tốt, không lướt T+ khi thị trường giảm mạnh.'
     : regime === 'BEAR' ? 'Thận trọng: tỷ trọng thấp, ưu tiên nền tích lũy & hold có kỷ luật, hạn chế mua đuổi.'
     : regime === 'SIDEWAYS' ? 'Chọn lọc: giải ngân vừa phải vào nền/retest có xác nhận, tránh mua đuổi.'
@@ -830,7 +862,7 @@ export function buildRecommendations(
       .sort((a,b)=>Number(b!.grade==='A')-Number(a!.grade==='A')||b!.changePp!-a!.changePp!).slice(0,sectorConfig.limit)
       .map(s=>({...s!,symbols:[...alpha].filter(([,x])=>x.sector===s&&x.rank?.rating!=null)
         .sort((a,b)=>b[1].rank!.rating!-a[1].rank!.rating!||a[0].localeCompare(b[0])).slice(0,sectorConfig.limit).map(([symbol])=>symbol)})),
-    alpha,issued:ready, decisions, tplusExecution, holdReview, asOf: benchmark?.sessionDate ?? analyses[0]?.feed.sessionDate ?? '—',
+    market,alpha,issued:ready, decisions, tplusExecution, holdReview, asOf: benchmark?.sessionDate ?? analyses[0]?.feed.sessionDate ?? '—',
     provisional: benchmarkOpen || pool.some(a => a.priceBasis?.provisional), regime,
     summary: {
       headline, marketText: focus.marketText, exposure, topSectors,

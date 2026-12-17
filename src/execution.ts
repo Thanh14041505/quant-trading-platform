@@ -276,12 +276,14 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
  const ev=(label:string,ok:boolean,role:Evidence['role'],source:string,weight=1):Evidence=>({label,ok,role,source,weight:role==='context'?0:weight});
  const rs20=exactRelativeStrength(candles,ctx.benchmarkCandles??[],20),rs60=exactRelativeStrength(candles,ctx.benchmarkCandles??[],60);
  const selectiveLeader=trendUp&&c.aboveMa20&&n>20&&price>candles[n-21].close&&rs20!=null&&rs20>0&&rs60!=null&&rs60>0&&(c.cmf20??-1)>=0&&!bearishDiv&&!supply;
- const weakLeader=regime==='BEAR'&&s.allowCountertrend&&selectiveLeader;
+ const weakLeader=(regime==='BEAR'||s.alphaExposure&&regime==='STRONG_BEAR')&&s.allowCountertrend&&selectiveLeader;
  const earlyContext=regime!=='BEAR'||weakLeader;
- const baseBlock=[...dataBlockers,...(regime==='STRONG_BEAR'?['VNINDEX giảm mạnh: tạm dừng mở mua mới.']:[]),...(supply?['Nến phân phối/cung áp đảo: chưa mở lệnh mua.']:[])];
- const trendBlock=[...baseBlock,...((regime==='BEAR'&&!weakLeader)||regime==='STRONG_BEAR'?['VNINDEX bearish: chỉ xét leader RS20/60 dương, tăng20 phiên, giữ MA20/50, CMF không âm và bật thăm dò.']:[]),...(bearishDiv?['Phân kỳ âm xác nhận xung đột với mua thuận xu hướng.']:[])];
+ const baseBlock=[...dataBlockers,...(regime==='STRONG_BEAR'&&!weakLeader?['VNINDEX giảm mạnh: tạm dừng mở mua mới.']:[]),...(supply?['Nến phân phối/cung áp đảo: chưa mở lệnh mua.']:[])];
+ const trendBlock=[...baseBlock,...((regime==='BEAR'||regime==='STRONG_BEAR')&&!weakLeader?['VNINDEX bearish: chỉ xét leader RS20/60 dương, tăng20 phiên, giữ MA20/50, CMF không âm và bật thăm dò.']:[]),...(bearishDiv?['Phân kỳ âm xác nhận xung đột với mua thuận xu hướng.']:[])];
  const gapSample=enhanced&&s.alphaGap?gapRisk(cc,board,clock):null;
- const create=(p:Omit<Playbook,'score'|'decision'|'reason'>):Playbook=>{const result:Playbook={...p,score:0,decision:'WAIT_SETUP',reason:''};
+ const create=(p:Omit<Playbook,'score'|'decision'|'reason'>):Playbook=>{
+  if(regime==='STRONG_BEAR'&&weakLeader)p={...p,countertrend:true};
+  const result:Playbook={...p,score:0,decision:'WAIT_SETUP',reason:''};
   if(gapSample&&result.ticket)result.ticket={...result.ticket,gapSample};
   if(enhanced&&result.ticket&&contextual&&s.alphaRunner&&!p.countertrend&&cc.length){
    const kind=planKind(p.id);
