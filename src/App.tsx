@@ -3,7 +3,6 @@ import {evidenceChecklist,ticketEntry} from './execution';
 import {prepareSignals,scannerSignal} from './recommend/engine';
 import {legacyApiHint} from './market-feed';
 import {useReport} from './recommend/use-report';
-const Overview=lazy(()=>import('./overview/Overview').then(m=>({default:m.Overview})));
 import './validation/study.css';
 import './recommend/decision-trace.css';
 import {sessionKey} from './session-clock.mjs';
@@ -70,6 +69,7 @@ import { FULL_WATCHLIST } from './quant/config';
 import {Spark} from './Spark';
 import { assertSnapshotBasis, fetchFeeds, restoreFeeds, restoreSavedSnapshot, saveFeeds } from './data';
 
+const Overview=lazy(()=>import('./overview/Overview').then(m=>({default:m.Overview})));
 const FocusPanel=lazy(()=>import('./FocusPanel').then(m=>({default:m.FocusPanel})));
 const ConfirmedDivergenceCell=lazy(()=>import('./DivergenceMonitor').then(m=>({default:m.ConfirmedDivergenceCell})));
 const DivergenceCell=lazy(()=>import('./DivergenceMonitor').then(m=>({default:m.DivergenceCell})));
