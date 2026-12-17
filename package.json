@@ -1,9 +1,10 @@
 {
   "name": "tplus-lab",
-  "version": "1.118.0",
+  "version": "1.119.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version": "1.119.0", "date": "2026-12-17", "changes": ["Phân hạng dòng tiền ngành và chọn mã dẫn dắt"]},
     {"version": "1.118.0", "date": "2026-12-17", "changes": ["Đo dòng tiền ngoại, tự doanh và cảnh báo thỏa thuận"]},
     {"version": "1.117.0", "date": "2026-12-17", "changes": ["Xếp hạng RS 20, 60 và 120 phiên trong rổ"]},
     {"version": "1.116.0", "date": "2026-12-17", "changes": ["Đối chiếu mua giữ, động lượng và bộ lọc MA200"]},

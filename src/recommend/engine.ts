@@ -1,3 +1,4 @@
+import {sectorConfig,sectorScore,type SectorRead} from './sector-grade';
 import type {Universe} from '../alpha/universe';
 import type {FlowRead} from '../money-flow/real-flow';
 import {rsRating,relativeStrength,rsLineState,type RankRead} from '../alpha/rs-rank';
@@ -38,13 +39,13 @@ import type { RangeEntry, Resistance } from './range-entry';
 export type Category = 'tplus' | 'hold' | 'accumulate' | 'reversal';
 
 export interface Factor { normalized?:number; label: string; points: number; max: number; detail: string }
-type Alpha={flow?:FlowRead;rank?:RankRead;line?:ReturnType<typeof rsLineState>};
+type Alpha={sector?:SectorRead;flow?:FlowRead;rank?:RankRead;line?:ReturnType<typeof rsLineState>};
 function rankFactor(x?:Alpha):Record<string,{v:number;label:string;detail:string}>{
  const r=x?.rank;
  return r?.rating==null?{}:{rank:{v:r.rating/100,label:'RS theo rổ',detail:r.rating.toFixed(1)+' · '+r.n+' mã'}};
 }
 export interface Pick {
-  flowReal?:FlowRead;
+  sector?:SectorRead;flowReal?:FlowRead;
   rsRating?:number|null;rsLeadsPrice?:boolean;rankCoverage?:number;
   ticketShares?:number;
   holdStructure?:ReturnType<typeof holdStructure>;
@@ -83,6 +84,7 @@ export interface SectorFlow {
   coverage: number; members: number; baseSymbols: string[]; accumulation: number; leaders: string[]; rank: number | null; inflow: boolean; note: string;
 }
 export interface RecommendReport {
+  rotationLeaders?:(SectorRead&{symbols:string[]})[];
   issued?:Pick[];
   tplusExecution: ReadonlyMap<string, TplusExecution>;
   holdReview: ReadonlyMap<string, string>;
@@ -572,7 +574,7 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
     const c=closedDaily(a.feed.candles,Math.min(clock,a.feed.fetchedAt));
     if(!c.length||vnDateFromUnix(c.at(-1)!.time)!==vnDateFromUnix(benchmarkClosed.at(-1)!.time))return [];
     const rs=(period:number)=>relativeStrength(c,benchmarkClosed,period);
-    alpha.set(a.row.symbol,{flow:mode==='live'?universe?.flow.get(a.row.symbol):undefined,line:rsLineState(c,benchmarkClosed)});
+    alpha.set(a.row.symbol,{sector:universe?.sectors.get(a.row.symbol),flow:mode==='live'?universe?.flow.get(a.row.symbol):undefined,line:rsLineState(c,benchmarkClosed)});
     return [{symbol:a.row.symbol,rs20:rs(20),rs60:rs(60),rs120:rs(120)}];
   }):[];
   for(const [symbol,rank] of rsRating(aligned))alpha.get(symbol)!.rank=rank;
@@ -630,6 +632,13 @@ export function buildRecommendations(
     const execution=tplusExecution.get(a.row.symbol)!;
     const {status,source}=execution;
     const p = buildTplus(a, f, st(a), execution,settings,alpha.get(a.row.symbol));
+    const sector=alpha.get(p.symbol)?.sector;
+    if(sector&&settings.alphaSector){
+      p.score=sectorScore(p.score,sector.grade);
+      p.confidence=confidenceLabel(p.score);
+      if(sector.grade==='D')p.risks.unshift('Ngành đang rút tiền · trừ 10 điểm.');
+      if(sector.grade==='A')p.reasons.unshift('Ngành dẫn dắt, tăng thị phần · cộng 5 điểm.');
+    }
     if (status==='READY'||status==='PROBE') {
       p.label = signalLabel[status]+(source==='STRUCTURE'?' theo cấu trúc':'');
       ready.push(p);
@@ -640,9 +649,18 @@ export function buildRecommendations(
   }
   const tplus = ranked(ready), watch = ranked(waiting);
   const covered = pool.filter(a => mode === 'live' && financials[a.row.symbol]?.day === a.feed.sessionDate);
+  const holdReview = new Map<string,string>();
   const techBySymbol = new Map<string,Pick>();
   for (const a of pool) {
     const p = technicalHoldPick(a,st(a),settings.alphaRank?alpha.get(a.row.symbol):undefined);
+    const r=alpha.get(a.row.symbol);
+    if(p&&settings.alphaSector&&r?.sector?.grade==='D'){
+      if((r.rank?.rating??-1)<sectorConfig.leader){
+       holdReview.set(p.symbol,'Ngành D đang rút tiền, cần RS từ 80 để xét Hold.');
+       continue;
+      }
+      p.risks.unshift('Mã dẫn dắt ngược dòng trong ngành D.');
+    }
     if (p) techBySymbol.set(p.symbol,p);
   }
   // Preserve the original MA support for the valuation intersection, then apply costs once.
@@ -653,7 +671,7 @@ export function buildRecommendations(
   }
   const technicalHold = ranked([...techBySymbol.values()]);
   const holdPicks: Pick[] = [], nearValue: Pick[] = [];
-  const holdReview = new Map<string,string>();
+
   for (const a of covered) {
     const e = financials[a.row.symbol];
     const tech = original.get(a.row.symbol);
@@ -723,13 +741,14 @@ export function buildRecommendations(
   const sectorByName = new Map(sectorFlow.map(sec => [sec.name, sec]));
   for (const p of [...tplus, ...watch, ...hold, ...technicalHold, ...holdWatch, ...accumulate, ...reversal]) {
     const read=alpha.get(p.symbol);
+    p.sector=read?.sector;
     p.flowReal=read?.flow;
     if(read?.flow?.warning)p.risks.push('GTGD bị méo bởi thỏa thuận.');
     p.rsRating=read?.rank?.rating??null;
     p.rankCoverage=read?.rank?.coverage;
     p.rsLeadsPrice=read?.line?.leadsPrice;
     const name = industryMap?.[p.symbol]?.name, sec = name && sectorByName.get(name);
-    p.sectorContext = !sec ? (name || 'Chưa phân ngành') + ' · thiếu độ phủ ngành' :
+    p.sectorContext = settings.alphaSector&&(!read?.sector||read.sector.grade==='C')?'Chưa đủ dữ liệu ngành':!sec ? (name || 'Chưa phân ngành') + ' · thiếu độ phủ ngành' :
       sec.name + ' · ' + sec.note;
   }
 
@@ -772,6 +791,10 @@ export function buildRecommendations(
   ].join(' ');
 
   return {
+    rotationLeaders:[...new Set([...alpha.values()].map(x=>x.sector).filter(s=>s?.changePp!=null))]
+      .sort((a,b)=>Number(b!.grade==='A')-Number(a!.grade==='A')||b!.changePp!-a!.changePp!).slice(0,sectorConfig.limit)
+      .map(s=>({...s!,symbols:[...alpha].filter(([,x])=>x.sector===s&&x.rank?.rating!=null)
+        .sort((a,b)=>b[1].rank!.rating!-a[1].rank!.rating!||a[0].localeCompare(b[0])).slice(0,sectorConfig.limit).map(([symbol])=>symbol)})),
     issued:ready, decisions, tplusExecution, holdReview, asOf: benchmark?.sessionDate ?? analyses[0]?.feed.sessionDate ?? '—',
     provisional: benchmarkOpen || pool.some(a => a.priceBasis?.provisional), regime,
     summary: {

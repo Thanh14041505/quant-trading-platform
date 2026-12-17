@@ -1,3 +1,6 @@
+import {buildMarketMap,quadrant,sectorConclusion} from '../market-map/engine.mjs';
+import {sectorRotation} from '../recommend/sector-rotation';
+import {sectorGrade,type SectorRead} from '../recommend/sector-grade';
 import type {ParticipantHistoryRow} from '../institutional/participant-history';
 import type {Feed} from '../model';
 import {closedDaily} from '../money-flow/pack';
@@ -29,6 +32,20 @@ export function universe(feeds:Record<string,Feed>,scope:string[],membership:Mem
    matched:matched[symbol],flow:flowPersistence(feeds[symbol],days,clock)});
   flow.set(symbol,readFlow(feeds[symbol],rows.filter(r=>r.symbol===symbol),days,clock,state));
  }
- return {flow};
+ const sectors=new Map<string,SectorRead>();
+ if(days.length&&Object.keys(membership).length){
+  const changes=sectorRotation(feeds,membership,scope);
+  const map=buildMarketMap(feeds,scope,membership,{asOf:days.at(-1)!});
+  for(const s of map.sectors){
+   const change=changes.sectors.find(r=>r.id===s.id);
+   const valid=s.ready&&!s.provisional&&changes.asOf===days.at(-1)&&change&&change.count>=3;
+   const changePp=valid?change!.share.changePp:null;
+   const coverage=valid?Math.min(s.coverage,100*s.flowN/s.members.length,100*change!.count/change!.scopeCount):0;
+   const grade=sectorGrade({coverage,n:s.n,changePp,flow:s.flow,inflow:sectorConclusion(s).inflow,
+    quadrant:quadrant(s.rs,s.momentum)});
+   sectors.set(s.id,{id:s.id,name:s.name,grade,changePp});
+  }
+ }
+ return {flow,sectors:new Map(scope.map(symbol=>[symbol,sectors.get(membership[symbol]?.id??'')]))};
 }
 export type Universe=ReturnType<typeof universe>;
