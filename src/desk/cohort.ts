@@ -1,7 +1,7 @@
 import {forwardWindow} from './forward-window';
 import type {Feed} from '../model';
 import type {LedgerRun,Observation} from './engine';
-import {forwardOutcome,vnToday} from './engine';
+import {DESK_VERSION,forwardOutcome,vnToday} from './engine';
 import {closedDaily} from '../money-flow/pack';
 import {vnDateFromUnix as day} from '../quant/dates';
 export const COHORT_VERSION='COHORT-1';
@@ -11,7 +11,7 @@ export interface CohortConfig {window:5|10|20;limit:30|40|50;retention:20|40|60|
 export const cohortDefaults:CohortConfig={window:10,limit:50,retention:60,phase:'ALL'};
 export function validCohortConfig(v:any):v is CohortConfig{return !!v&&[5,10,20].includes(v.window)&&[30,40,50].includes(v.limit)&&[20,40,60,120].includes(v.retention)&&['ALL','CLOSED','EARLY'].includes(v.phase);}
 interface Recorded {run:LedgerRun;row:Observation}
-const compatible=(run:LedgerRun)=>['DESK-8','DESK-9','DESK-10','DESK-11'].includes(run.version)&&!(run as LedgerRun&{origin?:string}).origin;
+const compatible=(run:LedgerRun)=>(run.version===DESK_VERSION||['DESK-8','DESK-9','DESK-10','DESK-11'].includes(run.version))&&!(run as LedgerRun&{origin?:string}).origin;
 export function selectionSources(row:Observation):SelectionSource[]{
  const sources=new Set<SelectionSource>(row.selectionSources??[]);
  if(row.decision==='BUY_NOW')sources.add('BUY_NOW');if(row.decision==='PROBE')sources.add('PROBE');
