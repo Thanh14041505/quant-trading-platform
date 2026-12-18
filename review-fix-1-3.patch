@@ -1,0 +1,286 @@
+From 80c7cf43b05606cf188a4d8fef64248847b4ec80 Mon Sep 17 00:00:00 2001
+From: review <review@example.com>
+Date: Fri, 18 Dec 2026 05:58:04 +0000
+Subject: [PATCH] fix: SL buffer applied twice in managed fallback; gate trend
+ matrix behind alphaTrend/alphaExposure
+
+- priceTicket: recurse from the un-buffered ticket so bufferedStop runs once
+- trendMatrix: compute in worker only when wantsTrend(settings); panel explains when off
+- tests: price-fallback, trend-gating; release note v1.126.1
+---
+ docs/RELEASE-v1.126.1.md      | 22 ++++++++++++++++++++
+ package.json                  |  3 ++-
+ src/SettingsModal.tsx         |  1 +
+ src/alpha/trend-matrix.ts     |  8 +++++++
+ src/analysis.worker.ts        |  4 ++--
+ src/entry-pricing.ts          |  5 ++++-
+ src/model.ts                  |  4 ++--
+ src/recommend/TrendMatrix.tsx |  5 +++++
+ src/validation/study.ts       |  4 ++--
+ tests/price-fallback.test.ts  | 37 +++++++++++++++++++++++++++++++++
+ tests/trend-gating.test.tsx   | 39 +++++++++++++++++++++++++++++++++++
+ 11 files changed, 124 insertions(+), 8 deletions(-)
+ create mode 100644 docs/RELEASE-v1.126.1.md
+ create mode 100644 tests/price-fallback.test.ts
+ create mode 100644 tests/trend-gating.test.tsx
+
+diff --git a/docs/RELEASE-v1.126.1.md b/docs/RELEASE-v1.126.1.md
+new file mode 100644
+index 0000000..2605b17
+--- /dev/null
++++ b/docs/RELEASE-v1.126.1.md
+@@ -0,0 +1,22 @@
++# T+ Lab v1.126.1
++
++Bản vá sau review của bản 1.126.0. Không đổi hành vi khi các cờ `alpha*` tắt.
++
++## Sửa lỗi
++
++- **Đệm SL bị áp hai lần.** Khi `alphaRunner` bật và kế hoạch giữ phần còn lại (managed) làm số cổ phiếu dưới 2 lô,
++  `priceTicket` quay về luật gốc nhưng truyền ticket đã đệm SL. `bufferedStop` chạy lần hai nên SL thấp hơn dự kiến
++  (ca dựng thử: 9.220 thay vì 9.460, số cổ phiếu về 0). Nay nhánh dự phòng tính lại từ ticket chưa đệm.
++  Test: `tests/price-fallback.test.ts`.
++
++## Hiệu năng
++
++- Ma trận xu hướng tốn khoảng 20 ms mỗi mã ở 400 nến và 100 ms ở 3000 nến. Trước đây worker tính cho mọi mã ở mọi lần quét.
++  Nay chỉ tính khi bật **Tính ma trận xu hướng** (`alphaTrend`) hoặc **thang tỷ trọng** (`alphaExposure`, cần trạng thái D/W để chọn mã dẫn dắt).
++  Mặc định tắt. Panel báo rõ «Chưa tính ma trận xu hướng» thay vì hiện bảng toàn chữ «Thiếu».
++  Test: `tests/trend-gating.test.tsx`.
++
++## Việc còn lại từ review
++
++Các mục chưa sửa trong bản này: đổi hồ sơ giá mặc định của 14 id (`BASE_*`, `BB_BASE`, `DG_W`, `DG_M`) trong `planKind`,
++mẫu đo quá nhỏ (39 mã, 399 phiên), và các lệch nhỏ so với đặc tả.
+diff --git a/package.json b/package.json
+index 7480783..e671196 100644
+--- a/package.json
++++ b/package.json
+@@ -1,9 +1,10 @@
+ {
+   "name": "tplus-lab",
+-  "version": "1.126.0",
++  "version": "1.126.1",
+   "private": true,
+   "type": "module",
+   "changelog": [
++    {"version": "1.126.1", "date": "2026-12-18", "changes": ["Sửa đệm SL bị áp hai lần khi kế hoạch giữ phần còn lại quay về luật gốc", "Chỉ tính ma trận xu hướng khi bật cờ hoặc dùng thang tỷ trọng"]},
+     {"version": "1.126.0", "date": "2026-12-17", "changes": ["Điều chỉnh cỡ lệnh theo thị trường và độ rộng"]},
+     {"version": "1.125.0", "date": "2026-12-17", "changes": ["Đảo chiều theo bốn xác nhận"]},
+     {"version": "1.124.0", "date": "2026-12-17", "changes": ["Ma trận xu hướng ngày, tuần và tháng"]},
+diff --git a/src/SettingsModal.tsx b/src/SettingsModal.tsx
+index 277f250..2c0df0e 100644
+--- a/src/SettingsModal.tsx
++++ b/src/SettingsModal.tsx
+@@ -28,5 +28,6 @@ export default function SettingsModal({settings,apiKey,onSave,onClose}:{settings
+  <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaHold} onChange={e=>setDraft({...draft,alphaHold:e.target.checked})}/> Thử Hold theo ATR tuần, ba phần giải ngân và Stage 2</span></label>
+  <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaTurn} onChange={e=>setDraft({...draft,alphaTurn:e.target.checked})}/> Thử điểm đảo chiều theo bốn xác nhận</span></label>
+  <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaExposure} onChange={e=>setDraft({...draft,alphaExposure:e.target.checked})}/> Thử thang tỷ trọng theo VNINDEX và độ rộng thị trường</span></label>
++ <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaTrend} onChange={e=>setDraft({...draft,alphaTrend:e.target.checked})}/> Tính ma trận xu hướng ngày, tuần, tháng · tốn thêm thời gian quét rổ lớn</span></label>
+  {field('minRR','R:R ròng mua đầy đủ',.1)}{field('probeMinRR','R:R ròng thăm dò hỗ trợ (≥1)',.05)}{field('minProfitPct','Biên giá đến TP1 tối thiểu (%)',.5)}<label>Chính sách mục tiêu<select value={draft.targetPolicy??'CONSERVATIVE'} onChange={e=>setDraft({...draft,targetPolicy:e.target.value as Settings['targetPolicy']})}><option value="CONTEXTUAL">Theo bối cảnh TARGETS-3</option><option value="CONSERVATIVE">Bảo thủ · mọi cản chính cũ</option></select></label></div><label className="checkbox-line"><input type="checkbox" checked={draft.allowEarlyProbe} onChange={e=>setDraft({...draft,allowEarlyProbe:e.target.checked})}/> Cho phép thăm dò tại hỗ trợ · 50% ngân sách rủi ro</label><p className="muted">Chỉ MA9–BB / DG / pullback, ở phần dưới entry, giữ hỗ trợ và có nến kích hoạt. R:R thấp hơn mua đầy đủ là đánh đổi, chưa được backtest xác nhận tốt hơn. Ngưỡng thực tế tối thiểu 1 và không vượt ngưỡng mua đầy đủ khi ngưỡng mua đầy đủ ≥1. Ngoài R:R, giá mua phải còn dư địa đến TP1 ít nhất biên % đã chọn và 1 ATR14. Cản trung gian vẫn được hiển thị. TARGETS-3 chỉ khi MA20/50 xác nhận uptrend và CMF≥0: swing D có phản ứng dưới3 ATR và đường động chưa có cung từ chối được coi là checkpoint. Swing lớn, range, DG/Kumo W/M và phản ứng cung vẫn được xét. Không dùng ngưỡng R:R để chọn cản xa.</p><label className="checkbox-line"><input type="checkbox" checked={draft.allowCountertrend} onChange={e=>setDraft({...draft,allowCountertrend:e.target.checked})}/> Cho phép đánh giá thăm dò hồi / đảo chiều ngược xu hướng</label><p className="muted">VNDirect ưu tiên; VPS fallback. DG65/129 dùng midpoint high-low, không phải MA65/129. Đường tháng cần đủ số tháng; app ghi N/A nếu lịch sử thiếu.</p></section><section><h3>CHIẾN THUẬT <span>Họ chủ đạo và tham khảo</span></h3><label className="form-field">Chế độ<select value={allLeading(draft)?'all':'custom'} onChange={e=>setDraft({...draft,strategyLeads:e.target.value==='all'?'all':'ICHIMOKU'})}><option value="all">Tất cả chủ đạo</option><option value="custom">Chọn họ chủ đạo</option></select></label>{!allLeading(draft)&&<div className="form-grid">{STRATEGY_FAMILIES.map(f=><label className="checkbox-line" key={f}><input type="checkbox" checked={leadFamilies(draft).includes(f)} onChange={e=>{const next=e.target.checked?[...leadFamilies(draft),f]:leadFamilies(draft).filter(x=>x!==f);if(!next.length){setError('Cần ít nhất một họ chủ đạo.');return;}setDraft({...draft,strategyLeads:next.length===STRATEGY_FAMILIES.length?'all':STRATEGY_FAMILIES.filter(x=>next.includes(x)).join(',')});setError('');}}/>{FAMILY_LABELS[f]}</label>)}</div>}<p>Chọn nhiều họ nghĩa là ưu tiên setup thuộc ít nhất một họ đó, không yêu cầu tất cả đồng thuận. Các họ còn lại vẫn là tham khảo. Điểm phù hợp cơ hội: chủ đạo 40 + tham khảo 10 + Sức mạnh 20 + thực thi 20 + CMF 5 + RS 5. Sức mạnh STRENGTH-1 không đổi. CONT-1 là setup tiếp diễn mới của MA / giá–volume; kết quả có thể khác bản trước.</p><p>Mất MA ngắn không tự loại mọi setup Ichimoku trong bộ ưu tiên tùy chọn; cảnh báo vẫn hiện. Không bỏ điều kiện dữ liệu, thanh khoản, cấu trúc long, trigger, SL/TP, phí, R:R hoặc chính sách ngược xu hướng. Không tự bật thăm dò. Một số trigger BASE/QB/DG đã có rule và SL được phép tạo ticket theo chính họ khi chọn riêng; chế độ tất cả không thêm những ticket này.</p></section><section><h3>SMC <span>Xác nhận đỉnh / đáy dùng chung</span></h3><div className="form-grid">{field('smcSwingPct','Biên đảo chiều xác nhận swing (%) · 1–30',.1)}</div><p>Mặc định 6.5%. Áp dụng cho Scanner, Đỉnh/đáy mới, chart D/W/M, SMC độc lập, nền SMC/Fib, chất lượng tín hiệu và backtest liên quan. Ngưỡng thấp hơn thường xác nhận sớm hơn nhưng nhạy nhiễu hơn; chưa được chứng minh hiệu quả hơn. Quorum giữ bias W12%/M16% riêng; pivot ngắn 3/3 không đổi. Lưu để tính lại từ giá có sẵn, không tải lại API. Kết quả backtest đã chạy giữ nguyên ngưỡng cũ; chạy lại để thử ngưỡng mới.</p></section><section><h3>ICHIMOKU <span>Thông số & dung sai Dao Găm</span></h3><p>9/17/26 ở đây là Tenkan / Kijun / Span B; độ dịch mây mặc định 26. Có thể đổi Span B thành 33 nếu chart của bạn dùng biến thể đó. DG65 và DG129 được tính riêng trên D/W/M; không rút ngắn chu kỳ khi thiếu dữ liệu.</p><div className="form-grid">{field('tenkanPeriod','Tenkan',1)}{field('kijunPeriod','Kijun',1)}{field('spanBPeriod','Span B',1)}{field('displacement','Độ dịch mây',1)}{field('dgTolerance','Dung sai test DG (%) · 1.5–2',.1)}</div></section><section><h3>03 <span>Rủi ro & chi phí giả định</span></h3><div className="form-grid">{field('capital','Vốn tham chiếu (VNĐ)',1000000)}{field('risk','Rủi ro mỗi lệnh (%)',.1)}{field('maxPosition','Tỷ trọng tối đa mỗi mã (%)')}{field('buyFee','Phí mua (%)',.01)}{field('sellFee','Phí bán (%)',.01)}{field('sellTax','Thuế bán giả định (%)',.01)}{field('slippage','Trượt giá mỗi chiều (%)',.01)}</div><p>R:R tại trần mua và tại giá D1 đã trừ chi phí. Khối lượng theo rủi ro tại trần. Cản đầu quá gần thì chờ vùng mới, giữ nguyên TP.</p></section><section><h3>04 <span>Khóa truy cập API riêng (tùy chọn)</span></h3><p>Đặt <code>MARKET_API_KEY</code> trong .env.local hoặc Vercel Environment Variables nếu muốn bảo vệ API. Nhập cùng khóa bên dưới; chỉ giữ trong bộ nhớ phiên hiện tại.</p><input type="password" autoComplete="off" placeholder="Để trống nếu không bật khóa truy cập" value={key} onChange={e=>setKey(e.target.value)} aria-label="API access key"/></section>{error&&<div className="warning negative" role="alert">{error}</div>}</div><footer><button className="button subtle" onClick={()=>setDraft({...defaults})}>Khôi phục mặc định</button><button className="button primary" onClick={()=>{try{validateSettings(draft);onSave(draft,key);}catch(e){setError((e as Error).message);}}}>Lưu cài đặt <Check size={16}/></button></footer></div></div>;
+ }
+diff --git a/src/alpha/trend-matrix.ts b/src/alpha/trend-matrix.ts
+index fb7df40..c5bdd48 100644
+--- a/src/alpha/trend-matrix.ts
++++ b/src/alpha/trend-matrix.ts
+@@ -4,6 +4,14 @@ import {closedChartFrame} from '../quant/chart-structure';
+ import {vnDateFromUnix as day} from '../quant/dates';
+ import type {Candle} from '../quant/types';
+ import {detectOscillatorDivergences} from '../research';
++import type {Settings} from '../model';
++
++/**
++ * Ma trận xu hướng tốn khoảng 20 ms mỗi mã ở 400 nến và 100 ms ở 3000 nến (đo trên Node 22).
++ * Với rổ 400 mã đó là hàng chục giây ở worker, nên chỉ tính khi thật sự có nơi dùng:
++ * panel «Ma trận xu hướng» (cờ alphaTrend) hoặc việc chọn mã dẫn dắt của thang tỷ trọng (alphaExposure).
++ */
++export const wantsTrend=(s:Pick<Settings,'alphaTrend'|'alphaExposure'>)=>!!(s.alphaTrend||s.alphaExposure);
+ 
+ export const matrixConfig={version:'TREND-1',near:.9,retreat:.03,highWindow:20,pivot:3,
+  D:{fast:20,mid:50,slow:200,k:5,eps:.005,peak:252,base:40,width:.20,prior:20,max:60,recent:5},
+diff --git a/src/analysis.worker.ts b/src/analysis.worker.ts
+index 59b001f..6727259 100644
+--- a/src/analysis.worker.ts
++++ b/src/analysis.worker.ts
+@@ -1,4 +1,4 @@
+-import {trendMatrix} from './alpha/trend-matrix';
++import {trendMatrix,wantsTrend} from './alpha/trend-matrix';
+ import {analyze} from './model';
+ import type {AnalysisRequest,AnalysisReply,AnalysisWire} from './analysis-pipeline';
+ // Stateless bounded tasks: no universe-wide price/analysis cache here.
+@@ -6,7 +6,7 @@ self.onmessage=(event:MessageEvent<AnalysisRequest>)=>{
+  const {job,epoch,patch,benchmark,settings,mode,detail,research}=event.data;
+  const results:Record<string,AnalysisWire>={},errors:Record<string,string>={};
+  for(const [symbol,feed] of Object.entries(patch)){
+-  try{const {feed:original,...wire}=analyze(symbol,feed,benchmark,settings,mode==='demo',detail,event.data.clock,research);wire.trendMatrix=trendMatrix(feed.candles,Math.min(event.data.clock??feed.fetchedAt,feed.fetchedAt));
++  try{const {feed:original,...wire}=analyze(symbol,feed,benchmark,settings,mode==='demo',detail,event.data.clock,research);if(wantsTrend(settings))wire.trendMatrix=trendMatrix(feed.candles,Math.min(event.data.clock??feed.fetchedAt,feed.fetchedAt));
+    results[symbol]=wire;}
+   catch(e){errors[symbol]=e instanceof Error?e.message:String(e);}
+  }
+diff --git a/src/entry-pricing.ts b/src/entry-pricing.ts
+index 031184a..d1ed51a 100644
+--- a/src/entry-pricing.ts
++++ b/src/entry-pricing.ts
+@@ -166,6 +166,9 @@ export interface Pricing {
+ }
+ 
+ export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multiplier=t.riskMultiplier,weak=t.pricing?.weak??false):Ticket {
++  // Giữ ticket CHƯA đệm SL. Nhánh dự phòng ở cuối hàm phải tính lại từ SL cấu trúc,
++  // nếu truyền ticket đã đệm thì bufferedStop chạy lần hai và SL bị kéo thấp hơn dự kiến.
++  const source=t;
+   const managed=rules.kind==='PROBE'?undefined:t.managed;
+   const original=rules;
+   if(s.planMode!=='CLASSIC')rules=managedLimits(original,managed);
+@@ -188,7 +191,7 @@ export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multip
+     stopDistancePct:(1-t.sl/basis)*100,stopAtr:t.minMove?(basis-t.sl)/t.minMove:null,
+     pricing:{structuralStop,weak,rules,quote,zone,atCap,atQuote,floor:read.floor,binding:projected?'PROJECTION':read.binding}};
+   const sized=t.gapSample?sizeForGap(priced,s,t.gapSample):priced;
+-  if(original!==rules&&sized.shares<200)return priceTicket({...t,managed:undefined},quote,s,original,multiplier,weak);
++  if(original!==rules&&sized.shares<200)return priceTicket({...source,managed:undefined},quote,s,original,multiplier,weak);
+   return sized;
+ }
+ 
+diff --git a/src/model.ts b/src/model.ts
+index 1c261d6..6cece18 100644
+--- a/src/model.ts
++++ b/src/model.ts
+@@ -40,11 +40,11 @@ import type { TechnicalMap } from './technical';
+ import { detectVsa } from './quant/smart-money';
+ import { demoSeries } from './quant/demo-data';
+ export const SETUPS: Record<TradeSetupType,string> = {PULLBACK_UPTREND:'Pullback xu hướng tăng',UPTREND_BREAKOUT_CONTINUATION:'Breakout tiếp diễn',DOWNTREND_RELIEF_RALLY:'Hồi trong xu hướng giảm',MAJOR_REVERSAL:'Đảo chiều khung lớn',NONE:'Chưa có setup'};
+-export interface Settings {alphaExposure?:boolean;alphaTurn?:boolean;alphaHold?:boolean;alphaGap?:boolean;alphaRunner?:boolean;alphaSector?:boolean;alphaFlow?:boolean;alphaRank?:boolean;
++export interface Settings {alphaExposure?:boolean;alphaTurn?:boolean;alphaHold?:boolean;alphaGap?:boolean;alphaRunner?:boolean;alphaSector?:boolean;alphaFlow?:boolean;alphaRank?:boolean;alphaTrend?:boolean;
+  pricingProfiles?:Partial<Record<import('./entry-pricing').PlanKind,Partial<import('./entry-pricing').Profile>>>;
+  autoBoards?:Record<string,import('./quant/fills').Exchange>;
+  planMode?:import("./entry-pricing").PlanMode;defaultExchange?:import("./quant/fills").Exchange;boardOverrides?:string;targetPolicy?:'CONSERVATIVE'|'CONTEXTUAL'; watchlist:string; smcSwingPct:number;strategyLeads:string; bars:400|800|1000|2000|3000;tenkanPeriod:number;kijunPeriod:number;spanBPeriod:number;displacement:number;dgTolerance:number; minValue:number; minVol:number; minPrice:number; minRR:number; capital:number; risk:number; maxPosition:number; buyFee:number; sellFee:number; sellTax:number; slippage:number; allowCountertrend:boolean; allowEarlyProbe:boolean; probeMinRR:number; minProfitPct:number }
+-export const defaults:Settings={alphaExposure:false,alphaTurn:false,alphaHold:false,alphaGap:false,alphaRunner:false,alphaSector:false,alphaFlow:false,alphaRank:false,pricingProfiles:{},autoBoards:{},planMode:"BALANCED",defaultExchange:"HOSE",boardOverrides:"",targetPolicy:'CONTEXTUAL',watchlist:DEFAULT_WATCHLIST.join(', '),smcSwingPct:DEFAULT_SMC_SWING_PCT,strategyLeads:'all',bars:3000,tenkanPeriod:9,kijunPeriod:17,spanBPeriod:26,displacement:26,dgTolerance:2,minValue:LIQUIDITY.scan/1e6,minVol:50000,minPrice:5000,minRR:1.3,capital:100000000,risk:1,maxPosition:20,...DEFAULT_COSTS,allowCountertrend:false,allowEarlyProbe:true,probeMinRR:1,minProfitPct:3};
++export const defaults:Settings={alphaExposure:false,alphaTurn:false,alphaHold:false,alphaGap:false,alphaRunner:false,alphaSector:false,alphaFlow:false,alphaRank:false,alphaTrend:false,pricingProfiles:{},autoBoards:{},planMode:"BALANCED",defaultExchange:"HOSE",boardOverrides:"",targetPolicy:'CONTEXTUAL',watchlist:DEFAULT_WATCHLIST.join(', '),smcSwingPct:DEFAULT_SMC_SWING_PCT,strategyLeads:'all',bars:3000,tenkanPeriod:9,kijunPeriod:17,spanBPeriod:26,displacement:26,dgTolerance:2,minValue:LIQUIDITY.scan/1e6,minVol:50000,minPrice:5000,minRR:1.3,capital:100000000,risk:1,maxPosition:20,...DEFAULT_COSTS,allowCountertrend:false,allowEarlyProbe:true,probeMinRR:1,minProfitPct:3};
+ export interface Feed {priceBasis?:'INDEX_RAW'|'RAW_OHLC'|'ADJUSTED_OHLC'|'UNVERIFIED';unit?:'VND'|'INDEX_POINTS';jumps?:string[]; candles:Candle[];source:string;fetchedAt:number;sessionDate:string;cached:boolean;fallbackReason?:string|null;frequency?:string;activity?:{source:string;fetchedAt:number;rows:{date:string;time?:string;rawCloseVnd?:number|null;matchedVolume:number|null;matchedValue:number|null;putThroughVolume:number|null;putThroughValue:number|null}[]} }
+ export interface Ticket {
+  gapSample?:import('./alpha/gap-risk').Gap;
+diff --git a/src/recommend/TrendMatrix.tsx b/src/recommend/TrendMatrix.tsx
+index a2a8663..f0d647a 100644
+--- a/src/recommend/TrendMatrix.tsx
++++ b/src/recommend/TrendMatrix.tsx
+@@ -5,6 +5,11 @@ import type {RecommendReport} from './engine';
+ export default function TrendMatrix({analyses,report}:{analyses:Analysis[];report:RecommendReport}){
+  const [filter,choose]=useState(0);
+  const names=['Tất cả','Vừa vào UPTREND (D)','PULLBACK trong UPTREND (W)','TURNING_UP (W)','TOP (D hoặc W)'];
++ // Worker chỉ tính ma trận khi bật cờ, nên panel phải nói rõ thay vì hiện cả bảng «Thiếu».
++ if(analyses.length&&!analyses.some(a=>a.trendMatrix))return <section className="panel">
++  <h3>Ma trận xu hướng</h3>
++  <p>Chưa tính ma trận xu hướng. Bật «Tính ma trận xu hướng» trong Cài đặt, rồi quét lại.</p>
++ </section>;
+  const rows=analyses.filter(({trendMatrix:t})=>!filter||t&&[true,t.D.changedRecently&&t.D.state==='UPTREND',
+   t.D.state==='PULLBACK'&&t.W.state==='UPTREND',t.W.state==='TURNING_UP',
+   t.D.state==='TOP'||t.W.state==='TOP'][filter]);
+diff --git a/src/validation/study.ts b/src/validation/study.ts
+index c3022aa..8585a96 100644
+--- a/src/validation/study.ts
++++ b/src/validation/study.ts
+@@ -1,4 +1,4 @@
+-import {trendMatrix} from '../alpha/trend-matrix';
++import {trendMatrix,wantsTrend} from '../alpha/trend-matrix';
+ import {universe} from '../alpha/universe';
+ import {prepareSignals} from '../recommend/engine';
+ import {TURN_WEIGHTS,HOLD_RANK,TPLUS_RANK} from '../recommend/config';
+@@ -73,7 +73,7 @@ export function eventsAt(input:StudyInput,calendar:string[],date:string,onAnalys
+   cut[symbol]=quote;
+   const a=analyze(symbol,quote,benchmark,settings,false,false,clock);
+   a.analysisSettingsKey=settingsKey(settings);
+-  if(settings.alphaExposure)a.trendMatrix=trendMatrix(quote.candles,clock);
++  if(wantsTrend(settings))a.trendMatrix=trendMatrix(quote.candles,clock);
+   analyses.push(a);
+   if(a.row.status!=='OK'||a.scanGates?.length||quote.candles.at(-1)!.volume<=0)continue;
+   const add=(group:Group)=>events.push({symbol,group,score:null,equal:null});
+diff --git a/tests/price-fallback.test.ts b/tests/price-fallback.test.ts
+new file mode 100644
+index 0000000..83b9407
+--- /dev/null
++++ b/tests/price-fallback.test.ts
+@@ -0,0 +1,37 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {makeLongTicket} from '../src/execution';
++import {defaults} from '../src/model';
++import type {Ticket} from '../src/model';
++import {limitsFor,priceTicket} from '../src/entry-pricing';
++
++// Hồ sơ BREAKOUT có đệm 1 ATR: nếu đệm bị áp hai lần thì SL sẽ thấp hơn đường chuẩn.
++const quote=10000;
++const profile={...defaults,pricingProfiles:{BREAKOUT:{padAtr:1}}};
++const seed=(s:typeof profile)=>makeLongTicket({low:9991,high:10400,sl:9700,entrySource:'test',targets:[],
++ targetSource:'test',structure:{atr:240,minProfitPct:3,stopSource:'test',
++  levels:[{value:11800,label:'swing',kind:'SWING',major:true,frame:'D'}]},projectedTarget:14000},quote,s)! as Ticket;
++// R:R hỗn hợp nới được vì runnerR 3 > rr của preset.
++const managed=Object.freeze({version:'MANAGE-1',partialPct:40,runnerR:3,runnerRSource:'test',
++ trail:{mode:'CHANDELIER',atrPeriod:22,atrMultiple:3,frame:'D'},breakEvenAfterR:1}) as unknown as NonNullable<Ticket['managed']>;
++
++test('PRICE-2 · nhánh dự phòng của kế hoạch managed không áp đệm SL hai lần',()=>{
++ // Vốn nhỏ làm số cổ phiếu dưới 2 lô, ép priceTicket quay về luật gốc.
++ const small={...profile,capital:12_000_000},rules=limitsFor('BREAKOUT',small);
++ const standard=priceTicket(seed(small),quote,small,rules);
++ const fallback=priceTicket({...seed(small),managed},quote,small,rules);
++ assert.ok(standard.shares<200,'điều kiện dựng thử phải kích hoạt nhánh dự phòng');
++ assert.equal(fallback.sl,standard.sl);
++ assert.equal(fallback.shares,standard.shares);
++ assert.equal(fallback.managed,undefined);
++ assert.equal(fallback.pricing?.structuralStop,standard.pricing?.structuralStop);
++});
++
++test('PRICE-2 · đệm SL chỉ áp một lần từ SL cấu trúc, kể cả khi tính lại nhiều lần',()=>{
++ const rules=limitsFor('BREAKOUT',profile);
++ const once=priceTicket(seed(profile),quote,profile,rules);
++ const twice=priceTicket(once,quote,profile,rules);
++ assert.ok(once.sl<9700,'hồ sơ có đệm phải hạ SL dưới SL cấu trúc');
++ assert.equal(twice.sl,once.sl);
++ assert.equal(twice.pricing?.structuralStop,9700);
++});
+diff --git a/tests/trend-gating.test.tsx b/tests/trend-gating.test.tsx
+new file mode 100644
+index 0000000..76b7606
+--- /dev/null
++++ b/tests/trend-gating.test.tsx
+@@ -0,0 +1,39 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {renderToStaticMarkup} from 'react-dom/server';
++import {wantsTrend} from '../src/alpha/trend-matrix';
++import {defaults} from '../src/model';
++import type {Analysis} from '../src/model';
++import {settingsKey} from '../src/desk/settings-key';
++import TrendMatrix from '../src/recommend/TrendMatrix';
++import type {RecommendReport} from '../src/recommend/engine';
++
++test('TREND-1 · chỉ tính ma trận xu hướng khi có nơi dùng',()=>{
++ assert.equal(defaults.alphaTrend,false);
++ assert.equal(wantsTrend(defaults),false);
++ assert.equal(wantsTrend({alphaTrend:true}),true);
++ // Thang tỷ trọng cần trạng thái D và W để chọn mã dẫn dắt.
++ assert.equal(wantsTrend({alphaExposure:true}),true);
++ assert.equal(wantsTrend({alphaTrend:false,alphaExposure:false}),false);
++});
++
++test('TREND-1 · bật cờ làm đổi khóa cài đặt nên pipeline tính lại toàn bộ kết quả',()=>{
++ assert.notEqual(settingsKey({...defaults,alphaTrend:true}),settingsKey(defaults));
++});
++
++const read={state:'BASE',since:null,ageBars:0,capped:false,changedRecently:false,evidence:[]};
++const row=(symbol:string,trendMatrix?:unknown)=>({row:{symbol},trendMatrix}) as unknown as Analysis;
++const report={alpha:new Map()} as unknown as RecommendReport;
++
++test('TREND-1 · panel báo chưa tính thay vì hiện bảng toàn chữ «Thiếu»',()=>{
++ const html=renderToStaticMarkup(<TrendMatrix analyses={[row('AAA'),row('BBB')]} report={report}/>);
++ assert.match(html,/Chưa tính ma trận xu hướng/);
++ assert.doesNotMatch(html,/<table/);
++});
++
++test('TREND-1 · có dữ liệu thì hiện bảng; mã nào thiếu thì ghi Thiếu',()=>{
++ const html=renderToStaticMarkup(<TrendMatrix analyses={[row('AAA',{D:read,W:read,M:read}),row('BBB')]} report={report}/>);
++ assert.match(html,/<table/);
++ assert.doesNotMatch(html,/Chưa tính ma trận xu hướng/);
++ assert.match(html,/Thiếu/);
++});
+-- 
+2.43.0
+
