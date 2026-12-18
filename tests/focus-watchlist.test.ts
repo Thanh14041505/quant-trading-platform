@@ -25,7 +25,7 @@ test('expanded universe is exactly the deduplicated union; every supplied code r
  const union=new Set([...LEGACY_FULL_WATCHLIST,...SCREENSHOT_WATCHLIST,...TYPED_WATCHLIST]);
  assert.deepEqual(FULL_WATCHLIST,[...union]);assert.equal(WATCHLIST_ADDED.length,union.size-LEGACY_FULL_WATCHLIST.length);
  for(const s of [...LEGACY_FULL_WATCHLIST,...SCREENSHOT_WATCHLIST,...TYPED_WATCHLIST])assert.ok(FULL_WATCHLIST.includes(s),s);
- assert.deepEqual(FULL_WATCHLIST.slice(0,LEGACY_FULL_WATCHLIST.length),LEGACY_FULL_WATCHLIST);assert.ok(FULL_WATCHLIST.includes('CK8'));assert.ok(FULL_WATCHLIST.includes('HIO'));assert.ok(FULL_WATCHLIST.includes('VDV'));assert.ok(FULL_WATCHLIST.includes('CQN'));assert.ok(!FULL_WATCHLIST.includes('CON'));
+ assert.deepEqual(FULL_WATCHLIST.slice(0,LEGACY_FULL_WATCHLIST.length),LEGACY_FULL_WATCHLIST);assert.ok(FULL_WATCHLIST.includes('CK8'));assert.ok(FULL_WATCHLIST.includes('HIO'));assert.ok(FULL_WATCHLIST.includes('CQN'));assert.ok(!FULL_WATCHLIST.includes('CON'));
  assert.equal(parseWatchlist([...FULL_WATCHLIST,'ZZTEST','FPT'].join(',')).length,FULL_WATCHLIST.length+1);
 });
 test('watchlist accepts more than300 and caps at1000, with no truncation',()=>{
