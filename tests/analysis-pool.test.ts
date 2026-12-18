@@ -23,7 +23,7 @@ test('large scans divide one batch without reordering, repeating or losing error
 });
 test('small lists and constrained machines use one worker',()=>{
   assert.equal(analysisWorkerCount(8,{hardwareConcurrency:16}),1);
-  assert.equal(analysisWorkerCount(355,{hardwareConcurrency:8,deviceMemory:2}),1);
-  assert.equal(analysisWorkerCount(355,{hardwareConcurrency:2}),1);
-  assert.equal(analysisWorkerCount(355,{hardwareConcurrency:8,deviceMemory:8}),2);
+  assert.equal(analysisWorkerCount(354,{hardwareConcurrency:8,deviceMemory:2}),1);
+  assert.equal(analysisWorkerCount(354,{hardwareConcurrency:2}),1);
+  assert.equal(analysisWorkerCount(354,{hardwareConcurrency:8,deviceMemory:8}),2);
 });

@@ -78,7 +78,7 @@ test('regular cash rights require three completed calendar years, verified price
   assert.equal(priceDay(Date.parse(asOf+'T16:00:00+07:00')),asOf);
 });
 
-test('355 companies share eight event requests, cached repeat, enrichment only where needed',async t=>{
+test('354 companies share eight event requests, cached repeat, enrichment only where needed',async t=>{
   const calls:string[]=[];
   t.mock.method(globalThis,'fetch',async(url:string,init:RequestInit)=>{
     const q=new URL(url,'http://local').searchParams,symbols=q.get('symbols')!.split(',');
@@ -96,7 +96,7 @@ test('355 companies share eight event requests, cached repeat, enrichment only w
   assert.equal(calls.filter(c=>c==='dividends').length,8);
   assert.equal(calls.filter(c=>c==='quote').length,1);
   assert.equal(out.FPT.quote.price,50000);
-  assert.equal(Object.keys(out).length,355);
+  assert.equal(Object.keys(out).length,354);
 });
 
 test('incomplete events and cancelled scans cannot publish a false empty calendar',async t=>{
