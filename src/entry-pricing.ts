@@ -166,6 +166,9 @@ export interface Pricing {
 }
 
 export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multiplier=t.riskMultiplier,weak=t.pricing?.weak??false):Ticket {
+  // Giữ ticket CHƯA đệm SL. Nhánh dự phòng ở cuối hàm phải tính lại từ SL cấu trúc,
+  // nếu truyền ticket đã đệm thì bufferedStop chạy lần hai và SL bị kéo thấp hơn dự kiến.
+  const source=t;
   const managed=rules.kind==='PROBE'?undefined:t.managed;
   const original=rules;
   if(s.planMode!=='CLASSIC')rules=managedLimits(original,managed);
@@ -188,7 +191,7 @@ export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multip
     stopDistancePct:(1-t.sl/basis)*100,stopAtr:t.minMove?(basis-t.sl)/t.minMove:null,
     pricing:{structuralStop,weak,rules,quote,zone,atCap,atQuote,floor:read.floor,binding:projected?'PROJECTION':read.binding}};
   const sized=t.gapSample?sizeForGap(priced,s,t.gapSample):priced;
-  if(original!==rules&&sized.shares<200)return priceTicket({...t,managed:undefined},quote,s,original,multiplier,weak);
+  if(original!==rules&&sized.shares<200)return priceTicket({...source,managed:undefined},quote,s,original,multiplier,weak);
   return sized;
 }
 

@@ -4,6 +4,14 @@ import {closedChartFrame} from '../quant/chart-structure';
 import {vnDateFromUnix as day} from '../quant/dates';
 import type {Candle} from '../quant/types';
 import {detectOscillatorDivergences} from '../research';
+import type {Settings} from '../model';
+
+/**
+ * Ma trận xu hướng tốn khoảng 20 ms mỗi mã ở 400 nến và 100 ms ở 3000 nến (đo trên Node 22).
+ * Với rổ 400 mã đó là hàng chục giây ở worker, nên chỉ tính khi thật sự có nơi dùng:
+ * panel «Ma trận xu hướng» (cờ alphaTrend) hoặc việc chọn mã dẫn dắt của thang tỷ trọng (alphaExposure).
+ */
+export const wantsTrend=(s:Pick<Settings,'alphaTrend'|'alphaExposure'>)=>!!(s.alphaTrend||s.alphaExposure);
 
 export const matrixConfig={version:'TREND-1',near:.9,retreat:.03,highWindow:20,pivot:3,
  D:{fast:20,mid:50,slow:200,k:5,eps:.005,peak:252,base:40,width:.20,prior:20,max:60,recent:5},

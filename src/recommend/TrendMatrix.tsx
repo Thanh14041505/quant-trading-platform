@@ -5,6 +5,11 @@ import type {RecommendReport} from './engine';
 export default function TrendMatrix({analyses,report}:{analyses:Analysis[];report:RecommendReport}){
  const [filter,choose]=useState(0);
  const names=['Tất cả','Vừa vào UPTREND (D)','PULLBACK trong UPTREND (W)','TURNING_UP (W)','TOP (D hoặc W)'];
+ // Worker chỉ tính ma trận khi bật cờ, nên panel phải nói rõ thay vì hiện cả bảng «Thiếu».
+ if(analyses.length&&!analyses.some(a=>a.trendMatrix))return <section className="panel">
+  <h3>Ma trận xu hướng</h3>
+  <p>Chưa tính ma trận xu hướng. Bật «Tính ma trận xu hướng» trong Cài đặt, rồi quét lại.</p>
+ </section>;
  const rows=analyses.filter(({trendMatrix:t})=>!filter||t&&[true,t.D.changedRecently&&t.D.state==='UPTREND',
   t.D.state==='PULLBACK'&&t.W.state==='UPTREND',t.W.state==='TURNING_UP',
   t.D.state==='TOP'||t.W.state==='TOP'][filter]);
