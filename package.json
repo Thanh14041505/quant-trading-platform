@@ -1,107 +1,24 @@
 {
   "name": "tplus-lab",
-  "version": "1.126.1",
+  "version": "1.127.1",
   "private": true,
   "type": "module",
   "changelog": [
-    {
-      "version": "1.127.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Theo dõi co khối lượng đến khi giá đóng cửa vượt đỉnh hoặc thủng đáy phiên tăng gốc."
-      ]
-    },
-    {
-      "version": "1.126.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Điều chỉnh cỡ lệnh theo thị trường và độ rộng"
-      ]
-    },
-    {
-      "version": "1.125.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Đảo chiều theo bốn xác nhận"
-      ]
-    },
-    {
-      "version": "1.124.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Ma trận xu hướng ngày, tuần và tháng"
-      ]
-    },
-    {
-      "version": "1.123.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Hold theo ATR tuần, ba phần giải ngân và phá nền Stage 2"
-      ]
-    },
-    {
-      "version": "1.122.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Giảm cỡ lệnh T+ theo rủi ro chưa thể bán"
-      ]
-    },
-    {
-      "version": "1.121.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Kiểm định phần giữ theo xu hướng và theo dõi SL thực tế"
-      ]
-    },
-    {
-      "version": "1.120.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Hồ sơ giá, điểm cản, chia lô và walk-forward ngoài mẫu"
-      ]
-    },
-    {
-      "version": "1.119.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Phân hạng dòng tiền ngành và chọn mã dẫn dắt"
-      ]
-    },
-    {
-      "version": "1.118.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Đo dòng tiền ngoại, tự doanh và cảnh báo thỏa thuận"
-      ]
-    },
-    {
-      "version": "1.117.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Xếp hạng RS 20, 60 và 120 phiên trong rổ"
-      ]
-    },
-    {
-      "version": "1.116.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Đối chiếu mua giữ, động lượng và bộ lọc MA200"
-      ]
-    },
-    {
-      "version": "1.115.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Đo IC từng yếu tố theo phiên và chế độ thị trường"
-      ]
-    },
-    {
-      "version": "1.114.0",
-      "date": "2026-12-17",
-      "changes": [
-        "Dùng chung công thức tính số cổ phiếu"
-      ]
-    },
+    {"version": "1.127.1", "date": "2026-12-18", "changes": ["Sửa đệm SL bị áp hai lần khi kế hoạch giữ phần còn lại quay về luật gốc", "Chỉ tính ma trận xu hướng khi bật cờ hoặc dùng thang tỷ trọng"]},
+    {"version": "1.127.0", "date": "2026-12-17", "changes": ["Theo dõi co khối lượng đến khi giá đóng cửa vượt đỉnh hoặc thủng đáy phiên tăng gốc."]},
+    {"version": "1.126.0", "date": "2026-12-17", "changes": ["Điều chỉnh cỡ lệnh theo thị trường và độ rộng"]},
+    {"version": "1.125.0", "date": "2026-12-17", "changes": ["Đảo chiều theo bốn xác nhận"]},
+    {"version": "1.124.0", "date": "2026-12-17", "changes": ["Ma trận xu hướng ngày, tuần và tháng"]},
+    {"version": "1.123.0", "date": "2026-12-17", "changes": ["Hold theo ATR tuần, ba phần giải ngân và phá nền Stage 2"]},
+    {"version": "1.122.0", "date": "2026-12-17", "changes": ["Giảm cỡ lệnh T+ theo rủi ro chưa thể bán"]},
+    {"version": "1.121.0", "date": "2026-12-17", "changes": ["Kiểm định phần giữ theo xu hướng và theo dõi SL thực tế"]},
+    {"version": "1.120.0", "date": "2026-12-17", "changes": ["Hồ sơ giá, điểm cản, chia lô và walk-forward ngoài mẫu"]},
+    {"version": "1.119.0", "date": "2026-12-17", "changes": ["Phân hạng dòng tiền ngành và chọn mã dẫn dắt"]},
+    {"version": "1.118.0", "date": "2026-12-17", "changes": ["Đo dòng tiền ngoại, tự doanh và cảnh báo thỏa thuận"]},
+    {"version": "1.117.0", "date": "2026-12-17", "changes": ["Xếp hạng RS 20, 60 và 120 phiên trong rổ"]},
+    {"version": "1.116.0", "date": "2026-12-17", "changes": ["Đối chiếu mua giữ, động lượng và bộ lọc MA200"]},
+    {"version": "1.115.0", "date": "2026-12-17", "changes": ["Đo IC từng yếu tố theo phiên và chế độ thị trường"]},
+    {"version": "1.114.0", "date": "2026-12-17", "changes": ["Dùng chung công thức tính số cổ phiếu"]},
     {
       "version": "1.113.0",
       "date": "2026-12-16",

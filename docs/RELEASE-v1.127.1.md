@@ -1,6 +1,6 @@
-# T+ Lab v1.126.1
+# T+ Lab v1.127.1
 
-Bản vá sau review của bản 1.126.0. Không đổi hành vi khi các cờ `alpha*` tắt.
+Bản vá sau review của bản 1.127.0. Không đổi hành vi khi các cờ `alpha*` tắt.
 
 ## Sửa lỗi
 
