@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+import type {DecisionRun} from '../src/decision/record';
+
 test('decision revision remains identical across Scanner, recommendation and Desk',async({page,baseURL})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',route=>{
@@ -13,34 +15,57 @@ test('decision revision remains identical across Scanner, recommendation and Des
  await page.getByRole('button',{name:'Thử Demo'}).click();
  await expect(page.locator('.ov-storage summary')).toContainText('8/8');
  await page.getByRole('button',{name:/T\+ Scanner/}).click();
- const scanner=page.locator('[data-workspace="scanner"] .buy-audit');
+ const scannerTabs=page.getByRole('navigation',{name:'Công cụ T+ Scanner'});
+ await expect(scannerTabs.getByRole('button',{name:'Kết luận & phiên tới'})).toHaveAttribute('aria-current','page');
+ await scannerTabs.getByRole('button',{name:'Bảng Scanner'}).click();
+ await expect(page).toHaveURL(/#scanner-list$/);
+ const scanner=page.locator('[data-workspace="scanner-list"]:visible .buy-audit');
  await expect(scanner).toBeVisible();
  if(!await scanner.evaluate(el=>(el as HTMLDetailsElement).open))await scanner.locator('summary').first().click();
  await expect(scanner.getByRole('button',{name:/8\/8 Đã phân tích/})).toBeVisible();
- const scannerRevision=await scanner.getByText(/^revision [a-f0-9]+$/).innerText();
+ const revision=scanner.getByText(/^revision [a-f0-9]+$/);
+ await expect(revision).toBeVisible();
+ const scannerRevision=await revision.innerText();
  const scannerBuy=await scanner.getByRole('button',{name:/^\d+ Có thể mua$/}).innerText();
  const scannerProbe=await scanner.getByRole('button',{name:/^\d+ Thăm dò$/}).innerText();
  await page.getByRole('button',{name:'Khuyến nghị tổng hợp'}).click();
- const heading=page.getByRole('heading',{name:/Quyết định cuối T\+ ·/});
+ const heading=page.locator('[data-workspace="recommend"]:visible').getByRole('heading',{name:/Quyết định cuối T\+ ·/});
  await expect(heading).toBeVisible();
  const panel=heading.locator('xpath=ancestor::section[1]');
- const line=await panel.getByText(/revision [a-f0-9]+/).innerText();
- expect(line).toContain(scannerRevision);
- await expect(panel.getByText(/8 mã · .*ứng viên/)).toBeVisible();
- await expect(panel.getByText(/8 mã · .*ứng viên/)).toContainText(new RegExp(scannerBuy.match(/\d+/)![0]+' mua · '+scannerProbe.match(/\d+/)![0]+' thăm dò'));
+ const line=panel.getByText(/revision [a-f0-9]+/);
+ await expect(line).toContainText(scannerRevision);
+ const counts=panel.getByText(/8 mã · .*ứng viên/);
+ await expect(counts).toContainText(new RegExp(scannerBuy.match(/\d+/)![0]+' mua · '+scannerProbe.match(/\d+/)![0]+' thăm dò'));
+ const recommendationRevision=await line.innerText();
+ const recommendationCounts=await counts.innerText();
  // Check the persisted record instead of relying on labels alone.
  await page.getByRole('button',{name:'Bàn giao dịch'}).click();
  await page.getByText('Công cụ nghiên cứu / bổ sung').click();
  await page.getByRole('button',{name:'Cơ hội & điều kiện'}).click();
- const desk=page.getByRole('heading',{name:/Quyết định cuối T\+ ·/}).locator('xpath=ancestor::section[1]');
- await expect(desk.getByText(/revision [a-f0-9]+/)).toHaveText(line);
+ const desk=page.locator('[data-workspace="desk"]:visible').getByRole('heading',{name:/Quyết định cuối T\+ ·/}).locator('xpath=ancestor::section[1]');
+ await expect(desk.getByText(/revision [a-f0-9]+/)).toHaveText(recommendationRevision);
+ await expect(desk.getByText(/8 mã · .*ứng viên/)).toHaveText(recommendationCounts);
  await expect(page.getByRole('heading',{name:'Nhật ký quyết định cuối (revision)'})).toBeVisible();
  await expect(page.getByText(/Đã lưu quyết định cuối|Đã có revision này/)).toBeVisible();
- const stored=await page.evaluate(async()=>new Promise<number>((resolve,reject)=>{
+ // Demo is intentionally not restored as a price snapshot. Rerun at the same clock.
+ await page.goto('/#scanner-list');
+ await page.reload();
+ await expect(scannerTabs.getByRole('button',{name:'Bảng Scanner'})).toHaveAttribute('aria-current','page');
+ await page.getByRole('button',{name:'Thử Demo'}).click();
+ await expect(scanner).toBeVisible();
+ if(!await scanner.evaluate(el=>(el as HTMLDetailsElement).open))await scanner.locator('summary').first().click();
+ await expect(revision).toHaveText(scannerRevision);
+ const stored=await page.evaluate(async()=>new Promise<DecisionRun[]>((resolve,reject)=>{
   const request=indexedDB.open('tplus-decision-runs-v1',1);
   request.onerror=()=>reject(request.error);
-  request.onsuccess=()=>{const db=request.result;const r=db.transaction('runs').objectStore('runs').count();r.onsuccess=()=>{db.close();resolve(r.result);};r.onerror=()=>reject(r.error);};
+  request.onsuccess=()=>{const db=request.result;const r=db.transaction('runs').objectStore('runs').getAll();r.onsuccess=()=>{db.close();resolve(r.result);};r.onerror=()=>reject(r.error);};
  }));
- expect(stored).toBe(1);
+ expect(stored).toHaveLength(1);
+ expect(stored[0]).toMatchObject({id:scannerRevision.replace('revision ',''),snapshot:{mode:'demo'}});
+ expect(stored[0].records).toHaveLength(8);
+ expect(stored[0].records.filter(r=>r.finalStatus==='READY')).toHaveLength(Number(scannerBuy.match(/\d+/)![0]));
+ expect(stored[0].records.filter(r=>r.finalStatus==='PROBE')).toHaveLength(Number(scannerProbe.match(/\d+/)![0]));
+ const databases=await page.evaluate(()=>indexedDB.databases());
+ expect(databases.map(db=>db.name)).not.toContain('tplus-forward-tickets-v1');
  expect(errors).toEqual([]);
 });

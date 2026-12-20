@@ -1,9 +1,10 @@
 {
   "name": "tplus-lab",
-  "version": "1.132.0",
+  "version": "1.132.1",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version": "1.132.1", "date": "2026-12-20", "changes": ["Kiểm thử revision qua Bảng Scanner, Khuyến nghị, Desk và kiểm tra nhật ký Demo sau tải lại"]},
     {"version": "1.132.0", "date": "2026-12-20", "changes": ["Sửa kiểm thử revision trên Scanner, Khuyến nghị và Desk", "Đối chứng chính sách T+ chỉ nghiên cứu, hồ sơ độc lập đa kỳ hạn và PIT BCTC", "Phân bổ tài khoản xác nhận, lịch bán và hierarchical shrinkage ngoài mẫu"]},
     {"version": "1.131.0", "date": "2026-12-20", "changes": ["Một quyết định cuối T+ dùng chung, lưu revision riêng và tách ứng viên khỏi quyền mua", "Audit lỗi giao nhau, nhóm chờ, quan sát thị trường và xuất quyết định JSON/CSV; không đổi chính sách giao dịch"]},
     {"version": "1.130.0", "date": "2026-12-20", "changes": ["So sánh R:R, kỳ vọng, MFE, MAE và sụt vốn từng setup"]},
