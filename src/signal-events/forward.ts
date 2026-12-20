@@ -19,7 +19,7 @@ export interface ForwardSignal {
   source:'SCANNER'|'STRUCTURE'; status:'READY'|'PROBE'; score:number; regime:string;
   playbook:string; vsa:string; close:number; low:number; high:number; stop:number; target:number;
   shares?:number;target2?:number;limits?:Limits;atr?:number;costs:TransactionCosts; exchange?:Exchange; minSellSessions:number; provider:string;
-  decision?:{revision:string;setup:string;signalAt:string|null;confirmedAt:string|null};
+  decision?:{revision:string;setup:string;signalAt:string|null;confirmedAt:string|null;validUntil?:string};
 }
 export const FORWARD_BOOK='tplus-forward-tickets-v1';
 export const HORIZONS=[5,10,20] as const;
@@ -49,7 +49,8 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
     const pricing=ticket?.pricing;
     const record=canonical?.get(p.symbol),selected=record?.candidates.find(c=>c.id===record.selectedId);
     const decision=record&&selected&&record.finalStatus===x.status&&record.source===x.source?
-      {revision:record.runId,setup:selected.setupId,signalAt:selected.signalAt,confirmedAt:selected.confirmedAt}:undefined;
+      {revision:record.runId,setup:selected.setupId,signalAt:selected.signalAt,confirmedAt:selected.confirmedAt,
+       ...(ticket?.validUntilSession?{validUntil:ticket.validUntilSession}:{})}:undefined;
     const matchedAt=liquidity20(f,f.candles,now).valueBasis==='MATCHED'?f.activity!.fetchedAt:0;
     return [{id:session+'/'+p.symbol,symbol:p.symbol,session,observedAt:now,knownAt:Math.max(f.fetchedAt,bm.fetchedAt,matchedAt),
       vector:f.candles.length>=61&&f.candles.slice(-61).every((b,i)=>day(b.time)===day(bm.candles.at(i-61)?.time??0))?features(f.candles):undefined,

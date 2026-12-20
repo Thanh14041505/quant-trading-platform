@@ -74,6 +74,9 @@ test('two setups on one close have separate signal labels, and later evidence is
  assert.deepEqual(start.horizons[0].rows.map(r=>r.signal.state),['PENDING','PENDING']);
  const both=runSetupEvidence([a,b,b],feeds,calendar,calendar[6],'ARCHIVE');
  assert.deepEqual(both.horizons[0].rows.map(r=>[r.setup,r.signal.state,r.issued]),[['SETUP_A','COMPLETE',true],['SETUP_B','COMPLETE',false]]);
+ const expired=runSetupEvidence([{...a,validUntil:calendar[0]}],feeds,calendar,calendar[6],'ARCHIVE').horizons[0].rows[0];
+ assert.equal(expired.baseline?.state,'NO_FILL');
+ assert.equal(expired.expired,true);
  assert.deepEqual(runSetupEvidence([a,b],{...feeds,AAA:{...feeds.AAA,candles:candles.map((x,i)=>i>4?{...x,close:30000}:x)}},
   calendar,calendar[4],'ARCHIVE'),start);
  assert.ok(both.horizons[0].groups.every(g=>g.estimated.descriptive&&g.interval===null));

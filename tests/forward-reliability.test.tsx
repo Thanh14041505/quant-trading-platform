@@ -97,6 +97,17 @@ test('first observation is copied, live only, aligned to prices and known settin
  const read=(mode='live',at=now)=>captureForward(report,[a],f,defaults,mode,at);
  const first=read();assert.equal(first.length,1);assert.deepEqual(first,read());
  assert.equal(first[0].id,t.id);assert.equal(first[0].knownAt,now);
+ assert.equal(first[0].decision,undefined);
+ const revision='1234567890abcdef';
+ report.decisionRun={id:revision,snapshot:{mode:'live',asOf:session,settingsKey:settingsKey(defaults)},records:[
+  {runId:revision,symbol:'AAA',finalStatus:'READY',source:'SCANNER',selectedId:'selected',
+   candidates:[{id:'selected',setupId:'RULE:RETEST',signalAt:session,confirmedAt:session}]},
+ ]} as unknown as NonNullable<RecommendReport['decisionRun']>;
+ const tagged=read()[0];
+ assert.equal(tagged.id,first[0].id);
+ assert.deepEqual(tagged.decision,{revision,setup:'RULE:RETEST',signalAt:session,confirmedAt:session});
+ report.decisionRun.records[0].finalStatus='WAIT';
+ assert.equal(read()[0].decision,undefined);
  assert.deepEqual(read('demo'),[]);assert.deepEqual(read('live',now-1),[]);assert.deepEqual(read('live',now+864e5),[]);
  assert.deepEqual(captureForward(report,[a],f,{...defaults,buyFee:1},'live',now),[]);
  p.targets[0]=24000;p.buyZone[0]=19000;

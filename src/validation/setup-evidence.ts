@@ -15,7 +15,7 @@ type Source=ForwardSignal['source'];
 type Closed=Extract<Outcome,{state:'CLOSED'}>;
 export interface SetupCase {
  id:string;symbol:string;setup:string;source:Source;session:string;revision:string;signalOn:string|null;confirmedOn:string|null;
- ticket?:ForwardSignal;issued:boolean;
+ ticket?:ForwardSignal;issued:boolean;validUntil?:string;
 }
 const key=(source:Source,setup:string)=>source+'/'+setup;
 const mean=(xs:number[])=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
@@ -57,7 +57,7 @@ export function archivedCases(report:PolicySeriesReport,archive:PolicyArchive){
       source:r.source,status:r.status==='PROBE'?'PROBE':'READY',score:0,regime:s.marketRegime??placed.regime,playbook:r.setup,vsa:'',
       close:bar.close,low:placed.low,high:placed.high,stop,target:placed.tp1,shares:placed.shares,limits:placed.limits,atr:placed.atr,
       costs,exchange,minSellSessions:account.options.minSellSessions,provider:feed.source}:undefined;
-    candidates.set(k,{...base,issued:true,ticket});
+    candidates.set(k,{...base,issued:true,ticket,...(placed?.expiresOn?{validUntil:placed.expiresOn}:{})});
    }
    cases.push(...candidates.values());
   }
@@ -69,7 +69,8 @@ export function archivedCases(report:PolicySeriesReport,archive:PolicyArchive){
 
 export function forwardCases(tickets:readonly ForwardSignal[]){
  return tickets.flatMap(t=>t.decision?.setup?[{id:t.id,symbol:t.symbol,session:t.session,setup:t.decision.setup,source:t.source,
-  revision:t.decision.revision,signalOn:t.decision.signalAt,confirmedOn:t.decision.confirmedAt,issued:true,ticket:t}]:[]);
+  revision:t.decision.revision,signalOn:t.decision.signalAt,confirmedOn:t.decision.confirmedAt,issued:true,ticket:t,
+  ...(t.decision.validUntil?{validUntil:t.decision.validUntil}:{})}]:[]);
 }
 
 function prefixFeeds(feeds:Record<string,Feed>,asOf:string){
@@ -169,6 +170,11 @@ export function runSetupEvidence(cases:readonly SetupCase[],feeds:Record<string,
  const cutoff=Date.parse(asOf+'T23:59:59.999+07:00');
  const days=calendar.filter(d=>d<=asOf);
  const available=new Set(days);
+ const nextOn=new Map(days.map((d,i)=>[d,days[i+1]]));
+ const assessExpiry=(c:SetupCase)=>{
+  const first=nextOn.get(c.session);
+  return !!(c.validUntil&&first&&first>c.validUntil);
+ };
  const unique=new Map<string,SetupCase>();
  for(const c of cases){
   if(!available.has(c.session)||c.ticket&&c.ticket.observedAt>cutoff)continue;
@@ -189,13 +195,14 @@ export function runSetupEvidence(cases:readonly SetupCase[],feeds:Record<string,
    const signal=w?.state==='COMPLETE'?{state:'COMPLETE' as const,knownOn:day(w.bars.at(-1)!.time),
     excessPct:100*(w.bars.at(-1)!.close/w.bars[0].open-w.benchmark.at(-1)!.close/w.benchmark[0].open)}:
     {state:w?.state??'UNAVAILABLE',knownOn:null,excessPct:null};
-   const baseline:Outcome|null=canScore?scoreForward(ticket!,cut,h):null;
+   const expired=assessExpiry(c);
+   const baseline:Outcome|null=expired?{state:'NO_FILL'}:canScore?scoreForward(ticket!,cut,h):null;
    let paths:ReturnType<typeof excursions>|null=null;
    if(ticket&&baseline?.state==='CLOSED'){
     const window=forwardWindow(f,bm,'live',c.session,day(ticket.observedAt/1000),Math.max(h,baseline.held+1),true);
     if(window.state==='COMPLETE')paths=excursions(ticket,window.bars,baseline,h);
    }
-   return {...ref,group:key(c.source,exposure(c.source,c.setup)),signal,baseline,
+   return {...ref,group:key(c.source,exposure(c.source,c.setup)),signal,baseline,expired,
     netR:baseline&&ticket?tradeR(ticket,baseline):null,paths};
   });
   const labels:Labeled[]=rows.flatMap(r=>r.baseline?.state==='CLOSED'&&r.baseline.knownOn&&available.has(r.baseline.knownOn)&&r.netR!==null?
@@ -242,6 +249,8 @@ export function runSetupEvidence(cases:readonly SetupCase[],feeds:Record<string,
     const first=days.indexOf(r.session),boundary=days.indexOf(f.testBefore);
     const limit=boundary-first-1;
     if(limit<h)return [];
+    if(r.expired)return [{id:r.id,baseline:'NO_FILL',baseR:null,ma20:'NO_FILL',ma20R:null,
+     tp:'NO_FILL',tpR:null,trainN:0,trainClusters:0}];
     let byClose=opposite.get(r.symbol);
     if(!byClose){byClose=ma20Loss(cut[r.symbol].candles);opposite.set(r.symbol,byClose);}
     const baseline=scoreForward(ticket,cut,h,limit);
