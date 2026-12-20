@@ -1,9 +1,10 @@
 {
   "name": "tplus-lab",
-  "version": "1.133.0",
+  "version": "1.134.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version": "1.134.0", "date": "2026-12-20", "changes": ["Nối bằng chứng mã/setup theo revision với Strategy Lab", "Đối chứng nghiên cứu MFE bán được, TP và thoát theo MA20 trên các fold khóa theo ngày"]},
     {"version": "1.133.0", "date": "2026-12-20", "changes": ["Replay chính sách T+ nhiều phiên với vốn nghiên cứu và trần gross riêng", "Xuất đối chứng từng mã, giữ vốn tại close và mô phỏng khớp phiên kế theo cơ sở giá đã khai báo"]},
     {"version": "1.132.1", "date": "2026-12-20", "changes": ["Kiểm thử revision qua Bảng Scanner, Khuyến nghị, Desk và kiểm tra nhật ký Demo sau tải lại"]},
     {"version": "1.132.0", "date": "2026-12-20", "changes": ["Sửa kiểm thử revision trên Scanner, Khuyến nghị và Desk", "Đối chứng chính sách T+ chỉ nghiên cứu, hồ sơ độc lập đa kỳ hạn và PIT BCTC", "Phân bổ tài khoản xác nhận, lịch bán và hierarchical shrinkage ngoài mẫu"]},
@@ -412,6 +413,7 @@
   "scripts": {
     "audit:decision-parity": "node --import tsx scripts/audit-decision-parity.ts",
     "study:policy": "node --import tsx scripts/study-policy.ts",
+    "study:setup-evidence": "node --import tsx scripts/study-setup-evidence.ts",
     "study:setup": "node --import tsx scripts/run-setup.ts",
     "study:universe": "node --import tsx scripts/study-universe.ts",
     "study:baseline": "node --import tsx scripts/baseline-momentum.ts",

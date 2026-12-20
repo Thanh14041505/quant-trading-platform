@@ -1,3 +1,4 @@
+import {SetupEvidencePanel} from './SetupEvidencePanel';
 import {SetupStudy} from './SetupStudy';
 import {WalkPanel} from './WalkPanel';
 import {Adaptive} from '../research/Adaptive.jsx';
@@ -136,6 +137,7 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
   }catch(e){stop(e instanceof Error?e.message:String(e));}
  };
  return <section className="panel validation">
+  <SetupEvidencePanel feeds={feeds} mode={mode} settings={settings}/>
   <span className="eyebrow">NGHIÊN CỨU · D1</span>
   <h2>Kiểm định tín hiệu và trọng số</h2>
   <SetupStudy/>

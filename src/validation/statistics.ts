@@ -25,7 +25,7 @@ export function partition(i:number,n:number):Segment{
 }
 
 const mean=(xs:number[])=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
-function ranks(values:number[]){
+export function ranks(values:number[]){
  const order=values.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v);
  const out:number[]=[];
  for(let i=0,j;i<order.length;i=j){
