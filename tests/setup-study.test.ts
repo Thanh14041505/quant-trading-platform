@@ -55,3 +55,21 @@ test('Giá sau tín hiệu không thay đổi quyết định định giá trư�
  const decisions=(e:SetupEvent[])=>e.map(x=>[x.date,x.id,x.legacy.decision,x.trial.decision]);
  assert.deepEqual(decisions(setupEvents(data,'MWG')),decisions(before));
 });
+
+test('Báo cáo công bố đối soát đủ các trạng thái và số lệnh đóng ở từng kỳ',()=>{
+ const {windows}=JSON.parse(readFileSync(new URL('../docs/SETUP-STUDY.json',import.meta.url),'utf8')).data;
+ const excluded=['LOW_RR','LOW_REWARD','WAIT_PRICE','WAIT_CONFIRMATION','EXTENDED','NO_PLAN','BLOCKED'];
+ for(const w of windows)for(const branch of ['legacy','trial']){
+  let fills=0,signals=0;
+  for(const row of w.rows){
+   const r=row[branch];
+   assert.equal(excluded.reduce((n,k)=>n+(r.decisions[k]??0),0)+r.issued,row.signals);
+   assert.equal(r.n+r.noFill+r.pending,r.issued);
+   assert.ok(row.shared<=r.n);
+   fills+=r.n;
+   signals+=row.signals;
+  }
+  assert.equal(w.total[branch].n,fills);
+  assert.equal(w.total.signals,signals);
+ }
+});

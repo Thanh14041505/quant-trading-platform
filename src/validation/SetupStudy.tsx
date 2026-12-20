@@ -39,11 +39,11 @@ export function SetupComparison({report}:{report:SetupReport}){
   <details><summary>Vì sao tín hiệu chưa thành lệnh?</summary>
    <p>Mỗi ô ghi số lần theo v1.127 / SETUP-1. Mỗi tín hiệu chỉ tính theo lý do chính Scanner trả về. Cột giới hạn khác gồm lãi tối thiểu, biên giá, khoảng SL và bước giá. Cột khớp chung đếm lệnh đã đóng ở cả hai cách trên cùng mã và ngày.</p>
    <div className="table-scroll"><table><thead><tr>
-    {['Quy tắc','Thiếu R:R','Giới hạn khác','Chờ giá','Quá vùng','Thiếu kế hoạch','Bị chặn','Khớp chung'].map(x=><th key={x}>{x}</th>)}
+    {['Quy tắc','Thiếu R:R','Giới hạn khác','Chờ giá','Chờ xác nhận','Quá vùng','Thiếu kế hoạch','Bị chặn','Khớp chung'].map(x=><th key={x}>{x}</th>)}
    </tr></thead><tbody>
     {w.rows.map(row=><tr key={row.id}>
      <td>{row.id}</td>
-     {['LOW_RR','LOW_REWARD','WAIT_PRICE','EXTENDED','NO_PLAN','BLOCKED'].map(key=>
+     {['LOW_RR','LOW_REWARD','WAIT_PRICE','WAIT_CONFIRMATION','EXTENDED','NO_PLAN','BLOCKED'].map(key=>
       <td key={key}>{row.legacy.decisions[key]??0} / {row.trial.decisions[key]??0}</td>)}
      <td>{row.shared}</td>
     </tr>)}
