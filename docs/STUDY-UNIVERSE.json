@@ -1,0 +1,2828 @@
+{
+  "note": "Chỉ dùng cache giá đã xác minh. GTGD lịch sử ước tính bằng giá đóng × khối lượng. Rổ hiện tại có thiên lệch sống sót, thiếu mã hủy niêm yết. Đoạn test cũ đã được xem. Giữ riêng dữ liệu sau 2026-12-17 cho kiểm định tương lai. Không phải khuyến nghị đầu tư.",
+  "data": {
+    "version": "UNIVERSE-1",
+    "bars": 1000,
+    "freeze": "2026-12-17",
+    "first": "2022-12-13",
+    "last": "2026-12-17",
+    "sessions": 999,
+    "indexHash": "da3ab3f4c42fa4d63811732ba35eeaf0030455d087e106ccdbf25ce41e3d9533",
+    "requested": 354,
+    "accepted": 344,
+    "rows": [
+      {
+        "symbol": "FPT",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "87ee8606529eb4ed0df0b5dd3799e534e75e66de33ce338c17785e9391882f9c"
+      },
+      {
+        "symbol": "VCB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "576405945f3a0a3c6d9308221a42c1e195248827fb82dd7467179cdd6e416fa6"
+      },
+      {
+        "symbol": "HPG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "00764d21a489224e022072a4679574a2ffccf25f2b576f5e56714c0ad3009548"
+      },
+      {
+        "symbol": "TCB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "7cd62e046f60cd53b812b45efc30c96d84f20fafa570e6e0a96d91e2279b3c23"
+      },
+      {
+        "symbol": "ACB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c4b2382dc9ad002d94ab4185033d0affa539ed9d112a8a8bde314adee834df5f"
+      },
+      {
+        "symbol": "BID",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "0fdb877d6c55a69164d01b98c6cc4b531dfbb041a45f8d4d24c2ced9c2fcc2ef"
+      },
+      {
+        "symbol": "MWG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ffdf0d02f0255df88d7cea872aa016e2273e5691baec7956fa808dc1284a8770"
+      },
+      {
+        "symbol": "SSI",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "473807630771c2210a8df8e5e4a988900570071a9eb56b5bc67a441cb2b0be1f"
+      },
+      {
+        "symbol": "VND",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ee16944bc41c073e28127a153b1f326c34ab6f04aefdba51408e1823907d952e"
+      },
+      {
+        "symbol": "CTD",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c381555575553513e8f892399ad24f8b616dc7205b4078a5de708f5f6900a0ee"
+      },
+      {
+        "symbol": "VHM",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "4fe2338f5f5dfa5a4d6920209fdb2685cca24a9e1172da8e2e864cab910ee010"
+      },
+      {
+        "symbol": "VIC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "6dfabca1f323aa48dbc871e49ee368ae2d3f016f9da0e490b77117c7b544af55"
+      },
+      {
+        "symbol": "VRE",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "9518b267159e3d909591e77928edc1a1fbfa869f98668e953aa314b0fc4ee4b0"
+      },
+      {
+        "symbol": "PNJ",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "6386fe989617013c37e84aa7139ccf5bee2f17a3d4b0c7f41bb86b1fc7fa661d"
+      },
+      {
+        "symbol": "MSN",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "b6f9feead0ec0da5fc788187dc4b0a812996c2e090aed297b2d4c1d1cae1dd10"
+      },
+      {
+        "symbol": "GAS",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "9e46810809d2f5ab781da3e626f5c9fc8d8c97dfb5369f6474dfa6f693497c1a"
+      },
+      {
+        "symbol": "PLX",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "b6de48b8db7aa44b94cd793d601a32fe6c6a80b8272e4fef00851d3e3a79327f"
+      },
+      {
+        "symbol": "SAB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "676bc1fc42db164abea4d21a0af603dfacc524c6867b8f151123454d0d8daa95"
+      },
+      {
+        "symbol": "STB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "178913b8a12fe636a91019b41f0b1f63e519f1351395f65ea34ef9cb8d7cb435"
+      },
+      {
+        "symbol": "SHB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "bad21455fe6e24920cd05bf213e86526653257e9a160cd11f63c8300b50376ee"
+      },
+      {
+        "symbol": "LPB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "7e020b205c244a83a3bf00668921fe27f5d04250df63599ef900327970cdd7c9"
+      },
+      {
+        "symbol": "VPB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "fc1e6918d1aa0f2cb0d44cdaaeacb8ec1269164dd130d5508f53e6287fa39709"
+      },
+      {
+        "symbol": "MBB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ce2facf91ce3d5e8893b6b531ec737512f2e5b41a1fb75e224a76eaf42b4b51e"
+      },
+      {
+        "symbol": "HDB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d179f4d7f9b800b561606be8b70180de5841dc62b540ca1a8c8530116a67b7b6"
+      },
+      {
+        "symbol": "TPB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "38de0bce53d1b3e3c32bc0eb7a73f29042e8aac5bbfcccc2cc822b7ff245e605"
+      },
+      {
+        "symbol": "OCB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d86769fce14b3326da4197aa4307a36955dca4de93c1c232c3db24d958716f9e"
+      },
+      {
+        "symbol": "SSB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e9398c3dd374427056fbd881f644f235f759ad760cc83762d11093f9a373f01a"
+      },
+      {
+        "symbol": "VIB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f1fb9db62f38f013af417fafe98951e2d7e2c7a4cc8262e74f74f57602faf2a3"
+      },
+      {
+        "symbol": "CTG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "01cbab1b7346fde4c5818cb8775396dff66a6072dbfbbaa377597a2f55b9c455"
+      },
+      {
+        "symbol": "POW",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "28bd6c13bf9f1ebf4abc11120c25057f85a6324a63a02ae7d6a54956a146f38f"
+      },
+      {
+        "symbol": "GVR",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "11370a64e5879f5e15b46bc85a15e4f43629acc58a56737d8db896d4ee1bb48e"
+      },
+      {
+        "symbol": "DGC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ce99484684014f61c17fffd4fb75001410b699202c9056bf32ed7f6f813270d1"
+      },
+      {
+        "symbol": "DPM",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5b14659f02b864f60be3f2bff264d872431ab8bbf8c07ebe776d8683be54a39b"
+      },
+      {
+        "symbol": "BSR",
+        "board": "HOSE",
+        "count": 991,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "06c75621dccfcfc23699866c8842272161845ce40d221076d91d25b6c20a4cc3"
+      },
+      {
+        "symbol": "PVD",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3f2d7df19f35df751e2fa8652d70ccb4ad75d4e7b87faf36d9af62e52a1bc41e"
+      },
+      {
+        "symbol": "PVT",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "b56ff68f30b10ea562cf12e9f1f4ebe2437a66688666e1ceca16091f7f90fb88"
+      },
+      {
+        "symbol": "VCG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "622271f5db50e2c3ec81cc151de96cb732b3f72ca2fe2a430b79af1d5643ce59"
+      },
+      {
+        "symbol": "VSC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "29a0731f4de6f418420bdd8aaa7fda2d6ce8800046484cdd55b1346fa096c486"
+      },
+      {
+        "symbol": "HSG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "135f83c1884cd1ff6dec48181c4e5f8bcb9ecf1d358f0f86f80b496ba3232dcd"
+      },
+      {
+        "symbol": "NKG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1e0a0518e67eafe46e0491d206835023c954bc2f786149bcb6638b8987b70451"
+      },
+      {
+        "symbol": "BCM",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "185560b2865f9851ee550748e6c4fc09d6f776d39728f59e028a07241b4f18a0"
+      },
+      {
+        "symbol": "KDH",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e295460652f833540ee0e7385cbc520068a53ae7226b8c3918610f67ebcffbe8"
+      },
+      {
+        "symbol": "DXG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "9bff789bf9861c0daa10992383a312e1b0a8457a7d07c808eb79ff16170aa70f"
+      },
+      {
+        "symbol": "NLG",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "047ff14195a3ecbe0fc814cf3fc81db3b9c8064c4f113ca613898e3e6ba43421"
+      },
+      {
+        "symbol": "TCH",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "feb9f7801b4583a4c5a937f18802e81679ef095e6961e6aa9dbc1f073607ab30"
+      },
+      {
+        "symbol": "DIG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e2770fddb7236b06be5b75a79264b077bfbca4ec77b71be02d55c0b898af36c1"
+      },
+      {
+        "symbol": "PDR",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "399ea715cb2216320ed49b2d2cc0ce9ebb0b87c19de1d64096de76350951bbe9"
+      },
+      {
+        "symbol": "KBC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c5a6a9c69559fbcd42e71e25990301c7931e4d321c0e898efe97471eabdf6fbd"
+      },
+      {
+        "symbol": "CRE",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "35d4cf54c78f76c000c731eb195554f18e3b4c4782cb554f99fa0f18b6ee32f5"
+      },
+      {
+        "symbol": "VPI",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "2f2e1b1aaee76c82ea0fc37c016e45460fb0bc0ca0974439bb1afc742b04ed65"
+      },
+      {
+        "symbol": "HDG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "48d138701c7127638c919ef9bb4f81ce3759334355ae1c3bdbf54f2a6567e8a0"
+      },
+      {
+        "symbol": "AGG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "8a548af773f00972df4d4cdee8dd2ab9e9de17258379a652fac033814b45ac38"
+      },
+      {
+        "symbol": "HT1",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "df172e0f8dfece65337e6078410aa44e3531ed0131783823ace2aad8e2229603"
+      },
+      {
+        "symbol": "AAA",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "842485dd10834af42b707e443e8380ba4441990ea55334f116caa2c7606b71cf"
+      },
+      {
+        "symbol": "DBC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "300a1de584c9730a111281532e4a77e8eea27c86d5eca37063b72320b4f0c4e3"
+      },
+      {
+        "symbol": "NVL",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "11a0c66f7330678fe4985bc2c3b3997bad9e22daf0a94c8ae4061fff1d476dae"
+      },
+      {
+        "symbol": "VHC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "037f8b790c50f07fbee2d3cc974ee48b2a3685fe4729881b1cd79d6b940f28b8"
+      },
+      {
+        "symbol": "MSH",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "266adffe1aa5069b24215400ffb8f265245a298323997f948931c834d1ba6d16"
+      },
+      {
+        "symbol": "CII",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "b6756702ddc91b6ae0384d18f09266f0af4930e20333ad56933b7ea2be230358"
+      },
+      {
+        "symbol": "VGI",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c6283c653d0231065790a3702f9144e348809c13014c167b437db60bcdc70a33"
+      },
+      {
+        "symbol": "ANV",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3f33d968e7fb263c084989ed26690eab2ab955f0569410eadc5a362dddf62748"
+      },
+      {
+        "symbol": "SMC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "2420a2190505a314cca9b2132def15b71dceb151b2ea7e6804f450577f85b1ae"
+      },
+      {
+        "symbol": "HAG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "832d7cedb55a69609de67f75dc30c2c28e703106eec022e4b5604e8ad56e0155"
+      },
+      {
+        "symbol": "DLG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "0c067ccd7ddb34cf8b14d1bb0ecd85eb4e30ed6616dbf447f3877791941df215"
+      },
+      {
+        "symbol": "BFC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "973fdb98aa2d181f28dd8e41285dbe0fd9a4c822f23fe2918df06fe2823a6dc1"
+      },
+      {
+        "symbol": "PTB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "6740091750385b5c6822ba927fe8c3d217fd5f573caf4370fe48cdad24d6ae63"
+      },
+      {
+        "symbol": "TLH",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "7a895ebf0ed1b62d5ce49eb08daaded9ca2f49a65227c60f3c49b13d8c5d6767"
+      },
+      {
+        "symbol": "PHR",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "80ebb27fada0d53104c63385f7d3ae9e587a93770ed341b63fd9d69fe3503a11"
+      },
+      {
+        "symbol": "DCM",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "55bf52f11182ed4281a4c3af0b6c7d37430693289c1d3635b4c94f92c692357d"
+      },
+      {
+        "symbol": "LAS",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "46adb32731198b7b1b1133ae47b0277158a3759b1cf219a7c8f724371dedccf7"
+      },
+      {
+        "symbol": "VIX",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "03f64cf56fc506b2b19a000c73486daeeb4f520bbd95b5c4424db3ea765d1337"
+      },
+      {
+        "symbol": "MSR",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "0d0d33b262dbb76d91f54c6399c90253e2cc03e644fecd4b357c47bdc56e533b"
+      },
+      {
+        "symbol": "GEL",
+        "board": "HOSE",
+        "count": 213,
+        "reason": "SHORT"
+      },
+      {
+        "symbol": "HUT",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "2009c28a55bac2943505f3ad3eb4fe4eb252616d8bd353855358b71b4684647b"
+      },
+      {
+        "symbol": "GEG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "628755b30a36626a912a8bdfe384a8d5470c8483506e7b2cc016c3cb7399ff78"
+      },
+      {
+        "symbol": "GEX",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "84451cfaf7d0c381de3c2fd1c381f8cebee2eb8f145cfc63bd6cd18494a1267d"
+      },
+      {
+        "symbol": "FTS",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d6f09cdd06cb19be57de8ce07fbb8bfbb1a56a7b2b112cc553f51448ba7487ec"
+      },
+      {
+        "symbol": "HCM",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e937d2d714c715bebaa831d4e1db5293f64761cadff2a1a25d2b91c9987092c3"
+      },
+      {
+        "symbol": "CTS",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c1edca8559133d564c585d31005da3862ed158d61624c608fb758507abc9294e"
+      },
+      {
+        "symbol": "MBS",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ffb3669dd181ccdcb10832f88efd09bd5b8d9aad592ebeef645779dcae36aff9"
+      },
+      {
+        "symbol": "VCI",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f9dfc7f48bd1865a444f2d683a73b8e652a179d5683eae4d2df2004c010f2c2f"
+      },
+      {
+        "symbol": "ORS",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "88bbe1d08d9ab12ee60808f3621affd677637620be4fe1c3a2d866f20a6a3236"
+      },
+      {
+        "symbol": "BSI",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e766ce948d5f70e434cef751694666842babaece5cdc50f8e205197881c8349f"
+      },
+      {
+        "symbol": "BAF",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "4ddc22f8608cecae1b8b2f961c6a0b1e4660c7a196166323cb6c866072cf0d69"
+      },
+      {
+        "symbol": "BMP",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "25ea97cd136ed2bf9539bbe9e5d8e2b45a2c4d26dc532b277b0cce0d6a04e590"
+      },
+      {
+        "symbol": "BVH",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "560c6c12255f0d9fd0a288bed380a4f853637b24e3e2adac1c03be94ddff338a"
+      },
+      {
+        "symbol": "BWE",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5b577a9fd60d7f11ca7df598f0540a2009219643d083167c1931d813f5d89187"
+      },
+      {
+        "symbol": "CMG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e86878b928561c07534361c6d1f41fbed3078c5c3b22b1eff2f5fd1221544e9f"
+      },
+      {
+        "symbol": "CTR",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "0ca3b37caf4b8de5720ef379c51893673ae0e72b0896ed37b7929243295b3c21"
+      },
+      {
+        "symbol": "DGW",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f891af8854ab771045d3cbb9f5ffba425326a8e9bcc2c8f19f45e9d07c19cdd9"
+      },
+      {
+        "symbol": "DSE",
+        "board": "HOSE",
+        "count": 616,
+        "first": "2024-07-01",
+        "last": "2026-12-17",
+        "sha256": "55d93b19c10210f70a6721d75cfc467af2d2550837aa067240f1a2d221081f71"
+      },
+      {
+        "symbol": "DXS",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "19c32e7cbea46d8c03aa99e21f37260297185bb30ff6d39c3dec5d9dcb8afb28"
+      },
+      {
+        "symbol": "EIB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "614bbaca7d4c08bb3619b4a175911ba6839c37744f7cae0dc17fdd523796222a"
+      },
+      {
+        "symbol": "EVF",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "25bd6003d312ee13a8c368141ac950564bbe62a7574da656a0b37a4b3382242b"
+      },
+      {
+        "symbol": "FRT",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "0e62197eb4659c45ddb971569574a04c6a2802a7be0b31f4b2aa6e29369b8daa"
+      },
+      {
+        "symbol": "GEE",
+        "board": "HOSE",
+        "count": 980,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "64d082a544c4136c476779e8cdc91f44e5045b74f8a4ae54270ddcf16303694d"
+      },
+      {
+        "symbol": "GMD",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "91a9791f12fcf6a5532aea39507d3aeff4e7305bb704ecbb4ac8d1e82ea1abc5"
+      },
+      {
+        "symbol": "HDC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d31cf1e43864b736277e6b4ebea822a3dca1440c32e3fb5ec5fac8f9a98195b3"
+      },
+      {
+        "symbol": "HHV",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1e7e916c8081b216183918d6163059d86b4b7fdfd01492d12d942b4601aee6f5"
+      },
+      {
+        "symbol": "IMP",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "bede049775dbc775f6097cbb690f5bf400b9b2d5d32f80e23126cb346424837c"
+      },
+      {
+        "symbol": "KDC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "181e478403ed940238d19151d33777fb6937fe9c0efd5ae5bcef57eda3c9594b"
+      },
+      {
+        "symbol": "KOS",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f1c0d7f76b5331765f1ebb0f5b53df877bdd0db3421d958449f98cb3bdcf4130"
+      },
+      {
+        "symbol": "MSB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "fb8fe960c908212b4f7725cd8024fca54b4ba0db82ac4d5de30bfdf0bff776df"
+      },
+      {
+        "symbol": "NAB",
+        "board": "HOSE",
+        "count": 993,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d9c331c7c1b5fc08e48d1657a4f9d4f82bdb7f21812be9821a767a1efdbed182"
+      },
+      {
+        "symbol": "NT2",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "58f77a1d3c5ddcac68623477c616fb5ce3b6e0102111084518a64b6830dec063"
+      },
+      {
+        "symbol": "PAN",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "38d5c740f02da61a77581f66ac1f6a2916499192d773c4c1752317f6eec1f2ed"
+      },
+      {
+        "symbol": "PC1",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "03fa901a35d5f585a24f0c9109299ba461f355853f97aca9aeb108feea096e35"
+      },
+      {
+        "symbol": "REE",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "79520215d6bbd2c1dcc4466f9d27acf7e9245c15713a78cbaf24dc9fdb355947"
+      },
+      {
+        "symbol": "SBT",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "4b0ca1b8fe14a968910b04252ff5ad6f5672db58624065bd8beb7434c28b399e"
+      },
+      {
+        "symbol": "SCS",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "89a447b29d61ac850109bfdb30fa55c0c8a7e2d8b3c1bab418940d77317054c6"
+      },
+      {
+        "symbol": "SIP",
+        "board": "HOSE",
+        "count": 994,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "93e5733eacbf034422ce554f84da373513da6ffe6981504ad7216da89f8a0b2d"
+      },
+      {
+        "symbol": "SJS",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "41873a44e9b3891dd90bf86a5421469463f20c67a5d095910af186094722501e"
+      },
+      {
+        "symbol": "SZC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "bc18f03070f715ecca43b51b828dc867efa0c83957a6f8b27b8d12bab6337ede"
+      },
+      {
+        "symbol": "VGC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "4bac9474566bc5d27ca500cc20475eb0cb3cef9461b9e631ef9af83de2c73989"
+      },
+      {
+        "symbol": "VJC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "922d1c77a223417c553e4414085be4a812ab83dcf52583096001956031725414"
+      },
+      {
+        "symbol": "VNM",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e6801d4833f68cc12f2737d96716a9a2e2bbef6a9bb38b836f23d88762a3219f"
+      },
+      {
+        "symbol": "VPL",
+        "board": "HOSE",
+        "count": 402,
+        "first": "2025-05-13",
+        "last": "2026-12-17",
+        "sha256": "711961c5b3c84b19258fab9c59bf907f52a88141caf24d1171af5a17b3d89dca"
+      },
+      {
+        "symbol": "CEO",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "32ef117023e221e9a7f09e6aa90a2b33c942ec8fc5e443582c0988ea5882376c"
+      },
+      {
+        "symbol": "SHS",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c9bfa40c53e975832a24d58668f47d23d79068783c92a91a3ad2ffd9f3d837c1"
+      },
+      {
+        "symbol": "PVS",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "7ebc0bb3acbf348ab38543e21e46d79b418f7d483110873892029bdb82feaa2b"
+      },
+      {
+        "symbol": "MST",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d64f506cd20d7971d96a797c0b2bea1c6867e3d691112ef3807250186656005f"
+      },
+      {
+        "symbol": "VC3",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "cb460f825f1903b7d18e73b029a547dcfb5a74ec9bb226f0bb9e27447abc73b7"
+      },
+      {
+        "symbol": "IDC",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "93b0b0783444ea02d30215a6c67a1080b41df81eb7023f772c8939fd660f4c4b"
+      },
+      {
+        "symbol": "VTZ",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "8ff744d60cc6c27fdd60d3e2e4712b87146f066244e47c7f8de27d062f4a9345"
+      },
+      {
+        "symbol": "VFS",
+        "board": "HNX",
+        "count": 992,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "a3a468e73c1f5f8c7c0b0ddbee2c912cbeff8dda38e80789fa9ba987c5a19cf7"
+      },
+      {
+        "symbol": "PVC",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "48b644981fee472f7e76e76263ff3dffd6a488f7fee1f1132ef6d545fe90cfb8"
+      },
+      {
+        "symbol": "C69",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3c58e20c0c8aed6016941fb79fc7e95b9e1e2f156ba73bceec96a554403c8730"
+      },
+      {
+        "symbol": "TNG",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "a2d0c32fb4d71dd548e9aadfd1ea13ed76640e145a6e59e0b8b0c89d1b31fc0c"
+      },
+      {
+        "symbol": "VGS",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "799754dcbe80c6e25fdec801e262d428394143a671ad2c33262732f15bdc85f4"
+      },
+      {
+        "symbol": "KSF",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "842766daa5ace76732016cb83acf9a60df200605c9c99e44f5eacb68e0acaae5"
+      },
+      {
+        "symbol": "PVB",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "aab7938c81d70b83f31d76dd8fa74792ff9100308a7b57515edea662f5579aa9"
+      },
+      {
+        "symbol": "BVS",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1aa916e01f3f899e780946a74a58b7c1643866d178479913a1c31e1d59965398"
+      },
+      {
+        "symbol": "CTP",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ba6a16d5e54c9e7d5dfbb39c53219b0e8e16bb8aa17a27f1462065dea5d79804"
+      },
+      {
+        "symbol": "FID",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "22dc3b34bf1ca94dc476a7c271dca72f6cd6dfcf3828027df71e54d1ec977bc0"
+      },
+      {
+        "symbol": "VTV",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "68beb3f420cba290e7487a3bcdb3c1a2c683cff82c9c75adf04362ca130790d5"
+      },
+      {
+        "symbol": "PLC",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "859343bc64dc2ed3186756a725735bd92f56187612929a24c3c9bc146b527d55"
+      },
+      {
+        "symbol": "OCH",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "35a45e02b9d1a75a5c068172638b4188c01fcd6bc58b9054a7d198405268c76c"
+      },
+      {
+        "symbol": "PVI",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "eff8f573745c377854d23778580199c93b4027f5e1e40c76ad6f2d1bc771bdef"
+      },
+      {
+        "symbol": "NTP",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "78e5ef445509ed3ed0ed5dbf72f9ab448d878c9ee625a2df3e821b65804ede95"
+      },
+      {
+        "symbol": "IPA",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "11695407e3951e0cc8b54005e291a8928d46738c6bb3a9edc80c8df6478ab4d3"
+      },
+      {
+        "symbol": "DXP",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "7a3959cb4723a113ee5366fa2743e9283f98fb2ef36a439ebf43b59aaa20a257"
+      },
+      {
+        "symbol": "VIW",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5f2d12f2cb0b470c28a601fe33514883737346b21c30578a5ca183541957cbda"
+      },
+      {
+        "symbol": "TVN",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d524b5d25ae3ecffbd4ce32d83002c41a048a4117d75b2bf0332039619d460c5"
+      },
+      {
+        "symbol": "OIL",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "96da22a619c0b5ba73830e4a6a35a595aa5cdf0a658aab598f0fa1981a6e419e"
+      },
+      {
+        "symbol": "ACV",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "8ac800c05d1f07007c30b7a2dd3ee0cf8d651582c3a0ddf79e75a0d9f73921f7"
+      },
+      {
+        "symbol": "HNG",
+        "board": "UPCOM",
+        "count": 991,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "50a2472a75c4c0a55788e06436a0bbb78d6751d5e8fad2c4bd63f7cd8eaafaef"
+      },
+      {
+        "symbol": "BVB",
+        "board": "HOSE",
+        "count": 991,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1bfd73b0c07f2503be2a14dbf3be48e51b893f217d9750c3d8a83230152a739b"
+      },
+      {
+        "symbol": "FOX",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c7adb8167becbe5a02b29b5c7ba27932dc2ba3b640f883d5d53a1358297dd2fd"
+      },
+      {
+        "symbol": "DRI",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "4f7adf2acfda9b4e9cd04a5c69bc98ea6fb6e9da32936443dfe5ce1e722c01c4"
+      },
+      {
+        "symbol": "DDV",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "11a070c41638766db338540f0e7e769045ff57a239f6e1c1106869b1182de49b"
+      },
+      {
+        "symbol": "AAS",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "064a969660372326eb306ce5fa8984d06cb76cce53e1b4b4a615ebe1809b1f30"
+      },
+      {
+        "symbol": "VEA",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3c4a8321d5d029225768c19e9724704a5b6fb621ceb5a0c9890f6e9ddc949ef5"
+      },
+      {
+        "symbol": "TV1",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "56872a010d465e5d487d876d402f36f3dbd5d892efa0bae8b87a1f50efce69b5"
+      },
+      {
+        "symbol": "ABB",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "50b31a4be9dc46263ffcaceeb90a3942d3ff67a170a3db4a5b422b605005e87f"
+      },
+      {
+        "symbol": "VGT",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "370d9d6da7ff0e6d4ab16e744144d41aecd63af06c530c81f4570ff0c874676f"
+      },
+      {
+        "symbol": "QTP",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "090c0d09e50c726146c2322c525f7ccc77a347057430bf983c50f1935f65c7a4"
+      },
+      {
+        "symbol": "MZG",
+        "board": "HOSE",
+        "count": 514,
+        "first": "2024-11-12",
+        "last": "2026-12-17",
+        "sha256": "ccc9a41b5873ea98f03a6ba84143acd7a90ed40f1bbb7a4df471e9a24826645d"
+      },
+      {
+        "symbol": "PHP",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "96e21e34cb0b660f900fffa1331dd70b3992ac92db9be2b79a4177a4d998ac8f"
+      },
+      {
+        "symbol": "SBS",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "147a1de98daffce83083b183d0ea647e0e44ddb046cb2fe38ba1ff6afbd7f94f"
+      },
+      {
+        "symbol": "STH",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c29f4e645c6c87f4c69f4c7c034775012af3d62765384c15cd160e45aad01419"
+      },
+      {
+        "symbol": "F88",
+        "board": "UPCOM",
+        "count": 339,
+        "first": "2025-08-08",
+        "last": "2026-12-17",
+        "sha256": "ee03f6b6c8c68c9a41b59410ae51eca83e93e5a6ca1c9889b12645641daf41b5"
+      },
+      {
+        "symbol": "HNM",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c652aaef617778ac548c2cdce0f1ad0b76a04f05a517401f8caac80cd3ddc026"
+      },
+      {
+        "symbol": "FOC",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "74de5abfd2195cb8b9dd6a745a430b126e2b33259c5c70b7ddddd35a5e7de03f"
+      },
+      {
+        "symbol": "DSH",
+        "board": "HOSE",
+        "count": 408,
+        "first": "2025-04-22",
+        "last": "2026-12-17",
+        "sha256": "dafbec5c7c322a3a0b663a9c8b3553c7708702534db4fb3bb4f24171d62ecaf4"
+      },
+      {
+        "symbol": "BMS",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "bc3b322279124d606451eceac5d2f1e3973cc41a1133d8ae93683f3297221cf2"
+      },
+      {
+        "symbol": "QNS",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "6480d31246e01a1c091f34ab9134bd34d405395651b6b68869174a06db308316"
+      },
+      {
+        "symbol": "TOS",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "87ca06fe4dfeeaac79707c57b5c50b9da1773a8648729b94070fae6ba9a03df5"
+      },
+      {
+        "symbol": "XMC",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f237ce67465294cf7f66ba3efbe12bdfbd2f091109455e98cba65e2bfc66c4bb"
+      },
+      {
+        "symbol": "BNA",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f8424b3e5c765a712e704c6a802478f62a68b46a3f2e574b7aeb8b738e829e75"
+      },
+      {
+        "symbol": "VC7",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "cbd04c911a2e47248ae2be9eb916939720377d1d22155b994b9d2ebdfe193ca2"
+      },
+      {
+        "symbol": "VC2",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "62b0c3b4fd0ef1c288327730aabd0c8a06ca69955d72c4e63c254fbfb93face7"
+      },
+      {
+        "symbol": "DTD",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "979496ab5c77b4a2277fcb7201ef5a9d7d2b6d314133eaba5ce2de990c3127bc"
+      },
+      {
+        "symbol": "UNI",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "7a85bd31c59ffd81d02c16abb85284243535d832254e9399b7a8ca5464113d22"
+      },
+      {
+        "symbol": "NBC",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "2a4b6b12d15ef176f59a2e687475fdf5f13d691d2e1e34a904a2cdbb4dab2e23"
+      },
+      {
+        "symbol": "NAG",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e2e34a970bfd2a5f40667e47eb68cd3cf14f7a65062f0cde6657883ce731404d"
+      },
+      {
+        "symbol": "CAP",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "41cb7f3d1e1e48b6bb5ed99d525457082b29585390e53c53b2a3e96b26ea0245"
+      },
+      {
+        "symbol": "PSI",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "92b4babab875395db3f531b1cae78eb842beb26457b052290c2d7114fa097556"
+      },
+      {
+        "symbol": "VGP",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "a1ed5587ea6dcc350e6e78af30e828146a85e39469ddb61e26a60fbd20cefc3d"
+      },
+      {
+        "symbol": "PPT",
+        "board": "HNX",
+        "count": 990,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f0d1c9463992ecc429150f2b2f44050c191aa5aa35346229cbe0b66795335ee3"
+      },
+      {
+        "symbol": "PCH",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "cad13fcbb6a1122e86ea0d0c54d6d312a0981374991ad081b82c88d5796b3fbc"
+      },
+      {
+        "symbol": "NVB",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1b33d61875473f8a2e09d488c40f83364df7569bb591a581673e6d1e33b58021"
+      },
+      {
+        "symbol": "L40",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5074b653d54c86b8c83ef7d522211865abb8928a2ec8d9782e897b726cf893b3"
+      },
+      {
+        "symbol": "APS",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "26c539f7b13b3f9e931d64434442b8dcc24d6b8d5c765204114a9e4244a327fb"
+      },
+      {
+        "symbol": "VHE",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "339de97eb21077efa77cb6b5e6c143bdb62cfaba59d22bb39f4e7a2df9b1552c"
+      },
+      {
+        "symbol": "API",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ca1e768262d1a90b2ea49c275c662b6805b97c177619ea976f17ebdd50d37217"
+      },
+      {
+        "symbol": "PVG",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "9d2a6cad6bc41c7da3cc3dbdf3116df226d3136dead6036019a06dab6d78c157"
+      },
+      {
+        "symbol": "IDJ",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "48d0156d98e6a81315c547bd7510fd657df095473f8ebd27e845ce5d250fd409"
+      },
+      {
+        "symbol": "LDP",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e3024dfa6663035efe8b1d182495e4eb0c8be2d5074fd33499da316500f6ed43"
+      },
+      {
+        "symbol": "CMS",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "39572da531e81af13c8a47a04abb94174d84087b9a2cc6049540a053bad4f5f0"
+      },
+      {
+        "symbol": "DST",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c2c1b430e641e57d386e25f106b67197f2fa449f8013ba80068964eb9b8a89a0"
+      },
+      {
+        "symbol": "AAV",
+        "board": "UPCOM",
+        "count": 992,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3106d429957def7f4cc0ea7d7538ed323deff5af95f5da8c23f37f5c2007192c"
+      },
+      {
+        "symbol": "AMS",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "dfa1039d87fa2ebcd6cccc60f9ec24213ca40e7804bfb6731c5a2abffb4c310d"
+      },
+      {
+        "symbol": "BIG",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "429ab52fb60de2be1c78a03d172e54b6e2c6bc7c480431db7c183515844a2e59"
+      },
+      {
+        "symbol": "VTD",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "aebdfbd8450635bd654b3e4308df03ecb94fa1f9fa8ce554de8d2a9e73177ce7"
+      },
+      {
+        "symbol": "G36",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "2d4a53b115ac42976503e1f2928c91c5c75f98568e8c852968b38ae79b540652"
+      },
+      {
+        "symbol": "DDB",
+        "board": "UPCOM",
+        "count": 477,
+        "first": "2025-01-15",
+        "last": "2026-12-17",
+        "sha256": "8a30f3693c4a5149204a09476f546543e8279cb406dea1c09c9c0a8b36205005"
+      },
+      {
+        "symbol": "CLI",
+        "board": "UPCOM",
+        "count": 158,
+        "reason": "SHORT"
+      },
+      {
+        "symbol": "PIV",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "9597ecde284f5113e3d84d0252eca47577ed03e851f5170d61db8e55b0c45302"
+      },
+      {
+        "symbol": "CLX",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "943820de1cd7378d49c389524d14a25ed23ef4ab6389a79908602022341a6441"
+      },
+      {
+        "symbol": "TTG",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "278b1c2a866a94c5a80fc3c2aaca529663db23f6d8e6e768eeb4e72781aa3d67"
+      },
+      {
+        "symbol": "DVN",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5f49d26ddb1c29af957e6ec5196786dc6e0624bffb98bab05c6ef6406188eaba"
+      },
+      {
+        "symbol": "PXL",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "96fc96e8070e4a2b6723af5b6069c94e1c1946f10c219645b43c580e7d3a86b5"
+      },
+      {
+        "symbol": "MPC",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "93e2fcf404edc66cf3b381c4e9c7fdd6b83076d2415bcf16840017c16ffc6383"
+      },
+      {
+        "symbol": "ABW",
+        "board": "UPCOM",
+        "count": 888,
+        "first": "2023-05-30",
+        "last": "2026-12-17",
+        "sha256": "7145f1f0ffbd81a253adebd53156eb9a098c50b21be640ffe5cd1eb6e6222675"
+      },
+      {
+        "symbol": "PGB",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c296279a390b3c45f8508a85791a62328c445e6f75ca20cc185e64040ba678f4"
+      },
+      {
+        "symbol": "VBB",
+        "board": "HOSE",
+        "count": 989,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "6da07c292a6c8fa691848f6bc76f3fda8a297f765e6c77b9cebc3fa93a53fdcb"
+      },
+      {
+        "symbol": "NCG",
+        "board": "UPCOM",
+        "count": 773,
+        "first": "2023-11-09",
+        "last": "2026-12-17",
+        "sha256": "ecc348c18d2c2ef70e7bd67147a79b1b56598ddbc433b10e62df8d5224a7213f"
+      },
+      {
+        "symbol": "ALC",
+        "board": "UPCOM",
+        "count": 229,
+        "reason": "SHORT"
+      },
+      {
+        "symbol": "KCB",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "8bb768a85ae6eb15cf4a1377b6194c934a34803fa4d8bef4f8c4c9547cc1ccf5"
+      },
+      {
+        "symbol": "GCF",
+        "board": "UPCOM",
+        "count": 994,
+        "first": "2022-12-20",
+        "last": "2026-12-17",
+        "sha256": "bd88cd7374a792e8e20be4a00b882930b4436a1f957046abfd26b50a590c981f"
+      },
+      {
+        "symbol": "KLB",
+        "board": "HOSE",
+        "count": 993,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3dd2cffa98121dba8ac8e26af13b5d88ef69078bef34fab98e03d671a6b2f1df"
+      },
+      {
+        "symbol": "VAB",
+        "board": "HOSE",
+        "count": 991,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "40bea12b668d52383c83aba48f0b62db389061210d8ad1ba8c33fb0b912ef823"
+      },
+      {
+        "symbol": "C32",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "b1351eec83362bf6071973f05cdebf1b8d687252343f03c5d62c6b25ef6c4465"
+      },
+      {
+        "symbol": "CIG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "fdc7853f9dcafbd31c642ebf29ad9eb8e4fc33fd2f02cb7def09c468f7c34d88"
+      },
+      {
+        "symbol": "HSL",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e6fed18a93a38002026324f0fca23899b8f2efc9a805f6bbaed170f68b83cf8c"
+      },
+      {
+        "symbol": "RYG",
+        "board": "HOSE",
+        "count": 500,
+        "first": "2024-12-12",
+        "last": "2026-12-17",
+        "sha256": "a07b01c8456e6a01695f8da04145f1e56dd813ba823ef378100cda7728af5639"
+      },
+      {
+        "symbol": "VTO",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "a5b7ec1588d6b997890f0de5eae6f57a1b10a7c34a794f8d61f78cb9cdb91c3f"
+      },
+      {
+        "symbol": "HII",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c8d84a5ec364862a763e8f318ff384f982d037009b2ebcdb9c56435bd0e09a78"
+      },
+      {
+        "symbol": "TCM",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "739c955caa91db717736cee071624c94b4a31129edcc78c805d8b1b302e30437"
+      },
+      {
+        "symbol": "PPC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1616aba265eeced1b1c8084a360a07af392267b8124dfd5c0c9ece39308d0165"
+      },
+      {
+        "symbol": "ELC",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ee8d4d0f76a0fb54d970fa0d291a7bf9550e0ac3d43b91828b5247a4e2ac64ef"
+      },
+      {
+        "symbol": "TCI",
+        "board": "HOSE",
+        "count": 990,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "830babf565024e2ffc06994a905932a70ccdaf2abad5fc33eb03597659fc89df"
+      },
+      {
+        "symbol": "SHI",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "aa5a3c398ab60d1c78c990a552febe9028fc2b0c474a12dd2e7560c78aa3c0a0"
+      },
+      {
+        "symbol": "DAH",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "9e37905e3fda906bcec0234524299df9095615c157362c6f6c06bd3b175ab5dc"
+      },
+      {
+        "symbol": "LDG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "cfdacc156d4e9c9cea39974356e331c9a60fd5a4692949344df15fad8c6350aa"
+      },
+      {
+        "symbol": "HQC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ba31ceb58f803e00f40facdc2b94ef63dda0f37989233de64135e4278c4d29f6"
+      },
+      {
+        "symbol": "HHP",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f6028bb393ef02af4ee3277d1c6692a42519baaab2cf38049e9c14d6b5c44230"
+      },
+      {
+        "symbol": "SCR",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d9a71d40545b26d701a5eead616741cf74162ad1952f8f4031896f2eeb7e817c"
+      },
+      {
+        "symbol": "LCG",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "31e0c72caa8583e45b45276b6ac6fe96ba85ed6b3369f7f6775256135a30c725"
+      },
+      {
+        "symbol": "QCG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e6782290aed94812a3ab1e5cd665d0beda02c3e8f670b5b587320bc70e8895e3"
+      },
+      {
+        "symbol": "TTH",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "fcef799848d78f29cc40dca07b738bbbfd4eed270a590b58aa31af593790b6bd"
+      },
+      {
+        "symbol": "NRC",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "db541ccdde43465a2feb4b5d8d4742be7de78755bb2b69d4aee9f6a05ab3c328"
+      },
+      {
+        "symbol": "TVC",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e1a49a70978c377d8109665acaa9923d33a18211794661ccc1f72f78ecfe799d"
+      },
+      {
+        "symbol": "TIG",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3e9f0fadba6ec13deaf13f058d134bbf0d4825706030b112886d1d182e06e45a"
+      },
+      {
+        "symbol": "SVN",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d52265b30ce3536154b1fa67a93401b731b4cd23a8357498084851e40219e5b7"
+      },
+      {
+        "symbol": "DL1",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f86cee5962e609a2fa1649de0c76f1f2c76a7f45c8e89945320e1a1d7584d9de"
+      },
+      {
+        "symbol": "KIP",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "06a981f5e0ab0833cb6ab2c6e7edaad4f46db85678c8081f3a9c8238e9d745b6"
+      },
+      {
+        "symbol": "CTX",
+        "board": "UPCOM",
+        "count": 989,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "733cd3501696f2aae46fa94b2be85a8de7c638678cc970521d23a7f92a993e6e"
+      },
+      {
+        "symbol": "APF",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "4cfd0c86aaa6737ea288669cefb7e6c1f95fbb140ceebcfb6a6096d8d593d337"
+      },
+      {
+        "symbol": "SBB",
+        "board": "UPCOM",
+        "count": 750,
+        "first": "2023-12-12",
+        "last": "2026-12-17",
+        "sha256": "eaee90723409b0f83fc4195ad4179fa243da3168c6339d7681e5d69f717ce147"
+      },
+      {
+        "symbol": "VNP",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "62b482122ed98cd71660e56c989c5f5e385a97e25ceb34eafa53718ae2d1415e"
+      },
+      {
+        "symbol": "HVN",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "505ba435c79e49e3f322fa6817fb6028a8c12d2ba01fa3975fefe5c613b48646"
+      },
+      {
+        "symbol": "TLG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "16e59a3344db4c15abcca4eee24faf343464c0d12db07ed14554734539440171"
+      },
+      {
+        "symbol": "PET",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f32f4faf887e4e7ac1450d292c8d288d52fec3f951343999f30ad060eb18dbd3"
+      },
+      {
+        "symbol": "VOS",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3c7d50dd0a036c66adda6d094aa69b9d69f7d9298850dfe4077ebf28acd7c954"
+      },
+      {
+        "symbol": "KSB",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "7dd0abeb5c018404d6218dc19ba0a99220f0068f9a749e92b9c438b6f2db3c8f"
+      },
+      {
+        "symbol": "PVP",
+        "board": "HOSE",
+        "count": 993,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "65c038bf2cfdd37f72d18c2e7ba151c234b4748e8b958931a6b333f747986bfc"
+      },
+      {
+        "symbol": "PCB",
+        "board": "UPCOM",
+        "count": 88,
+        "reason": "SHORT"
+      },
+      {
+        "symbol": "TCX",
+        "board": "HOSE",
+        "count": 289,
+        "first": "2025-10-21",
+        "last": "2026-12-17",
+        "sha256": "2bf410153517c51bab549c5ae7631ec19eacd6e55aedfd5239adc54aa8bf0314"
+      },
+      {
+        "symbol": "LPS",
+        "board": "HOSE",
+        "count": 84,
+        "reason": "SHORT"
+      },
+      {
+        "symbol": "DMX",
+        "board": "HOSE",
+        "count": 92,
+        "reason": "SHORT"
+      },
+      {
+        "symbol": "TV2",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "781b23d82c8a949fa7855783353fc1a469121f3e7e07c0710b7b76834857e43b"
+      },
+      {
+        "symbol": "VPX",
+        "board": "HOSE",
+        "count": 252,
+        "first": "2025-12-11",
+        "last": "2026-12-17",
+        "sha256": "529446d2e48740e260903267a45575fba1a0c717eda4fe1891d19e3aa87c9d85"
+      },
+      {
+        "symbol": "CTI",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "0244f016dee42f5ccf7b042350a76d897a15d2f23eed5b17ca05e7bea46fb30c"
+      },
+      {
+        "symbol": "PGC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "25cc7d950c723e3bfc0333ccc1cf9f37f52074cba9aaec1388a2ae05f0045db0"
+      },
+      {
+        "symbol": "POS",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "50051bd8fba11b2084fd87f649661e98563edbee3e2e0ed46d1d4138f6c1718d"
+      },
+      {
+        "symbol": "DHC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "eec4e068b08c723071157e1172d8f24484a4c153fd7319b1517e230e624b03d9"
+      },
+      {
+        "symbol": "KSV",
+        "board": "HNX",
+        "count": 992,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "7950ab43a92254d5aa5dcf0db90003d4100df321a17e8a1d6759115cf540a7f6"
+      },
+      {
+        "symbol": "POM",
+        "board": "UPCOM",
+        "count": 990,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "aebe8b1a83a76302db57ab8d5e7137a65d83e729ae5d25a9d9d14f53db68f382"
+      },
+      {
+        "symbol": "TNT",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3d3fd424f28c3e415e9043a75bcbba249f048ff1e5135540e774a813c341c5f7"
+      },
+      {
+        "symbol": "PAS",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "01a4cb14c5040fcef16f47e371660c5d896e5a6f9c1f22cef68c594aab0b5379"
+      },
+      {
+        "symbol": "TMB",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "202827887f0749f9a05ae32cb34eaf7550f4e997590335efc5a2018669ab6194"
+      },
+      {
+        "symbol": "BKC",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "bc9947c4831e0a35f1243f7db57504c1d00c4fedc17cd67c4881f7490d5dc65e"
+      },
+      {
+        "symbol": "AAH",
+        "board": "UPCOM",
+        "count": 729,
+        "first": "2024-01-11",
+        "last": "2026-12-17",
+        "sha256": "8e4ac96affa286173f53e68fda74d532dacb682fa25df2c7c895d521dedc2059"
+      },
+      {
+        "symbol": "GDA",
+        "board": "HOSE",
+        "count": 808,
+        "first": "2023-09-07",
+        "last": "2026-12-17",
+        "sha256": "04e4c10c192271962ed4b317e6bbf6dbc9e8e1585ad29bc609a9fecdd3bb7f7f"
+      },
+      {
+        "symbol": "VVS",
+        "board": "HOSE",
+        "count": 991,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "92ec091270d29a076c5c6a3f4e3bef5ef05da54f2aa93c8dd2ee8a3d54772920"
+      },
+      {
+        "symbol": "HAH",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "53e47ac23ded57d48b3b8ef9b86d722be281af8754812f4482bcd62f422d49ff"
+      },
+      {
+        "symbol": "VTP",
+        "board": "HOSE",
+        "count": 992,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "311ca1bac7aaeb7ef7cf1365fee7579f282d81cc789f0b7a76979808847fd552"
+      },
+      {
+        "symbol": "HHS",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "26fdda8b36f2b9a5ff26e31a596c1f0dd3f1bc15d3beeb372b3ad16590f6bbc6"
+      },
+      {
+        "symbol": "PAC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5f0ed49198da6ce41b79f6dd36cc8a8f2460975e802ba102eef5fdf483fc23d4"
+      },
+      {
+        "symbol": "TCO",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "7d9103d56dbb1be1b3aee89c2fb196c879caba5114a1237b99f4ef93a0795862"
+      },
+      {
+        "symbol": "CQN",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "81837c54f768252b6bde1a2bdcf7fcea96e492540dbc1e15e28a71dea56c47d3"
+      },
+      {
+        "symbol": "SHN",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "db5ef8e20974506bdde0b18d01fdb4b6f054eb321cb937db4018d755c2035e72"
+      },
+      {
+        "symbol": "NCT",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "800939ad8c2e4e55096a0c66acf8253e89718d176bc69af218f3f022470d518f"
+      },
+      {
+        "symbol": "SGP",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1e3ed4c2def554a82602d5f438aa70a850f6e8ee06a187bbf030ce9751169848"
+      },
+      {
+        "symbol": "SGN",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "9a013b300d9045cb4c2843a84e015a0a5a7d48e478f86dcee282bc7a200a087c"
+      },
+      {
+        "symbol": "MCP",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "9fb0b2237eed0ec4ec514083e074beff50dd850d0aaba1abc54a3a780fea6931"
+      },
+      {
+        "symbol": "ILB",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5c901451a4d69a1763df66722841537779d18c8e226ab7c192132490035a9e10"
+      },
+      {
+        "symbol": "LLM",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "dbbda2f3569fa919173f8250534d28c9eef444ba5be258fd9203edb81734f23f"
+      },
+      {
+        "symbol": "GSP",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5baee9a0df625c6e1b9153a49c5ba492fa0048e5e97f95fd8de559e8c85c3ade"
+      },
+      {
+        "symbol": "MVN",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "41a2b53e55a1ae1a1dea0bc932fc5581f548b8f0d47e80849c0e558ee4595268"
+      },
+      {
+        "symbol": "PGT",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "422d996df33724fa0800abfd306deb139d69088280d0c96a6403533a15acd864"
+      },
+      {
+        "symbol": "DVP",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1be5f96a78733281792bb03e19add6be0ebf08582ad66694bc84c0cefabdb35d"
+      },
+      {
+        "symbol": "SAM",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ccae79108a81ba0b8fc02882269a7b956e3eac3aafa76bed2fc243fc1439f287"
+      },
+      {
+        "symbol": "MCH",
+        "board": "HOSE",
+        "count": 994,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3919880de5639e8148840c4fd328424ff6864d8322809ad4136186a1507b5b8e"
+      },
+      {
+        "symbol": "NAF",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ee5a6283cb6ebca912918428bdb77093531d04593ea117b687cf787cf641a416"
+      },
+      {
+        "symbol": "IDI",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "acc093fe074ea2398fd6ccf61db0b702d617a99cefa6ab8606584491a8af83fd"
+      },
+      {
+        "symbol": "CAT",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "cd037d8d8f7331f46313257c3eb2df72b68a230b73e01c9a0817482febb51cae"
+      },
+      {
+        "symbol": "SBG",
+        "board": "HOSE",
+        "count": 757,
+        "first": "2023-12-01",
+        "last": "2026-12-17",
+        "sha256": "c28005aa8a9e76ccabd6a04cf01373190790d4fd73081ec6438361972d80e7c2"
+      },
+      {
+        "symbol": "MML",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "76547d21a62e5b84d25266894dddf81c80d78dc0ff8740a572607c5bba6ca3ae"
+      },
+      {
+        "symbol": "FMC",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "4067cd0e35debbcb977d21d7f1552e435a6e3baf49b5ffd865868672016e6ba6"
+      },
+      {
+        "symbol": "SEA",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c26dadb5e843024b6f501672552379081ff23365ae171e15cf68d8a9abe851b3"
+      },
+      {
+        "symbol": "VSF",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f424f2a3e6e9983ab50809e9879c2a924a175c0b02d4259dfade63242d7a53ec"
+      },
+      {
+        "symbol": "HPA",
+        "board": "HOSE",
+        "count": 213,
+        "reason": "SHORT"
+      },
+      {
+        "symbol": "MCM",
+        "board": "HOSE",
+        "count": 992,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "11d1295442420baa735151c1a3ad3866fed508244bdef6a0bc3e2cfa3be0ecb7"
+      },
+      {
+        "symbol": "SLS",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d41c963d6e1dbc260ca06f4224a4c06d085d1b6310f89b8a97a02a577717c73e"
+      },
+      {
+        "symbol": "DCL",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "8ee607ed31505a2cc5ac2a84341eec29df59dc4827752cec9332bf75ba49cc08"
+      },
+      {
+        "symbol": "AMV",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3489309b00d2435f3fe096d515d303ac83d7a615f80448d9fde6d3a4f835d77b"
+      },
+      {
+        "symbol": "FIT",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "01e49e5215723dbf7c1d1c9864457494de1727d5b3e5984bb16f0767ab1465f5"
+      },
+      {
+        "symbol": "YEG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "437e089741aae5c36a4f8c471ae0930c61aa68eec1cb85b158d2559cab79a9c3"
+      },
+      {
+        "symbol": "BAB",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c9f2fb88e09ab3d5c56b4f80d7066b891c7040dd0f04f0c6b3e6dca3604d869b"
+      },
+      {
+        "symbol": "SGB",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "eb061427404904a6c89158878dc5996a5ef2a302d91e9a69c826fcc8ba5e620d"
+      },
+      {
+        "symbol": "KHG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "a42fd91873392ebfb0c60953ca2d934940b2dfacb8755615f41d5026a5dba2a0"
+      },
+      {
+        "symbol": "IJC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "42fa4252a8f272c0bb3bd3d62b832acaa9b8dd6ffb91046de07734e7dcf2b69e"
+      },
+      {
+        "symbol": "NTL",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "df6a774b0fe1b428b33bfe96b551f34eac9d31a61688f1f95414c1d5e13257c4"
+      },
+      {
+        "symbol": "CK8",
+        "board": "UPCOM",
+        "count": 982,
+        "first": "2023-01-06",
+        "last": "2026-12-17",
+        "sha256": "be07e74d8227a3a9a1c27e03942712c34214cd58df2fb22d618878a374926869"
+      },
+      {
+        "symbol": "VRC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1d50bc890d014d2c16acf168c1750bccdf5c48d55fdb679b80d984094de99223"
+      },
+      {
+        "symbol": "TAL",
+        "board": "HOSE",
+        "count": 723,
+        "first": "2024-01-09",
+        "last": "2026-12-17",
+        "sha256": "d87ab54299536cef4478abcb69f16632ad7cef0c90a7f405209a675de76f6033"
+      },
+      {
+        "symbol": "LHG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "0b27b19db18cc690d1931d17e8ac3c8d424eb5a1c94897b78a94f55e50d46d5a"
+      },
+      {
+        "symbol": "ASM",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "6f97fbbbc627b7448e155c61c5c41dc7c3a872c0f637180468c45888d5f47a56"
+      },
+      {
+        "symbol": "NTC",
+        "board": "HOSE",
+        "count": 991,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "930046caf446504235feecd420ca87ae9acd3371c532735a5931011a8db8885c"
+      },
+      {
+        "symbol": "SZB",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3e48d0f7c79ad4f78bc74f72037be4a53614fdc1a9e8deff9b286d05f207b0a7"
+      },
+      {
+        "symbol": "NDN",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d96ce0f99c41f57348ca496dd6072c6bd26003689e1e58de681325953cd025f0"
+      },
+      {
+        "symbol": "PSD",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "97b5b2b2ce808dbb6edb9b47c4738d7cb527367f34c8434e34b5f17305ecc091"
+      },
+      {
+        "symbol": "CSV",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "6e4f6548aadd5fcbe29cc38d03960367a864edf8e65a64e4dba53ae76d2d127a"
+      },
+      {
+        "symbol": "TDP",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5ba9ce29e61de8bd71faa5b12f914f5f543098c0b52f5718d3e7a8b1e4fed1d1"
+      },
+      {
+        "symbol": "DPR",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "4f214417807295547d3dac036ed1035cf53a51fe1f797ffb2646f08265b2bb07"
+      },
+      {
+        "symbol": "TRC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1b6a2da572efc831447af5fa6975aa25d28f7b8088a6fc18ca389e7155359d61"
+      },
+      {
+        "symbol": "DHB",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "b299f61e9996a404c2fa7031c398dbff3c9c396a9fd2c4de57c9b65679f16914"
+      },
+      {
+        "symbol": "APH",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "49387991005990086159b518ae5aee30e5b1a12fbf01fa2c06e818ec7dcbacb9"
+      },
+      {
+        "symbol": "HVT",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "dd8435a5bc3a3dbcc668160089b09579cb9fcbe015d692b198cff264fd8db069"
+      },
+      {
+        "symbol": "HRC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d6e932e3fa070877e6dac4d9468abd73c213a04ae62b309de21ae61f587d993d"
+      },
+      {
+        "symbol": "PAT",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "6106395cbfc29f20a879be29229b4f22cd7efabdbc5d0d5576c9b9ceff12f52d"
+      },
+      {
+        "symbol": "DPG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "93b0e2fbf5777d6f1440b5153d29723f53d16ad2f8f472684169c83fddcb26dc"
+      },
+      {
+        "symbol": "FCN",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f8190f79367f9dc0cffb56a5d13e2023deca8a485869b308f5b1dc702025c2b5"
+      },
+      {
+        "symbol": "CSM",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3a9939d714a5937100ed5cc0142679ffe7b930db47d717c3c09cadb8868faa04"
+      },
+      {
+        "symbol": "CTF",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "4bdc543c5035e2842b9504742978d0d6ec093f93f68ba60ae376024fe06ef6e4"
+      },
+      {
+        "symbol": "DRC",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "89d86c73efa63edfa9494da75f5480cba3f42332e10de4b35a1317adf67dbb7f"
+      },
+      {
+        "symbol": "HVH",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1eabd663b84289bc13d102f9e041239fef1a8ae16647bc26453d9cacd15c5410"
+      },
+      {
+        "symbol": "GIL",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "4a6af8224705e5899ab741cf048b4ea51227ae457b96610ce685e4e420db8980"
+      },
+      {
+        "symbol": "TTF",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "ed0d11e38586f29af2948e163a5324fc52bb4cd20cf4253c7a7c4914a52f4dc7"
+      },
+      {
+        "symbol": "LIX",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "f3fc3e5cd06c5a45ca7ce32cb97d846d3b78603a38149a10b334b2df016a3e0a"
+      },
+      {
+        "symbol": "PPH",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e3320bd51502e44b15ddbcabec8e2c52ec63448f1b956aaeaf4cc9c1ac719ea3"
+      },
+      {
+        "symbol": "AAN",
+        "board": "HOSE",
+        "count": 146,
+        "reason": "SHORT"
+      },
+      {
+        "symbol": "AFX",
+        "board": "HOSE",
+        "count": 993,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "dfe0243e38a2a1928e8f3d0820a7db685ab755c63ac2ffde2bede7222f8b0f79"
+      },
+      {
+        "symbol": "SAS",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "bc664c96aa52166a9a755f9b8f674542a7d8ed4dba93af31010f08f7be03437d"
+      },
+      {
+        "symbol": "ASP",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "9b5b9d56d9f9113dbbfbc7659769bd529d8c9eafb1d30c76af69aa18f94d8de3"
+      },
+      {
+        "symbol": "TDM",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5573809650d8bedd52a2677d4ca4bba43cc5b8ee20c292b32a8e9a60eb95b248"
+      },
+      {
+        "symbol": "HID",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "d2cd4610e27e114230e35a25f8bce93926c7fb355997419c3d580cfe586e456e"
+      },
+      {
+        "symbol": "HIO",
+        "board": "HOSE",
+        "count": 780,
+        "first": "2023-10-23",
+        "last": "2026-12-17",
+        "sha256": "6b72b89788c3c8e336ea6c298e9b4e534b5cc35b1ab424d716ccbfe6ef5b24dd"
+      },
+      {
+        "symbol": "BGE",
+        "board": "UPCOM",
+        "count": 594,
+        "first": "2024-07-31",
+        "last": "2026-12-17",
+        "sha256": "291544948b1473e605eb31c0b84612c58a6c526f69db2135b08c29efff02b46c"
+      },
+      {
+        "symbol": "SJD",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1b41e7a8c46afa8ef95d6328a803a8a66e66458971e0ae9a82f66c2400cfa4b6"
+      },
+      {
+        "symbol": "TTA",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "8bb4251e50c1df1228b2fa8a92e08d555b8b2a9d94a162d569acb19ddb03a5d8"
+      },
+      {
+        "symbol": "MIG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "5c9ad0a8da888eac1c49c1d881f532686c8574bc2dcf3c86ca20a71f12414795"
+      },
+      {
+        "symbol": "ABI",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "e532f83157fb3615c473600e59e19c4a8da6001c7789a652380ee7661277fae6"
+      },
+      {
+        "symbol": "BMI",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "c45dfcea7495cf311b42db14cb1af78a7ce306db31a925b5654a50c531c080f4"
+      },
+      {
+        "symbol": "VCK",
+        "board": "HOSE",
+        "count": 249,
+        "reason": "SHORT"
+      },
+      {
+        "symbol": "TIN",
+        "board": "UPCOM",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "701dfc969c81282c1a494f8f521d10e03b1743b2063c0ed81c000a2ca923b999"
+      },
+      {
+        "symbol": "VDS",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "40251299c4d0d0f0c3cbb572ce1a37d7b76e38eb255e5dc5784fcfc5583c5673"
+      },
+      {
+        "symbol": "AGR",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "1411a9d3d496f44b090a63ad8df11b61eaaeb79133fbdd3e51a550ece22b2cd8"
+      },
+      {
+        "symbol": "EVS",
+        "board": "HNX",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "0b18a0759520bcb810dbf8b56a8ccc3b168fdd8858c0f1d4bc3b6392570914c2"
+      },
+      {
+        "symbol": "KAI",
+        "board": "UPCOM",
+        "count": 71,
+        "reason": "SHORT"
+      },
+      {
+        "symbol": "TVS",
+        "board": "HOSE",
+        "count": 998,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "48125eea0a937bd09feaff962fd74994aafc7bf3e5e1fa2de16f1d232aa6aa53"
+      },
+      {
+        "symbol": "APG",
+        "board": "HOSE",
+        "count": 999,
+        "first": "2022-12-13",
+        "last": "2026-12-17",
+        "sha256": "3e4b673ecd8017778878ed23d68a755630e085bb32f36b31bb522f1331a14ba5"
+      }
+    ]
+  }
+}

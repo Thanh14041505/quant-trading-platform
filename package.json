@@ -1,9 +1,10 @@
 {
   "name": "tplus-lab",
-  "version": "1.128.0",
+  "version": "1.129.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version": "1.129.0", "date": "2026-12-20", "changes": ["Mở rộng kiểm định lên rổ 354 mã và 1.000 nến ngày"]},
     {"version": "1.128.0", "date": "2026-12-20", "changes": ["Thử định giá theo tín hiệu thực tế của từng setup"]},
     {"version": "1.127.3", "date": "2026-12-20", "changes": ["Bỏ tính Trend thừa khi replay và kiểm thử theo kích thước rổ"]},
     {"version": "1.127.2", "date": "2026-12-20", "changes": ["Giữ lịch sử khi bật ma trận và đối chiếu danh sách theo dõi"]},
@@ -404,6 +405,7 @@
     }
   ],
   "scripts": {
+    "study:universe": "node --import tsx scripts/study-universe.ts",
     "study:baseline": "node --import tsx scripts/baseline-momentum.ts",
     "study:runner": "node --import tsx scripts/study-runner.ts",
     "study:ic": "node --import tsx scripts/study-factor-ic.ts",
