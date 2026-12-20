@@ -19,15 +19,30 @@ npm run study:policy -- docs/entry-audit/provider-sample.json 2026-01-13,2026-06
 
 Export JSON phải có `feeds` keyed theo mã, gồm `VNINDEX` và nến OHLCV tăng, duy nhất theo phiên ICT. Giữ nguyên `source`, `fetchedAt` UTC tính bằng mili giây và `sessionDate` của nguồn. Cho NAV hồi cứu, VNINDEX cần `frequency: "D1"`, `priceBasis: "INDEX_RAW"`, `unit: "INDEX_POINTS"`, cổ phiếu cần `frequency: "D1"`, `priceBasis: "ADJUSTED_OHLC"` và `unit: "VND"`. Cung cấp `scope`, `exchanges` theo mã (HOSE/HNX/UPCOM), `membership` theo mã (`id`, `name`), `catalogSource` và `observedAt` nếu đã ghi nhận. Giữ các ngày gián đoạn basis do nguồn đánh dấu trong `feed.jumps`. Export thiếu basis, đơn vị hoặc dữ liệu sàn/ngành vẫn dùng được cho đối chứng quyền cấp vé, với các mục loại trừ đi kèm. CLI ghi SHA-256 của file đầu vào, Git SHA, trạng thái working tree, Node, cấu hình và lịch thực tế vào manifest.
 
-Với `--checkpoint`, CLI lưu lần lượt quyết định và ticket đã ghim cho từng ngày hoàn tất. Chạy lại lệnh cũ sau khi dừng để dùng lại các ngày đã lưu; mô phỏng trạng thái tài khoản luôn đi theo lịch từ đầu. Thay đổi dữ liệu, cấu hình, khoảng phiên hoặc mã chạy tạo khóa checkpoint khác. Trình duyệt dừng worker và chạy lại từ đầu khi bấm chạy lại.
+Với `--checkpoint`, CLI lưu lần lượt quyết định và ticket đã ghim cho từng ngày hoàn tất. Chạy lại lệnh cũ sau khi dừng để dùng lại các ngày đã lưu. Mô phỏng trạng thái tài khoản luôn đi theo lịch từ đầu. Thay đổi dữ liệu, cấu hình, khoảng phiên hoặc mã chạy tạo khóa checkpoint khác. Trình duyệt dừng worker và chạy lại từ đầu khi bấm chạy lại.
 
 ## Khớp lệnh và kế toán mô phỏng
 
 - READY trước PROBE, rồi theo mã. Giữ vốn tại close theo trần vùng và chi phí. Tính room từ NAV gồm tài sản đang giữ, tiền đã thanh toán và tiền chờ về. Phần giữ chỗ giảm tiền khả dụng. Gross tính theo giá trị vị thế và lệnh giữ chỗ. Trần mã, ngành, tổng rủi ro và lô 100 vẫn áp dụng.
-- Chỉ xét khớp tại open phiên VNINDEX kế sau theo ticket đã ghim. Giá mở cửa của các vị thế đang giữ có thể làm giảm room; không tăng lượng đã giữ vốn. Từ chối gap ngoài vùng, vé quá hạn, R:R sau chi phí dưới ngưỡng, phiên khóa giá, không đủ khối lượng hoặc thiếu phiên. Dùng quy tắc trượt giá, bước giá, rủi ro và khớp của Portfolio. Lệnh còn giữ chỗ cuối khoảng nằm trong báo cáo.
+- Chỉ xét khớp tại open phiên VNINDEX kế sau theo ticket đã ghim. Giá mở cửa của các vị thế đang giữ có thể làm giảm room. Lượng tại open được giới hạn bởi lệnh giữ vốn. Từ chối gap ngoài vùng, vé quá hạn, R:R sau chi phí dưới ngưỡng, phiên khóa giá, không đủ khối lượng hoặc thiếu phiên. Dùng quy tắc trượt giá, bước giá, rủi ro và khớp của Portfolio. Lệnh còn giữ chỗ cuối khoảng nằm trong báo cáo.
 - Hàng chỉ bán từ phiên T+3 theo nến ngày. SL trong lúc chờ hàng giữ yêu cầu bán đến khi có thể khớp. Ưu tiên SL khi nến chạm cả hai ngưỡng, dùng open khi gap xuyên SL. Tiền bán chờ hai phiên mô phỏng. Vị thế còn mở tiếp tục xuất hiện ở cuối kỳ. Vị thế qua gián đoạn basis bị kiểm duyệt, ngày thiếu giá đánh dấu có NAV null.
 - VNINDEX là đối chứng chỉ số giá. Rổ đều trọng số trước phí dùng giá điều chỉnh của các mã có giá ở cả hai phiên liền nhau. Báo số mã mỗi cặp phiên. So NAV với A_BASELINE cùng chế độ gross và đếm ngày có thể đối chiếu.
 
 ## Giới hạn xác minh
 
 NAV từ giá điều chỉnh là kịch bản hồi cứu. Catalog sàn và ngành quan sát ở ngày tải không chứng minh lịch sử, nến ngày không chứa sổ lệnh hay giá tham chiếu từng ngày, và quyền cổ đông thiếu lịch sử đầy đủ. Kết quả phục vụ mô tả và đối chứng. Nghiên cứu cần thêm nguồn PIT, mẫu ngoài giai đoạn đã xem, kiểm định cặp theo cụm ngày và phân tích độ nhạy chi phí trước khi đề xuất ngưỡng mới. P2–P4 cần triển khai riêng.
+
+Kết quả nghiên cứu thực tế và giao thức tái lập trình bày trong [báo cáo đối chứng 118 phiên](RESEARCH-v1.133-POLICY.md).
+
+## Xác minh
+
+GitHub Actions của commit mã `1246ef8` đã qua npm ci, 1.085 kiểm thử Node, production build, bundle budget, cài Chromium, 26 bài Playwright và kiểm tra checksum gói release. Gzip initial là 319.731 byte JS và 24.224 byte CSS. [Run 50603079409](https://github.com/Thanh14041505/quant-trading-platform/actions/runs/50603079409)
+
+Chromium cũng quét trực tiếp FPT, VNM và VNINDEX từ VNDirect trên production server của Cloud. Hai mã phân tích xong cho phiên 18/12/2026, báo cáo có 4 ứng viên và 0 vé READY/PROBE. Chromium không ghi nhận lỗi JavaScript.
+
+Benchmark trên cùng máy, Node 24.22.3, hai worker và năm cặp chạy xen kẽ cùng bộ tải Demo 354 mã × 800 nến. Cold gồm tạo worker, phân tích, tính trạng thái thị trường và dựng quyết định cuối. Warm đo đường cache khi đầu vào giữ nguyên. Mỗi p95 là giá trị lớn nhất trong năm lần đo, chưa đo mạng hoặc render.
+
+| Đường đo | v1.132 p50 | v1.132 p95 | v1.133 p50 | v1.133 p95 |
+|---|---:|---:|---:|---:|
+| Cold | 21,009 s | 24,635 s | 21,282 s | 21,396 s |
+| Warm | 0,695 ms | 1,010 ms | 0,663 ms | 0,752 ms |
