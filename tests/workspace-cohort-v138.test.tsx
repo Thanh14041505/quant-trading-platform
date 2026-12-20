@@ -79,3 +79,18 @@ test('the automatic panel asks for no manual trade and shows sparse coverage and
  for(const text of ['Không cần nhập giao dịch','Cửa sổ sức mạnh','Ngoài giới hạn','Không cộng','chưa có','Hiệu quả các nguồn lựa chọn'])assert.ok(html.toLowerCase().includes(text.toLowerCase()),text);
  assert.ok(!html.includes('Giá vốn<input'));assert.ok(!html.includes('Thêm kế hoạch'));
 });
+
+test('DESK-21 · theo dõi không trộn chính sách định giá, vẫn đọc được DESK-20',()=>{
+ const first=recorded('2026-10-19',[{symbol:'EVF',score:70,focus:true}]);
+ const next=recorded('2026-10-27',[{symbol:'AAA',score:80,focus:true}]);
+ const f=feed('2026-10-27');
+ const symbols=(runs:LedgerRun[])=>buildCohort(runs,{VNINDEX:f,EVF:f,AAA:f},cohortDefaults,'live',clock('2026-10-27')).rows.map(r=>r.symbol);
+ first.settingsKey='{"alphaTrend":false}';
+ next.settingsKey='{"alphaTrend":true,"setupPricing":"SETUP-1"}';
+ assert.deepEqual(symbols([first,next]),['AAA']);
+ next.settingsKey='{"alphaTrend":true}';
+ assert.ok(symbols([first,next]).includes('EVF'));
+ first.version='DESK-20';
+ assert.deepEqual(symbols([first]),['EVF']);
+ assert.deepEqual(symbols([first,next]),['AAA']);
+});
