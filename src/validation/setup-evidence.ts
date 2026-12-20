@@ -130,6 +130,10 @@ function tradeR(ticket:ForwardSignal,result:Outcome){
 }
 
 type Labeled=EvidenceOutcome&{sellableMfe:number|null};
+interface ExitComparison {
+ id:string;baseline:Outcome['state'];baseR:number|null;ma20:Outcome['state'];ma20R:number|null;
+ tp:Outcome['state']|'REMOVED'|'UNAVAILABLE'|'FALLBACK';tpR:number|null;trainN:number;trainClusters:number;
+}
 export function fitTakeProfit(rows:readonly Labeled[],setup:string,before:string){
  const eligible=rows.filter(r=>r.setup===setup&&r.signalOn<before&&r.knownOn<before&&r.sellableMfe!==null);
  const nEff=effectiveSample(eligible).nEff;
@@ -248,7 +252,7 @@ export function runSetupEvidence(cases:readonly SetupCase[],feeds:Record<string,
   });
   const ablations=folds.map(f=>{
    const fits=new Map<string,ReturnType<typeof fitTakeProfit>>();
-   const items=rows.filter(r=>r.issued&&r.session>=f.from&&r.session<=f.to).flatMap(r=>{
+   const items=rows.filter(r=>r.issued&&r.session>=f.from&&r.session<=f.to).flatMap<ExitComparison>(r=>{
     const c=unique.get([r.symbol,r.source,r.setup,r.session].join('/'));
     const ticket=c?.ticket;
     if(!ticket?.exchange||r.baseline===null)return [];
