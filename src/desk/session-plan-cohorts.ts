@@ -1,3 +1,4 @@
+import {historyKey} from './settings-key';
 import {median} from '../hold/engine.mjs';
 import {SESSION_FOCUS_LIMIT} from '../recommend/session-opportunities';
 
@@ -106,7 +107,7 @@ function liquidityBand(liquidity: number | null): LiquidityBand | null {
 const side = (row: CohortRow): Side => row.rank <= SESSION_FOCUS_LIMIT ? 'top' : 'rest';
 const emptySides = (): Record<Side, number> => ({top: 0, rest: 0});
 const scopeOf = (plan: CohortPlan) => [...new Set(plan.scope)].sort();
-const keyOf = (plan: CohortPlan) => JSON.stringify([plan.mode, scopeOf(plan), plan.settingsKey, plan.ruleVersion]);
+const keyOf = (plan: CohortPlan) => JSON.stringify([plan.mode, scopeOf(plan), historyKey(plan.settingsKey), plan.ruleVersion]);
 
 function stratumFor(plan: CohortPlan, row: CohortRow): SessionCohortStratum | null {
   const band = liquidityBand(row.liquidity);

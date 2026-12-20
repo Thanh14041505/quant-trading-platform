@@ -1,3 +1,4 @@
+import {sameStrategy} from '../desk/settings-key';
 import {forwardWindow,windowLabels} from './forward-window';
 import {CohortPanel} from './CohortPanel';
 import {WorkspaceSlot} from '../workspace/WorkspaceSlot';
@@ -37,7 +38,7 @@ export function Desk({analyses,feeds,settings,mode,runs,ledgerStatus,onRestore,a
  const opportunities=useMemo(()=>opportunityRows(analyses),[analyses]);
  const events=useMemo(()=>transitions(runs,mode),[runs,mode]);
  const audit=useMemo(()=>rankAudit(runs,feeds,horizon,mode,settingsKey(settings),journalVersion),[runs,feeds,horizon,mode,settings,journalVersion]);
- const observations=useMemo(()=>runs.filter(r=>r.version===journalVersion&&r.mode===mode&&r.phase===phase&&r.settingsKey===settingsKey(settings)&&(regime==='all'||r.regime===regime)).slice().reverse().flatMap(run=>run.rows.filter(row=>strategy==='all'||row.matches.includes(strategy)||row.triggers.includes(strategy)).map(row=>({run,row}))),[runs,mode,phase,strategy,regime,settings,journalVersion]);
+ const observations=useMemo(()=>runs.filter(r=>r.version===journalVersion&&r.mode===mode&&r.phase===phase&&sameStrategy(r.settingsKey,settingsKey(settings))&&(regime==='all'||r.regime===regime)).slice().reverse().flatMap(run=>run.rows.filter(row=>strategy==='all'||row.matches.includes(strategy)||row.triggers.includes(strategy)).map(row=>({run,row}))),[runs,mode,phase,strategy,regime,settings,journalVersion]);
  const journalSummary=useMemo(()=>{const outcomes=observations.map(({run,row})=>forwardOutcome(run,row,feeds[row.symbol],feeds.VNINDEX,horizon)).filter((x):x is NonNullable<typeof x>=>!!x);return {n:outcomes.length,mean:outcomes.length?outcomes.reduce((a,x)=>a+x.returnPct,0)/outcomes.length:null,mfe:outcomes.length?outcomes.reduce((a,x)=>a+x.mfe,0)/outcomes.length:null,mae:outcomes.length?outcomes.reduce((a,x)=>a+x.mae,0)/outcomes.length:null};},[observations,feeds,horizon]);
  const [watch,setWatch]=useState(loadWatchlist),[sessionFocus,setSessionFocus]=useState(loadDeskSessionFocus);
  const [savedSessionPlans,setSavedSessionPlans]=useState<FrozenSessionPlan[]>([]);

@@ -1,7 +1,7 @@
 import {marketLiquidity,rankIdeas,type Liquidity} from '../overview/impact';
 import {overviewMarket} from '../overview/market';
 import {parseWatchlist,type Feed,type Settings} from '../model';
-import {settingsKey} from '../desk/settings-key';
+import {strategyKey as settingsKey} from '../desk/settings-key';
 import type {RecommendReport} from '../recommend/engine';
 import type {ForwardSignal,Outcome} from './forward';
 

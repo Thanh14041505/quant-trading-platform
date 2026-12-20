@@ -1,8 +1,8 @@
 {
-  "method": "Ordered deduplicated union. Exact user image/text symbols; not verification of current listing or liquidity.",
-  "previousCount": 251,
-  "addedCount": 101,
-  "total": 352,
+  "method": "Hợp theo thứ tự, bỏ mã trùng. Danh sách không xác nhận tình trạng niêm yết hay thanh khoản.",
+  "previousCount": 254,
+  "addedCount": 100,
+  "total": 354,
   "previous": [
     "FPT",
     "VCB",
@@ -254,7 +254,10 @@
     "PCB",
     "TCX",
     "LPS",
-    "DMX"
+    "DMX",
+    "TV2",
+    "VPX",
+    "CTI"
   ],
   "added": [
     "PGC",
@@ -963,6 +966,9 @@
     "TCX",
     "LPS",
     "DMX",
+    "TV2",
+    "VPX",
+    "CTI",
     "PGC",
     "POS",
     "DHC",

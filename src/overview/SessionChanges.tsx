@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {settingsKey} from '../desk/settings-key';
+import {strategyKey as settingsKey} from '../desk/settings-key';
 import {appendRecords,readObservation} from '../desk/storage';
 import {price,type Settings} from '../model';
 import {vnDateFromUnix} from '../quant/dates';

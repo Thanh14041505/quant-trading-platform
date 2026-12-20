@@ -1,3 +1,4 @@
+import {sameStrategy} from './settings-key';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {fetchFeeds} from '../data';
 import {fmt, price} from '../model';
@@ -279,7 +280,7 @@ export function DeskSessionPlanReview({plans, handoff, quotePlanId, historyStatu
   const episodes = useMemo(() => {
     if (!plan || !showEpisodes) return null;
     const sameConfig = plans.filter(previous => previous.ruleVersion === plan.ruleVersion &&
-      previous.settingsKey === plan.settingsKey && previous.scope.join(',') === plan.scope.join(','));
+      sameStrategy(previous.settingsKey,plan.settingsKey) && previous.scope.join(',') === plan.scope.join(','));
     return compareSessionPlanCohorts(sameConfig,
       (previous, row) => reviewSessionPlan(previous, row, reviewFeeds, runs, plans), calendar).groups[0] ?? null;
   }, [plan, plans, showEpisodes, reviewFeeds, runs, calendar]);

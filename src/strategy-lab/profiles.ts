@@ -4,7 +4,7 @@ import {vnDateFromUnix as day} from '../quant/dates';
 import {EXACT_SMART_PRESETS,D_ONLY_SMART,type SmartFrame,type SmartId} from '../smart-filters';
 import {STRATEGY_VERSION} from './rules';
 import {evidenceStatus,feedFingerprint,runStrategySymbol,strategyDefaults,type StrategyResult} from './backtest';
-import {settingsKey} from '../desk/settings-key';
+import {strategyKey as settingsKey} from '../desk/settings-key';
 
 export const profileKey=(s:Settings,mode:string)=>JSON.stringify(['PROFILE-1',STRATEGY_VERSION,mode,settingsKey(s)]);
 export const profileIds=(frame:SmartFrame)=>EXACT_SMART_PRESETS.map(p=>p.id).filter(id=>

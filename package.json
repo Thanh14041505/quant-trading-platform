@@ -1,9 +1,10 @@
 {
   "name": "tplus-lab",
-  "version": "1.127.1",
+  "version": "1.127.2",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version": "1.127.2", "date": "2026-12-20", "changes": ["Giữ lịch sử khi bật ma trận và đối chiếu danh sách theo dõi"]},
     {"version": "1.127.1", "date": "2026-12-18", "changes": ["Sửa đệm SL bị áp hai lần khi kế hoạch giữ phần còn lại quay về luật gốc", "Chỉ tính ma trận xu hướng khi bật cờ hoặc dùng thang tỷ trọng"]},
     {"version": "1.127.0", "date": "2026-12-17", "changes": ["Theo dõi co khối lượng đến khi giá đóng cửa vượt đỉnh hoặc thủng đáy phiên tăng gốc."]},
     {"version": "1.126.0", "date": "2026-12-17", "changes": ["Điều chỉnh cỡ lệnh theo thị trường và độ rộng"]},

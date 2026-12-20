@@ -1,3 +1,4 @@
+import {sameStrategy} from './settings-key';
 import type {Feed} from '../model';
 import {closedDaily} from '../money-flow/pack';
 import {vnDateFromUnix} from '../quant/dates';
@@ -116,7 +117,7 @@ export async function loadAttentionStudies():Promise<AttentionStudy[]> {
   } finally {db.close();}
 }
 
-const sameCohort=(a:FrozenSessionPlan,b:FrozenSessionPlan)=>a.settingsKey===b.settingsKey&&a.ruleVersion===b.ruleVersion&&
+const sameCohort=(a:FrozenSessionPlan,b:FrozenSessionPlan)=>sameStrategy(a.settingsKey,b.settingsKey)&&a.ruleVersion===b.ruleVersion&&
   a.mode===b.mode&&a.scope.join(',')===b.scope.join(',');
 const resolvedOpen=new Set(['OPEN_IN_ZONE','OPEN_ABOVE_CAP','OPEN_BELOW_ZONE','NOT_TRIGGERED','EXPIRED','HALTED']);
 

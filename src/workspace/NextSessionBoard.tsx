@@ -1,3 +1,4 @@
+import {sameStrategy} from '../desk/settings-key';
 import {useMemo,useState} from 'react';
 import {ArrowRight,ChevronDown} from 'lucide-react';
 import {price,type Feed} from '../model';
@@ -134,7 +135,7 @@ export function NextSessionBoard({runs,feeds,mode,status,onOpen,preview=false,in
     const symbols=new Set(plans.map(row=>row.symbol));
     const subsequent=new Map<string,Observation[]>();
     for(const other of closed){
-      if(other.observedDate<=run.observedDate||other.settingsKey!==run.settingsKey||other.version!==run.version)continue;
+      if(other.observedDate<=run.observedDate||!sameStrategy(other.settingsKey,run.settingsKey)||other.version!==run.version)continue;
       for(const row of other.rows){
         if(!symbols.has(row.symbol)||!row.frozen||row.session!==other.observedDate)continue;
         const list=subsequent.get(row.symbol)??[];
