@@ -12,6 +12,10 @@ Bảng tách số lần xác nhận setup, kết quả vé, và NAV của danh m
 - Fold mở rộng theo lịch VNINDEX, train 40, test 20, gap tối thiểu bằng kỳ hạn hoặc 10 phiên. Nhãn vượt biên bị loại. Giữ 20% cuối khỏi fitting và so sánh fold. Thống kê toàn bộ dữ liệu đã quan sát là mô tả. CI theo khối chỉ hiện khi đủ 30 cụm.
 - Đối chứng RS thêm RS20/60 vào rank tín hiệu hình thái với trọng số 50/25/25 khóa trước. Cả hai cột IC và top 20% dùng cùng mã và cùng phiên đủ dữ liệu. Báo cáo xếp hạng này đo giá, chưa mô phỏng NAV hay turnover thực thi. Thiếu ngành PIT, GTGD khớp lệnh lịch sử và dữ liệu công bố theo tác nhân nên các nhánh ngành và tác nhân còn mở.
 
+## Kết quả trên dữ liệu VNDirect
+
+Replay 118 phiên ghi 350 xác nhận setup và một giao dịch mô phỏng đã đóng. [Báo cáo nghiên cứu v1.134](RESEARCH-v1.134-EVIDENCE.md) ghi số mẫu, kết quả 5/10/20 phiên, các fold và đối chứng RS theo từng kỳ.
+
 ## Lệnh tái lập
 
 ```sh
