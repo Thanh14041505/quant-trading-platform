@@ -1,3 +1,4 @@
+import {detectRegime} from '../quant/regime';
 import {isLeader,applyExposure} from '../alpha/position-limit';
 import type {ExposureRead} from '../alpha/exposure';
 import {reversalConfirmations,reversalConfig} from '../alpha/reversal';
@@ -91,7 +92,10 @@ export interface SectorFlow {
   coverage: number; members: number; baseSymbols: string[]; accumulation: number; leaders: string[]; rank: number | null; inflow: boolean; note: string;
 }
 export interface RecommendReport {
+  decisionRun?:import('../decision/record').DecisionRun;
   market?:ExposureRead|null;
+  marketObservation?:ExposureRead|null;
+  regimeObservation?:{score:number|null;reason:string;regime:string};
   alpha?:ReadonlyMap<string,Alpha>;
   rotationLeaders?:(SectorRead&{symbols:string[]})[];
   issued?:Pick[];
@@ -140,6 +144,10 @@ export interface TplusExecution {
   scannerStatus?: 'READY'|'PROBE'|'WAIT';
   source?: 'SCANNER'|'STRUCTURE';
   structure?: StructureConfluenceRow;
+  structures?: readonly StructureConfluenceRow[];
+  admissionGates?: BuyGate[];
+  focusGates?: BuyGate[];
+  sizingGate?: BuyGate;
 }
 
 export function recommendationTicket(a: {ticket:Ticket|null}, execution?: TplusExecution): Ticket | null {
@@ -311,7 +319,7 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
   };
   const weights=settings.alphaRank||settings.alphaFlow?TPLUS_RANK:TPLUS_WEIGHTS;
   const extra:Record<string,{v:number;label:string;detail:string}>={};
-  if(settings.alphaFlow&&alpha?.flow?.score!=null)extra.flowReal={v:alpha.flow.score,label:'Dòng tiền báo cáo',detail:alpha.flow.state};
+  if(settings.alphaFlow&&alpha?.flow?.score!=null)extra.flowReal={v:alpha.flow.score,label:'Tổng hợp giá, thanh khoản và giao dịch nhóm',detail:alpha.flow.state};
   const g=scoreGroup(weights,{...factors,...(settings.alphaRank?rankFactor(alpha):{}),...extra});
   const bars = g.bars;
   const score = g.score;
@@ -539,7 +547,7 @@ function admissionGate(a: Analysis, settings:Settings, clock:number): BuyGate | 
   const {avgValue20}=liquidity20(a.feed,a.feed.candles,clock);
   const floor=liquidityFloor('shortlist',settings.minValue*1e6);
   if (avgValue20==null) return {id:'data',detail:'Thiếu GTGD20 hợp lệ.'};
-  if (avgValue20 < floor) return {id:'liquidity',detail:`Thanh khoản thấp (<${floor / 1e9} tỷ/phiên).`};
+  if (avgValue20 < floor) return {id:'liquidity',ruleId:'ADMISSION_LIQUIDITY',actual:avgValue20,threshold:floor,unit:'VND',detail:`Thanh khoản thấp (<${floor / 1e9} tỷ/phiên).`};
   if (!a.hasBenchmark) return {id:'data',detail:'Thiếu benchmark VNINDEX để so sánh.'};
   return null;
 }
@@ -554,6 +562,12 @@ export function scannerSignal(a:Analysis,execution?:TplusExecution):Analysis {
     reason:reason||a.reason,ticket:recommendationTicket(a,execution)};
 }
 
+// Projection only; the underlying analysis, primary rule and consensus remain raw evidence.
+export function scannerDecision(a:Analysis,record?:import('../decision/record').DecisionRecord):Analysis {
+ if(!record||record.finalStatus==='UNKNOWN')return {...scannerSignal(a,{status:'WAIT',gates:[],reason:'Chờ kết quả quyết định cuối.'}),ticket:null};
+ const result=scannerSignal(a,{status:record.finalStatus,source:record.source??undefined,gates:record.diagnosticGates,reason:record.reason});
+ return {...result,ticket:record.finalTicket};
+}
 // Shared admission, Focus and structure routing. No mutation of the underlying strategy reads.
 export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,settings:Settings,mode:'live'|'demo',clock=Date.now(),universe?:Universe) {
   const benchmark = feeds.VNINDEX;
@@ -582,7 +596,7 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
     }
     if (gate) {
       exclusionReasons[gate.detail] = (exclusionReasons[gate.detail] || 0)+1;
-      tplusExecution.set(a.row.symbol,{status:'BLOCKED',source:'SCANNER',reason:a.scanGates?.[0]?.detail||gate.detail,scannerStatus:scannerStatus(a),gates:a.scanGates?.length?a.scanGates:[gate],excluded:true,patternOnly});
+      tplusExecution.set(a.row.symbol,{status:'BLOCKED',source:'SCANNER',reason:a.scanGates?.[0]?.detail||gate.detail,scannerStatus:scannerStatus(a),gates:a.scanGates?.length?a.scanGates:[gate],excluded:true,patternOnly,admissionGates:[gate]});
     }
     return !gate;
   });
@@ -613,7 +627,7 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
     if (status==='WAIT' && (a.decision==='BUY_NOW'||a.decision==='PROBE') && !gates.length && !a.scanGates?.length) {
       gates.push({id:'focus',detail:f?.buyText ?? 'Thiếu đánh giá từ bộ ưu tiên.'});
     }
-    const execution:TplusExecution = {status,scannerStatus:scannerStatus(a),source,structure,
+    const execution:TplusExecution = {status,scannerStatus:scannerStatus(a),source,structure,structures:checkedStructures,focusGates:[...gates],
       gates: useStructure ? [] : source==='STRUCTURE' ? [...structure!.gates,...gates] : gates};
     if (status==='WAIT' && !incomplete && (a.decision==='BLOCKED'||gates.some(g=>['veto','liquidity','policy','data'].includes(g.id)))) {
       execution.status='BLOCKED';
@@ -631,7 +645,8 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
         const blocked=!market?'Thiếu dữ liệu thang tỷ trọng.':!size?'Thiếu ticket.':size.reason;
         if(blocked){
           execution.status='WAIT';execution.reason=blocked;
-          execution.gates.unshift({id:'policy',detail:blocked});
+          execution.sizingGate={id:'policy',detail:blocked,ruleId:'EXPOSURE_SIZE'};
+          execution.gates.unshift(execution.sizingGate);
           if(f){
             f.buy='WAIT';f.buyText=blocked;
             f.gateDetails.unshift({id:'policy',detail:blocked});
@@ -647,7 +662,9 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
     focus.ready=focus.shortlist.filter(r=>r.buy==='READY').length;
     focus.probe=focus.shortlist.filter(r=>r.buy==='PROBE').length;
   }
-  return {market:universe?.market,alpha,benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded};
+  const regimeRead=detectRegime(benchmarkClosed);
+  const regimeObservation={score:Number.isFinite(regimeRead.score)?regimeRead.score:null,reason:regimeRead.reason,regime:regimeRead.regime};
+  return {clock,market:universe?.market,marketObservation:universe?.marketObservation,regimeObservation,alpha,benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded};
 }
 
 // Optional observer for research. It sees the eligible rows before the presentation limit.
@@ -658,7 +675,7 @@ export function buildRecommendations(
   clock = Date.now(), observe?:(picks:ResearchPicks,execution:ReadonlyMap<string,TplusExecution>)=>void,
   signals?:ReturnType<typeof prepareSignals>,scope?:readonly string[],
 ): RecommendReport {
-  const {market,alpha,benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded}
+  const {market,marketObservation,regimeObservation,alpha,benchmark,benchmarkOpen,focus,focusBySymbol,regime,strongBear,exclusionReasons,tplusExecution,pool,excluded}
     = signals??prepareSignals(analyses,feeds,settings,mode,clock);
   // Đọc cấu trúc / mẫu hình một lần cho mỗi mã trong pool (dùng chung cho các nhóm).
   const structBySymbol = new Map<string, StructRead>();
@@ -853,7 +870,7 @@ export function buildRecommendations(
     : 'Thiếu dữ liệu VNINDEX, chờ xác nhận bối cảnh trước khi mua.';
   const headline = [
     strongBear ? 'Thị trường giảm mạnh.' : 'Bối cảnh ' + regime.replaceAll('_', ' ') + '.',
-    tplus.length ? `${tplus.length} ticket T+ đủ điều kiện tại giá phiên.` : 'Chưa có ticket T+ đủ điều kiện.',
+    ready.length ? `${ready.filter(p=>tplusExecution.get(p.symbol)?.status==='READY').length} mua · ${ready.filter(p=>tplusExecution.get(p.symbol)?.status==='PROBE').length} thăm dò tại giá phiên.` : 'Chưa có ticket T+ đủ điều kiện.',
     `${technicalHold.length} ứng viên Hold PTKT, ${hold.length} ứng viên Hold kết hợp, ${accumulate.length} mã trong hoặc gần vùng nền.`,
   ].join(' ');
 
@@ -862,7 +879,7 @@ export function buildRecommendations(
       .sort((a,b)=>Number(b!.grade==='A')-Number(a!.grade==='A')||b!.changePp!-a!.changePp!).slice(0,sectorConfig.limit)
       .map(s=>({...s!,symbols:[...alpha].filter(([,x])=>x.sector===s&&x.rank?.rating!=null)
         .sort((a,b)=>b[1].rank!.rating!-a[1].rank!.rating!||a[0].localeCompare(b[0])).slice(0,sectorConfig.limit).map(([symbol])=>symbol)})),
-    market,alpha,issued:ready, decisions, tplusExecution, holdReview, asOf: benchmark?.sessionDate ?? analyses[0]?.feed.sessionDate ?? '—',
+    market,marketObservation,regimeObservation,alpha,issued:ready, decisions, tplusExecution, holdReview, asOf: benchmark?.sessionDate ?? analyses[0]?.feed.sessionDate ?? '—',
     provisional: benchmarkOpen || pool.some(a => a.priceBasis?.provisional), regime,
     summary: {
       headline, marketText: focus.marketText, exposure, topSectors,

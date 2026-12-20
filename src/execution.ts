@@ -26,7 +26,7 @@ import type { Pivot, Settings, Ticket } from './model';
 
 export type DecisionCode = 'BUY_NOW'|'PROBE'|'WAIT_PRICE'|'WAIT_BREAKOUT'|'WAIT_CONFIRMATION'|'WAIT_SETUP'|'LOW_RR'|'LOW_REWARD'|'EXTENDED'|'BLOCKED'|'NO_PLAN'|'COUNTERTREND_OFF';
 export type BuyGateId = 'data'|'liquidity'|'priceFloor'|'setup'|'policy'|'veto'|'plan'|'price'|'volume'|'confirmation'|'reward'|'rr'|'budget'|'focus';
-export interface BuyGate { id:BuyGateId; detail:string }
+export interface BuyGate { id:BuyGateId; detail:string; ruleId?:string; actual?:number; threshold?:number; unit?:string }
 export const DECISIONS:Record<DecisionCode,string>={BUY_NOW:'CÓ THỂ MUA',PROBE:'THĂM DÒ',WAIT_PRICE:'CHỜ VÙNG MUA',WAIT_BREAKOUT:'CHỜ BREAKOUT',WAIT_CONFIRMATION:'CHỜ XÁC NHẬN',WAIT_SETUP:'CHỜ SETUP',LOW_RR:'R:R CHƯA ĐỦ',LOW_REWARD:'BIÊN LỢI NHUẬN MỎNG',EXTENDED:'KHÔNG MUA ĐUỔI',BLOCKED:'BỎ QUA',NO_PLAN:'THIẾU KẾ HOẠCH',COUNTERTREND_OFF:'THĂM DÒ ĐANG TẮT'};
 export interface Evidence {label:string;ok:boolean;role:'lead'|'confirm'|'context';source:string;weight:number}
 export interface WatchLevel {label:string;value:number;frame:Frame}
@@ -126,8 +126,11 @@ const fullyConfirmed = (p:Playbook,evidence = tradeEvidence(p)) => p.triggerOk &
  * The execution engine still owns the actual decision, including probes. */
 export function fullBuyGates(p:Playbook,price:number,s:Settings):{gates:BuyGate[];complete:boolean} {
  const gates:BuyGate[] = [];
- for(const detail of new Set(p.blockers))gates.push({id:'veto',detail});
- if(p.countertrend)gates.push({id:'policy',detail:s.allowCountertrend?'Setup ngược xu hướng chỉ xét thăm dò.':'Setup ngược xu hướng; cấu hình hiện tắt thăm dò.'});
+ for(const detail of new Set(p.blockers)){
+  const ruleId=detail==='VNINDEX giảm mạnh: tạm dừng mở mua mới.'?'MARKET_FREEZE':detail.startsWith('VNINDEX bearish:')?'WEAK_MARKET_LEADER_REQUIRED':undefined;
+  gates.push({id:'veto',detail,...(ruleId?{ruleId}:{})});
+ }
+ if(p.countertrend)gates.push({id:'policy',ruleId:s.allowCountertrend?'COUNTERTREND_PROBE_ONLY':'COUNTERTREND_DISABLED',detail:s.allowCountertrend?'Setup ngược xu hướng chỉ xét thăm dò.':'Setup ngược xu hướng; cấu hình hiện tắt thăm dò.'});
  const t=p.ticket;
  if(p.decision==='EXTENDED'||outsideChase(p,price)||(t&&targetPassed(t,price))){
   return {gates:[...gates,{id:'plan',detail:'Kế hoạch đã quá vùng vào hoặc tới TP1. Chờ setup mới.'}],complete:false};

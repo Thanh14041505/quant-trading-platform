@@ -41,7 +41,7 @@ function SessionCard({row,onOpen,onBacktest,participant,participantDay,sectorCon
   const entry = sessionEntry(ticket);
   const gates = execution?.gates ?? [];
   const executionReady = row.priority==='BUY'||row.priority==='PROBE';
-  const lead = selectedStructure?.reason ?? (executionReady ? `Kiểm tra giá thực trong vùng và xác nhận của ${plan?.name ?? 'ticket hiện có'}.`
+  const lead = row.record?.nextCondition ?? selectedStructure?.reason ?? (executionReady ? `Kiểm tra giá thực trong vùng và xác nhận của ${plan?.name ?? 'ticket hiện có'}.`
     : gates[0]?.detail || (a.decision!=='WAIT_SETUP' ? a.reason : radar?.next || a.reason));
   const openChart = () => onOpen?.(ticker,selectedStructure);
 

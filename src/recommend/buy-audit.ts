@@ -1,3 +1,4 @@
+import type {DecisionRun} from '../decision/record';
 import {fullBuyGates} from '../execution';
 import type {BuyGate, BuyGateId} from '../execution';
 import type {Analysis, Feed, Settings, Ticket} from '../model';
@@ -38,6 +39,7 @@ export interface BuyAuditInput {
   settings: Settings;
   scanIssue?: string;
   recommendation?: ReadonlyMap<string, TplusExecution>;
+  decisionRun?:DecisionRun;
 }
 
 function readRow(symbol: string, a: Analysis | undefined, input: BuyAuditInput): BuyAuditRow {
@@ -87,7 +89,17 @@ function dedupe(gates: BuyGate[]) {
 
 export function buildBuyAudit(input: BuyAuditInput) {
   const lookup = new Map(input.analyses.map(a => [a.row.symbol,a]));
-  const rows = [...new Set(input.scope)].map(symbol => readRow(symbol,lookup.get(symbol),input));
+  const records=new Map(input.decisionRun?.records.map(r=>[r.symbol,r])??[]);
+  const rows = [...new Set(input.scope)].map(symbol => {
+   const record=records.get(symbol),a=lookup.get(symbol);
+   if(!record)return readRow(symbol,a,input);
+   const chosen=record.candidates.find(c=>c.id===record.selectedId);
+   return {symbol,status:record.finalStatus==='UNKNOWN'?'WAIT':record.finalStatus,
+    scannerStatus:record.rawStatus==='BUY_NOW'?'READY':record.rawStatus==='PROBE'?'PROBE':record.rawStatus?'WAIT':undefined,
+    date:a?.feed.sessionDate,quote:record.price??undefined,strategy:chosen?.name,trigger:chosen?.trigger,
+    structure:record.source==='STRUCTURE',ticket:record.finalTicket,reason:record.reason,
+    gates:record.diagnosticGates,screened:record.screened,setup:record.setup,complete:record.fullBuyComplete} satisfies BuyAuditRow;
+  });
   const blockers = new Map<BuyGateId,{id:BuyGateId; count:number; only:number}>();
   const reasons = new Map<string,{gate:BuyGate; count:number}>();
   for (const row of rows) {

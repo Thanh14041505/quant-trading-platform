@@ -94,3 +94,12 @@ Các kiểm thử tự động dùng dữ liệu cố định. Chạy `node --im
 
 - [Nguồn tham khảo ban đầu](docs/RESEARCH.md), [Money Flow](docs/money-flow/RESEARCH.md), [trọng số](docs/backtest-weights-report.md), [kiểm tra v1.91–1.94](docs/REVIEW-v1.91-1.94.md).
 - Các bản phát hành từ v1.80 được giữ trong [docs](docs/). Nội dung cũ hơn còn trong lịch sử Git.
+
+### Quyết định cuối phiên (v1.131)
+
+Xem **Khuyến nghị tổng hợp → Kế hoạch phiên tới → Quyết định cuối T+**
+hoặc **Bàn giao dịch → Cơ hội & điều kiện**. Cả hai dùng chung trạng thái
+sau Focus/cấu trúc/tỷ trọng, tách Có thể mua và Thăm dò. Scanner CSV chứa
+cột raw/final; JSON quyết định ghi revision độc lập với nhật ký tín hiệu cũ.
+Không đổi quyền mua, ngưỡng hoặc chi phí. Xem [release v1.131](docs/RELEASE-v1.131.md)
+để biết kiểm thử, cách đối chiếu với baseline và phạm vi còn lại.

@@ -85,8 +85,8 @@ export function useAttentionWorkspace({analyses,feeds,scope,settings,report,rela
       return [symbol,shortRadar(feeds[symbol],calendar,{asOf:relative.asOf??undefined,
         relative5Pct:peer?.horizons[5].excessPp??null,minValue:settings.minValue*1e6})];
     }));
-    return buildSessionOpportunities(analyses,original,relative.rows,report?.tplusExecution??new Map());
-  },[analyses,feeds,relative,report?.tplusExecution,settings.minValue]);
+    return buildSessionOpportunities(analyses,original,relative.rows,report?.tplusExecution??new Map(),report?.decisionRun?new Map(report.decisionRun.records.map(r=>[r.symbol,r]) as [string,import('../decision/record').DecisionRecord][]):undefined);
+  },[analyses,feeds,relative,report?.tplusExecution,report?.decisionRun,settings.minValue]);
   const technical=useMemo(()=>{
     const result=new Map<string,ReturnType<typeof readAttentionRadar>>();
     if(!report||report.provisional)return result;

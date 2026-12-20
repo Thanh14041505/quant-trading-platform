@@ -1,0 +1,36 @@
+// Run unchanged against the pinned baseline and the enhancement. Uses saved
+// provider prices; prefixes are retrospective research, never live observations.
+import {readFileSync} from 'node:fs';
+import {analyze,defaults,type Feed} from '../src/model';
+import {prepareSignals,recommendationTicket,buildRecommendations} from '../src/recommend/engine';
+import {universe} from '../src/alpha/universe';
+import {vnDateFromUnix} from '../src/quant/dates';
+
+const fixture=JSON.parse(readFileSync('docs/entry-audit/provider-sample.json','utf8')).feeds as Record<string,Feed>;
+const dates=['2026-01-13','2026-06-15','2026-10-23'];
+const results:unknown[]=[];
+for(const date of dates){
+ const clock=Date.parse(date+'T17:00:00+07:00');
+ const feeds=Object.fromEntries(Object.entries(fixture).flatMap(([symbol,f])=>{
+  const candles=f.candles.filter(b=>vnDateFromUnix(b.time)<=date).slice(-800);
+  // Original candles, no extrapolation or invented observations.
+  if(candles.length<250||vnDateFromUnix(candles.at(-1)!.time)!==date)return [];
+  return [[symbol,{...f,candles,sessionDate:date,fetchedAt:clock,activity:undefined}]];
+ }));
+ if(!feeds.VNINDEX)continue;
+ const scope=Object.keys(feeds).filter(s=>s!=='VNINDEX').sort();
+ for(const alphaExposure of [false,true]){
+  const settings={...defaults,bars:800 as const,alphaExposure,planMode:'CLASSIC' as const,capital:1e9};
+  const analyses=scope.map(s=>analyze(s,feeds[s],feeds.VNINDEX,settings,false,false,clock));
+  const u=universe(feeds,scope,{},[],clock,alphaExposure);
+  const signals=prepareSignals(analyses,feeds,settings,'live',clock,u);
+  const report=buildRecommendations(analyses,feeds,settings,{},'live',{},clock,undefined,signals,scope);
+  results.push({date,alphaExposure,regime:signals.regime,rows:analyses.map(a=>{
+   const x=signals.tplusExecution.get(a.row.symbol)!;const t=recommendationTicket(a,x);
+   return {symbol:a.row.symbol,raw:a.decision,status:x.status,source:x.source,reason:x.reason,primary:a.primaryId,
+    ticket:t?{low:t.low,high:t.high,cap:t.maxBuyPrice,sl:t.sl,tp1:t.tp1,tp2:t.tp2,shares:t.shares,netRR:t.netRR}:null,
+    issued:report.issued?.some(p=>p.symbol===a.row.symbol)};
+  })});
+ }
+}
+process.stdout.write(JSON.stringify(results,null,2)+'\n');

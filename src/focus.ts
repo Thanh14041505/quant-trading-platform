@@ -45,14 +45,14 @@ export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=da
  ];
  const score=terms.reduce((sum,x)=>sum+x.points,0),coverage=terms.filter(x=>x.ready).reduce((sum,x)=>sum+x.max,0);
  const exclusions:string[]=[],gateDetails:BuyGate[]=[];
- const exclude=(id:BuyGate['id'],detail:string)=>{exclusions.push(detail);gateDetails.push({id,detail});};
+ const exclude=(id:BuyGate['id'],detail:string,ruleId?:string,actual?:number,threshold?:number,unit?:string)=>{exclusions.push(detail);gateDetails.push({id,detail,ruleId,actual,threshold,unit});};
  const badData=!Number.isFinite(price)||price<=0||!Number.isFinite(avgValue)||last?.close!==price||a.row.status!=='OK'||!validSession||!a.hasBenchmark||marketRegime==='UNKNOWN';
  const dataText='Dữ liệu / thanh khoản gốc / benchmark chưa hợp lệ hoặc quá cũ.';
  if(badData)exclude('data',dataText);
  else if(a.decision==='BLOCKED')exclusions.push(dataText);
  if(rs20==null)exclude('data','Thiếu21 phiên chung để xác minh RS20; không nội suy.');
  if(!last||last.volume<=0)exclude('data','Phiên mới nhất không có khối lượng: chưa xét mua mới.');
- if(avgValue<minValue)exclude('liquidity',`GTGD20 dưới ${Math.round(minValue/1e9)} tỷ/ngày cho bộ ưu tiên.`);
+ if(avgValue<minValue)exclude('liquidity',`GTGD20 dưới ${Math.round(minValue/1e9)} tỷ/ngày cho bộ ưu tiên.`,'FOCUS_LIQUIDITY',avgValue,minValue,'VND');
  if(!custom&&b.maLoss)exclude('veto','Hai phiên đóng dưới MA9: ưu tiên quản trị vị thế.');
  if(!custom&&bear)exclude('veto','Phân kỳ âm D chưa vô hiệu kèm dòng tiền âm / mất MA9.');
  if(!custom&&a.technical.dgBroken.includes('D'))exclude('veto','DG ngày vừa gãy quá dung sai.');
@@ -60,11 +60,11 @@ export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=da
  if(coverage<80||score<60||(custom?!leadSetup:setupPoints<15)){
   exclusions.push('Chưa đủ điểm / độ phủ / nền để vào danh sách tập trung.');
   const gaps=[...(coverage<80?[`độ phủ ${coverage}/100, cần ≥80`]:[]),...(score<60?[`điểm ${score}/100, cần ≥60`]:[]),...(custom?!leadSetup?['thiếu setup họ chủ đạo']:[]:setupPoints<15?[`điểm nền ${setupPoints}, cần ≥15`]:[])];
-  gateDetails.push({id:'focus',detail:`Focus: ${gaps.join(' · ')}.`});
+  gateDetails.push({id:'focus',ruleId:'FOCUS_REQUIREMENTS',detail:`Focus: ${gaps.join(' · ')}.`});
  }
  const permittedProbe=!!s.alphaExposure&&s.allowCountertrend&&a.decision==='PROBE'&&primary?.countertrend;
  const weak=marketRegime==='BEAR'||marketRegime==='STRONG_BEAR';
- if(weak&&!permittedProbe)gateDetails.push({id:'policy',detail:marketRegime==='STRONG_BEAR'?'Focus tạm dừng mua mới khi VNINDEX giảm mạnh.':'Focus chỉ xét thăm dò khi VNINDEX yếu.'});
+ if(weak&&!permittedProbe)gateDetails.push({id:'policy',ruleId:marketRegime==='STRONG_BEAR'?'MARKET_FREEZE':'WEAK_MARKET_PROBE_ONLY',detail:marketRegime==='STRONG_BEAR'?'Focus tạm dừng mua mới khi VNINDEX giảm mạnh.':'Focus chỉ xét thăm dò khi VNINDEX yếu.'});
  const early=primary?.probeKind==='EARLY_SUPPORT'&&!!s.allowEarlyProbe&&marketRegime!=='BEAR'&&marketRegime!=='STRONG_BEAR'&&decide(primary,price,s).probeKind==='EARLY_SUPPORT';
  const requiredRR=t?.pricing?t.pricing.rules.rr:early?Math.max(1,Math.min(s.minRR,s.probeMinRR ?? 1)):s.minRR;
  const economicRoom=!!t&&(t.maxProfitBuyPrice==null||price<=t.maxProfitBuyPrice);

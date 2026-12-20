@@ -57,11 +57,11 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
         <div className="buy-audit-filters" role="group" aria-label="Điều kiện chặn mua">
           {audit.blockers.map(({id,count,only}) =>
             <button type="button" key={id} aria-pressed={view===id} onClick={() => change(view===id?'all':id)}>
-              {GATE_LABELS[id]} <strong>{count}</strong>{only>0 && <small> · chỉ vướng mục này {only}</small>}
+              {GATE_LABELS[id]} <strong>{count}</strong>{only>0 && <small> · một nhóm lỗi ghi nhận {only}</small>}
             </button>)}
         </div>
         {audit.mostCommon.length>0 && <p className="buy-audit-context">Lý do lặp lại nhiều nhất · {audit.mostCommon.map(({gate,count}) => `${count} mã — ${gate.detail}`).join(' · ')}</p>}
-        <p className="buy-audit-context">Mỗi dòng là một mã và setup chủ đạo của mã, nếu có. Một mã có thể vướng nhiều mục. “Chỉ vướng mục này” tính trên các ticket kiểm tra được đủ điều kiện tại báo giá đang xem.</p>
+        <p className="buy-audit-context">Mỗi dòng là một mã và setup chủ đạo của mã, nếu có. Một mã có thể vướng nhiều mục. “Một nhóm lỗi ghi nhận” không chứng minh bỏ một luật sẽ cấp vé; có thể chứa nhiều điều kiện cùng nhóm.</p>
       </>}
       <p id={aid} aria-live="polite" className="buy-audit-context">Hiển thị {Math.min(limit,visible.length)}/{visible.length} mã trong mục đang chọn.</p>
       <div className="buy-audit-results" aria-describedby={aid}>
