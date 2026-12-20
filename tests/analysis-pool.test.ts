@@ -1,3 +1,4 @@
+import {FULL_WATCHLIST} from '../src/quant/config';
 import {defaults,demoFeeds} from '../src/model';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +24,7 @@ test('large scans divide one batch without reordering, repeating or losing error
 });
 test('small lists and constrained machines use one worker',()=>{
   assert.equal(analysisWorkerCount(8,{hardwareConcurrency:16}),1);
-  assert.equal(analysisWorkerCount(354,{hardwareConcurrency:8,deviceMemory:2}),1);
-  assert.equal(analysisWorkerCount(354,{hardwareConcurrency:2}),1);
-  assert.equal(analysisWorkerCount(354,{hardwareConcurrency:8,deviceMemory:8}),2);
+  assert.equal(analysisWorkerCount(FULL_WATCHLIST.length,{hardwareConcurrency:8,deviceMemory:2}),1);
+  assert.equal(analysisWorkerCount(FULL_WATCHLIST.length,{hardwareConcurrency:2}),1);
+  assert.equal(analysisWorkerCount(FULL_WATCHLIST.length,{hardwareConcurrency:8,deviceMemory:8}),2);
 });

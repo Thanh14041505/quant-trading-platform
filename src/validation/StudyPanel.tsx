@@ -1,3 +1,4 @@
+import {SetupStudy} from './SetupStudy';
 import {WalkPanel} from './WalkPanel';
 import {Adaptive} from '../research/Adaptive.jsx';
 import {RankStudy,TicketResults} from '../signal-events/ForwardBook';
@@ -137,6 +138,7 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
  return <section className="panel validation">
   <span className="eyebrow">NGHIÊN CỨU · D1</span>
   <h2>Kiểm định tín hiệu và trọng số</h2>
+  <SetupStudy/>
   <p>Đo biến động sau tín hiệu trên giá thực đã quét. So trọng số hiện hành với chia đều, giữ nguyên quy tắc chọn mã. Kết quả không tự thay đổi Scanner.</p>
   <details><summary>Phương pháp và giới hạn</summary>
    <p>Ngoài bảng danh mục, các bảng đo lợi suất sau khi xuất hiện tín hiệu. Phép đo này không giả định đã khớp ticket, chạm dừng lỗ hoặc chốt lời. Một mã có thể xuất hiện nhiều ngày và thuộc nhiều nhóm.</p>

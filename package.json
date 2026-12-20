@@ -1,9 +1,13 @@
 {
   "name": "tplus-lab",
-  "version": "1.127.2",
+  "version": "1.130.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version": "1.130.0", "date": "2026-12-20", "changes": ["So sánh R:R, kỳ vọng, MFE, MAE và sụt vốn từng setup"]},
+    {"version": "1.129.0", "date": "2026-12-20", "changes": ["Mở rộng kiểm định lên rổ 354 mã và 1.000 nến ngày"]},
+    {"version": "1.128.0", "date": "2026-12-20", "changes": ["Thử định giá theo tín hiệu thực tế của từng setup"]},
+    {"version": "1.127.3", "date": "2026-12-20", "changes": ["Bỏ tính Trend thừa khi replay và kiểm thử theo kích thước rổ"]},
     {"version": "1.127.2", "date": "2026-12-20", "changes": ["Giữ lịch sử khi bật ma trận và đối chiếu danh sách theo dõi"]},
     {"version": "1.127.1", "date": "2026-12-18", "changes": ["Sửa đệm SL bị áp hai lần khi kế hoạch giữ phần còn lại quay về luật gốc", "Chỉ tính ma trận xu hướng khi bật cờ hoặc dùng thang tỷ trọng"]},
     {"version": "1.127.0", "date": "2026-12-17", "changes": ["Theo dõi co khối lượng đến khi giá đóng cửa vượt đỉnh hoặc thủng đáy phiên tăng gốc."]},
@@ -402,6 +406,8 @@
     }
   ],
   "scripts": {
+    "study:setup": "node --import tsx scripts/run-setup.ts",
+    "study:universe": "node --import tsx scripts/study-universe.ts",
     "study:baseline": "node --import tsx scripts/baseline-momentum.ts",
     "study:runner": "node --import tsx scripts/study-runner.ts",
     "study:ic": "node --import tsx scripts/study-factor-ic.ts",

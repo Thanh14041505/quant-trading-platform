@@ -11,7 +11,7 @@ import {computeFeatures} from './quant/indicators';
 import {continuationAnchor,continuationLevels,swingProjection} from './continuation';
 import {allLeading,playbookIsLead,referenceOnly,familyIsLead,SMART_FAMILIES} from './strategy-profile';
 import {rangeAt} from './money-flow/range';
-import type {SmartSnapshot} from './strategy-lab/rules';
+import type {SmartReadResult} from './strategy-lab/rules';
 import {EXACT_SMART_PRESETS,RESEARCH_ENTRY_IDS} from './smart-filters';
 import {vnDateFromUnix} from './quant/dates';
 import {computeTf} from './quant/ichimoku';
@@ -138,7 +138,7 @@ export function fullBuyGates(p:Playbook,price:number,s:Settings):{gates:BuyGate[
  if(stopBreached(t,price))return {gates:[...gates,{id:'plan',detail:'Giá đã chạm hoặc xuyên SL. Chờ cấu trúc mới.'}],complete:false};
 
  const full=t.pricing && p.probeKind==='EARLY_SUPPORT'
-   ? priceTicket(t,price,s,limitsFor(planKind(p.id,p.countertrend),s,t.pricing.rules.board),1)
+   ? priceTicket(t,price,s,limitsFor(planKind(p.id,p.countertrend,s),s,t.pricing.rules.board),1)
    : ticketPolicy(t,s,s.minRR,p.countertrend?.5:1);
  const inZone=price>=t.low&&price<=t.high;
  if(!inZone)gates.push({id:'price',detail:`Giá ${price>t.high?'trên':'dưới'} vùng kỹ thuật ${t.low.toFixed(0)}–${t.high.toFixed(0)} VNĐ.`});
@@ -227,7 +227,9 @@ export function decide(p:Playbook,price:number,s:Settings):{decision:DecisionCod
  return {decision:'LOW_RR',reason:`R:R ròng ${rr.toFixed(2)} chưa đạt ${s.minRR}; chưa đủ điều kiện thăm dò tại hỗ trợ. Giữ nguyên TP/SL.`};
 }
 
-export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dataBlockers:string[],technical:TechnicalMap=buildTechnicalMap(ctx.candles,s,s.dgTolerance),smart?:SmartSnapshot,clock=Date.now(),methodVariants?:Playbook[]):Playbook[] {
+export type DailyTriggers=Partial<Record<import('./smart-filters').SmartId,
+ Pick<SmartReadResult,'trigger'|'ready'|'anchor'|'stop'|'knownAt'|'reason'|'next'|'projectedTarget'>>>;
+export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dataBlockers:string[],technical:TechnicalMap=buildTechnicalMap(ctx.candles,s,s.dgTolerance),smart?:{reads:{D:DailyTriggers}},clock=Date.now(),methodVariants?:Playbook[]):Playbook[] {
  const {snap:c,ichi,divergence:d,smc,regime}=ctx, candles=ctx.candles,n=candles.length,last=candles.at(-1)!,prev=candles.at(-2) ?? last,price=c.close,atr=c.atr14 ?? price*.025,buffer=Math.max(atr*.25,price*.003);
  const before=candles.slice(-21,-1), high20=Math.max(...before.map(x=>x.high)),low20=Math.min(...before.map(x=>x.low));
  const baseSpan=high20-low20,baseWidth=baseSpan/Math.max(low20,1),volBefore=before.reduce((sum,x)=>sum+x.volume,0)/before.length,rvol=volBefore>0?last.volume/volBefore:0;
@@ -286,10 +288,10 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
   const result:Playbook={...p,score:0,decision:'WAIT_SETUP',reason:''};
   if(gapSample&&result.ticket)result.ticket={...result.ticket,gapSample};
   if(enhanced&&result.ticket&&contextual&&s.alphaRunner&&!p.countertrend&&cc.length){
-   const kind=planKind(p.id);
+   const kind=planKind(p.id,false,s);
    result.ticket={...result.ticket,managed:managedPlan(kind,vnDateFromUnix(cc.at(-1)!.time),s.pricingProfiles?.[kind]?.tp1Pct)};
   }
-  if(enhanced&&result.ticket)result.ticket=priceTicket(result.ticket,price,s,limitsFor(planKind(p.id,p.countertrend),s,board),p.countertrend?.5:result.ticket.riskMultiplier,regime==='BEAR'||regime==='STRONG_BEAR');
+  if(enhanced&&result.ticket)result.ticket=priceTicket(result.ticket,price,s,limitsFor(planKind(p.id,p.countertrend,s),s,board),p.countertrend?.5:result.ticket.riskMultiplier,regime==='BEAR'||regime==='STRONG_BEAR');
   Object.assign(result,decide(result,price,s));
   if(enhanced&&result.ticket&&result.probeKind==='EARLY_SUPPORT')result.ticket=priceTicket(result.ticket,price,s,limitsFor('PROBE',s,board),.5);
   result.score=evidenceChecklist(result).score;
@@ -399,7 +401,8 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
   const r=smart?.reads.D[preset.id];
   if(!r||!r.trigger||!r.ready||r.anchor==null||r.stop==null||r.stop>=r.anchor||(preset.id.startsWith('DG_')||preset.id.startsWith('ICHI_'))&&(allLeading(s)||!familyIsLead(SMART_FAMILIES[preset.id],s)))continue;
   const low=r.anchor*.995,high=r.anchor+Math.max(buffer,Math.min(atr*.6,r.anchor*.025));
-  const counter=regime==='BEAR'||!trendUp||preset.id.startsWith('DIV');
+  // Phân kỳ BASE ở chế độ thử nghiệm cũng phải qua cổng thăm dò và nửa ngân sách.
+  const counter=regime==='BEAR'||!trendUp||preset.id.startsWith('DIV')||planKind(preset.id,false,s)==='PROBE';
   const baseline=Math.min(low-buffer,r.stop);
   const stop=enhanced&&preset.id==='BREAK_RETEST'&&cc.length===n
    ?retestStop(cc,r.anchor,low,atr,baseline):baseline;

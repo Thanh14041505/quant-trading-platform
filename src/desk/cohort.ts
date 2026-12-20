@@ -1,3 +1,4 @@
+import {sameStrategy} from './settings-key';
 import {forwardWindow} from './forward-window';
 import type {Feed} from '../model';
 import type {LedgerRun,Observation} from './engine';
@@ -11,7 +12,7 @@ export interface CohortConfig {window:5|10|20;limit:30|40|50;retention:20|40|60|
 export const cohortDefaults:CohortConfig={window:10,limit:50,retention:60,phase:'ALL'};
 export function validCohortConfig(v:any):v is CohortConfig{return !!v&&[5,10,20].includes(v.window)&&[30,40,50].includes(v.limit)&&[20,40,60,120].includes(v.retention)&&['ALL','CLOSED','EARLY'].includes(v.phase);}
 interface Recorded {run:LedgerRun;row:Observation}
-const compatible=(run:LedgerRun)=>(run.version===DESK_VERSION||['DESK-8','DESK-9','DESK-10','DESK-11'].includes(run.version))&&!(run as LedgerRun&{origin?:string}).origin;
+const compatible=(run:LedgerRun)=>(run.version===DESK_VERSION||['DESK-8','DESK-9','DESK-10','DESK-11','DESK-20'].includes(run.version))&&!(run as LedgerRun&{origin?:string}).origin;
 export function selectionSources(row:Observation):SelectionSource[]{
  const sources=new Set<SelectionSource>(row.selectionSources??[]);
  if(row.decision==='BUY_NOW')sources.add('BUY_NOW');if(row.decision==='PROBE')sources.add('PROBE');
@@ -44,7 +45,7 @@ export interface CohortRow {
 export function buildCohort(runs:LedgerRun[],feeds:Record<string,Feed>,config:CohortConfig,mode:string,now=Date.now()){
  if(!validCohortConfig(config))throw Error('Cấu hình theo dõi không hợp lệ.');
  const today=vnToday(now),eligibleRuns=runs.filter(r=>compatible(r)&&r.mode===mode&&r.observedDate<=today&&(config.phase==='ALL'||r.phase===config.phase)).sort((a,b)=>a.observedAt-b.observedAt),latestRun=eligibleRuns.at(-1);
- const valid=eligibleRuns.filter(r=>r.version===latestRun?.version);
+ const valid=eligibleRuns.filter(r=>r.version===latestRun?.version&&sameStrategy(r.settingsKey,latestRun.settingsKey));
  const bm=feeds.VNINDEX,calendar=bm?closedDaily(bm.candles,bm.fetchedAt).map(b=>day(b.time)).filter(d=>d<=today):[];
  const dates=calendar.length?calendar:[...new Set(valid.map(r=>r.observedDate))].sort(),windowDates=new Set(dates.slice(-config.window)),cutoff=dates[Math.max(0,dates.length-config.retention)]??today;
  const history=new Map<string,Recorded[]>(),candidates=new Map<string,Recorded[]>(),allSelections:Recorded[]=[],seenSelections=new Set<string>();
