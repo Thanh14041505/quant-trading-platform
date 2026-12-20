@@ -1,6 +1,6 @@
 // Retrospective research on an explicitly supplied provider export.
 // No reconstructed observations are persisted or presented as historical PIT.
-import {readFileSync,renameSync,writeFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {defaults,type Feed} from '../src/model';
@@ -9,37 +9,41 @@ import {studyPolicySeries,type PolicyArchive} from '../src/decision/policy-serie
 import {policySeriesCsv} from '../src/decision/policy-series-csv';
 import {vnDateFromUnix} from '../src/quant/dates';
 import {version} from '../package.json';
+import {openPolicyCheckpoint,writeReportFile} from './study-policy-checkpoint';
 const [path,dateList,...args]=process.argv.slice(2);
-if(!path||!dateList)throw Error('Usage: npm run study:policy -- <export.json> <dates> | <export.json> --range <from> <to> <VND> [--adjusted] [--output <prefix>]');
+const usage='Usage: npm run study:policy -- <export.json> <dates> | <export.json> --range <from> <to> <VND> [--adjusted] [--output <prefix>] [--checkpoint <directory>]';
+if(!path||!dateList)throw Error(usage);
 const raw=readFileSync(path);
 const settings={...defaults,bars:800 as const};
 if(dateList==='--range'){
  const [from,to,capital,...flags]=args;
- const adjusted=flags.includes('--adjusted');
- const options=flags.filter(f=>f!=='--adjusted');
- if(!from||!to||!capital||flags.filter(f=>f==='--adjusted').length>1||
-    (options.length!==0&&(options.length!==2||options[0]!=='--output'||!options[1])))
-  throw Error('Usage: npm run study:policy -- <export.json> --range <from> <to> <VND> [--adjusted] [--output <prefix>]');
+ let adjusted=false,outputPrefix:string|undefined,checkpointDir:string|undefined;
+ if(!from||!to||!capital)throw Error(usage);
+ for(let i=0;i<flags.length;i++){
+  const flag=flags[i],value=flags[i+1];
+  if(flag==='--adjusted'&&!adjusted)adjusted=true;
+  else if(flag==='--output'&&!outputPrefix&&value&&!value.startsWith('--')){outputPrefix=value;i++;}
+  else if(flag==='--checkpoint'&&!checkpointDir&&value&&!value.startsWith('--')){checkpointDir=value;i++;}
+  else throw Error(usage);
+ }
  const archive=JSON.parse(raw.toString('utf8')) as PolicyArchive;
  if(!archive?.feeds?.VNINDEX?.candles?.length)throw Error('Export requires feeds.VNINDEX and original OHLCV.');
  const codeSha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
  const dirty=!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();
- const result=studyPolicySeries({archive,settings,range:{from,to,capital:Number(capital),
-  economics:adjusted?'ADJUSTED_RECONSTRUCTED':'SIGNALS_ONLY'}},(done,total)=>{
+ const sha256=createHash('sha256').update(raw).digest('hex');
+ const range={from,to,capital:Number(capital),economics:adjusted?'ADJUSTED_RECONSTRUCTED' as const:'SIGNALS_ONLY' as const};
+ const checkpoint=checkpointDir?openPolicyCheckpoint(checkpointDir,[sha256,range,settings]):undefined;
+ if(checkpoint)process.stderr.write(`Checkpoint ${checkpoint.dir} · ${checkpoint.completed.size} completed sessions\n`);
+ const result=studyPolicySeries({archive,settings,range},(done,total)=>{
   if(done===1||done===total||done%10===0)process.stderr.write(`Sessions ${done}/${total}\n`);
- });
- const manifest={...result.manifest,codeSha,dirty,version,node:process.version,input:{path,sha256:createHash('sha256').update(raw).digest('hex')}};
+ },checkpoint);
+ const manifest={...result.manifest,codeSha,dirty,version,node:process.version,input:{path,sha256}};
  const output=JSON.stringify({...result,manifest},null,2)+'\n';
- if(options.length){
-  const prefix=options[1];
-  for(const [ext,contents] of [['json',output],['csv',policySeriesCsv(result)]]){
-   const file=prefix+'.'+ext,temp=file+'.'+process.pid+'.tmp';
-   writeFileSync(temp,contents,{flag:'wx'});
-   renameSync(temp,file);
-  }
-  process.stderr.write('Wrote '+prefix+'.json and '+prefix+'.csv\n');
+ if(outputPrefix){
+  writeReportFile(outputPrefix+'.json',output);
+  writeReportFile(outputPrefix+'.csv',policySeriesCsv(result));
+  process.stderr.write('Wrote '+outputPrefix+'.json and '+outputPrefix+'.csv\n');
  }else process.stdout.write(output);
- process.exitCode=0;
 }else {
  if(args.length)throw Error('Unexpected arguments after session list');
  const dates=[...new Set(dateList.split(','))].sort();

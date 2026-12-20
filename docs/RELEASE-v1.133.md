@@ -11,13 +11,15 @@ Trong **Khuyến nghị tổng hợp → Kế hoạch phiên tới → Kiểm đ
 npm run study:policy -- docs/entry-audit/provider-sample.json --range 2026-09-01 2026-10-23 100000000 --output /workspace/policy-legacy
 
 # Mô phỏng danh mục trên export VNDirect có metadata.
-npm run study:policy -- provider-export.json --range 2026-11-23 2026-12-17 100000000 --adjusted --output /workspace/policy-study
+npm run study:policy -- provider-export.json --range 2026-11-23 2026-12-17 100000000 --adjusted --output /workspace/policy-study --checkpoint /workspace/policy-checkpoints
 
 # Lệnh legacy vẫn nhận danh sách ngày.
 npm run study:policy -- docs/entry-audit/provider-sample.json 2026-01-13,2026-06-15,2026-10-23
 ```
 
 Export JSON phải có `feeds` keyed theo mã, gồm `VNINDEX` và nến OHLCV tăng, duy nhất theo phiên ICT. Giữ nguyên `source`, `fetchedAt` UTC tính bằng mili giây và `sessionDate` của nguồn. Cho NAV hồi cứu, VNINDEX cần `frequency: "D1"`, `priceBasis: "INDEX_RAW"`, `unit: "INDEX_POINTS"`, cổ phiếu cần `frequency: "D1"`, `priceBasis: "ADJUSTED_OHLC"` và `unit: "VND"`. Cung cấp `scope`, `exchanges` theo mã (HOSE/HNX/UPCOM), `membership` theo mã (`id`, `name`), `catalogSource` và `observedAt` nếu đã ghi nhận. Giữ các ngày gián đoạn basis do nguồn đánh dấu trong `feed.jumps`. Export thiếu basis, đơn vị hoặc dữ liệu sàn/ngành vẫn dùng được cho đối chứng quyền cấp vé, với các mục loại trừ đi kèm. CLI ghi SHA-256 của file đầu vào, Git SHA, trạng thái working tree, Node, cấu hình và lịch thực tế vào manifest.
+
+Với `--checkpoint`, CLI lưu lần lượt quyết định và ticket đã ghim cho từng ngày hoàn tất. Chạy lại lệnh cũ sau khi dừng để dùng lại các ngày đã lưu; mô phỏng trạng thái tài khoản luôn đi theo lịch từ đầu. Thay đổi dữ liệu, cấu hình, khoảng phiên hoặc mã chạy tạo khóa checkpoint khác. Trình duyệt dừng worker và chạy lại từ đầu khi bấm chạy lại.
 
 ## Khớp lệnh và kế toán mô phỏng
 
@@ -28,4 +30,4 @@ Export JSON phải có `feeds` keyed theo mã, gồm `VNINDEX` và nến OHLCV t
 
 ## Giới hạn xác minh
 
-NAV từ giá điều chỉnh là kịch bản hồi cứu. Catalog sàn và ngành quan sát ở ngày tải không chứng minh lịch sử, nến ngày không chứa sổ lệnh hay giá tham chiếu từng ngày, và quyền cổ đông thiếu lịch sử đầy đủ. Kết quả phục vụ mô tả và đối chứng. Nghiên cứu cần thêm nguồn PIT, mẫu ngoài giai đoạn đã xem, kiểm định cặp theo cụm ngày và phân tích độ nhạy chi phí trước khi đề xuất ngưỡng mới. P2–P4 và checkpoint tiếp tục từ phiên dừng cần triển khai riêng.
+NAV từ giá điều chỉnh là kịch bản hồi cứu. Catalog sàn và ngành quan sát ở ngày tải không chứng minh lịch sử, nến ngày không chứa sổ lệnh hay giá tham chiếu từng ngày, và quyền cổ đông thiếu lịch sử đầy đủ. Kết quả phục vụ mô tả và đối chứng. Nghiên cứu cần thêm nguồn PIT, mẫu ngoài giai đoạn đã xem, kiểm định cặp theo cụm ngày và phân tích độ nhạy chi phí trước khi đề xuất ngưỡng mới. P2–P4 cần triển khai riêng.

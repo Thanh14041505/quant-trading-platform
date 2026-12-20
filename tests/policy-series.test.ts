@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {defaults,type Feed} from '../src/model';
-import {studyPolicySeries,type PolicySeriesInput} from '../src/decision/policy-series';
+import {studyPolicySeries,type PolicySeriesInput,type ReplaySession} from '../src/decision/policy-series';
 import {historicalFeed} from '../src/validation/study';
 import {replayClock} from '../src/replay/engine';
 import {studyPolicy} from '../src/decision/policy-study';
@@ -106,7 +106,9 @@ test('range replay preserves missing rows, canonical tickets and status on actua
  const input:PolicySeriesInput={archive:{feeds,scope:['SSI','ACB']},settings,
   range:{from:knownFrom,to:knownTo,capital:100e6,economics:'ADJUSTED_RECONSTRUCTED'}};
  const progress:number[]=[];
- const report=studyPolicySeries(input,(done,total)=>{assert.equal(total,2);progress.push(done);});
+ const completed=new Map<string,ReplaySession>();
+ const report=studyPolicySeries(input,(done,total)=>{assert.equal(total,2);progress.push(done);},
+  {completed,save:session=>{completed.set(session.date,JSON.parse(JSON.stringify(session)));}});
  assert.deepEqual(progress,[1,2]);
  assert.ok(report.blockedEconomics);
  assert.ok(report.variants.every(v=>v.accounts.length===0));
@@ -122,8 +124,12 @@ test('range replay preserves missing rows, canonical tickets and status on actua
  assert.equal(policySeriesCsv(report).trim().split('\n').length,25);
  const changed=Object.fromEntries(Object.entries(feeds).map(([symbol,f])=>[symbol,{...f,
   candles:f.candles.map(b=>day(b.time)>knownTo?{...b,volume:b.volume*2}:b)}]));
- const again=studyPolicySeries({...input,archive:{...input.archive,scope:['ACB','SSI'],feeds:changed}});
+ completed.delete(knownTo);
+ const written:string[]=[];
+ const again=studyPolicySeries({...input,archive:{...input.archive,scope:['ACB','SSI'],feeds:changed}},
+  undefined,{completed,save:session=>{written.push(session.date);}});
  assert.deepEqual(again,report);
+ assert.deepEqual(written,[knownTo]);
 });
 
 test('rejects demo archives, duplicate calendar days and invalid research dates',()=>{

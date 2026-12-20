@@ -7,7 +7,7 @@ import {replayClock} from '../replay/engine';
 import {historicalFeed} from '../validation/study';
 import {vnDateFromUnix as day,sessionIndex} from '../quant/dates';
 import {fillPrice,type Exchange} from '../quant/fills';
-import {portfolioDefaults,simulatePortfolio,type PortfolioResult,type PortfolioSeries} from '../portfolio/engine';
+import {portfolioDefaults,simulatePortfolio,type PortfolioResult,type PortfolioSeries,type PortfolioSignal} from '../portfolio/engine';
 import {freezeEntry} from '../portfolio/frozen-entry';
 import {COST_VERSION,tradingCosts} from '../trading-costs';
 import {fingerprint} from './snapshot';
@@ -47,7 +47,7 @@ function archivedBars(feed:Feed|undefined){
 interface TicketProjection {
  decisionId:string; setup:string|null;
  rawTicket:ReturnType<typeof ticketGeometry>; finalTicket:ReturnType<typeof ticketGeometry>;
- candidates:number; group:string;
+ candidates:number; group:string; order?:PortfolioSignal;
 }
 function ticketGeometry(t:Ticket|null){
  return t?{low:t.low,high:t.high,entry:t.entry,maxBuyPrice:t.maxBuyPrice,sl:t.sl,tp1:t.tp1,tp2:t.tp2,shares:t.shares,
@@ -55,10 +55,14 @@ function ticketGeometry(t:Ticket|null){
 }
 type DailyPolicy=ReturnType<typeof studyPolicy>;
 type Variant=DailyPolicy['variants'][number];
-interface ReplaySession {
+export interface ReplaySession {
  date:string;coverage:number;reason:string|null;
  marketRegime:string|null;regime:DailyPolicy['regime'];revision:DailyPolicy['snapshot']|null;comparisons:DailyPolicy['comparisons'];
  variants:(Omit<Variant,'rows'>&{funnel:ReturnType<typeof decisionFunnel>;rows:(Variant['rows'][number]&TicketProjection)[]})[];
+}
+interface Checkpoint {
+ completed:ReadonlyMap<string,ReplaySession>;
+ save:(session:ReplaySession)=>void;
 }
 
 function summarizeAccount(p:PortfolioResult,settings:Settings){
@@ -107,7 +111,7 @@ function summarizeAccount(p:PortfolioResult,settings:Settings){
    profitFactor:losing>0?sum(closed.filter(v=>v.pnl>0).map(v=>v.pnl))/losing:null}};
 }
 
-export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:number,total:number)=>void){
+export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:number,total:number)=>void,checkpoint?:Checkpoint){
  const {archive,range:{from,to,capital,economics}}=input;
  if(!date(from)||!date(to)||from>=to)throw Error('Cần khoảng ngày phiên hợp lệ.');
  if(!Number.isFinite(capital)||capital<100000||capital>1e14)throw Error('Cần nhập vốn mô phỏng từ 100.000 VNĐ.');
@@ -145,9 +149,17 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
  const canSimulate=economics==='ADJUSTED_RECONSTRUCTED'&&benchmarkVerified&&exclusions.size<scope.length;
  const portfolioOptions={...portfolioDefaults(settings),capital,start:days[0],end:days.at(-1)!,exchanges,sectors};
  const grossByDate=new Map<string,number|null>();
- const variantSeries=new Map<string,Map<string,PortfolioSeries>>();
  const sessions:ReplaySession[]=[];
  for(const [i,on] of days.entries()){
+  const saved=checkpoint?.completed.get(on);
+  if(saved){
+   if(saved.date!==on||!Array.isArray(saved.variants)||saved.variants.some(v=>v.rows.length!==scope.length||
+    v.rows.some((row,j)=>row.symbol!==scope[j])))throw Error('Checkpoint không khớp lịch phiên hoặc rổ mã.');
+   grossByDate.set(on,saved.regime?.level??null);
+   sessions.push(saved);
+   onProgress?.(i+1,days.length);
+   continue;
+  }
   let marketRegime:string|null=null;
   const ticketDetails=new Map<string,{funnel:ReturnType<typeof decisionFunnel>;rows:TicketProjection[]}>();
   const clock=replayClock(on);
@@ -161,42 +173,43 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
   const report=prefixes.VNINDEX&&coverage?studyPolicy({feeds:prefixes,scope,settings,clock,membership:{},participants:[],mode:'live'},
    undefined,(name,run,regime)=>{
     if(name==='CURRENT')marketRegime=regime;
-    let series=variantSeries.get(name);
-    if(canSimulate&&!series){
-     series=new Map(scope.map(symbol=>[symbol,{symbol,candles:bars.get(symbol)??[],
-      exchange:exchanges[symbol],sector:sectors[symbol]??'',signals:new Map()}]));
-     variantSeries.set(name,series);
-    }
-    const summary=run.records.map(r=>{
+    const summary=run.records.map((r):TicketProjection=>{
      const selected=r.candidates.find(c=>c.id===r.selectedId),t=r.finalTicket;
      const decisionId=fingerprint(['policy-series-1',name,r.id]);
      const zone=ticketEntry(t),ready=r.finalStatus==='READY',probe=r.finalStatus==='PROBE';
-     if(series&&t&&zone&&(ready||probe)&&Number.isFinite(t.shares)&&t.shares>=100){
+     let order:PortfolioSignal|undefined;
+     if(canSimulate&&t&&zone&&(ready||probe)&&Number.isFinite(t.shares)&&t.shares>=100){
       const strategy=selected?.setupId??r.source??'Chưa rõ setup';
       const ticket={...freezeEntry(t,zone,probe,settings,strategy,regime),
        expiresOn:t.validUntilSession,stressStop:t.gapRisk?.stressPrice};
-      series.get(r.symbol)!.signals.set(on,{ready:true,buy:true,sell:false,reason:strategy,anchor:null,stop:t.sl,
-       ticket,priority:ready?1:0,decisionId});
+      order={ready:true,buy:true,sell:false,reason:strategy,anchor:null,stop:t.sl,ticket,priority:ready?1:0,decisionId};
      }
      return {decisionId,setup:selected?.setupId??null,rawTicket:ticketGeometry(r.rawTicket),finalTicket:ticketGeometry(t),
-      candidates:r.candidates.length,group:r.group};
+      candidates:r.candidates.length,group:r.group,...(order?{order}:{})};
     });
     // Store only the research projection, with variant-scoped IDs.
     ticketDetails.set(name,{funnel:decisionFunnel(run.records),rows:summary});
    }):null;
   grossByDate.set(on,report?.regime?.level??null);
-  sessions.push({date:on,coverage,reason:report?null:prefixes.VNINDEX?'Không có mã đủ lịch sử cùng phiên':'Thiếu 250 phiên VNINDEX',
+  const session:ReplaySession={date:on,coverage,reason:report?null:prefixes.VNINDEX?'Không có mã đủ lịch sử cùng phiên':'Thiếu 250 phiên VNINDEX',
    marketRegime,regime:report?.regime??null,revision:report?.snapshot??null,comparisons:report?.comparisons??[],
    variants:report?.variants.map(v=>{
     const detail=ticketDetails.get(v.name)!;
     return {...v,funnel:detail.funnel,rows:v.rows.map((r,j)=>({...r,...detail.rows[j]}))};
-   })??[]});
+   })??[]};
+  sessions.push(session);
+  checkpoint?.save(session);
   onProgress?.(i+1,days.length);
  }
 
  const variants=(sessions.find(s=>s.variants.length)?.variants??[]).map(({name})=>{
-  const series=variantSeries.get(name);
-  const perSession=sessions.flatMap(s=>s.variants.filter(v=>v.name===name));
+  const daily=sessions.flatMap(s=>s.variants.filter(v=>v.name===name).map(v=>({date:s.date,variant:v})));
+  const perSession=daily.map(s=>s.variant);
+  const series=canSimulate?new Map<string,PortfolioSeries>(scope.map(symbol=>[symbol,{symbol,candles:bars.get(symbol)??[],
+   exchange:exchanges[symbol],sector:sectors[symbol]??'',signals:new Map()}])):null;
+  if(series)for(const {date,variant} of daily)for(const row of variant.rows){
+   if(row.order)series.get(row.symbol)!.signals.set(date,row.order);
+  }
   return {name,ready:sum(perSession.map(v=>v.ready)),probe:sum(perSession.map(v=>v.probe)),
    zeroTicketDays:perSession.filter(v=>v.ready+v.probe===0).length,observedDays:perSession.length,
    accounts:series?[false,true].map(grossCap=>{
