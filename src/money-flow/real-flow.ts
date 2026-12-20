@@ -33,6 +33,24 @@ export function realFlowScore(x:ReturnType<typeof actor>){
  return w*clamp(x.netRatio/ratio)+(1-w)*clamp((x.positiveDays/10-lo)/(hi-lo));
 }
 
+// Read-only provenance: no proxy or missing actor is substituted for a report.
+export function actorFacts(rows:Rows,calendar:readonly string[],clock:number,n:Period,side:'f'|'p'){
+ const days=calendar.slice(-n);
+ let net=0,covered=0,timestamped=0;
+ const sources=new Set<string>();
+ for(const date of days){
+  const matches=rows.filter(r=>r.date===date);
+  const r=matches[0],amount=r?.[side],source=side==='f'?r?.fSource:r?.pSource;
+  if(matches.length!==1||amount==null||!Number.isFinite(amount)||
+    [source?.publishedAt,source?.fetchedAt].some(t=>t!=null&&(!Number.isFinite(t)||t>clock)))continue;
+  net+=amount;covered++;
+  if(source?.source)sources.add(source.source);
+  if(source?.publishedAt!=null||source?.fetchedAt!=null)timestamped++;
+ }
+ const complete=days.length===n&&covered===n&&new Set(days).size===n;
+ return {net:complete?net:null,covered,expected:n,sources:[...sources].sort(),timestamped,
+  availableForResearch:complete&&timestamped===n,reason:!complete?'Thiếu/trùng ngày hoặc dữ liệu đến sau cutoff':timestamped<n?'Thiếu thời điểm biết dữ liệu; không dùng cho nghiên cứu PIT nghiêm ngặt':null};
+}
 export function readFlow(feed:Feed,rows:Rows,calendar:string[],clock:number,state:keyof typeof flowStates){
  const days=calendar.slice(-20);
  const matches=matchedRows(feed.activity&&feed.activity.fetchedAt<=clock?feed.activity:undefined,days);
@@ -56,6 +74,9 @@ export function readFlow(feed:Feed,rows:Rows,calendar:string[],clock:number,stat
  }
  const share=days.length===20&&matched+pt>0?pt/(matched+pt):null;
  return {windows,score,state,share,warning:share!=null&&share>flowConfig.warning,
+  actorFacts:([5,10,20] as const).map(n=>({n,foreign:actorFacts(rows,days,clock,n,'f'),proprietary:actorFacts(rows,days,clock,n,'p')})),
+  proxy:{state},activity:{basis:'MATCHED' as const,coverage:days.filter(d=>values.get(d)!=null).length,expected:20,putThroughShare:share},
+  legacyComposite:score,
   turning:!!(prior&&f&&prior.net<=0&&f.net>0)};
 }
 export type FlowRead=ReturnType<typeof readFlow>;

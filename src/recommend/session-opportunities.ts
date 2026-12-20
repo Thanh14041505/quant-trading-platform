@@ -1,3 +1,4 @@
+import type {DecisionRecord} from '../decision/record';
 import type {Analysis} from '../model';
 import {ticketEntry as sessionEntry} from '../execution';
 import type {ScanRelativeRow} from '../workspace/scan-relative';
@@ -14,6 +15,7 @@ export interface SessionOpportunity {
   relative?: ScanRelativeRow;
   execution?: TplusExecution;
   priority: SessionPriority;
+  record?:DecisionRecord;
 }
 
 export {sessionEntry};
@@ -50,13 +52,21 @@ export function buildSessionOpportunities(
   radars: ReadonlyMap<string,ShortRadarRead>,
   relatives: Readonly<Record<string,ScanRelativeRow>>,
   execution: ReadonlyMap<string,TplusExecution>,
+  decisions?:ReadonlyMap<string,DecisionRecord>,
 ) {
   const bySymbol = new Map<string,SessionOpportunity>();
   for (const a of analyses) {
     const symbol = a.row.symbol;
     if (bySymbol.has(symbol)) continue;
     const radar = radars.get(symbol), relative = relatives[symbol], eligibility = execution.get(symbol);
-    bySymbol.set(symbol,{analysis:a,radar,relative,execution:eligibility,priority:sessionPriority(a,radar,relative,eligibility)});
+    const record=decisions?.get(symbol);
+    // Existing radar stays a research observation. It cannot turn an incomplete
+    // or data-blocked decision into a next-session candidate.
+    const priority=decisions?(!record||record.group==='DATA'?'REVIEW':
+      record.finalStatus==='READY'?'BUY':record.finalStatus==='PROBE'?'PROBE':
+      record.group==='PRICE'||record.group==='TRIGGER'?'WATCH':'REVIEW'):
+      sessionPriority(a,radar,relative,eligibility);
+    bySymbol.set(symbol,{analysis:a,radar,relative,execution:eligibility,record,priority});
   }
   const rows = [...bySymbol.values()];
   const sorted = rows.filter(row=>row.priority!=='REVIEW').sort((a,b)=>{

@@ -1,3 +1,4 @@
+import {DecisionRunPanel} from '../decision/DecisionRunPanel';
 import {lazy,Suspense} from 'react';
 const TrendMatrix=lazy(()=>import('./TrendMatrix'));
 import {metricValue} from '../hold/engine.mjs';
@@ -91,7 +92,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
      <p>{p.tranches[0].invalidation}. Cần đối chiếu đã mua T1 trong sổ thực tế trước khi xét T2 hoặc T3.</p>
      {p.tranches.map(t=><p key={t.id}>{t.id} · {t.pct}% · {t.trigger} {t.zone?.map(v=>priceFmt(v)).join(' – ')} · {t.ready?'đủ điều kiện kỹ thuật':'chờ'}</p>)}
     </details>}
-    {p.flowReal&&<small>{p.flowReal.state} · Ngoại 10 phiên {p.flowReal.windows[1].foreign?(100*p.flowReal.windows[1].foreign.netRatio).toFixed(2)+'% GTGD khớp':'thiếu dữ liệu ngoại'} · Tự doanh {p.flowReal.windows[1].prop?(100*p.flowReal.windows[1].prop.netRatio).toFixed(2)+'%':'thiếu'}{p.flowReal.warning?' · GTGD bị méo bởi thỏa thuận':''}</small>}
+    {p.flowReal&&<small>Proxy giá–khối lượng: {p.flowReal.state} · Ngoại 10 phiên {p.flowReal.actorFacts?.[1].foreign.net!=null?fmt(p.flowReal.actorFacts[1].foreign.net!/1e9,2)+' tỷ đ':'chưa đủ dữ liệu'} ({p.flowReal.actorFacts?.[1].foreign.covered??0}/10) · Tự doanh {p.flowReal.actorFacts?.[1].proprietary.net!=null?fmt(p.flowReal.actorFacts[1].proprietary.net!/1e9,2)+' tỷ đ':'chưa đủ dữ liệu'} ({p.flowReal.actorFacts?.[1].proprietary.covered??0}/10){p.flowReal.warning?' · GTGD có tỷ trọng thỏa thuận cao':''}{p.flowReal.actorFacts?.[1].foreign.reason||p.flowReal.actorFacts?.[1].proprietary.reason?' · độ phủ / thời điểm nguồn chưa đầy đủ':''}</small>}
     <SymbolSectorWave context={sectorContext} symbol={p.symbol} asOf={asOf} detail={open}/>
     <div className="rc-meta">
       <span><InfoKind of="price"/>Giá <b>{priceFmt(p.price)}</b></span>
@@ -257,7 +258,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
     <p>Chi tiết bổ sung về sóng ngành và tỷ trọng giao dịch 5 phiên. Kết luận ngành dùng RS20 và CMF20 ở trên khi có đủ dữ liệu.</p>
     <SectorWaveBoard context={sectorContext} onOpen={onOpen}/>
     <a className="button ghost" href="#money-flow">Xem độ bền dòng tiền từng mã</a>
-    {!!report?.rotationLeaders?.length&&<section className="panel"><h3>Tiền đang chảy vào đâu</h3>
+    {!!report?.rotationLeaders?.length&&<section className="panel"><h3>Ngành tăng thị phần giao dịch và sức mạnh tương đối</h3>
       {report.rotationLeaders.map(r=><p key={r.id}>{r.name} · {r.grade} · Δ {r.changePp?.toFixed(2)} đpt · {r.symbols.join(', ')||'thiếu RS'}</p>)}
     </section>}
     {rotation && <SectorRotationView report={rotation} analyses={analyses} mode={mode} participants={participants} calendar={calendar} onOpen={onOpen} sectorContext={sectorContext}/>}
@@ -309,6 +310,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
           sectorContext.wave.rows.some(row=>row.phase!=='INSUFFICIENT') ? 'Chưa có nhóm đạt mức sóng lan tỏa.' : 'Chưa đủ dữ liệu để đọc sóng ngành.'}</p></div>
         <div><span>Top mã mỗi nhóm</span><p>T+: {s.topTplus.join(', ') || '—'}<br />T+ 2,5 phiên thử nghiệm: {report.fast?.buys.slice(0,3).map(p=>p.symbol).join(', ')||'—'}<br />Hold PTKT: {report.technicalHold.filter(p=>p.rangeEntry?.state==='IN_RANGE').slice(0,3).map(p=>p.symbol).join(', ') || '—'}<br />Hold kết hợp: {s.topHold.join(', ') || '—'}<br />Nền đủ biên, chờ xác nhận: {s.topAccumulate.join(', ') || '—'}<br />Đảo chiều: {s.topReversal.join(', ') || '—'}</p></div>
       </div>
+      {report.regimeObservation&&<p>Xu hướng VNINDEX (nến đã chốt): {report.regimeObservation.regime} · {report.regimeObservation.score??'—'}/100 · {report.regimeObservation.reason}</p>}
+      {report.marketObservation&&<p>{settings.alphaExposure?'Mức đang dùng để co từng ticket':'Quan sát, không thay quyền giao dịch'}: {report.marketObservation.score.toFixed(1)}/100 · mức {report.marketObservation.level}% · phủ {report.marketObservation.coverage} mã. {report.marketObservation.reasons.join(' ')}</p>}
       <p className="rc-disclaimer">Điểm phản ánh mức đạt tiêu chí. Vùng mua gom dùng bộ trọng số gốc. Chưa đủ bằng chứng xác nhận hiệu quả ngoài mẫu. <a href="#strategy-lab">Kiểm định trên giá thật</a>. CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
       {!!report.excluded && <details><summary>Lý do loại mã khỏi danh sách</summary>{Object.entries(report.exclusionReasons).map(([why,n])=><p key={why}>{why} · {n} mã</p>)}</details>}
     </div>
@@ -323,6 +326,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       {report.fast.rows.filter(r=>!['BLOCK','LATE','THIN'].includes(r.state)).slice(0,4).map(r=><button key={r.symbol} className="rc-chip" onClick={()=>onOpen?.(r.symbol)}>
         {r.symbol} · {r.setup.name} · {r.state==='BUY'?'Canh mua':'Theo dõi'}</button>)}
     </section>}
+    {tab==='plan' && <DecisionRunPanel run={report.decisionRun} onOpen={onOpen} onResearch={onBacktest}/>}
     {tab==='plan' && <OpportunityBoard active={active} analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
       attention={attention} participantHistory={flowHistory}
       sectorContext={sectorContext}

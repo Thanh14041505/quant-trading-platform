@@ -47,6 +47,7 @@ export function universe(feeds:Record<string,Feed>,scope:string[],membership:Mem
    sectors.set(s.id,{id:s.id,name:s.name,grade,changePp});
   }
  }
- return {market:scale?exposure(feeds,scope,clock):null,flow,sectors:new Map(scope.map(symbol=>[symbol,sectors.get(membership[symbol]?.id??'')]))};
+ const marketObservation=exposure(feeds,scope,clock);
+ return {market:scale?marketObservation:null,marketObservation,flow,sectors:new Map(scope.map(symbol=>[symbol,sectors.get(membership[symbol]?.id??'')]))};
 }
-export type Universe=ReturnType<typeof universe>;
+export type Universe=Omit<ReturnType<typeof universe>,'marketObservation'>&{marketObservation?:ReturnType<typeof exposure>};

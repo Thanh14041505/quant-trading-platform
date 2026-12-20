@@ -16,3 +16,16 @@ test('REAL-1 · báo cáo phải đủ ngày, chuẩn hóa trên khớp lệnh v
  assert.equal(g.score,100);
  assert.equal(g.bars.reduce((a,b)=>a+b.max,0),100);
 });
+
+import {actorFacts} from '../src/money-flow/real-flow';
+test('actor facts do not turn a negative foreign report or an unknown proprietary report into proxy buying',()=>{
+ const calendar=Array.from({length:10},(_,i)=>'2026-01-'+String(i+1).padStart(2,'0'));
+ const source={source:'fixture',fetchedAt:10};
+ const rows=calendar.map((date,i)=>({symbol:'AAA',date,f:-100,p:i===5?null:50,fSource:source,pSource:source}));
+ const f=actorFacts(rows,calendar,10,10,'f'),p=actorFacts(rows,calendar,10,10,'p');
+ assert.equal(f.net,-1000);assert.equal(f.covered,10);assert.equal(f.availableForResearch,true);
+ assert.equal(p.net,null);assert.equal(p.covered,9);
+ assert.equal(actorFacts([...rows,rows[0]],calendar,10,10,'f').net,null);
+ assert.equal(actorFacts(rows,calendar,9,10,'f').net,null);
+ assert.equal(actorFacts(rows.map(r=>({...r,fSource:undefined})),calendar,10,10,'f').availableForResearch,false);
+});

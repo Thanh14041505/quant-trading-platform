@@ -5,6 +5,7 @@ import {closedDaily} from '../money-flow/pack';
 
 export type Zone = [number,number];
 export interface DecisionRow {
+ decisionId?: string; rawStatus?:import('../execution').DecisionCode|null; finalStatus?:import('../decision/record').FinalStatus; finalSource?:'SCANNER'|'STRUCTURE'|null;
  symbol:string; sector:string; price:number; eligible:boolean; buy:string; held:string; entry:string;
  planId?:string; fundReceivedAt?:number; tech:boolean; combined:boolean; fund:string; valuation:number|null; base:string;
  holdZone:Zone|null; gom:Zone|null; ticket:Zone|null; stop:number|null; target:number|null; rr:number|null;

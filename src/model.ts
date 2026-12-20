@@ -92,15 +92,15 @@ export function prepareAnalysis(symbol:string,feed:Feed,benchmark:Feed|undefined
  if(row.status!=='OK'){
   dataBlockers.push(row.filterReason ?? 'Lịch sử / giá / thanh khoản chưa đủ.');
   for(const code of (row.filterReason||'').split('+')){
-   if(code==='LOW_LIQUIDITY')scanGates.push({id:'liquidity',detail:`GTGD bình quân 20 phiên ${((ctx.snap.avgValue20d ?? 0)/1e9).toFixed(2)} tỷ · cần ≥ ${s.minValue/1000} tỷ VNĐ/phiên.`});
-   else if(code==='LOW_PRICE')scanGates.push({id:'priceFloor',detail:`Giá dưới ngưỡng lọc ${s.minPrice.toLocaleString('vi-VN')} VNĐ.`});
-   else scanGates.push({id:'data',detail:code==='INSUFFICIENT_HISTORY'?`Thiếu lịch sử: ${c.length}/${cfg.minHistoryRows} nến.`:'Lịch sử hoặc giá không hợp lệ.'});
+   if(code==='LOW_LIQUIDITY')scanGates.push({id:'liquidity',ruleId:'MIN_VALUE20',actual:ctx.snap.avgValue20d??undefined,threshold:s.minValue*1e6,unit:'VND',detail:`GTGD bình quân 20 phiên ${((ctx.snap.avgValue20d ?? 0)/1e9).toFixed(2)} tỷ · cần ≥ ${s.minValue/1000} tỷ VNĐ/phiên.`});
+   else if(code==='LOW_PRICE')scanGates.push({id:'priceFloor',ruleId:'MIN_PRICE',actual:row.price,threshold:s.minPrice,unit:'VND',detail:`Giá dưới ngưỡng lọc ${s.minPrice.toLocaleString('vi-VN')} VNĐ.`});
+   else scanGates.push({id:'data',ruleId:code==='INSUFFICIENT_HISTORY'?'MIN_HISTORY':'INVALID_PRICE_HISTORY',actual:c.length,threshold:cfg.minHistoryRows,unit:'bars',detail:code==='INSUFFICIENT_HISTORY'?`Thiếu lịch sử: ${c.length}/${cfg.minHistoryRows} nến.`:'Lịch sử hoặc giá không hợp lệ.'});
   }
  }
  if((ctx.snap.avgVol20d ?? 0)<s.minVol){
   dataBlockers.push('Khối lượng trung bình 20D dưới ngưỡng.');
   // A truncated price history cannot establish a separate liquidity failure.
-  if(c.length>=20)scanGates.push({id:'liquidity',detail:`Khối lượng bình quân 20 phiên ${Math.round(ctx.snap.avgVol20d ?? 0).toLocaleString('vi-VN')} · cần ≥ ${s.minVol.toLocaleString('vi-VN')} cp/phiên.`});
+  if(c.length>=20)scanGates.push({id:'liquidity',ruleId:'MIN_VOLUME20',actual:ctx.snap.avgVol20d??undefined,threshold:s.minVol,unit:'shares',detail:`Khối lượng bình quân 20 phiên ${Math.round(ctx.snap.avgVol20d ?? 0).toLocaleString('vi-VN')} · cần ≥ ${s.minVol.toLocaleString('vi-VN')} cp/phiên.`});
   row.status='FILTERED';row.filterReason='LOW_AVG_VOLUME';
  }
  if(row.sessionLagDays>3 || (benchmark && feed.sessionDate<benchmark.sessionDate))blockScan('data','Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.');
