@@ -1,3 +1,4 @@
+import {recordVariants} from './settings-key';
 import {frozenCosts} from '../trading-costs';
 import {version as appVersion} from '../../package.json';
 import {validLongLevels} from '../execution';
@@ -135,7 +136,7 @@ function dateAt(time: number): string | null {
 }
 
 export function canonicalSessionSettingsKey(settings: Settings): string {
-  const rules = Object.keys(settings).filter(key => key !== 'watchlist').sort() as (keyof Settings)[];
+  const rules = Object.keys(settings).filter(key => key !== 'watchlist' && key !== 'alphaTrend').sort() as (keyof Settings)[];
   return JSON.stringify(Object.fromEntries(rules.map(key => [key, settings[key]])));
 }
 
@@ -338,6 +339,10 @@ export function subscribeSessionPlans(listener: () => void): () => void {
 /** A single write transaction preserves the first handoff across rescans and tabs. */
 export async function saveSessionPlan(plan: FrozenSessionPlan, factory: IDBFactory = indexedDB): Promise<{plan: FrozenSessionPlan; inserted: boolean}> {
   if (!knownPlan(plan)) throw Error('Bản bàn giao không hợp lệ.');
+  // Bản cũ có thể đã khóa kế hoạch dưới khóa có alphaTrend. Ghi mới vẫn
+  // kiểm tra nguyên tử khóa chuẩn trong giao dịch để hai tab không ghi đè nhau.
+  const prior=await loadSessionPlan(plan.id,factory);
+  if(prior)return {plan:prior,inserted:false};
   const frozen = structuredClone(plan), db = await open(factory);
   try {
     const result = await new Promise<{plan: FrozenSessionPlan; inserted: boolean}>((resolve, reject) => {
@@ -368,9 +373,16 @@ export async function loadSessionPlan(id: string, factory: IDBFactory = indexedD
   const db = await open(factory);
   try {
     return await new Promise((resolve, reject) => {
-      const request = db.transaction(STORE).objectStore(STORE).get(id);
-      request.onsuccess = () => resolve(knownPlan(request.result) ? request.result : null);
-      request.onerror = () => reject(request.error ?? Error('Không đọc được bàn giao.'));
+      const store=db.transaction(STORE).objectStore(STORE),ids=recordVariants(id,3,true);
+      const check=(i:number)=>{
+        const request=store.get(ids[i]);
+        request.onsuccess=()=>{
+          if(request.result===undefined&&i+1<ids.length)check(i+1);
+          else resolve(knownPlan(request.result)?request.result:null);
+        };
+        request.onerror=()=>reject(request.error??Error('Không đọc được bàn giao.'));
+      };
+      check(0);
     });
   } finally {
     db.close();

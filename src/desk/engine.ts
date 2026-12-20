@@ -1,6 +1,6 @@
 import {tradingCosts} from '../trading-costs';
 import {forwardWindow} from './forward-window';
-import {settingsKey} from './settings-key';
+import {settingsKey,strategyKey,sameStrategy} from './settings-key';
 export {settingsKey} from './settings-key';
 import {freezeSetup, type FrozenSetup} from './next-session';
 import {leadFamilies} from '../strategy-profile';
@@ -35,7 +35,7 @@ export function captureRun(analyses:Analysis[],feeds:Record<string,Feed>,s:Setti
   const frozen=sameSession?freezeSetup(a,observedDate):undefined;
   return {...(frozen?{frozen,primaryTrigger:a.playbooks.find(p=>p.id===a.primaryId)?.triggerOk}:{}),symbol:a.row.symbol,session:a.feed.sessionDate,source:a.feed.source,fetchedAt:a.feed.fetchedAt,price:a.row.price,score:a.score,scoreSession:a.strength?.asOf??(phase==='CLOSED'?a.feed.sessionDate:null),selectionSources:[...(focusSymbols.includes(a.row.symbol)?['FOCUS' as const]:[]),...(a.decision==='BUY_NOW'?['BUY_NOW' as const]:a.decision==='PROBE'?['PROBE' as const]:[])],focusRank:focusSymbols.includes(a.row.symbol)?focusSymbols.indexOf(a.row.symbol)+1:null,scoreAvailable:a.strength?.score!==null,scoreVersion:a.strength?.version,action:a.action,reason:a.reason,setup:a.setup,state:a.accumulation.state,baseDays:a.accumulation.days,rank:i+1,matches:SMART_PRESETS.filter(p=>reads?.[p.id]?.buy).map(p=>p.id),triggers:SMART_PRESETS.filter(p=>reads?.[p.id]?.trigger).map(p=>p.id),signalSession:reads?.MA_FAST?.knownAt??null,entryLow:zone?.low??null,entryHigh:zone?.high??null,stop:zone?a.ticket?.sl??null:null,target:zone?a.ticket?.tp1??null:null,maxBuy:zone?a.ticket?.maxBuyPrice??null:null,eligible:(a.row.status==null||a.row.status==='OK')&&a.strength?.score!==null,ticketState:a.ticket?.state??'NO_PLAN',decision:a.decision,issue:a.row.sessionLagDays>3||!a.hasBenchmark&&a.hasBenchmark!=null||a.row.status==='ERROR'||/INSUFFICIENT_HISTORY/.test(a.row.filterReason??'')?'DATA':/LOW_PRICE/.test(a.row.filterReason??'')?'PRICE':/LOW_LIQUIDITY|LOW_AVG_VOLUME/.test(a.row.filterReason??'')?'LIQUIDITY':['WAIT_PRICE','EXTENDED','LOW_RR','LOW_REWARD'].includes(a.decision)?'PRICE':'STRUCTURE',flowTags:a.moneyFlow?.reads.D20.tags??[],primaryRule:a.playbooks?.find(p=>p.id===a.primaryId)?.ruleId??a.primaryId};
  });
- const key=settingsKey(s),observedDate=vnToday(now),sessions=[...new Set(rows.map(r=>r.session))].sort();
+ const key=strategyKey(s),observedDate=vnToday(now),sessions=[...new Set(rows.map(r=>r.session))].sort();
  // First observation per date/session/phase/settings/exact cohort is immutable. Re-scans never revise it.
  const id=JSON.stringify([DESK_VERSION,mode,observedDate,sessions,phase,key,rows.map(r=>r.symbol).sort()]);
  const bm=feeds.VNINDEX,regime=deskRegime(bm?closedDaily(bm.candles,bm.fetchedAt):[]);
@@ -61,7 +61,7 @@ export function transitions(runs:LedgerRun[],mode:string){
   const missing=run.scope.filter(symbol=>!present.has(symbol)&&latest.has(symbol)).map(symbol=>({...latest.get(symbol)!.row,missing:true,eligible:false,issue:'DATA',action:'THIẾU KẾT QUẢ LƯỢT QUÉT',ticketState:'UNAVAILABLE',triggers:[],matches:[],reason:'Mã nằm trong scope nhưng lượt này không có phân tích hoàn tất. Không suy ra giá mất setup; kiểm tra tải/phân tích hoặc lượt quét bị dừng.'} as Observation));
   for(const row of [...run.rows,...missing]){
   const previous=latest.get(row.symbol);
-  if(previous&&previous.run.version===run.version&&previous.run.settingsKey===run.settingsKey&&signature(previous.row)!==signature(row)){
+  if(previous&&previous.run.version===run.version&&sameStrategy(previous.run.settingsKey,run.settingsKey)&&signature(previous.row)!==signature(row)){
    const old=previous.row,kinds:string[]=[];
    if(row.issue==='DATA'&&old.issue!=='DATA')kinds.push('Mất điều kiện vì dữ liệu / thanh khoản cơ bản');
    else if(row.issue==='LIQUIDITY'&&old.issue!=='LIQUIDITY')kinds.push('Thanh khoản dưới ngưỡng cơ bản');
@@ -77,7 +77,7 @@ export function transitions(runs:LedgerRun[],mode:string){
  }}return [...new Map(events.map(e=>[e.id,e])).values()].reverse();
 }
 export function signalChangeSummary(runs:LedgerRun[],mode:string,key:string,version=DESK_VERSION){
- const pair=runs.filter(r=>r.mode===mode&&r.version===version&&r.settingsKey===key).slice().sort((a,b)=>a.observedAt-b.observedAt).slice(-2);if(pair.length<2)return null;
+ const pair=runs.filter(r=>r.mode===mode&&r.version===version&&sameStrategy(r.settingsKey,key)).slice().sort((a,b)=>a.observedAt-b.observedAt).slice(-2);if(pair.length<2)return null;
  const [before,after]=pair,prior=new Map(before.rows.map(r=>[r.symbol,r]));let newSignals=0,cancelled=0,persisting=0,dataLoss=0,liquidityLoss=0,priceLoss=0,baseNew=0,baseHolding=0,common=0;
  for(const row of after.rows){const old=prior.get(row.symbol);if(!old)continue;common++;if(row.eligible===false&&old.eligible!==false){if(row.issue==='PRICE')priceLoss++;else if(row.issue==='LIQUIDITY')liquidityLoss++;else dataLoss++;continue;}if(row.state==='BASE'&&old.state!=='BASE')baseNew++;if(row.state==='BASE'&&old.state==='BASE')baseHolding++;if(row.triggers.some(id=>!old.triggers.includes(id)))newSignals++;if(old.triggers.some(id=>!row.triggers.includes(id)))cancelled++;if(row.triggers.some(id=>old.triggers.includes(id)))persisting++;}
  const afterSymbols=new Set(after.rows.map(r=>r.symbol));for(const symbol of after.scope)if(!afterSymbols.has(symbol)&&prior.has(symbol))dataLoss++;
@@ -93,7 +93,7 @@ export function health(feeds:Record<string,Feed>,scope:string[]){
 }
 export function rankAudit(runs:LedgerRun[],feeds:Record<string,Feed>,horizon:number,mode:string,key:string,version=DESK_VERSION,grouping:'RANK'|'SCORE'='RANK'){
  const buckets=Array.from({length:5},(_,i)=>({bucket:i+1,values:[] as number[],excess:[] as number[],mae:[] as number[],failure:[] as number[],cohorts:0,stocks:0}));
- for(const run of runs.filter(r=>r.version===version&&r.mode===mode&&r.phase==='CLOSED'&&r.settingsKey===key&&!r.partial&&r.rows.length>=10&&r.rows.every(x=>x.session===r.observedDate))){
+ for(const run of runs.filter(r=>r.version===version&&r.mode===mode&&r.phase==='CLOSED'&&sameStrategy(r.settingsKey,key)&&!r.partial&&r.rows.length>=10&&r.rows.every(x=>x.session===r.observedDate))){
   const eligible=run.rows.filter(row=>row.eligible!==false).sort((a,b)=>b.score-a.score||a.symbol.localeCompare(b.symbol));if(eligible.length<10)continue;
   const outcomes=eligible.map((row,rank)=>({row:{...row,rank:rank+1},out:forwardOutcome(run,row,feeds[row.symbol],feeds.VNINDEX,horizon)}));
 
@@ -126,7 +126,7 @@ export function validateLedgerBackup(value:unknown,now=Date.now()):LedgerRun[]{
  const finite=(v:unknown)=>typeof v==='number'&&Number.isFinite(v);
  const symbols=(v:unknown)=>Array.isArray(v)&&v.length<=500&&v.every(s=>typeof s==='string'&&/^[A-Z][A-Z0-9]{1,7}$/.test(s))&&new Set(v).size===v.length;
  for(const r of data.runs){
-  if(!r||!['DESK-1','DESK-2','DESK-3','DESK-4','DESK-5','DESK-6','DESK-7','DESK-8','DESK-9','DESK-10',...Array.from({length:Number(DESK_VERSION.slice(5))-10},(_,i)=>'DESK-'+(11+i))].includes(r.version)||!string(r.id,50000)||!finite(r.observedAt)||r.observedAt>now||r.observedAt<Date.parse('2000-01-01')||!date(r.observedDate)||r.observedDate!==vnToday(r.observedAt)||(r as LedgerRun&{origin?:string}).origin==='RECONSTRUCTED'||!['live','demo'].includes(r.mode)||!['EARLY','CLOSED'].includes(r.phase)||typeof r.partial!=='boolean'||!string(r.regime,30)||!symbols(r.scope)||!Array.isArray(r.rows)||!r.rows.length||r.rows.length>500||!r.settings||!string(r.settings.watchlist)||!string(r.settingsKey)||r.settingsKey!==settingsKey(r.settings))fail();
+  if(!r||!['DESK-1','DESK-2','DESK-3','DESK-4','DESK-5','DESK-6','DESK-7','DESK-8','DESK-9','DESK-10',...Array.from({length:Number(DESK_VERSION.slice(5))-10},(_,i)=>'DESK-'+(11+i))].includes(r.version)||!string(r.id,50000)||!finite(r.observedAt)||r.observedAt>now||r.observedAt<Date.parse('2000-01-01')||!date(r.observedDate)||r.observedDate!==vnToday(r.observedAt)||(r as LedgerRun&{origin?:string}).origin==='RECONSTRUCTED'||!['live','demo'].includes(r.mode)||!['EARLY','CLOSED'].includes(r.phase)||typeof r.partial!=='boolean'||!string(r.regime,30)||!symbols(r.scope)||!Array.isArray(r.rows)||!r.rows.length||r.rows.length>500||!r.settings||!string(r.settings.watchlist)||!string(r.settingsKey)||(r.settingsKey!==settingsKey(r.settings)&&r.settingsKey!==strategyKey(r.settings)))fail();
   try{leadFamilies(r.settings);}catch{fail();}
   if(r.settings.smcSwingPct!==undefined){try{smcSwingPercent(r.settings);}catch{fail();}}
   for(const v of Object.values(r.settings))if(typeof v==='number'&&!Number.isFinite(v))fail();

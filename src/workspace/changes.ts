@@ -1,3 +1,4 @@
+import {sameStrategy} from '../desk/settings-key';
 import type {Analysis,Feed,Settings} from '../model';
 import type {Observation} from '../desk/engine';
 import {DESK_VERSION,settingsKey} from '../desk/engine';
@@ -54,7 +55,7 @@ export function priceStructureChanges(feeds:Record<string,Feed>,scope:string[],n
 export function changeFeedFingerprint(f:Feed|undefined){if(!f)return 'missing';let h=2166136261,g=5381;const b=new ArrayBuffer(8),v=new DataView(b);for(const c of f.candles)for(const n of [c.time,c.open,c.high,c.low,c.close,c.volume]){v.setFloat64(0,n,true);const a=v.getUint32(0,true),z=v.getUint32(4,true);h=Math.imul(h^a,16777619);h=Math.imul(h^z,16777619);g=Math.imul(g,33)^a;g=Math.imul(g,33)^z;}return [f.source,f.sessionDate,f.candles.length,closedDaily(f.candles,f.fetchedAt).length,h>>>0,g>>>0].join(':');}
 export function changesCacheKey(feeds:Record<string,Feed>,scope:string[],settings:Settings){return JSON.stringify([CHANGE_VERSION,DESK_VERSION,comparisonDates(feeds),settingsKey(settings),changeFeedFingerprint(feeds.VNINDEX),[...scope].sort().map(s=>[s,changeFeedFingerprint(feeds[s])])]);}
 export function observedChanges(runs:LedgerRun[],mode:string,settings:Settings,scope:string[]):ChangeReport|null {
- const eligible=runs.filter(r=>r.version===DESK_VERSION&&r.mode===mode&&r.phase==='CLOSED'&&r.settingsKey===settingsKey(settings)&&r.rows.every(x=>x.session===r.observedDate)).sort((a,b)=>b.observedAt-a.observedAt);
+ const eligible=runs.filter(r=>r.version===DESK_VERSION&&r.mode===mode&&r.phase==='CLOSED'&&sameStrategy(r.settingsKey,settingsKey(settings))&&r.rows.every(x=>x.session===r.observedDate)).sort((a,b)=>b.observedAt-a.observedAt);
  const after=eligible[0],before=after&&eligible.find(r=>r.observedDate<after.observedDate);if(!after||!before)return null;
  const read=(o:Observation|undefined):ChangeRead|null=>o?{scoreVersion:'STRENGTH-1',session:o.session,price:o.price,score:o.scoreAvailable===false?null:o.score,decision:o.decision??'',action:o.action,reason:o.reason,rule:o.primaryRule??null,ticketState:o.ticketState??'UNKNOWN',stop:o.stop,cap:o.maxBuy,above20:null,above50:null,cmf:null,rvol:null,triggers:o.triggers,tags:o.flowTags??[],state:o.state,issue:o.issue==='DATA'?'DATA':''}:null;
  return {origin:'OBSERVED',from:before.observedDate,to:after.observedDate,scope:scope.length,at:after.observedAt,complete:true,rows:sortChanges(scope.map(symbol=>compareChange(symbol,read(before.rows.find(r=>r.symbol===symbol)),read(after.rows.find(r=>r.symbol===symbol)))))};

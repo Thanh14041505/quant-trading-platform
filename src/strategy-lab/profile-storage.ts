@@ -1,3 +1,4 @@
+import {recordVariants} from '../desk/settings-key';
 import {useEffect,useState} from 'react';
 import type {SymbolProfile} from './profiles';
 const eventName='tplus-exact-profile';
@@ -11,8 +12,20 @@ function open():Promise<IDBDatabase>{
 export async function loadProfiles(key:string):Promise<SymbolProfile[]>{
   const db=await open();
   try{return await new Promise((resolve,reject)=>{
-    const r=db.transaction('profiles').objectStore('profiles').index('scope').getAll(key);
-    r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+    const tx=db.transaction('profiles'),index=tx.objectStore('profiles').index('scope');
+    const found=new Map<string,SymbolProfile>();
+    for(const variant of recordVariants(key,3)){
+      const r=index.getAll(variant);
+      r.onsuccess=()=>{
+        for(const row of r.result as SymbolProfile[]){
+          const previous=found.get(row.symbol);
+          if(!previous||row.cut>previous.cut||row.cut===previous.cut&&row.sourceAt>previous.sourceAt)
+            found.set(row.symbol,{...row,key});
+        }
+      };
+    }
+    tx.oncomplete=()=>resolve([...found.values()]);
+    tx.onabort=()=>reject(tx.error);
   });}finally{db.close();}
 }
 export async function saveProfile(p:SymbolProfile){

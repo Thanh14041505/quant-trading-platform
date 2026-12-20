@@ -1,5 +1,5 @@
 import {sessionKey} from './session-clock.mjs';
-import {settingsKey} from './desk/settings-key';
+import {analysisKey} from './desk/settings-key';
 import type {Analysis,Feed,Settings} from './model';
 export type AnalysisWire=Omit<Analysis,'feed'>;
 export interface AnalysisInput {feeds:Record<string,Feed>;settings:Settings;symbols:string[];mode:string}
@@ -29,9 +29,8 @@ export function createAnalysisPipeline(port:Port,publish:(state:AnalysisState)=>
  }
  function update(next:AnalysisInput){
   if(stopped)return;
-  const {watchlist,...quant}=next.settings;
   clock=now();
-  const key=JSON.stringify(quant)+':'+next.mode+':'+sessionKey(clock);
+  const key=analysisKey(next.settings)+':'+next.mode+':'+sessionKey(clock);
   const reset=key!==signature||next.feeds.VNINDEX!==input?.feeds.VNINDEX;
   input=next;
   if(reset){++epoch;signature=key;records.clear();errors.clear();detail=null;}
@@ -47,7 +46,7 @@ export function createAnalysisPipeline(port:Port,publish:(state:AnalysisState)=>
   if(reply.epoch===epoch&&reply.epoch===task.request.epoch){
    for(const [s,wire] of Object.entries(reply.results)){
     const feed=task.feeds[s];if(!feed||!valid(s,feed))continue;
-    const analysis={...wire,feed,analysisSettingsKey:settingsKey(task.request.settings)};
+    const analysis={...wire,feed,analysisSettingsKey:analysisKey(task.request.settings)};
     if(task.request.detail){if(s===selected)detail=analysis;}
     else records.set(s,{feed,analysis});
     errors.delete(s);

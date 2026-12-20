@@ -1,3 +1,4 @@
+import {sameStrategy} from './settings-key';
 import { validLongLevels } from '../execution';
 import type { Feed } from '../model';
 import { closedDaily } from '../money-flow/pack';
@@ -223,7 +224,7 @@ function closedPlanObservation(
   plan:FrozenSessionPlan,row:FrozenSessionPlanRow,other:FrozenSessionPlan,day:string,next?:string,
 ):TicketObservation | null {
   if (other.day !== day || other.mode !== plan.mode || other.ruleVersion !== plan.ruleVersion
-      || other.settingsKey !== plan.settingsKey || other.phase !== 'CLOSED'
+      || !sameStrategy(other.settingsKey,plan.settingsKey) || other.phase !== 'CLOSED'
       || other.descriptive || other.captureTiming === 'AFTER_NEXT_OPEN' || !sameScope(other.scope,plan.scope)) return null;
   const observed = other.rows.find(item => item.symbol === row.symbol);
   if (!observed || observed.quoteSession !== day || observed.phase !== 'CLOSED' || observed.source !== row.source
@@ -249,7 +250,7 @@ function closedLedgerObservation(
   if (run.phase !== 'CLOSED' || run.mode !== plan.mode || run.version !== plan.ledgerVersion
       || run.observedDate < day || (next ? run.observedDate > next : run.observedDate !== day)
       || run.partial || !sameScope(run.scope,plan.scope)
-      || canonicalSessionSettingsKey(run.settings) !== plan.settingsKey) return null;
+      || !sameStrategy(canonicalSessionSettingsKey(run.settings),plan.settingsKey)) return null;
   const observed = run.rows.find(item => item.symbol === row.symbol && item.session === day);
   if (!observed || observed.eligible !== true || observed.missing || observed.issue === 'DATA'
       || observed.source !== row.source || !Number.isFinite(observed.price) || observed.price <= 0

@@ -1,7 +1,7 @@
 import {COST_VERSION} from '../trading-costs';
 import {createContext,useContext,useEffect,useMemo,useState} from 'react';
 import {price, type Feed,type Settings} from '../model';
-import {settingsKey} from '../desk/settings-key';
+import {strategyKey as settingsKey} from '../desk/settings-key';
 import {changes,costs,history,outcomeRows,saveSession,type SavedDay,type Signal,type DecisionRow} from './session';
 import type {RecommendReport} from './engine';
 
