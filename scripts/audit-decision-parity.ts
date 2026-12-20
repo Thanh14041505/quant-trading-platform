@@ -5,6 +5,8 @@ import {analyze,defaults,type Feed} from '../src/model';
 import {prepareSignals,recommendationTicket,buildRecommendations} from '../src/recommend/engine';
 import {universe} from '../src/alpha/universe';
 import {vnDateFromUnix} from '../src/quant/dates';
+import {buildDecisionRun} from '../src/decision/record';
+import {scanSnapshot} from '../src/decision/snapshot';
 
 const fixture=JSON.parse(readFileSync('docs/entry-audit/provider-sample.json','utf8')).feeds as Record<string,Feed>;
 const dates=['2026-01-13','2026-06-15','2026-10-23'];
@@ -25,9 +27,14 @@ for(const date of dates){
   const u=universe(feeds,scope,{},[],clock,alphaExposure);
   const signals=prepareSignals(analyses,feeds,settings,'live',clock,u);
   const report=buildRecommendations(analyses,feeds,settings,{},'live',{},clock,undefined,signals,scope);
+  const run=buildDecisionRun(scanSnapshot(feeds,scope,settings,'live',clock),analyses,signals.tplusExecution,settings,signals.focusBySymbol);
+  const records=new Map(run.records.map(r=>[r.symbol,r]));
   results.push({date,alphaExposure,regime:signals.regime,rows:analyses.map(a=>{
    const x=signals.tplusExecution.get(a.row.symbol)!;const t=recommendationTicket(a,x);
+   const r=records.get(a.row.symbol)!;
    return {symbol:a.row.symbol,raw:a.decision,status:x.status,source:x.source,reason:x.reason,primary:a.primaryId,
+    selected:r.candidates.find(c=>c.id===r.selectedId)?.setupId??null,rawTicket:r.rawTicket,finalTicket:r.finalTicket,
+    gates:r.gates,
     ticket:t?{low:t.low,high:t.high,cap:t.maxBuyPrice,sl:t.sl,tp1:t.tp1,tp2:t.tp2,shares:t.shares,netRR:t.netRR}:null,
     issued:report.issued?.some(p=>p.symbol===a.row.symbol)};
   })});

@@ -16,3 +16,5 @@ npm run package:release
 ```
 
 Máy có Chromium tương thích có thể dùng `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` để chỉ định executable. Playwright ghi screenshot và trace khi lỗi.
+
+Hotfix `b086883` qua 1.079/1.079 kiểm thử Node, 25/25 kiểm thử Chromium và 3/3 lần lặp bài revision cục bộ. Production build, bundle (319.715 byte JS và 24.224 byte CSS gzip), parity 72 trường hợp và checksum gói release đều qua. GitHub Actions của commit hotfix thành công. [Run 50600826368](https://github.com/Thanh14041505/quant-trading-platform/actions/runs/50600826368)

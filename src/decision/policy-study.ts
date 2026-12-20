@@ -1,11 +1,12 @@
-import {analyze,type Feed,type Settings} from '../model';
+import {analyze,type Analysis,type Feed,type Settings} from '../model';
 import {trendMatrix,wantsTrend} from '../alpha/trend-matrix';
 import {universe} from '../alpha/universe';
 import type {ParticipantHistoryRow} from '../institutional/participant-history';
 import {prepareSignals,recommendationTicket} from '../recommend/engine';
 import {scanSnapshot} from './snapshot';
-import {buildDecisionRun} from './record';
+import {buildDecisionRun,type DecisionRun} from './record';
 import {POLICY_EXPERIMENTS,type ResearchPolicy,type Experiment} from './research-policy';
+import {detectRegime} from '../quant/regime';
 
 export interface PolicyInput {
  feeds:Record<string,Feed>;scope:readonly string[];settings:Settings;clock:number;
@@ -14,7 +15,8 @@ export interface PolicyInput {
  mode:'live'|'demo';
 }
 const issued=(s:string)=>s==='READY'||s==='PROBE';
-export function studyPolicy(input:PolicyInput,onProgress?:(done:number,total:number)=>void){
+export function studyPolicy(input:PolicyInput,onProgress?:(done:number,total:number)=>void,
+ onVariant?:(name:string,run:DecisionRun,regime:string)=>void){
  const {feeds,settings,clock,membership,participants,mode}=input;
  const scope=[...new Set(input.scope)].filter(s=>s!=='VNINDEX').sort();
  if(mode!=='live'||!feeds.VNINDEX||scope.some(s=>/demo/i.test(feeds[s]?.source??''))||
@@ -22,15 +24,29 @@ export function studyPolicy(input:PolicyInput,onProgress?:(done:number,total:num
  const u=universe(feeds,scope,membership,participants,clock,settings.alphaExposure);
  const variants:[string,ResearchPolicy|undefined][]=[['CURRENT',undefined],...Object.entries(POLICY_EXPERIMENTS)];
  const snapshot=scanSnapshot(feeds,scope,settings,mode,clock,membership,participants);
+ const strongBear=detectRegime(feeds.VNINDEX.candles).regime==='STRONG_BEAR';
+ const analysesByPolicy=new Map<string,Analysis[]>();
+ const trends=new Map<string,ReturnType<typeof trendMatrix>>();
  const runs=variants.map(([name,experiment],i)=>{
-  const analyses=scope.flatMap(s=>{
-   const f=feeds[s];if(!f?.candles.length)return [];
-   const a=analyze(s,f,feeds.VNINDEX,settings,false,false,clock,false,experiment);
-   if(wantsTrend(settings)||experiment?.exposureSizing)a.trendMatrix=trendMatrix(f.candles,Math.min(clock,f.fetchedAt));
-   return [a];
-  });
+  // Scanner changes only on strong-bear execution overrides. Ticket sizing is
+  // applied in prepareSignals, so variants share immutable technical analysis.
+  const leader=strongBear&&settings.allowCountertrend&&(experiment?.strongBearLeader??settings.alphaExposure);
+  const freeze=strongBear&&!experiment?.ignoreMarketFreeze;
+  const key=String(leader)+'/'+String(freeze);
+  let base=analysesByPolicy.get(key);
+  if(!base){
+   base=scope.flatMap(s=>feeds[s]?.candles.length?[analyze(s,feeds[s],feeds.VNINDEX,settings,false,false,clock,false,experiment)]:[]);
+   analysesByPolicy.set(key,base);
+  }
+  const analyses=wantsTrend(settings)||experiment?.exposureSizing?base.map(a=>{
+   const symbol=a.row.symbol;
+   let trend=trends.get(symbol);
+   if(!trend){trend=trendMatrix(a.feed.candles,Math.min(clock,a.feed.fetchedAt));trends.set(symbol,trend);}
+   return {...a,trendMatrix:trend};
+  }):base;
   const sig=prepareSignals(analyses,feeds,settings,mode,clock,u,experiment);
   const run=buildDecisionRun(snapshot,analyses,sig.tplusExecution,settings,sig.focusBySymbol);
+  onVariant?.(name,run,sig.regime);
   // Never store the reconstructed result as a new canonical run or Forward observation.
   const bySymbol=new Map(analyses.map(a=>[a.row.symbol,a]));
   const rows=run.records.map(r=>{

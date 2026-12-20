@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {PolicyInput,studyPolicy} from './policy-study';
+import {PolicySeriesPanel} from './PolicySeriesPanel';
 export function PolicyExperimentPanel({input,revision}:{input:PolicyInput;revision:string}){
  const worker=useRef<Worker|null>(null);
  const [report,setReport]=useState<ReturnType<typeof studyPolicy>|null>(null),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
@@ -28,5 +29,6 @@ export function PolicyExperimentPanel({input,revision}:{input:PolicyInput;revisi
     {report.variants.find(v=>v.name===c.name)?.rows.filter(r=>c.added.includes(r.symbol)||c.lost.includes(r.symbol)||c.name==='FREEZE_DIAGNOSTIC'&&r.gates.length).map(r=><p key={r.symbol}>{r.symbol} · {r.status} · {r.gates.map(g=>g.reason).join(' · ')||'Không ghi nhận blocker'}</p>)}</details>)}</details>
    <button className="button ghost" onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='policy-research-'+report.snapshot.runId+'.json';a.click();URL.revokeObjectURL(url);}}>Xuất kết quả JSON</button>
   </>}
+  <PolicySeriesPanel key={revision} input={input}/>
  </details>;
 }
