@@ -34,7 +34,7 @@ export function createMarketReader(bars:number,signal:AbortSignal,onLegacy?:()=>
       });
       if(!response.ok){
         const error=Error('VNDirect HTTP '+response.status+'. '+legacyApiHint);
-        if([401,403,429].includes(response.status))unavailable=Object.assign(error,{fatal:true});
+        if([401,403,429].includes(response.status))unavailable=Object.assign(error,{fatal:true,status:response.status,retryAfter:response.headers.get('Retry-After')});
         if([404,405].includes(response.status))unavailable=error;
         throw error;
       }

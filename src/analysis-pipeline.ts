@@ -5,7 +5,7 @@ export type AnalysisWire=Omit<Analysis,'feed'>;
 export interface AnalysisInput {feeds:Record<string,Feed>;settings:Settings;symbols:string[];mode:string}
 export interface AnalysisRequest {clock?:number;job:number;epoch:number;detail:boolean;patch:Record<string,Feed>;benchmark?:Feed;settings:Settings;mode:string;research?:boolean}
 export interface AnalysisReply {job:number;epoch:number;results:Record<string,AnalysisWire>;errors:Record<string,string>}
-export interface AnalysisState {clock?:number;analyses:Analysis[];detail:Analysis|null;errors:Record<string,string>;pending:number;available:number;working:boolean;failure:string}
+export interface AnalysisState {input?:AnalysisInput;clock?:number;analyses:Analysis[];detail:Analysis|null;errors:Record<string,string>;pending:number;available:number;working:boolean;failure:string}
 type Port={postMessage:(request:AnalysisRequest)=>void};
 /** One outstanding bounded batch. New input replaces a reference, never queues a message. */
 export function createAnalysisPipeline(port:Port,publish:(state:AnalysisState)=>void,batchSize=4,now=()=>Date.now()){
@@ -17,7 +17,7 @@ export function createAnalysisPipeline(port:Port,publish:(state:AnalysisState)=>
  const available=()=>input?input.symbols.filter(s=>!!input!.feeds[s]):[];
  const pending=()=>available().filter(s=>records.get(s)?.feed!==input!.feeds[s]&&errors.get(s)?.feed!==input!.feeds[s]);
  let published:Analysis[]=[],publishedErrors:Record<string,string>={};
- const emit=()=>{const next=[...records.values()].map(r=>r.analysis);if(next.length!==published.length||next.some((a,i)=>a!==published[i]))published=next;const entries=[...errors].map(([s,e])=>[s,e.message] as const);if(entries.length!==Object.keys(publishedErrors).length||entries.some(([s,msg])=>publishedErrors[s]!==msg))publishedErrors=Object.fromEntries(entries);publish({clock,analyses:published,detail,errors:publishedErrors,pending:pending().length,available:available().length,working:!!inFlight,failure});};
+ const emit=()=>{const next=[...records.values()].map(r=>r.analysis);if(next.length!==published.length||next.some((a,i)=>a!==published[i]))published=next;const entries=[...errors].map(([s,e])=>[s,e.message] as const);if(entries.length!==Object.keys(publishedErrors).length||entries.some(([s,msg])=>publishedErrors[s]!==msg))publishedErrors=Object.fromEntries(entries);publish({input,clock,analyses:published,detail,errors:publishedErrors,pending:pending().length,available:available().length,working:!!inFlight,failure});};
  function pump(){
   if(stopped||paused||failure||inFlight||!input)return;
   const needsDetail=selected&&input.feeds[selected]&&input.symbols.includes(selected)&&records.has(selected)&&errors.get(selected)?.feed!==input.feeds[selected]&&(!detail||detail.row.symbol!==selected||detail.feed!==input.feeds[selected]);

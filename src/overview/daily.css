@@ -1,0 +1,19 @@
+.daily-controls,.daily-board{margin-block:0 16px;min-width:0}
+.daily-title,.daily-actions{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.daily-title{justify-content:space-between}
+.daily-title h2,.daily-board h2{margin:0}
+.daily-actions{margin-block:8px}
+.daily-controls progress{max-width:100%;width:220px;accent-color:var(--accent,#52d6b1)}
+.daily-controls details,.daily-board details{min-width:0}
+.daily-board .panel,.daily-controls .panel{margin-top:10px}
+.daily-board .table-scroll{max-width:100%}
+.daily-tabs{margin-block:12px}
+.daily-tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-block:10px}
+.daily-task{min-width:0;border:1px solid var(--border,#30404c);border-radius:8px;padding:10px}
+.daily-task h4{margin:0}
+.daily-task p,.daily-board small{overflow-wrap:anywhere}
+.daily-plan-summary{display:flex;flex-wrap:wrap;gap:4px 14px;margin-block:8px}
+.daily-board select,.daily-tasks input{max-width:100%}
+.daily-board{scroll-margin-top:72px}
+.daily-board .tabs button[aria-pressed=true]{color:var(--text,#eff7ff);border-color:#42a898;background:#193a3a}
+.daily-board input,.daily-board select,.daily-controls input{padding:6px 9px;border:1px solid #304963;border-radius:7px;background:#0a1422;color:#d5e9ff}

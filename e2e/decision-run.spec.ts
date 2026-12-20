@@ -46,7 +46,7 @@ test('decision revision remains identical across Scanner, recommendation and Des
  await expect(desk.getByText(/revision [a-f0-9]+/)).toHaveText(recommendationRevision);
  await expect(desk.getByText(/8 mã · .*ứng viên/)).toHaveText(recommendationCounts);
  await expect(page.getByRole('heading',{name:'Nhật ký quyết định cuối (revision)'})).toBeVisible();
- await expect(page.getByText(/Đã lưu quyết định cuối|Đã có revision này/)).toBeVisible();
+ await expect(desk.getByRole('status').filter({hasText:/Đã lưu quyết định cuối|Đã có revision này/})).toBeVisible();
  // Demo is intentionally not restored as a price snapshot. Rerun at the same clock.
  await page.goto('/#scanner-list');
  await page.reload();
