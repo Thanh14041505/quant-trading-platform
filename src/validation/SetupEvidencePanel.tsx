@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
-import type {Feed} from '../model';
+import type {Feed,Settings} from '../model';
 import {loadRecords} from '../desk/storage';
 import {FORWARD_BOOK,HORIZONS,type ForwardSignal} from '../signal-events/forward';
+import {fingerprint} from '../decision/snapshot';
+import {settingsKey} from '../desk/settings-key';
 import type {archivedCases,SetupEvidenceReport} from './setup-evidence';
 import type {ForwardEvidenceRequest} from './setup-evidence.worker';
 import {readEvidenceContext} from './evidence-context';
@@ -16,7 +18,8 @@ const labels:Record<string,string>={CLOSED:'Đã đóng',NO_FILL:'Không khớp'
  PENDING:'Chưa đủ kỳ',MISSING:'Thiếu dữ liệu',MISSING_TICKET:'Thiếu vé có thể kiểm chứng'};
 const preview=(values:Record<string,number>)=>Object.entries(values).map(([name,n])=>`${labels[name]??name} ${n}`).join(' · ')||'—';
 
-type DisplayReport=SetupEvidenceReport&{missingConfirmations?:number;portfolio?:ReturnType<typeof archivedCases>['portfolio']|null};
+type DisplayReport=SetupEvidenceReport&{missingConfirmations?:number;excludedProfiles?:number;
+ portfolio?:ReturnType<typeof archivedCases>['portfolio']|null};
 function readReport(value:unknown):DisplayReport{
  const r=value as Partial<SetupEvidenceReport>|null;
  if(r?.kind!=='SETUP_EVIDENCE'||r.schema!==1||!['ARCHIVE','FORWARD'].includes(r.origin??'')||
@@ -28,7 +31,7 @@ function readReport(value:unknown):DisplayReport{
  return r as DisplayReport;
 }
 
-export function SetupEvidencePanel({feeds,mode}:{feeds:Record<string,Feed>;mode:string}){
+export function SetupEvidencePanel({feeds,mode,settings}:{feeds:Record<string,Feed>;mode:string;settings:Settings}){
  const context=readEvidenceContext(useSyncExternalStore(subscribe,currentHash));
  const startToken=useRef(0),worker=useRef<Worker|null>(null);
  const section=useRef<HTMLDetailsElement>(null);
@@ -63,7 +66,7 @@ export function SetupEvidencePanel({feeds,mode}:{feeds:Record<string,Feed>;mode:
    };
    w.onerror=e=>stop(e.message||'Worker gặp lỗi.');
    w.onmessageerror=()=>stop('Không đọc được kết quả worker.');
-   const input:ForwardEvidenceRequest={records,feeds,asOf};
+   const input:ForwardEvidenceRequest={records,feeds,asOf,revision:context?.revision,settingsId:fingerprint(settingsKey(settings))};
    w.postMessage(input);
   }catch(error){if(token===startToken.current)stop(String(error));}
  };
@@ -106,6 +109,7 @@ export function SetupEvidencePanel({feeds,mode}:{feeds:Record<string,Feed>;mode:
    {compatible&&<section aria-label="Kết quả bằng chứng setup">
     <p>{compatible.origin==='ARCHIVE'?'Replay giá điều chỉnh':'Vé Forward có định danh quyết định'} · khóa {compatible.asOf}.
      {compatible.legacyExcluded>0&&` Bỏ ${compatible.legacyExcluded} vé legacy thiếu định danh setup/revision.`}</p>
+    {!!compatible.excludedProfiles&&<p>{compatible.excludedProfiles} vé thuộc cấu hình khác, ngoài nhóm đang đọc.</p>}
     {!!compatible.missingConfirmations&&<p>{compatible.missingConfirmations} lượt mã–phiên từ export cũ thiếu ngày xác nhận từng setup. Độ phủ tín hiệu chưa đầy đủ.</p>}
     <label>Kỳ đánh giá <select value={horizon} onChange={e=>setHorizon(Number(e.target.value))}>
      {HORIZONS.map(h=><option key={h} value={h}>{h} phiên</option>)}

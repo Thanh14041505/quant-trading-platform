@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert';
 import test from 'node:test';
-import {capTakeProfit,clusteredInterval,excursions,fitTakeProfit,runSetupEvidence,type SetupCase} from '../src/validation/setup-evidence';
+import {capTakeProfit,clusteredInterval,excursions,fitTakeProfit,forwardCases,runSetupEvidence,type SetupCase} from '../src/validation/setup-evidence';
 import {settleTicket,type ForwardSignal} from '../src/signal-events/forward';
 import {evidenceHref,readEvidenceContext} from '../src/validation/evidence-context';
 import type {Candle} from '../src/quant/types';
@@ -87,6 +87,17 @@ test('setup deep links preserve the exact source, revision and confirmed cutoff'
  assert.deepEqual(readEvidenceContext(evidenceHref(context)),context);
  assert.equal(readEvidenceContext(evidenceHref({...context,revision:'bad'})),null);
  assert.equal(readEvidenceContext(evidenceHref({...context,asOf:'2026-02-31'})),null);
+});
+
+test('Forward groups only the revision configuration and excludes observations after cutoff',()=>{
+ const current={...ticket,decision:{revision:'current',setup:'BASE',signalAt:ticket.session,confirmedAt:ticket.session,settingsId:'A'}};
+ const other={...current,id:'other',decision:{...current.decision,revision:'other',settingsId:'B'}};
+ const later={...other,knownAt:at(calendar[2]),observedAt:at(calendar[2])};
+ const legacy={...ticket,id:'legacy'};
+ assert.deepEqual(forwardCases([current,other,legacy,later],calendar[0],'B','current'),
+  {cases:[{id:current.id,symbol:current.symbol,session:current.session,setup:'BASE',source:current.source,
+   revision:'current',signalOn:ticket.session,confirmedOn:ticket.session,issued:true,ticket:current}],
+   legacy:1,excludedProfiles:1,settingsId:'A'});
 });
 
 test('RS ablation compares ranks on one common cohort and abstains on constant scores',async()=>{

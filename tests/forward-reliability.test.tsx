@@ -105,7 +105,8 @@ test('first observation is copied, live only, aligned to prices and known settin
  ]} as unknown as NonNullable<RecommendReport['decisionRun']>;
  const tagged=read()[0];
  assert.equal(tagged.id,first[0].id);
- assert.deepEqual(tagged.decision,{revision,setup:'RULE:RETEST',signalAt:session,confirmedAt:session});
+ assert.match(tagged.decision?.settingsId??'',/^[a-f0-9]{16}$/);
+ assert.deepEqual(tagged.decision,{revision,setup:'RULE:RETEST',signalAt:session,confirmedAt:session,settingsId:tagged.decision!.settingsId});
  report.decisionRun.records[0].finalStatus='WAIT';
  assert.equal(read()[0].decision,undefined);
  assert.deepEqual(read('demo'),[]);assert.deepEqual(read('live',now-1),[]);assert.deepEqual(read('live',now+864e5),[]);

@@ -6,6 +6,7 @@ import type {Analysis, Feed, Settings} from '../model';
 import type {RecommendReport} from '../recommend/engine';
 import {confidenceLabel} from '../recommend/config';
 import {settingsKey} from '../desk/settings-key';
+import {fingerprint} from '../decision/snapshot';
 import {forwardWindow,usable} from '../desk/forward-window';
 import {closedDaily} from '../money-flow/pack';
 import {sessionIndex,vnDateFromUnix as day} from '../quant/dates';
@@ -19,7 +20,7 @@ export interface ForwardSignal {
   source:'SCANNER'|'STRUCTURE'; status:'READY'|'PROBE'; score:number; regime:string;
   playbook:string; vsa:string; close:number; low:number; high:number; stop:number; target:number;
   shares?:number;target2?:number;limits?:Limits;atr?:number;costs:TransactionCosts; exchange?:Exchange; minSellSessions:number; provider:string;
-  decision?:{revision:string;setup:string;signalAt:string|null;confirmedAt:string|null;validUntil?:string};
+  decision?:{revision:string;setup:string;signalAt:string|null;confirmedAt:string|null;settingsId:string;validUntil?:string};
 }
 export const FORWARD_BOOK='tplus-forward-tickets-v1';
 export const HORIZONS=[5,10,20] as const;
@@ -37,6 +38,7 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
   const run=report.decisionRun;
   const canonical=run?.snapshot.mode==='live'&&run.snapshot.asOf===session&&run.snapshot.settingsKey===key?
     new Map(run.records.map(r=>[r.symbol,r])):undefined;
+  const settingsId=canonical?fingerprint(key):'';
   const {buyFee,sellFee,sellTax,slippage}=settings;
   return (report.issued??[]).flatMap((p):ForwardSignal[]=>{
     const a=rows.get(p.symbol),f=feeds[p.symbol],x=report.tplusExecution.get(p.symbol);
@@ -50,6 +52,7 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
     const record=canonical?.get(p.symbol),selected=record?.candidates.find(c=>c.id===record.selectedId);
     const decision=record&&selected&&record.finalStatus===x.status&&record.source===x.source?
       {revision:record.runId,setup:selected.setupId,signalAt:selected.signalAt,confirmedAt:selected.confirmedAt,
+       settingsId,
        ...(ticket?.validUntilSession?{validUntil:ticket.validUntilSession}:{})}:undefined;
     const matchedAt=liquidity20(f,f.candles,now).valueBasis==='MATCHED'?f.activity!.fetchedAt:0;
     return [{id:session+'/'+p.symbol,symbol:p.symbol,session,observedAt:now,knownAt:Math.max(f.fetchedAt,bm.fetchedAt,matchedAt),

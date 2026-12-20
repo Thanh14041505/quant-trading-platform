@@ -67,10 +67,16 @@ export function archivedCases(report:PolicySeriesReport,archive:PolicyArchive){
  return {cases,missingConfirmations,portfolio};
 }
 
-export function forwardCases(tickets:readonly ForwardSignal[]){
- return tickets.flatMap(t=>t.decision?.setup?[{id:t.id,symbol:t.symbol,session:t.session,setup:t.decision.setup,source:t.source,
+export function forwardCases(tickets:readonly ForwardSignal[],asOf:string,settingsId:string,revision?:string){
+ const cutoff=Date.parse(asOf+'T23:59:59.999+07:00');
+ const observed=tickets.filter(t=>t.observedAt<=cutoff&&t.knownAt<=cutoff);
+ const tagged=observed.filter(t=>t.decision?.settingsId);
+ const anchor=tagged.find(t=>t.decision?.revision===revision)?.decision?.settingsId??settingsId;
+ const compatible=tagged.filter(t=>t.decision!.settingsId===anchor);
+ const cases=compatible.flatMap(t=>t.decision?.setup?[{id:t.id,symbol:t.symbol,session:t.session,setup:t.decision.setup,source:t.source,
   revision:t.decision.revision,signalOn:t.decision.signalAt,confirmedOn:t.decision.confirmedAt,issued:true,ticket:t,
   ...(t.decision.validUntil?{validUntil:t.decision.validUntil}:{})}]:[]);
+ return {cases,legacy:observed.length-tagged.length,excludedProfiles:tagged.length-compatible.length,settingsId:anchor};
 }
 
 function prefixFeeds(feeds:Record<string,Feed>,asOf:string){
