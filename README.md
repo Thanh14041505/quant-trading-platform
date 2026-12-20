@@ -1,4 +1,4 @@
-# T+ Lab v1.132.0
+# T+ Lab v1.133.0
 
 Ứng dụng nghiên cứu cổ phiếu Việt Nam. Scanner đọc OHLCV và tính tín hiệu trên trình duyệt. Khuyến nghị tổng hợp đối chiếu điểm vào, mức vô hiệu, kháng cự và chi phí. Fundamental & Hold bổ sung báo cáo doanh nghiệp, định giá theo ngành và vùng theo dõi trung, dài hạn.
 
@@ -76,6 +76,8 @@ npm run package:release
 ```
 
 Các kiểm thử tự động dùng dữ liệu cố định. Chạy `node --import tsx tests/live-smoke.ts` để kiểm tra nguồn thật. Bản đóng gói và SHA-256 nằm trong `release/`.
+
+Replay nhiều phiên dùng dữ liệu giá đã xuất và vốn mô phỏng nhập riêng. Mở **Khuyến nghị tổng hợp → Kế hoạch phiên tới → Kiểm định chính sách T+ → Replay danh mục nhiều phiên**. Xem cách chuẩn bị export, lệnh CLI và giả định mô phỏng trong [ghi chú v1.133](docs/RELEASE-v1.133.md).
 
 ## Bản đồ mã nguồn
 
