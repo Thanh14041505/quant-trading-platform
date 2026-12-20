@@ -1,0 +1,3262 @@
+{
+  "note": "Chỉ dùng cache giá đã xác minh. GTGD lịch sử ước tính bằng giá đóng × khối lượng. Rổ hiện tại có thiên lệch sống sót, thiếu mã hủy niêm yết. Đoạn test cũ đã được xem. Giữ riêng dữ liệu sau 2026-12-17 cho kiểm định tương lai. Không phải khuyến nghị đầu tư.",
+  "data": {
+    "settings": {
+      "version": "SETUP-STUDY-1",
+      "pricing": "SETUP-1",
+      "history": 250,
+      "horizon": 10,
+      "minSellSessions": 3,
+      "development": 0.6,
+      "validationEnd": 0.8,
+      "smallSample": 30,
+      "allowCountertrend": true,
+      "strategyLeads": "MA,ICHIMOKU,DIVERGENCE,BB,WYCKOFF,SMC",
+      "signal": "SMART-2.9",
+      "costs": "FILL-2",
+      "buyFee": 0.15,
+      "sellFee": 0.15,
+      "sellTax": 0.1,
+      "slippage": 0.1,
+      "risk": 1,
+      "maxPosition": 20,
+      "capital": 100000000,
+      "indexHash": "da3ab3f4c42fa4d63811732ba35eeaf0030455d087e106ccdbf25ce41e3d9533",
+      "symbols": 344,
+      "requested": 354
+    },
+    "windows": [
+      {
+        "segment": "all",
+        "first": "2023-12-12",
+        "last": "2026-12-17",
+        "excluded": 0,
+        "total": {
+          "signals": 46081,
+          "shared": 75,
+          "legacy": {
+            "n": 101,
+            "meanR": -0.012350193674524739,
+            "plannedRR": 2.1654098116679195
+          },
+          "trial": {
+            "n": 76,
+            "meanR": -0.0009808900273838381,
+            "plannedRR": 2.1758911356303
+          }
+        },
+        "rows": [
+          {
+            "id": "BASE_MA",
+            "signals": 14784,
+            "shared": 17,
+            "legacy": {
+              "issued": 40,
+              "noFill": 13,
+              "pending": 0,
+              "n": 27,
+              "days": 26,
+              "decisions": {
+                "LOW_RR": 3677,
+                "LOW_REWARD": 8459,
+                "BLOCKED": 1590,
+                "WAIT_PRICE": 639,
+                "NO_PLAN": 352,
+                "WAIT_CONFIRMATION": 27,
+                "BUY_NOW": 37,
+                "PROBE": 3
+              },
+              "states": {
+                "NO_FILL": 13,
+                "CLOSED": 27
+              },
+              "barriers": {
+                "TP1": 3,
+                "TIME": 9,
+                "SL": 15
+              },
+              "netPct": -1.7860564699273656,
+              "expectancyR": -0.3336816838101615,
+              "plannedRR": 2.092600295686575,
+              "mfe": 3.25331015158193,
+              "mae": -4.044874105830944,
+              "tpPct": 11.11111111111111,
+              "trades": 17,
+              "maxDrawdown": 5.051443314060489
+            },
+            "trial": {
+              "issued": 24,
+              "noFill": 6,
+              "pending": 0,
+              "n": 18,
+              "days": 18,
+              "decisions": {
+                "LOW_RR": 5246,
+                "LOW_REWARD": 6779,
+                "BLOCKED": 1590,
+                "WAIT_PRICE": 777,
+                "NO_PLAN": 352,
+                "BUY_NOW": 21,
+                "WAIT_CONFIRMATION": 16,
+                "PROBE": 3
+              },
+              "states": {
+                "CLOSED": 18,
+                "NO_FILL": 6
+              },
+              "barriers": {
+                "SL": 10,
+                "TIME": 7,
+                "TP1": 1
+              },
+              "netPct": -1.9802050316196467,
+              "expectancyR": -0.4492715491152576,
+              "plannedRR": 2.0212179437589466,
+              "mfe": 2.101776252721453,
+              "mae": -3.1818091618909725,
+              "tpPct": 5.555555555555555,
+              "trades": 11,
+              "maxDrawdown": 4.909503909596735
+            }
+          },
+          {
+            "id": "BASE_ICHIMOKU",
+            "signals": 14288,
+            "shared": 28,
+            "legacy": {
+              "issued": 56,
+              "noFill": 19,
+              "pending": 0,
+              "n": 37,
+              "days": 35,
+              "decisions": {
+                "LOW_RR": 4983,
+                "LOW_REWARD": 6173,
+                "BLOCKED": 2177,
+                "WAIT_PRICE": 666,
+                "PROBE": 13,
+                "NO_PLAN": 222,
+                "BUY_NOW": 43,
+                "WAIT_CONFIRMATION": 8,
+                "EXTENDED": 3
+              },
+              "states": {
+                "NO_FILL": 19,
+                "CLOSED": 37
+              },
+              "barriers": {
+                "TIME": 21,
+                "SL": 14,
+                "TP1": 2
+              },
+              "netPct": -0.26219169088166133,
+              "expectancyR": 0.014906901275305683,
+              "plannedRR": 2.1644344977769308,
+              "mfe": 3.6740512031520054,
+              "mae": -3.6369582508463347,
+              "tpPct": 5.405405405405405,
+              "trades": 21,
+              "maxDrawdown": 2.78418737248034
+            },
+            "trial": {
+              "issued": 41,
+              "noFill": 13,
+              "pending": 0,
+              "n": 28,
+              "days": 27,
+              "decisions": {
+                "LOW_RR": 5813,
+                "LOW_REWARD": 5243,
+                "BLOCKED": 2177,
+                "WAIT_PRICE": 784,
+                "PROBE": 13,
+                "NO_PLAN": 221,
+                "BUY_NOW": 28,
+                "WAIT_CONFIRMATION": 6,
+                "EXTENDED": 3
+              },
+              "states": {
+                "NO_FILL": 13,
+                "CLOSED": 28
+              },
+              "barriers": {
+                "TIME": 18,
+                "SL": 9,
+                "TP1": 1
+              },
+              "netPct": 0.4554893695596026,
+              "expectancyR": 0.13115222481249514,
+              "plannedRR": 2.1231963401345384,
+              "mfe": 3.3487058712210733,
+              "mae": -2.858131238255802,
+              "tpPct": 3.5714285714285716,
+              "trades": 17,
+              "maxDrawdown": 2.551242056584535
+            }
+          },
+          {
+            "id": "BASE_SMC",
+            "signals": 1395,
+            "shared": 3,
+            "legacy": {
+              "issued": 10,
+              "noFill": 4,
+              "pending": 0,
+              "n": 6,
+              "days": 6,
+              "decisions": {
+                "LOW_RR": 714,
+                "BLOCKED": 231,
+                "WAIT_PRICE": 201,
+                "LOW_REWARD": 229,
+                "BUY_NOW": 8,
+                "WAIT_CONFIRMATION": 9,
+                "PROBE": 2,
+                "EXTENDED": 1
+              },
+              "states": {
+                "CLOSED": 6,
+                "NO_FILL": 4
+              },
+              "barriers": {
+                "TP1": 4,
+                "TIME": 1,
+                "SL": 1
+              },
+              "netPct": 5.8112995725540655,
+              "expectancyR": 0.8720218482056623,
+              "plannedRR": 1.8387229014525446,
+              "mfe": 8.666552485451287,
+              "mae": -2.2159155894207507,
+              "tpPct": 66.66666666666667,
+              "trades": 6,
+              "maxDrawdown": 0.4527300000000123
+            },
+            "trial": {
+              "issued": 5,
+              "noFill": 2,
+              "pending": 0,
+              "n": 3,
+              "days": 3,
+              "decisions": {
+                "LOW_RR": 763,
+                "BLOCKED": 231,
+                "WAIT_PRICE": 204,
+                "LOW_REWARD": 183,
+                "WAIT_CONFIRMATION": 8,
+                "BUY_NOW": 3,
+                "PROBE": 2,
+                "EXTENDED": 1
+              },
+              "states": {
+                "CLOSED": 3,
+                "NO_FILL": 2
+              },
+              "barriers": {
+                "TIME": 1,
+                "SL": 1,
+                "TP1": 1
+              },
+              "netPct": 0.9055228377657526,
+              "expectancyR": 0.1249238279924348,
+              "plannedRR": 2.0583259344861995,
+              "mfe": 6.172050412703679,
+              "mae": -3.1108193078654716,
+              "tpPct": 33.333333333333336,
+              "trades": 3,
+              "maxDrawdown": 0.7524668299699999
+            }
+          },
+          {
+            "id": "BASE_CONFLUENCE",
+            "signals": 7569,
+            "shared": 8,
+            "legacy": {
+              "issued": 19,
+              "noFill": 9,
+              "pending": 0,
+              "n": 10,
+              "days": 10,
+              "decisions": {
+                "LOW_RR": 1300,
+                "LOW_REWARD": 3150,
+                "EXTENDED": 1699,
+                "BLOCKED": 937,
+                "WAIT_PRICE": 402,
+                "PROBE": 3,
+                "BUY_NOW": 16,
+                "WAIT_CONFIRMATION": 3,
+                "NO_PLAN": 59
+              },
+              "states": {
+                "NO_FILL": 9,
+                "CLOSED": 10
+              },
+              "barriers": {
+                "TIME": 4,
+                "SL": 5,
+                "TP1": 1
+              },
+              "netPct": -0.24593227870289947,
+              "expectancyR": -0.07012198244830556,
+              "plannedRR": 1.9115766233901605,
+              "mfe": 3.3086595019306726,
+              "mae": -4.863636098015955,
+              "tpPct": 10,
+              "trades": 10,
+              "maxDrawdown": 1.4774393592076662
+            },
+            "trial": {
+              "issued": 16,
+              "noFill": 8,
+              "pending": 0,
+              "n": 8,
+              "days": 8,
+              "decisions": {
+                "LOW_RR": 1823,
+                "LOW_REWARD": 2481,
+                "EXTENDED": 1699,
+                "BLOCKED": 937,
+                "WAIT_PRICE": 553,
+                "PROBE": 3,
+                "BUY_NOW": 13,
+                "WAIT_CONFIRMATION": 2,
+                "NO_PLAN": 58
+              },
+              "states": {
+                "NO_FILL": 8,
+                "CLOSED": 8
+              },
+              "barriers": {
+                "TIME": 3,
+                "SL": 4,
+                "TP1": 1
+              },
+              "netPct": 0.4539446852272394,
+              "expectancyR": 0.029790782448751704,
+              "plannedRR": 1.8312222667287175,
+              "mfe": 3.582807898758175,
+              "mae": -3.654556182020054,
+              "tpPct": 12.5,
+              "trades": 8,
+              "maxDrawdown": 0.9995244636032741
+            }
+          },
+          {
+            "id": "BASE_BB",
+            "signals": 2937,
+            "shared": 5,
+            "legacy": {
+              "issued": 15,
+              "noFill": 8,
+              "pending": 0,
+              "n": 7,
+              "days": 7,
+              "decisions": {
+                "LOW_REWARD": 1029,
+                "LOW_RR": 708,
+                "BUY_NOW": 12,
+                "BLOCKED": 312,
+                "EXTENDED": 558,
+                "WAIT_PRICE": 236,
+                "NO_PLAN": 78,
+                "PROBE": 3,
+                "WAIT_CONFIRMATION": 1
+              },
+              "states": {
+                "CLOSED": 7,
+                "NO_FILL": 8
+              },
+              "barriers": {
+                "TIME": 4,
+                "SL": 2,
+                "TP1": 1
+              },
+              "netPct": 0.9837933179210457,
+              "expectancyR": 0.23477148813001333,
+              "plannedRR": 2.285072543863455,
+              "mfe": 5.093376266364601,
+              "mae": -3.0948953240661794,
+              "tpPct": 14.285714285714286,
+              "trades": 6,
+              "maxDrawdown": 0.8835130670950431
+            },
+            "trial": {
+              "issued": 12,
+              "noFill": 7,
+              "pending": 0,
+              "n": 5,
+              "days": 5,
+              "decisions": {
+                "LOW_REWARD": 999,
+                "LOW_RR": 753,
+                "BUY_NOW": 9,
+                "BLOCKED": 312,
+                "EXTENDED": 558,
+                "WAIT_PRICE": 224,
+                "NO_PLAN": 78,
+                "PROBE": 3,
+                "WAIT_CONFIRMATION": 1
+              },
+              "states": {
+                "CLOSED": 5,
+                "NO_FILL": 7
+              },
+              "barriers": {
+                "TIME": 3,
+                "SL": 1,
+                "TP1": 1
+              },
+              "netPct": 2.752077820286702,
+              "expectancyR": 0.5381622661552476,
+              "plannedRR": 2.5466109463342836,
+              "mfe": 6.765301614793785,
+              "mae": -2.2191552643992662,
+              "tpPct": 20,
+              "trades": 4,
+              "maxDrawdown": 0.8283400000000052
+            }
+          },
+          {
+            "id": "BASE_WYCKOFF",
+            "signals": 352,
+            "shared": 2,
+            "legacy": {
+              "issued": 2,
+              "noFill": 0,
+              "pending": 0,
+              "n": 2,
+              "days": 2,
+              "decisions": {
+                "WAIT_PRICE": 30,
+                "EXTENDED": 112,
+                "LOW_REWARD": 67,
+                "NO_PLAN": 58,
+                "LOW_RR": 35,
+                "BLOCKED": 48,
+                "BUY_NOW": 1,
+                "PROBE": 1
+              },
+              "states": {
+                "CLOSED": 2
+              },
+              "barriers": {
+                "SL": 2
+              },
+              "netPct": -3.3086191427087295,
+              "expectancyR": -0.735010493318812,
+              "plannedRR": 1.916759192526877,
+              "mfe": 0.4264150943396272,
+              "mae": -4.530326342213941,
+              "tpPct": 0,
+              "trades": 2,
+              "maxDrawdown": 0.9713746344531371
+            },
+            "trial": {
+              "issued": 2,
+              "noFill": 0,
+              "pending": 0,
+              "n": 2,
+              "days": 2,
+              "decisions": {
+                "WAIT_PRICE": 25,
+                "EXTENDED": 112,
+                "LOW_RR": 46,
+                "LOW_REWARD": 61,
+                "NO_PLAN": 58,
+                "BLOCKED": 48,
+                "BUY_NOW": 1,
+                "PROBE": 1
+              },
+              "states": {
+                "CLOSED": 2
+              },
+              "barriers": {
+                "SL": 2
+              },
+              "netPct": -3.3086191427087295,
+              "expectancyR": -0.735010493318812,
+              "plannedRR": 1.916759192526877,
+              "mfe": 0.4264150943396272,
+              "mae": -4.530326342213941,
+              "tpPct": 0,
+              "trades": 2,
+              "maxDrawdown": 0.9713746344531371
+            }
+          },
+          {
+            "id": "BB_BASE",
+            "signals": 1201,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 556,
+                "LOW_REWARD": 223,
+                "BLOCKED": 142,
+                "EXTENDED": 216,
+                "WAIT_PRICE": 13,
+                "NO_PLAN": 51
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 587,
+                "LOW_REWARD": 196,
+                "BLOCKED": 142,
+                "EXTENDED": 216,
+                "WAIT_PRICE": 9,
+                "NO_PLAN": 51
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_RSI",
+            "signals": 44,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 17,
+                "LOW_REWARD": 5,
+                "BLOCKED": 22
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 17,
+                "LOW_REWARD": 5,
+                "BLOCKED": 22
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_MACD",
+            "signals": 188,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 30,
+                "LOW_RR": 110,
+                "WAIT_CONFIRMATION": 1,
+                "BLOCKED": 46,
+                "WAIT_PRICE": 1
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 30,
+                "LOW_RR": 110,
+                "WAIT_CONFIRMATION": 1,
+                "BLOCKED": 46,
+                "WAIT_PRICE": 1
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_MFI",
+            "signals": 182,
+            "shared": 0,
+            "legacy": {
+              "issued": 1,
+              "noFill": 1,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 85,
+                "LOW_REWARD": 32,
+                "BLOCKED": 63,
+                "WAIT_PRICE": 1,
+                "BUY_NOW": 1
+              },
+              "states": {
+                "NO_FILL": 1
+              },
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 87,
+                "LOW_REWARD": 31,
+                "BLOCKED": 63,
+                "WAIT_PRICE": 1
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_CMF",
+            "signals": 480,
+            "shared": 1,
+            "legacy": {
+              "issued": 2,
+              "noFill": 1,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "BLOCKED": 120,
+                "LOW_RR": 202,
+                "LOW_REWARD": 136,
+                "BUY_NOW": 2,
+                "NO_PLAN": 12,
+                "WAIT_PRICE": 7,
+                "WAIT_CONFIRMATION": 1
+              },
+              "states": {
+                "CLOSED": 1,
+                "NO_FILL": 1
+              },
+              "barriers": {
+                "SL": 1
+              },
+              "netPct": -3.8805868866602977,
+              "expectancyR": -0.9093593820990451,
+              "plannedRR": 1.8098591549295775,
+              "mfe": 0,
+              "mae": -4.0427184466019455,
+              "tpPct": 0,
+              "trades": 1,
+              "maxDrawdown": 0.7005249999999963
+            },
+            "trial": {
+              "issued": 2,
+              "noFill": 1,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "BLOCKED": 120,
+                "LOW_RR": 251,
+                "LOW_REWARD": 88,
+                "PROBE": 2,
+                "NO_PLAN": 12,
+                "WAIT_PRICE": 6,
+                "WAIT_CONFIRMATION": 1
+              },
+              "states": {
+                "CLOSED": 1,
+                "NO_FILL": 1
+              },
+              "barriers": {
+                "SL": 1
+              },
+              "netPct": -3.8805868866602977,
+              "expectancyR": -0.9093593820990451,
+              "plannedRR": 1.8098591549295775,
+              "mfe": 0,
+              "mae": -4.0427184466019455,
+              "tpPct": 0,
+              "trades": 1,
+              "maxDrawdown": 0.4002999999999979
+            }
+          },
+          {
+            "id": "DG_W",
+            "signals": 2661,
+            "shared": 11,
+            "legacy": {
+              "issued": 21,
+              "noFill": 10,
+              "pending": 0,
+              "n": 11,
+              "days": 11,
+              "decisions": {
+                "LOW_REWARD": 1057,
+                "LOW_RR": 774,
+                "BLOCKED": 420,
+                "WAIT_PRICE": 341,
+                "PROBE": 10,
+                "EXTENDED": 33,
+                "BUY_NOW": 11,
+                "WAIT_CONFIRMATION": 10,
+                "NO_PLAN": 5
+              },
+              "states": {
+                "CLOSED": 11,
+                "NO_FILL": 10
+              },
+              "barriers": {
+                "TIME": 2,
+                "SL": 6,
+                "TP1": 3
+              },
+              "netPct": 1.183428963482672,
+              "expectancyR": 0.3105044765124283,
+              "plannedRR": 2.757737962502866,
+              "mfe": 5.690394518655553,
+              "mae": -2.83584429272389,
+              "tpPct": 27.272727272727273,
+              "trades": 9,
+              "maxDrawdown": 2.01956719898132
+            },
+            "trial": {
+              "issued": 21,
+              "noFill": 10,
+              "pending": 0,
+              "n": 11,
+              "days": 11,
+              "decisions": {
+                "LOW_REWARD": 1057,
+                "LOW_RR": 774,
+                "BLOCKED": 420,
+                "WAIT_PRICE": 341,
+                "PROBE": 10,
+                "EXTENDED": 33,
+                "BUY_NOW": 11,
+                "WAIT_CONFIRMATION": 10,
+                "NO_PLAN": 5
+              },
+              "states": {
+                "CLOSED": 11,
+                "NO_FILL": 10
+              },
+              "barriers": {
+                "TIME": 2,
+                "SL": 6,
+                "TP1": 3
+              },
+              "netPct": 1.183428963482672,
+              "expectancyR": 0.3105044765124283,
+              "plannedRR": 2.757737962502866,
+              "mfe": 5.690394518655553,
+              "mae": -2.83584429272389,
+              "tpPct": 27.272727272727273,
+              "trades": 9,
+              "maxDrawdown": 2.01956719898132
+            }
+          },
+          {
+            "id": "DG_M",
+            "signals": 0,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {},
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {},
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          }
+        ]
+      },
+      {
+        "segment": "development",
+        "first": "2023-12-12",
+        "last": "2025-10-03",
+        "excluded": 428,
+        "total": {
+          "signals": 30566,
+          "shared": 44,
+          "legacy": {
+            "n": 56,
+            "meanR": 0.06439710056021318,
+            "plannedRR": 2.197154270565725
+          },
+          "trial": {
+            "n": 45,
+            "meanR": 0.05989517258108138,
+            "plannedRR": 2.221787025793481
+          }
+        },
+        "rows": [
+          {
+            "id": "BASE_MA",
+            "signals": 10785,
+            "shared": 12,
+            "legacy": {
+              "issued": 25,
+              "noFill": 9,
+              "pending": 0,
+              "n": 16,
+              "days": 15,
+              "decisions": {
+                "LOW_RR": 2542,
+                "LOW_REWARD": 6572,
+                "BLOCKED": 872,
+                "WAIT_PRICE": 478,
+                "NO_PLAN": 279,
+                "WAIT_CONFIRMATION": 17,
+                "BUY_NOW": 24,
+                "PROBE": 1
+              },
+              "states": {
+                "NO_FILL": 9,
+                "CLOSED": 16
+              },
+              "barriers": {
+                "TP1": 1,
+                "TIME": 8,
+                "SL": 7
+              },
+              "netPct": -1.8670541613702838,
+              "expectancyR": -0.3581215325059807,
+              "plannedRR": 2.127884954903627,
+              "mfe": 2.5510954460613253,
+              "mae": -3.236324304288576,
+              "tpPct": 6.25,
+              "trades": 9,
+              "maxDrawdown": 3.5059193705505476
+            },
+            "trial": {
+              "issued": 18,
+              "noFill": 5,
+              "pending": 0,
+              "n": 13,
+              "days": 13,
+              "decisions": {
+                "LOW_RR": 3747,
+                "LOW_REWARD": 5254,
+                "BLOCKED": 872,
+                "WAIT_PRICE": 604,
+                "NO_PLAN": 279,
+                "BUY_NOW": 17,
+                "WAIT_CONFIRMATION": 11,
+                "PROBE": 1
+              },
+              "states": {
+                "CLOSED": 13,
+                "NO_FILL": 5
+              },
+              "barriers": {
+                "SL": 6,
+                "TIME": 7
+              },
+              "netPct": -2.519617923680203,
+              "expectancyR": -0.5243342002471825,
+              "plannedRR": 2.1082623307560096,
+              "mfe": 1.7654706305435515,
+              "mae": -2.9176057775007487,
+              "tpPct": 0,
+              "trades": 7,
+              "maxDrawdown": 3.539202213112924
+            }
+          },
+          {
+            "id": "BASE_ICHIMOKU",
+            "signals": 8979,
+            "shared": 17,
+            "legacy": {
+              "issued": 35,
+              "noFill": 13,
+              "pending": 0,
+              "n": 22,
+              "days": 21,
+              "decisions": {
+                "LOW_RR": 2949,
+                "LOW_REWARD": 4292,
+                "BLOCKED": 1084,
+                "WAIT_PRICE": 437,
+                "PROBE": 8,
+                "NO_PLAN": 174,
+                "BUY_NOW": 27,
+                "WAIT_CONFIRMATION": 5,
+                "EXTENDED": 3
+              },
+              "states": {
+                "NO_FILL": 13,
+                "CLOSED": 22
+              },
+              "barriers": {
+                "TIME": 17,
+                "SL": 5
+              },
+              "netPct": -0.3112466957351814,
+              "expectancyR": 0.047626531177661795,
+              "plannedRR": 2.2067956625367504,
+              "mfe": 2.944772944642944,
+              "mae": -3.0967678407562875,
+              "tpPct": 0,
+              "trades": 12,
+              "maxDrawdown": 2.7059809092903286
+            },
+            "trial": {
+              "issued": 27,
+              "noFill": 10,
+              "pending": 0,
+              "n": 17,
+              "days": 17,
+              "decisions": {
+                "LOW_RR": 3567,
+                "LOW_REWARD": 3582,
+                "BLOCKED": 1084,
+                "WAIT_PRICE": 538,
+                "PROBE": 8,
+                "NO_PLAN": 174,
+                "BUY_NOW": 19,
+                "WAIT_CONFIRMATION": 4,
+                "EXTENDED": 3
+              },
+              "states": {
+                "NO_FILL": 10,
+                "CLOSED": 17
+              },
+              "barriers": {
+                "TIME": 14,
+                "SL": 3
+              },
+              "netPct": 0.6831987922182954,
+              "expectancyR": 0.217273515174649,
+              "plannedRR": 2.207214254011375,
+              "mfe": 3.008728261303843,
+              "mae": -2.371480426583897,
+              "tpPct": 0,
+              "trades": 10,
+              "maxDrawdown": 1.5943560673071677
+            }
+          },
+          {
+            "id": "BASE_SMC",
+            "signals": 830,
+            "shared": 1,
+            "legacy": {
+              "issued": 4,
+              "noFill": 1,
+              "pending": 0,
+              "n": 3,
+              "days": 3,
+              "decisions": {
+                "LOW_RR": 408,
+                "BLOCKED": 132,
+                "WAIT_PRICE": 134,
+                "LOW_REWARD": 144,
+                "BUY_NOW": 4,
+                "WAIT_CONFIRMATION": 8
+              },
+              "states": {
+                "CLOSED": 3,
+                "NO_FILL": 1
+              },
+              "barriers": {
+                "TP1": 2,
+                "TIME": 1
+              },
+              "netPct": 6.47726737870313,
+              "expectancyR": 0.8586503925526715,
+              "plannedRR": 1.7429824226598531,
+              "mfe": 7.851764700207927,
+              "mae": -1.40809403912396,
+              "tpPct": 66.66666666666667,
+              "trades": 3,
+              "maxDrawdown": 0.4527300000000123
+            },
+            "trial": {
+              "issued": 1,
+              "noFill": 0,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "LOW_RR": 443,
+                "BLOCKED": 132,
+                "WAIT_PRICE": 138,
+                "LOW_REWARD": 109,
+                "WAIT_CONFIRMATION": 7,
+                "BUY_NOW": 1
+              },
+              "states": {
+                "CLOSED": 1
+              },
+              "barriers": {
+                "TIME": 1
+              },
+              "netPct": -2.4541363849990616,
+              "expectancyR": -0.6020505864517691,
+              "plannedRR": 2.0509455038697766,
+              "mfe": 0.779587404994575,
+              "mae": -2.938110749185663,
+              "tpPct": 0,
+              "trades": 1,
+              "maxDrawdown": 0.4527300000000012
+            }
+          },
+          {
+            "id": "BASE_CONFLUENCE",
+            "signals": 5349,
+            "shared": 3,
+            "legacy": {
+              "issued": 11,
+              "noFill": 7,
+              "pending": 0,
+              "n": 4,
+              "days": 4,
+              "decisions": {
+                "LOW_RR": 865,
+                "LOW_REWARD": 2333,
+                "EXTENDED": 1362,
+                "BLOCKED": 473,
+                "WAIT_PRICE": 270,
+                "PROBE": 3,
+                "BUY_NOW": 8,
+                "WAIT_CONFIRMATION": 2,
+                "NO_PLAN": 33
+              },
+              "states": {
+                "NO_FILL": 7,
+                "CLOSED": 4
+              },
+              "barriers": {
+                "TIME": 3,
+                "SL": 1
+              },
+              "netPct": -1.2864337630351441,
+              "expectancyR": -0.2190909201758687,
+              "plannedRR": 1.9880606073192029,
+              "mfe": 1.8255027093777243,
+              "mae": -4.165129281050268,
+              "tpPct": 0,
+              "trades": 4,
+              "maxDrawdown": 0.8583678978700049
+            },
+            "trial": {
+              "issued": 10,
+              "noFill": 7,
+              "pending": 0,
+              "n": 3,
+              "days": 3,
+              "decisions": {
+                "LOW_RR": 1257,
+                "LOW_REWARD": 1812,
+                "EXTENDED": 1362,
+                "BLOCKED": 473,
+                "WAIT_PRICE": 400,
+                "PROBE": 3,
+                "BUY_NOW": 7,
+                "WAIT_CONFIRMATION": 2,
+                "NO_PLAN": 33
+              },
+              "states": {
+                "NO_FILL": 7,
+                "CLOSED": 3
+              },
+              "barriers": {
+                "TIME": 2,
+                "SL": 1
+              },
+              "netPct": -0.2492566519963916,
+              "expectancyR": -0.05626092358658652,
+              "plannedRR": 1.9118774795525593,
+              "mfe": 1.6663637098272306,
+              "mae": -3.6727271192592377,
+              "tpPct": 0,
+              "trades": 3,
+              "maxDrawdown": 0.3774500000000014
+            }
+          },
+          {
+            "id": "BASE_BB",
+            "signals": 1894,
+            "shared": 5,
+            "legacy": {
+              "issued": 11,
+              "noFill": 6,
+              "pending": 0,
+              "n": 5,
+              "days": 5,
+              "decisions": {
+                "LOW_REWARD": 740,
+                "LOW_RR": 376,
+                "BUY_NOW": 9,
+                "BLOCKED": 187,
+                "EXTENDED": 356,
+                "WAIT_PRICE": 160,
+                "NO_PLAN": 63,
+                "PROBE": 2,
+                "WAIT_CONFIRMATION": 1
+              },
+              "states": {
+                "CLOSED": 5,
+                "NO_FILL": 6
+              },
+              "barriers": {
+                "TIME": 3,
+                "SL": 1,
+                "TP1": 1
+              },
+              "netPct": 2.752077820286702,
+              "expectancyR": 0.5381622661552476,
+              "plannedRR": 2.5466109463342836,
+              "mfe": 6.765301614793785,
+              "mae": -2.2191552643992662,
+              "tpPct": 20,
+              "trades": 4,
+              "maxDrawdown": 0.8283400000000052
+            },
+            "trial": {
+              "issued": 10,
+              "noFill": 5,
+              "pending": 0,
+              "n": 5,
+              "days": 5,
+              "decisions": {
+                "LOW_REWARD": 720,
+                "LOW_RR": 405,
+                "BUY_NOW": 8,
+                "BLOCKED": 187,
+                "EXTENDED": 356,
+                "WAIT_PRICE": 152,
+                "NO_PLAN": 63,
+                "PROBE": 2,
+                "WAIT_CONFIRMATION": 1
+              },
+              "states": {
+                "CLOSED": 5,
+                "NO_FILL": 5
+              },
+              "barriers": {
+                "TIME": 3,
+                "SL": 1,
+                "TP1": 1
+              },
+              "netPct": 2.752077820286702,
+              "expectancyR": 0.5381622661552476,
+              "plannedRR": 2.5466109463342836,
+              "mfe": 6.765301614793785,
+              "mae": -2.2191552643992662,
+              "tpPct": 20,
+              "trades": 4,
+              "maxDrawdown": 0.8283400000000052
+            }
+          },
+          {
+            "id": "BASE_WYCKOFF",
+            "signals": 228,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "WAIT_PRICE": 17,
+                "EXTENDED": 76,
+                "LOW_REWARD": 51,
+                "NO_PLAN": 37,
+                "LOW_RR": 20,
+                "BLOCKED": 27
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "WAIT_PRICE": 13,
+                "EXTENDED": 76,
+                "LOW_RR": 28,
+                "LOW_REWARD": 47,
+                "NO_PLAN": 37,
+                "BLOCKED": 27
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BB_BASE",
+            "signals": 787,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 349,
+                "LOW_REWARD": 164,
+                "BLOCKED": 93,
+                "EXTENDED": 129,
+                "WAIT_PRICE": 11,
+                "NO_PLAN": 41
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 369,
+                "LOW_REWARD": 147,
+                "BLOCKED": 93,
+                "EXTENDED": 129,
+                "WAIT_PRICE": 8,
+                "NO_PLAN": 41
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_RSI",
+            "signals": 20,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 8,
+                "LOW_REWARD": 3,
+                "BLOCKED": 9
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 8,
+                "LOW_REWARD": 3,
+                "BLOCKED": 9
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_MACD",
+            "signals": 65,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 16,
+                "LOW_RR": 35,
+                "WAIT_CONFIRMATION": 1,
+                "BLOCKED": 13
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 16,
+                "LOW_RR": 35,
+                "WAIT_CONFIRMATION": 1,
+                "BLOCKED": 13
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_MFI",
+            "signals": 93,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 44,
+                "LOW_REWARD": 18,
+                "BLOCKED": 31
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 45,
+                "LOW_REWARD": 17,
+                "BLOCKED": 31
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_CMF",
+            "signals": 264,
+            "shared": 1,
+            "legacy": {
+              "issued": 1,
+              "noFill": 0,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "BLOCKED": 60,
+                "LOW_RR": 101,
+                "LOW_REWARD": 92,
+                "BUY_NOW": 1,
+                "NO_PLAN": 8,
+                "WAIT_PRICE": 2
+              },
+              "states": {
+                "CLOSED": 1
+              },
+              "barriers": {
+                "SL": 1
+              },
+              "netPct": -3.8805868866602977,
+              "expectancyR": -0.9093593820990451,
+              "plannedRR": 1.8098591549295775,
+              "mfe": 0,
+              "mae": -4.0427184466019455,
+              "tpPct": 0,
+              "trades": 1,
+              "maxDrawdown": 0.7005249999999963
+            },
+            "trial": {
+              "issued": 1,
+              "noFill": 0,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "BLOCKED": 60,
+                "LOW_RR": 138,
+                "LOW_REWARD": 56,
+                "PROBE": 1,
+                "NO_PLAN": 8,
+                "WAIT_PRICE": 1
+              },
+              "states": {
+                "CLOSED": 1
+              },
+              "barriers": {
+                "SL": 1
+              },
+              "netPct": -3.8805868866602977,
+              "expectancyR": -0.9093593820990451,
+              "plannedRR": 1.8098591549295775,
+              "mfe": 0,
+              "mae": -4.0427184466019455,
+              "tpPct": 0,
+              "trades": 1,
+              "maxDrawdown": 0.4002999999999979
+            }
+          },
+          {
+            "id": "DG_W",
+            "signals": 1272,
+            "shared": 5,
+            "legacy": {
+              "issued": 12,
+              "noFill": 7,
+              "pending": 0,
+              "n": 5,
+              "days": 5,
+              "decisions": {
+                "LOW_REWARD": 572,
+                "LOW_RR": 314,
+                "BLOCKED": 201,
+                "WAIT_PRICE": 136,
+                "PROBE": 6,
+                "EXTENDED": 28,
+                "BUY_NOW": 6,
+                "WAIT_CONFIRMATION": 6,
+                "NO_PLAN": 3
+              },
+              "states": {
+                "CLOSED": 5,
+                "NO_FILL": 7
+              },
+              "barriers": {
+                "TIME": 2,
+                "SL": 1,
+                "TP1": 2
+              },
+              "netPct": 3.63626841852142,
+              "expectancyR": 0.9614718039854673,
+              "plannedRR": 2.5441743427113446,
+              "mfe": 7.1249168692694465,
+              "mae": -2.08533555391365,
+              "tpPct": 40,
+              "trades": 4,
+              "maxDrawdown": 0
+            },
+            "trial": {
+              "issued": 12,
+              "noFill": 7,
+              "pending": 0,
+              "n": 5,
+              "days": 5,
+              "decisions": {
+                "LOW_REWARD": 572,
+                "LOW_RR": 314,
+                "BLOCKED": 201,
+                "WAIT_PRICE": 136,
+                "PROBE": 6,
+                "EXTENDED": 28,
+                "BUY_NOW": 6,
+                "WAIT_CONFIRMATION": 6,
+                "NO_PLAN": 3
+              },
+              "states": {
+                "CLOSED": 5,
+                "NO_FILL": 7
+              },
+              "barriers": {
+                "TIME": 2,
+                "SL": 1,
+                "TP1": 2
+              },
+              "netPct": 3.63626841852142,
+              "expectancyR": 0.9614718039854673,
+              "plannedRR": 2.5441743427113446,
+              "mfe": 7.1249168692694465,
+              "mae": -2.08533555391365,
+              "tpPct": 40,
+              "trades": 4,
+              "maxDrawdown": 0
+            }
+          },
+          {
+            "id": "DG_M",
+            "signals": 0,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {},
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {},
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          }
+        ]
+      },
+      {
+        "segment": "validation",
+        "first": "2025-10-06",
+        "last": "2026-05-15",
+        "excluded": 630,
+        "total": {
+          "signals": 7067,
+          "shared": 23,
+          "legacy": {
+            "n": 30,
+            "meanR": -0.0865073478666856,
+            "plannedRR": 2.151540810018221
+          },
+          "trial": {
+            "n": 23,
+            "meanR": -0.1932142311817104,
+            "plannedRR": 2.1756281160940376
+          }
+        },
+        "rows": [
+          {
+            "id": "BASE_MA",
+            "signals": 1703,
+            "shared": 5,
+            "legacy": {
+              "issued": 11,
+              "noFill": 3,
+              "pending": 0,
+              "n": 8,
+              "days": 8,
+              "decisions": {
+                "LOW_REWARD": 871,
+                "WAIT_PRICE": 88,
+                "LOW_RR": 620,
+                "WAIT_CONFIRMATION": 4,
+                "BUY_NOW": 9,
+                "NO_PLAN": 45,
+                "BLOCKED": 64,
+                "PROBE": 2
+              },
+              "states": {
+                "CLOSED": 8,
+                "NO_FILL": 3
+              },
+              "barriers": {
+                "SL": 5,
+                "TIME": 1,
+                "TP1": 2
+              },
+              "netPct": -0.2971916017269507,
+              "expectancyR": -0.13093697108116442,
+              "plannedRR": 1.9142176596571698,
+              "mfe": 4.858813145314084,
+              "mae": -3.767170890461377,
+              "tpPct": 25,
+              "trades": 7,
+              "maxDrawdown": 2.3025550385846194
+            },
+            "trial": {
+              "issued": 6,
+              "noFill": 1,
+              "pending": 0,
+              "n": 5,
+              "days": 5,
+              "decisions": {
+                "LOW_REWARD": 704,
+                "WAIT_PRICE": 89,
+                "LOW_RR": 794,
+                "BUY_NOW": 4,
+                "NO_PLAN": 45,
+                "BLOCKED": 64,
+                "WAIT_CONFIRMATION": 1,
+                "PROBE": 2
+              },
+              "states": {
+                "CLOSED": 5,
+                "NO_FILL": 1
+              },
+              "barriers": {
+                "SL": 4,
+                "TP1": 1
+              },
+              "netPct": -0.5777315122621985,
+              "expectancyR": -0.25410865617225264,
+              "plannedRR": 1.794902537566583,
+              "mfe": 2.9761708703839984,
+              "mae": -3.8687379613055546,
+              "tpPct": 20,
+              "trades": 4,
+              "maxDrawdown": 1.6743916638287226
+            }
+          },
+          {
+            "id": "BASE_ICHIMOKU",
+            "signals": 2395,
+            "shared": 8,
+            "legacy": {
+              "issued": 14,
+              "noFill": 4,
+              "pending": 0,
+              "n": 10,
+              "days": 9,
+              "decisions": {
+                "LOW_REWARD": 904,
+                "LOW_RR": 1198,
+                "WAIT_PRICE": 137,
+                "BUY_NOW": 10,
+                "NO_PLAN": 32,
+                "BLOCKED": 109,
+                "WAIT_CONFIRMATION": 1,
+                "PROBE": 4
+              },
+              "states": {
+                "CLOSED": 10,
+                "NO_FILL": 4
+              },
+              "barriers": {
+                "SL": 5,
+                "TP1": 2,
+                "TIME": 3
+              },
+              "netPct": 0.3685363584030189,
+              "expectancyR": -0.003298713400660125,
+              "plannedRR": 2.1725194829716985,
+              "mfe": 5.628175242074809,
+              "mae": -3.593246831558001,
+              "tpPct": 20,
+              "trades": 6,
+              "maxDrawdown": 1.3002856355594394
+            },
+            "trial": {
+              "issued": 10,
+              "noFill": 2,
+              "pending": 0,
+              "n": 8,
+              "days": 7,
+              "decisions": {
+                "LOW_REWARD": 804,
+                "LOW_RR": 1301,
+                "WAIT_PRICE": 139,
+                "BUY_NOW": 6,
+                "NO_PLAN": 31,
+                "BLOCKED": 109,
+                "WAIT_CONFIRMATION": 1,
+                "PROBE": 4
+              },
+              "states": {
+                "CLOSED": 8,
+                "NO_FILL": 2
+              },
+              "barriers": {
+                "SL": 4,
+                "TIME": 3,
+                "TP1": 1
+              },
+              "netPct": -0.12082941805271874,
+              "expectancyR": -0.09876392907910947,
+              "plannedRR": 2.118567989376718,
+              "mfe": 4.166046380025904,
+              "mae": -3.692867009517123,
+              "tpPct": 12.5,
+              "trades": 5,
+              "maxDrawdown": 0.9903447386621744
+            }
+          },
+          {
+            "id": "BASE_SMC",
+            "signals": 268,
+            "shared": 2,
+            "legacy": {
+              "issued": 5,
+              "noFill": 2,
+              "pending": 0,
+              "n": 3,
+              "days": 3,
+              "decisions": {
+                "LOW_REWARD": 53,
+                "WAIT_PRICE": 35,
+                "LOW_RR": 163,
+                "PROBE": 1,
+                "EXTENDED": 1,
+                "BUY_NOW": 4,
+                "BLOCKED": 10,
+                "WAIT_CONFIRMATION": 1
+              },
+              "states": {
+                "CLOSED": 3,
+                "NO_FILL": 2
+              },
+              "barriers": {
+                "SL": 1,
+                "TP1": 2
+              },
+              "netPct": 5.145331766405,
+              "expectancyR": 0.8853933038586529,
+              "plannedRR": 1.9344633802452362,
+              "mfe": 9.48134027069465,
+              "mae": -3.0237371397175417,
+              "tpPct": 66.66666666666667,
+              "trades": 3,
+              "maxDrawdown": 0.3010999999999986
+            },
+            "trial": {
+              "issued": 3,
+              "noFill": 1,
+              "pending": 0,
+              "n": 2,
+              "days": 2,
+              "decisions": {
+                "LOW_REWARD": 46,
+                "WAIT_PRICE": 34,
+                "LOW_RR": 173,
+                "PROBE": 1,
+                "EXTENDED": 1,
+                "BLOCKED": 10,
+                "WAIT_CONFIRMATION": 1,
+                "BUY_NOW": 2
+              },
+              "states": {
+                "CLOSED": 2,
+                "NO_FILL": 1
+              },
+              "barriers": {
+                "SL": 1,
+                "TP1": 1
+              },
+              "netPct": 2.5853524491481594,
+              "expectancyR": 0.48841103521453677,
+              "plannedRR": 2.062016149794411,
+              "mfe": 8.86828191655823,
+              "mae": -3.197173587205376,
+              "tpPct": 50,
+              "trades": 2,
+              "maxDrawdown": 0.3010999999999986
+            }
+          },
+          {
+            "id": "BASE_CONFLUENCE",
+            "signals": 929,
+            "shared": 3,
+            "legacy": {
+              "issued": 4,
+              "noFill": 1,
+              "pending": 0,
+              "n": 3,
+              "days": 3,
+              "decisions": {
+                "LOW_REWARD": 375,
+                "EXTENDED": 169,
+                "LOW_RR": 227,
+                "WAIT_PRICE": 85,
+                "NO_PLAN": 22,
+                "BLOCKED": 47,
+                "BUY_NOW": 4
+              },
+              "states": {
+                "CLOSED": 3,
+                "NO_FILL": 1
+              },
+              "barriers": {
+                "TIME": 1,
+                "SL": 1,
+                "TP1": 1
+              },
+              "netPct": 2.706516812214055,
+              "expectancyR": 0.459814010448927,
+              "plannedRR": 1.9086129403076715,
+              "mfe": 6.913131817465526,
+              "mae": -3.113041932729262,
+              "tpPct": 33.333333333333336,
+              "trades": 3,
+              "maxDrawdown": 0.9138199999999985
+            },
+            "trial": {
+              "issued": 4,
+              "noFill": 1,
+              "pending": 0,
+              "n": 3,
+              "days": 3,
+              "decisions": {
+                "LOW_REWARD": 307,
+                "LOW_RR": 293,
+                "EXTENDED": 169,
+                "WAIT_PRICE": 88,
+                "NO_PLAN": 21,
+                "BLOCKED": 47,
+                "BUY_NOW": 4
+              },
+              "states": {
+                "CLOSED": 3,
+                "NO_FILL": 1
+              },
+              "barriers": {
+                "TIME": 1,
+                "SL": 1,
+                "TP1": 1
+              },
+              "netPct": 2.706516812214055,
+              "expectancyR": 0.459814010448927,
+              "plannedRR": 1.9086129403076715,
+              "mfe": 6.913131817465526,
+              "mae": -3.113041932729262,
+              "tpPct": 33.333333333333336,
+              "trades": 3,
+              "maxDrawdown": 0.9138199999999985
+            }
+          },
+          {
+            "id": "BASE_BB",
+            "signals": 508,
+            "shared": 0,
+            "legacy": {
+              "issued": 3,
+              "noFill": 2,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "EXTENDED": 112,
+                "LOW_REWARD": 148,
+                "LOW_RR": 190,
+                "NO_PLAN": 8,
+                "WAIT_PRICE": 42,
+                "BUY_NOW": 2,
+                "BLOCKED": 5,
+                "PROBE": 1
+              },
+              "states": {
+                "CLOSED": 1,
+                "NO_FILL": 2
+              },
+              "barriers": {
+                "SL": 1
+              },
+              "netPct": -5.984481222092109,
+              "expectancyR": -0.810822770806335,
+              "plannedRR": 1.7115402851092039,
+              "mfe": 0,
+              "mae": -9.373831775700936,
+              "tpPct": 0,
+              "trades": 1,
+              "maxDrawdown": 0.7054300000000069
+            },
+            "trial": {
+              "issued": 2,
+              "noFill": 2,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "EXTENDED": 112,
+                "LOW_REWARD": 144,
+                "LOW_RR": 196,
+                "NO_PLAN": 8,
+                "WAIT_PRICE": 41,
+                "BUY_NOW": 1,
+                "BLOCKED": 5,
+                "PROBE": 1
+              },
+              "states": {
+                "NO_FILL": 2
+              },
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_WYCKOFF",
+            "signals": 72,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "EXTENDED": 28,
+                "NO_PLAN": 15,
+                "WAIT_PRICE": 6,
+                "LOW_RR": 11,
+                "LOW_REWARD": 9,
+                "BLOCKED": 3
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "EXTENDED": 28,
+                "NO_PLAN": 15,
+                "WAIT_PRICE": 6,
+                "LOW_RR": 13,
+                "LOW_REWARD": 7,
+                "BLOCKED": 3
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BB_BASE",
+            "signals": 216,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 124,
+                "EXTENDED": 54,
+                "LOW_REWARD": 29,
+                "NO_PLAN": 5,
+                "WAIT_PRICE": 1,
+                "BLOCKED": 3
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 129,
+                "EXTENDED": 54,
+                "LOW_REWARD": 24,
+                "NO_PLAN": 5,
+                "WAIT_PRICE": 1,
+                "BLOCKED": 3
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_RSI",
+            "signals": 11,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 2,
+                "LOW_RR": 7,
+                "BLOCKED": 2
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 2,
+                "LOW_RR": 7,
+                "BLOCKED": 2
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_MACD",
+            "signals": 40,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 7,
+                "LOW_RR": 32,
+                "BLOCKED": 1
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 7,
+                "LOW_RR": 32,
+                "BLOCKED": 1
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_MFI",
+            "signals": 41,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 28,
+                "LOW_REWARD": 7,
+                "BLOCKED": 6
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 30,
+                "LOW_REWARD": 5,
+                "BLOCKED": 6
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_CMF",
+            "signals": 95,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 60,
+                "LOW_REWARD": 22,
+                "WAIT_PRICE": 2,
+                "NO_PLAN": 4,
+                "BLOCKED": 7
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 66,
+                "LOW_REWARD": 16,
+                "WAIT_PRICE": 2,
+                "NO_PLAN": 4,
+                "BLOCKED": 7
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "DG_W",
+            "signals": 789,
+            "shared": 5,
+            "legacy": {
+              "issued": 7,
+              "noFill": 2,
+              "pending": 0,
+              "n": 5,
+              "days": 5,
+              "decisions": {
+                "LOW_RR": 321,
+                "WAIT_PRICE": 130,
+                "LOW_REWARD": 281,
+                "PROBE": 4,
+                "BUY_NOW": 3,
+                "BLOCKED": 44,
+                "EXTENDED": 2,
+                "WAIT_CONFIRMATION": 3,
+                "NO_PLAN": 1
+              },
+              "states": {
+                "CLOSED": 5,
+                "NO_FILL": 2
+              },
+              "barriers": {
+                "SL": 5
+              },
+              "netPct": -4.003673680792046,
+              "expectancyR": -0.947907341092211,
+              "plannedRR": 2.8533037893608744,
+              "mfe": 2.330888008709709,
+              "mae": -3.897666034223053,
+              "tpPct": 0,
+              "trades": 4,
+              "maxDrawdown": 2.01956719898132
+            },
+            "trial": {
+              "issued": 7,
+              "noFill": 2,
+              "pending": 0,
+              "n": 5,
+              "days": 5,
+              "decisions": {
+                "LOW_RR": 321,
+                "WAIT_PRICE": 130,
+                "LOW_REWARD": 281,
+                "PROBE": 4,
+                "BUY_NOW": 3,
+                "BLOCKED": 44,
+                "EXTENDED": 2,
+                "WAIT_CONFIRMATION": 3,
+                "NO_PLAN": 1
+              },
+              "states": {
+                "CLOSED": 5,
+                "NO_FILL": 2
+              },
+              "barriers": {
+                "SL": 5
+              },
+              "netPct": -4.003673680792046,
+              "expectancyR": -0.947907341092211,
+              "plannedRR": 2.8533037893608744,
+              "mfe": 2.330888008709709,
+              "mae": -3.897666034223053,
+              "tpPct": 0,
+              "trades": 4,
+              "maxDrawdown": 2.01956719898132
+            }
+          },
+          {
+            "id": "DG_M",
+            "signals": 0,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {},
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {},
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          }
+        ]
+      },
+      {
+        "segment": "test",
+        "first": "2026-05-18",
+        "last": "2026-12-17",
+        "excluded": 0,
+        "total": {
+          "signals": 7390,
+          "shared": 6,
+          "legacy": {
+            "n": 13,
+            "meanR": -0.2307264405314677,
+            "plannedRR": 2.1126067076690203
+          },
+          "trial": {
+            "n": 6,
+            "meanR": 0.155506656423132,
+            "plannedRR": 1.9487038584163068
+          }
+        },
+        "rows": [
+          {
+            "id": "BASE_MA",
+            "signals": 1968,
+            "shared": 0,
+            "legacy": {
+              "issued": 3,
+              "noFill": 0,
+              "pending": 0,
+              "n": 3,
+              "days": 3,
+              "decisions": {
+                "LOW_RR": 383,
+                "LOW_REWARD": 848,
+                "WAIT_PRICE": 50,
+                "WAIT_CONFIRMATION": 5,
+                "NO_PLAN": 27,
+                "BUY_NOW": 3,
+                "BLOCKED": 652
+              },
+              "states": {
+                "CLOSED": 3
+              },
+              "barriers": {
+                "SL": 3
+              },
+              "netPct": -5.324375097432906,
+              "expectancyR": -0.7439883913764515,
+              "plannedRR": 2.3801024759407094,
+              "mfe": 2.7171139310727455,
+              "mae": -9.097681621709084,
+              "tpPct": 0,
+              "trades": 1,
+              "maxDrawdown": 0.9283999999999959
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 534,
+                "LOW_REWARD": 689,
+                "WAIT_PRICE": 63,
+                "WAIT_CONFIRMATION": 3,
+                "NO_PLAN": 27,
+                "BLOCKED": 652
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_ICHIMOKU",
+            "signals": 2623,
+            "shared": 2,
+            "legacy": {
+              "issued": 5,
+              "noFill": 1,
+              "pending": 0,
+              "n": 4,
+              "days": 4,
+              "decisions": {
+                "LOW_RR": 698,
+                "LOW_REWARD": 844,
+                "WAIT_PRICE": 75,
+                "BUY_NOW": 4,
+                "WAIT_CONFIRMATION": 2,
+                "PROBE": 1,
+                "NO_PLAN": 15,
+                "BLOCKED": 984
+              },
+              "states": {
+                "CLOSED": 4,
+                "NO_FILL": 1
+              },
+              "barriers": {
+                "SL": 4
+              },
+              "netPct": -3.0963025159230853,
+              "expectancyR": -0.5510745437815904,
+              "plannedRR": 2.0048431489775096,
+              "mfe": 2.127525252525253,
+              "mae": -7.303916356547935,
+              "tpPct": 0,
+              "trades": 3,
+              "maxDrawdown": 1.462240819782723
+            },
+            "trial": {
+              "issued": 3,
+              "noFill": 1,
+              "pending": 0,
+              "n": 2,
+              "days": 2,
+              "decisions": {
+                "LOW_RR": 784,
+                "LOW_REWARD": 745,
+                "WAIT_PRICE": 91,
+                "PROBE": 1,
+                "NO_PLAN": 15,
+                "BUY_NOW": 2,
+                "BLOCKED": 984,
+                "WAIT_CONFIRMATION": 1
+              },
+              "states": {
+                "NO_FILL": 1,
+                "CLOSED": 2
+              },
+              "barriers": {
+                "SL": 2
+              },
+              "netPct": -1.8701114994175372,
+              "expectancyR": -0.4861665004985039,
+              "plannedRR": 1.594153437124524,
+              "mfe": 1.4619883040935644,
+              "mae": -4.439571150097466,
+              "tpPct": 0,
+              "trades": 2,
+              "maxDrawdown": 0.7780499999999968
+            }
+          },
+          {
+            "id": "BASE_SMC",
+            "signals": 246,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 109,
+                "WAIT_PRICE": 22,
+                "LOW_REWARD": 27,
+                "BLOCKED": 88
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 111,
+                "WAIT_PRICE": 22,
+                "LOW_REWARD": 25,
+                "BLOCKED": 88
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_CONFLUENCE",
+            "signals": 1136,
+            "shared": 2,
+            "legacy": {
+              "issued": 3,
+              "noFill": 0,
+              "pending": 0,
+              "n": 3,
+              "days": 3,
+              "decisions": {
+                "LOW_RR": 165,
+                "EXTENDED": 132,
+                "LOW_REWARD": 384,
+                "WAIT_PRICE": 30,
+                "BUY_NOW": 3,
+                "WAIT_CONFIRMATION": 1,
+                "BLOCKED": 417,
+                "NO_PLAN": 4
+              },
+              "states": {
+                "CLOSED": 3
+              },
+              "barriers": {
+                "SL": 3
+              },
+              "netPct": -1.811046057176861,
+              "expectancyR": -0.4014327250421206,
+              "plannedRR": 1.8125616612339275,
+              "mfe": 1.6817295764664175,
+              "mae": -7.545572685923563,
+              "tpPct": 0,
+              "trades": 3,
+              "maxDrawdown": 0.947619228345542
+            },
+            "trial": {
+              "issued": 2,
+              "noFill": 0,
+              "pending": 0,
+              "n": 2,
+              "days": 2,
+              "decisions": {
+                "LOW_RR": 219,
+                "EXTENDED": 132,
+                "LOW_REWARD": 316,
+                "WAIT_PRICE": 46,
+                "BUY_NOW": 2,
+                "BLOCKED": 417,
+                "NO_PLAN": 4
+              },
+              "states": {
+                "CLOSED": 2
+              },
+              "barriers": {
+                "SL": 2
+              },
+              "netPct": -1.8701114994175372,
+              "expectancyR": -0.4861665004985039,
+              "plannedRR": 1.594153437124524,
+              "mfe": 1.4619883040935644,
+              "mae": -4.439571150097466,
+              "tpPct": 0,
+              "trades": 2,
+              "maxDrawdown": 0.7780499999999968
+            }
+          },
+          {
+            "id": "BASE_BB",
+            "signals": 444,
+            "shared": 0,
+            "legacy": {
+              "issued": 1,
+              "noFill": 0,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "LOW_REWARD": 116,
+                "LOW_RR": 103,
+                "EXTENDED": 69,
+                "WAIT_PRICE": 29,
+                "NO_PLAN": 6,
+                "BLOCKED": 120,
+                "BUY_NOW": 1
+              },
+              "states": {
+                "CLOSED": 1
+              },
+              "barriers": {
+                "TIME": 1
+              },
+              "netPct": -0.8893546538940811,
+              "expectancyR": -0.23658814305980952,
+              "plannedRR": 1.5509127902635649,
+              "mfe": 1.8271257905832838,
+              "mae": -1.1946591707659882,
+              "tpPct": 0,
+              "trades": 1,
+              "maxDrawdown": 0.12674500000000588
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 113,
+                "LOW_RR": 110,
+                "EXTENDED": 69,
+                "WAIT_PRICE": 26,
+                "NO_PLAN": 6,
+                "BLOCKED": 120
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_WYCKOFF",
+            "signals": 46,
+            "shared": 1,
+            "legacy": {
+              "issued": 1,
+              "noFill": 0,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "EXTENDED": 7,
+                "NO_PLAN": 3,
+                "LOW_RR": 3,
+                "LOW_REWARD": 7,
+                "WAIT_PRICE": 7,
+                "BLOCKED": 18,
+                "PROBE": 1
+              },
+              "states": {
+                "CLOSED": 1
+              },
+              "barriers": {
+                "SL": 1
+              },
+              "netPct": -1.895547237084294,
+              "expectancyR": -0.47002098663762304,
+              "plannedRR": 1.9678824748293153,
+              "mfe": 0,
+              "mae": -4.72103004291845,
+              "tpPct": 0,
+              "trades": 1,
+              "maxDrawdown": 0.22116250000000504
+            },
+            "trial": {
+              "issued": 1,
+              "noFill": 0,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "EXTENDED": 7,
+                "NO_PLAN": 3,
+                "LOW_RR": 4,
+                "LOW_REWARD": 7,
+                "WAIT_PRICE": 6,
+                "BLOCKED": 18,
+                "PROBE": 1
+              },
+              "states": {
+                "CLOSED": 1
+              },
+              "barriers": {
+                "SL": 1
+              },
+              "netPct": -1.895547237084294,
+              "expectancyR": -0.47002098663762304,
+              "plannedRR": 1.9678824748293153,
+              "mfe": 0,
+              "mae": -4.72103004291845,
+              "tpPct": 0,
+              "trades": 1,
+              "maxDrawdown": 0.22116250000000504
+            }
+          },
+          {
+            "id": "BB_BASE",
+            "signals": 172,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 26,
+                "LOW_RR": 69,
+                "NO_PLAN": 5,
+                "EXTENDED": 25,
+                "BLOCKED": 46,
+                "WAIT_PRICE": 1
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_REWARD": 22,
+                "LOW_RR": 74,
+                "NO_PLAN": 5,
+                "EXTENDED": 25,
+                "BLOCKED": 46
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_RSI",
+            "signals": 13,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 2,
+                "BLOCKED": 11
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 2,
+                "BLOCKED": 11
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_MACD",
+            "signals": 72,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 32,
+                "LOW_REWARD": 7,
+                "BLOCKED": 32,
+                "WAIT_PRICE": 1
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 32,
+                "LOW_REWARD": 7,
+                "BLOCKED": 32,
+                "WAIT_PRICE": 1
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_MFI",
+            "signals": 47,
+            "shared": 0,
+            "legacy": {
+              "issued": 1,
+              "noFill": 1,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 13,
+                "LOW_REWARD": 6,
+                "WAIT_PRICE": 1,
+                "BUY_NOW": 1,
+                "BLOCKED": 26
+              },
+              "states": {
+                "NO_FILL": 1
+              },
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 12,
+                "LOW_REWARD": 8,
+                "WAIT_PRICE": 1,
+                "BLOCKED": 26
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "BASE_CMF",
+            "signals": 108,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 33,
+                "LOW_REWARD": 18,
+                "WAIT_PRICE": 3,
+                "WAIT_CONFIRMATION": 1,
+                "BLOCKED": 53
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {
+                "LOW_RR": 39,
+                "LOW_REWARD": 12,
+                "WAIT_PRICE": 3,
+                "WAIT_CONFIRMATION": 1,
+                "BLOCKED": 53
+              },
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          },
+          {
+            "id": "DG_W",
+            "signals": 515,
+            "shared": 1,
+            "legacy": {
+              "issued": 2,
+              "noFill": 1,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "WAIT_PRICE": 59,
+                "LOW_REWARD": 172,
+                "LOW_RR": 102,
+                "WAIT_CONFIRMATION": 1,
+                "BUY_NOW": 2,
+                "EXTENDED": 3,
+                "BLOCKED": 175,
+                "NO_PLAN": 1
+              },
+              "states": {
+                "CLOSED": 1,
+                "NO_FILL": 1
+              },
+              "barriers": {
+                "TP1": 1
+              },
+              "netPct": 14.854744909662521,
+              "expectancyR": 3.3477269271704304,
+              "plannedRR": 3.3477269271704295,
+              "mfe": 15.315315315315313,
+              "mae": -1.2792792792792773,
+              "tpPct": 100,
+              "trades": 1,
+              "maxDrawdown": 0
+            },
+            "trial": {
+              "issued": 2,
+              "noFill": 1,
+              "pending": 0,
+              "n": 1,
+              "days": 1,
+              "decisions": {
+                "WAIT_PRICE": 59,
+                "LOW_REWARD": 172,
+                "LOW_RR": 102,
+                "WAIT_CONFIRMATION": 1,
+                "BUY_NOW": 2,
+                "EXTENDED": 3,
+                "BLOCKED": 175,
+                "NO_PLAN": 1
+              },
+              "states": {
+                "CLOSED": 1,
+                "NO_FILL": 1
+              },
+              "barriers": {
+                "TP1": 1
+              },
+              "netPct": 14.854744909662521,
+              "expectancyR": 3.3477269271704304,
+              "plannedRR": 3.3477269271704295,
+              "mfe": 15.315315315315313,
+              "mae": -1.2792792792792773,
+              "tpPct": 100,
+              "trades": 1,
+              "maxDrawdown": 0
+            }
+          },
+          {
+            "id": "DG_M",
+            "signals": 0,
+            "shared": 0,
+            "legacy": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {},
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            },
+            "trial": {
+              "issued": 0,
+              "noFill": 0,
+              "pending": 0,
+              "n": 0,
+              "days": 0,
+              "decisions": {},
+              "states": {},
+              "barriers": {},
+              "netPct": null,
+              "expectancyR": null,
+              "plannedRR": null,
+              "mfe": null,
+              "mae": null,
+              "tpPct": null,
+              "trades": 0,
+              "maxDrawdown": null
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

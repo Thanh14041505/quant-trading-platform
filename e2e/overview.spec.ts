@@ -847,3 +847,31 @@ test('Co khối lượng giữ đủ mã qua nhiều phiên và hiển thị bi�
   await page.setViewportSize({width:390,height:844});
   await noOverflow(page);
 });
+
+base('SETUP-1 lưu tùy chọn, xem báo cáo và khôi phục khóa mặc định',async({page})=>{
+  await page.goto('/');
+  const open=page.getByRole('button',{name:'Chỉnh danh sách'});
+  const option=page.getByRole('checkbox',{name:/Thử định giá theo tín hiệu/});
+  const save=page.getByRole('button',{name:'Lưu cài đặt'});
+  await open.click();
+  await expect(option).not.toBeChecked();
+  await option.check();
+  await save.click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.reload();
+  await open.click();
+  await expect(option).toBeChecked();
+  await option.uncheck();
+  await save.click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await page.evaluate(()=>Object.hasOwn(JSON.parse(localStorage.getItem('tplus.settings')!), 'setupPricing'))).toBe(false);
+  await page.goto('/#strategy-lab');
+  await page.getByText('So sánh định giá theo setup',{exact:false}).click();
+  const stage=page.getByLabel('Giai đoạn so sánh');
+  await expect(stage).toHaveValue('test');
+  await stage.selectOption('all');
+  await expect(page.getByRole('cell',{name:'BASE_MA',exact:true})).toHaveCount(2);
+  await page.getByText('Vì sao tín hiệu chưa thành lệnh?').click();
+  await expect(page.getByRole('columnheader',{name:'Thiếu R:R',exact:true})).toBeVisible();
+  await noOverflow(page);
+});

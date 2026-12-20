@@ -64,7 +64,8 @@ export function structuralTicket(c:Candle[],p:Pivot[],setup:TradeSetupType,smc:S
  else {if(!support)return null;low=support.price;high=low+buffer*2;sl=low-buffer;entrySource='Swing low xác nhận';}
  return makeLongTicket({low,high,sl,entrySource,targets:p.filter(x=>x.kind==='H'&&x.i>=c.length-250).map(x=>x.price),targetSource:'Swing high đã xác nhận',riskMultiplier:setup==='MAJOR_REVERSAL'||setup==='DOWNTREND_RELIEF_RALLY'?.5:1},price,s);
 }
-export function analyze(symbol:string,feed:Feed,benchmark:Feed|undefined,s:Settings,demo=false,detail=true,clock=Date.now(),researchView=false):Analysis {
+// Dùng chung các cổng dữ liệu và cấu trúc giá với kiểm định từng quy tắc.
+export function prepareAnalysis(symbol:string,feed:Feed,benchmark:Feed|undefined,s:Settings,demo:boolean,clock:number){
  const cfg:ScanConfig={...DEFAULT_CONFIG,costs:s,smcSwingPct:smcSwingPercent(s),lookbackBars:s.bars,minPriceVnd:s.minPrice,minAvgValue20d:s.minValue*1e6,minAvgVol20d:s.minVol,hardGate:true,capital:s.capital,riskPerTrade:s.risk/100,maxPositionPct:s.maxPosition/100,minRrSwing:s.minRR,minTpPct:0};
  const c=feed.candles,availableAt=Math.min(clock,feed.fetchedAt);
  const benchmarkAt=benchmark?Math.min(clock,benchmark.fetchedAt):availableAt;
@@ -108,6 +109,10 @@ export function analyze(symbol:string,feed:Feed,benchmark:Feed|undefined,s:Setti
  if(priceBasis.benchmarkNeedsRefresh)blockScan('data','Snapshot VNINDEX được tải trước 16:00. Cần tải lại chỉ số sau khi chốt phiên.');
  if(!benchmark || regime.regime==='UNKNOWN')blockScan('data','Thiếu VNINDEX hoặc lịch sử chỉ số chưa đủ: regime và RS chưa được xác nhận.');
  const technical=buildTechnicalMap(c,s,s.dgTolerance,availableAt);
+ return {c,availableAt,benchmarkAt,daily,bm,regime,priceBasis,ctx,liquidity,row,pivots,dataBlockers,scanGates,technical};
+}
+export function analyze(symbol:string,feed:Feed,benchmark:Feed|undefined,s:Settings,demo=false,detail=true,clock=Date.now(),researchView=false):Analysis {
+ const {c,availableAt,benchmarkAt,daily,bm,regime,priceBasis,ctx,liquidity,row,pivots,dataBlockers,scanGates,technical}=prepareAnalysis(symbol,feed,benchmark,s,demo,clock);
  let smartSnapshot:SmartSnapshot|undefined;
  const research=buildResearch(c,s,detail,packs=>{smartSnapshot=buildSmartSnapshot(c,benchmark?.candles??[],s,packs,availableAt,benchmarkAt);},availableAt,symbol);
  const methodVariants:Playbook[]|undefined=researchView?[]:undefined;

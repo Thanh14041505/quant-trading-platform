@@ -11,7 +11,7 @@ import {computeFeatures} from './quant/indicators';
 import {continuationAnchor,continuationLevels,swingProjection} from './continuation';
 import {allLeading,playbookIsLead,referenceOnly,familyIsLead,SMART_FAMILIES} from './strategy-profile';
 import {rangeAt} from './money-flow/range';
-import type {SmartSnapshot} from './strategy-lab/rules';
+import type {SmartReadResult} from './strategy-lab/rules';
 import {EXACT_SMART_PRESETS,RESEARCH_ENTRY_IDS} from './smart-filters';
 import {vnDateFromUnix} from './quant/dates';
 import {computeTf} from './quant/ichimoku';
@@ -227,7 +227,9 @@ export function decide(p:Playbook,price:number,s:Settings):{decision:DecisionCod
  return {decision:'LOW_RR',reason:`R:R ròng ${rr.toFixed(2)} chưa đạt ${s.minRR}; chưa đủ điều kiện thăm dò tại hỗ trợ. Giữ nguyên TP/SL.`};
 }
 
-export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dataBlockers:string[],technical:TechnicalMap=buildTechnicalMap(ctx.candles,s,s.dgTolerance),smart?:SmartSnapshot,clock=Date.now(),methodVariants?:Playbook[]):Playbook[] {
+export type DailyTriggers=Partial<Record<import('./smart-filters').SmartId,
+ Pick<SmartReadResult,'trigger'|'ready'|'anchor'|'stop'|'knownAt'|'reason'|'next'|'projectedTarget'>>>;
+export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dataBlockers:string[],technical:TechnicalMap=buildTechnicalMap(ctx.candles,s,s.dgTolerance),smart?:{reads:{D:DailyTriggers}},clock=Date.now(),methodVariants?:Playbook[]):Playbook[] {
  const {snap:c,ichi,divergence:d,smc,regime}=ctx, candles=ctx.candles,n=candles.length,last=candles.at(-1)!,prev=candles.at(-2) ?? last,price=c.close,atr=c.atr14 ?? price*.025,buffer=Math.max(atr*.25,price*.003);
  const before=candles.slice(-21,-1), high20=Math.max(...before.map(x=>x.high)),low20=Math.min(...before.map(x=>x.low));
  const baseSpan=high20-low20,baseWidth=baseSpan/Math.max(low20,1),volBefore=before.reduce((sum,x)=>sum+x.volume,0)/before.length,rvol=volBefore>0?last.volume/volBefore:0;
