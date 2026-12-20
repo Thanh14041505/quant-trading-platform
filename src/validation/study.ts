@@ -1,4 +1,4 @@
-import {trendMatrix,wantsTrend} from '../alpha/trend-matrix';
+import {trendMatrix} from '../alpha/trend-matrix';
 import {universe} from '../alpha/universe';
 import {prepareSignals} from '../recommend/engine';
 import {TURN_WEIGHTS,HOLD_RANK,TPLUS_RANK} from '../recommend/config';
@@ -73,7 +73,8 @@ export function eventsAt(input:StudyInput,calendar:string[],date:string,onAnalys
   cut[symbol]=quote;
   const a=analyze(symbol,quote,benchmark,settings,false,false,clock);
   a.analysisSettingsKey=settingsKey(settings);
-  if(wantsTrend(settings))a.trendMatrix=trendMatrix(quote.candles,clock);
+  // Ma trận để xem trên màn hình chỉ ảnh hưởng replay khi bật điều tiết tỷ trọng.
+  if(settings.alphaExposure)a.trendMatrix=trendMatrix(quote.candles,clock);
   analyses.push(a);
   if(a.row.status!=='OK'||a.scanGates?.length||quote.candles.at(-1)!.volume<=0)continue;
   const add=(group:Group)=>events.push({symbol,group,score:null,equal:null});

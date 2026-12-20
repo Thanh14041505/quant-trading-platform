@@ -42,7 +42,7 @@ test('valuation query is bounded, allowlisted, paginated and packed without losi
   assert.deepEqual(packet.data,[series('FTS','pe',[day],[row.value]),series('FTS','pb',[day],[0])]);
 });
 
-test('354 stocks take 36 requests with at most two in flight and reload uses completed snapshots',async t=>{
+test('the full list uses batches of ten with at most two in flight and reload uses completed snapshots',async t=>{
   let active=0,peak=0;
   const requested:string[]=[];
   t.mock.method(globalThis,'fetch',async(url:string,options:RequestInit)=>{
@@ -55,10 +55,10 @@ test('354 stocks take 36 requests with at most two in flight and reload uses com
   });
   const stocks=FULL_WATCHLIST.map(s=>source(s)),updates:Record<string,any>={};
   const run=await syncValuationHistory([...stocks,stocks[0]],{apiKey:'local'},(_,patch)=>Object.assign(updates,patch));
-  assert.equal(peak,2);assert.equal(run.requests,36);assert.equal(run.loaded,354);
+  assert.equal(peak,2);assert.equal(run.requests,Math.ceil(FULL_WATCHLIST.length/10));assert.equal(run.loaded,FULL_WATCHLIST.length);
   assert.deepEqual(requested,FULL_WATCHLIST);
   const second=await syncValuationHistory(Object.values(updates));
-  assert.equal(second.requests,0);assert.equal(second.reused,354);
+  assert.equal(second.requests,0);assert.equal(second.reused,FULL_WATCHLIST.length);
   assert.equal((await hydrateCompanies([FULL_WATCHLIST.at(-1)!]))[FULL_WATCHLIST.at(-1)!].history.pe.series.values[0],1);
 });
 
@@ -70,8 +70,8 @@ test('resume 77 complete legacy stocks, keeping incomplete ones visible and allo
   });
   const stocks=FULL_WATCHLIST.map((s,i)=>i<77?previous(s):source(s));
   const run=await syncValuationHistory(stocks);
-  assert.equal(run.reused,77);assert.equal(run.requests,28);assert.equal(run.missing,1);
-  assert.equal(run.loaded,276);assert.deepEqual(requested,FULL_WATCHLIST.slice(77));
+  assert.equal(run.reused,77);assert.equal(run.requests,Math.ceil((FULL_WATCHLIST.length-77)/10));assert.equal(run.missing,1);
+  assert.equal(run.loaded,FULL_WATCHLIST.length-78);assert.deepEqual(requested,FULL_WATCHLIST.slice(77));
   assert.match(run.issues[0],/PB/);
   assert.equal((await syncValuationHistory([stocks[0]],{force:true})).requests,1);
 });

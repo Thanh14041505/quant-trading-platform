@@ -78,3 +78,13 @@ test('midranks work for ties and incomplete groups have no ranking, Top 1 or bas
  const dd=stats([0,2,5].map(index=>({...rows[0],index,day:'2026-01-0'+(index+1),net:index===2?-99:-10})),[]);
  assert.equal(dd.periods,2);assert.ok(Math.abs(dd.drawdown!+19)<1e-8);
 });
+
+test('replay chỉ tính ma trận Trend khi điều tiết tỷ trọng cần nó',()=>{
+ const input=fixture(),calendar=input.feeds.VNINDEX.candles.slice(0,401).map(b=>day(b.time));
+ for(const alphaExposure of [false,true]){
+  input.settings={...defaults,alphaTrend:!alphaExposure,alphaExposure};
+  const flags:boolean[]=[];
+  eventsAt(input,calendar,calendar.at(-1)!,a=>flags.push(!!a.trendMatrix));
+  assert.deepEqual(flags,[alphaExposure,alphaExposure]);
+ }
+});

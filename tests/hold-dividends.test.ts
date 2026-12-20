@@ -78,7 +78,7 @@ test('regular cash rights require three completed calendar years, verified price
   assert.equal(priceDay(Date.parse(asOf+'T16:00:00+07:00')),asOf);
 });
 
-test('354 companies share eight event requests, cached repeat, enrichment only where needed',async t=>{
+test('the full list shares batched event requests, cached repeat, enrichment only where needed',async t=>{
   const calls:string[]=[];
   t.mock.method(globalThis,'fetch',async(url:string,init:RequestInit)=>{
     const q=new URL(url,'http://local').searchParams,symbols=q.get('symbols')!.split(',');
@@ -93,10 +93,10 @@ test('354 companies share eight event requests, cached repeat, enrichment only w
   const out:Record<string,any>={};
   for(let i=0;i<2;i++)await loadDividends(FULL_WATCHLIST,{}, {signal:new AbortController().signal,apiKey:'key'},
     (batch:object)=>Object.assign(out,batch));
-  assert.equal(calls.filter(c=>c==='dividends').length,8);
+  assert.equal(calls.filter(c=>c==='dividends').length,Math.ceil(FULL_WATCHLIST.length/50));
   assert.equal(calls.filter(c=>c==='quote').length,1);
   assert.equal(out.FPT.quote.price,50000);
-  assert.equal(Object.keys(out).length,354);
+  assert.equal(Object.keys(out).length,FULL_WATCHLIST.length);
 });
 
 test('incomplete events and cancelled scans cannot publish a false empty calendar',async t=>{
