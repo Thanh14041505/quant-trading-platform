@@ -57,7 +57,7 @@ type DailyPolicy=ReturnType<typeof studyPolicy>;
 type Variant=DailyPolicy['variants'][number];
 interface ReplaySession {
  date:string;coverage:number;reason:string|null;
- regime:DailyPolicy['regime'];revision:DailyPolicy['snapshot']|null;comparisons:DailyPolicy['comparisons'];
+ marketRegime:string|null;regime:DailyPolicy['regime'];revision:DailyPolicy['snapshot']|null;comparisons:DailyPolicy['comparisons'];
  variants:(Omit<Variant,'rows'>&{funnel:ReturnType<typeof decisionFunnel>;rows:(Variant['rows'][number]&TicketProjection)[]})[];
 }
 
@@ -148,6 +148,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
  const variantSeries=new Map<string,Map<string,PortfolioSeries>>();
  const sessions:ReplaySession[]=[];
  for(const [i,on] of days.entries()){
+  let marketRegime:string|null=null;
   const ticketDetails=new Map<string,{funnel:ReturnType<typeof decisionFunnel>;rows:TicketProjection[]}>();
   const clock=replayClock(on);
   const prefixes:Record<string,Feed>={};
@@ -159,6 +160,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
   const coverage=scope.filter(s=>prefixes[s]).length;
   const report=prefixes.VNINDEX&&coverage?studyPolicy({feeds:prefixes,scope,settings,clock,membership:{},participants:[],mode:'live'},
    undefined,(name,run,regime)=>{
+    if(name==='CURRENT')marketRegime=regime;
     let series=variantSeries.get(name);
     if(canSimulate&&!series){
      series=new Map(scope.map(symbol=>[symbol,{symbol,candles:bars.get(symbol)??[],
@@ -184,7 +186,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
    }):null;
   grossByDate.set(on,report?.regime?.level??null);
   sessions.push({date:on,coverage,reason:report?null:prefixes.VNINDEX?'Không có mã đủ lịch sử cùng phiên':'Thiếu 250 phiên VNINDEX',
-   regime:report?.regime??null,revision:report?.snapshot??null,comparisons:report?.comparisons??[],
+   marketRegime,regime:report?.regime??null,revision:report?.snapshot??null,comparisons:report?.comparisons??[],
    variants:report?.variants.map(v=>{
     const detail=ticketDetails.get(v.name)!;
     return {...v,funnel:detail.funnel,rows:v.rows.map((r,j)=>({...r,...detail.rows[j]}))};

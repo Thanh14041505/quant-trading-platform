@@ -85,6 +85,19 @@ test('zero volume and unverified board cannot produce fills, and same-bar stop t
  assert.equal(flagged.trades.length,0);
 });
 
+test('opening marks can reduce a reserved order without reallocating cash or increasing gross room',()=>{
+ const a=series('AAA'),b=series('BBB');
+ a.candles=dates.map((d,i)=>prices(d,i<2?10000:10500,undefined,undefined,undefined,1e6));
+ b.candles=dates.map(d=>prices(d,10000,undefined,undefined,undefined,1e6));
+ a.signals.set(dates[0],signal('first',{...ticket,shares:2200}));
+ b.signals.set(dates[1],signal('second'));
+ const result=simulatePortfolio([b,a],index,costless,options,undefined,research(25));
+ assert.equal(result.research!.reservations[1].shares,300);
+ assert.equal(result.orders?.[1].shares,200);
+ assert.equal(result.equity[2].positions,2);
+ assert.ok(result.research!.days[2].gross<=result.equity[2].equity*.25);
+});
+
 const provider=JSON.parse(readFileSync(new URL('../docs/entry-audit/provider-sample.json',import.meta.url),'utf8')).feeds as Record<string,Feed>;
 const knownFrom='2026-10-22',knownTo='2026-10-23';
 

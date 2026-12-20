@@ -22,7 +22,7 @@ Export JSON phải có `feeds` keyed theo mã, gồm `VNINDEX` và nến OHLCV t
 ## Khớp lệnh và kế toán mô phỏng
 
 - READY trước PROBE, rồi theo mã. Giữ vốn tại close theo trần vùng và chi phí. Tính room từ NAV gồm tài sản đang giữ, tiền đã thanh toán và tiền chờ về. Phần giữ chỗ giảm tiền khả dụng. Gross tính theo giá trị vị thế và lệnh giữ chỗ. Trần mã, ngành, tổng rủi ro và lô 100 vẫn áp dụng.
-- Chỉ xét khớp tại open phiên VNINDEX kế sau theo ticket đã ghim. Từ chối gap ngoài vùng, vé quá hạn, R:R sau chi phí dưới ngưỡng, phiên khóa giá, không đủ khối lượng hoặc thiếu phiên. Dùng quy tắc trượt giá, bước giá, rủi ro và khớp của Portfolio. Lệnh còn giữ chỗ cuối khoảng nằm trong báo cáo.
+- Chỉ xét khớp tại open phiên VNINDEX kế sau theo ticket đã ghim. Giá mở cửa của các vị thế đang giữ có thể làm giảm room; không tăng lượng đã giữ vốn. Từ chối gap ngoài vùng, vé quá hạn, R:R sau chi phí dưới ngưỡng, phiên khóa giá, không đủ khối lượng hoặc thiếu phiên. Dùng quy tắc trượt giá, bước giá, rủi ro và khớp của Portfolio. Lệnh còn giữ chỗ cuối khoảng nằm trong báo cáo.
 - Hàng chỉ bán từ phiên T+3 theo nến ngày. SL trong lúc chờ hàng giữ yêu cầu bán đến khi có thể khớp. Ưu tiên SL khi nến chạm cả hai ngưỡng, dùng open khi gap xuyên SL. Tiền bán chờ hai phiên mô phỏng. Vị thế còn mở tiếp tục xuất hiện ở cuối kỳ. Vị thế qua gián đoạn basis bị kiểm duyệt, ngày thiếu giá đánh dấu có NAV null.
 - VNINDEX là đối chứng chỉ số giá. Rổ đều trọng số trước phí dùng giá điều chỉnh của các mã có giá ở cả hai phiên liền nhau. Báo số mã mỗi cặp phiên. So NAV với A_BASELINE cùng chế độ gross và đếm ngày có thể đối chiếu.
 

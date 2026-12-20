@@ -78,6 +78,7 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
   }
   const allocationEquity=currentEquity(),allocationHoldings=[...positions.values()].map(p=>({...p}));
   let allocationCash=cash,allocationRisk=allocationHoldings.reduce((a,p)=>a+Math.max(0,p.cost-fillPrice(p.stop,'SELL',slip,bySymbol.get(p.symbol)?.exchange)*p.shares*(1-sf)),0),allocationSlots=positions.size;
+  let allocationGross=research?allocationHoldings.reduce((n,p)=>n+p.mark*p.shares,0):0;
   const allocationSectors=new Map<string,number>();for(const p of allocationHoldings){const sector=bySymbol.get(p.symbol)!.sector;allocationSectors.set(sector,(allocationSectors.get(sector)??0)+p.mark*p.shares);}
   const allocationSymbols=allocationHoldings.map(p=>p.symbol);
 
@@ -136,13 +137,22 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
      if(!(rr!=null&&rr+1e-10>=t.requiredRR)){reject('R:R ròng tại giá mở không đủ');continue;}
     }
     if(allocationSymbols.some(symbol=>{const corr=correlation(x.candles,bySymbol.get(symbol)!.candles,date);return corr!=null&&corr>o.maxCorrelation;})){reject('Tương quan60 phiên vượt ngưỡng');continue;}
-    const eq=allocationEquity,unitCost=fill*(1+bf),unitRisk=unitCost-fillPrice(stop,'SELL',slip,x.exchange)*(1-sf),sectorValue=allocationSectors.get(x.sector)??0,riskRoom=Math.max(0,eq*o.maxTotalRiskPct/100-allocationRisk);
+    const riskStop=reservation?Math.min(stop,t?.stressStop??stop):stop;
+    const eq=allocationEquity,unitCost=fill*(1+bf),unitRisk=unitCost-fillPrice(riskStop,'SELL',slip,x.exchange)*(1-sf),sectorValue=allocationSectors.get(x.sector)??0,riskRoom=Math.max(0,eq*o.maxTotalRiskPct/100-allocationRisk);
+    const grossPct=research?.grossByDate.get(previous)??0;
+    // Existing holdings can gap after the close reservation. Recheck rooms on
+    // opening marks without enlarging the reservation or using any sale proceeds.
     const intended=reservation
-     ?Math.floor(Math.min(reservation.shares,prev.volume*o.participationPct/100)/100)*100
+     ?Math.floor(Math.min(reservation.shares,prev.volume*o.participationPct/100,allocationCash/unitCost,
+      (eq*grossPct/100-allocationGross)/fill,eq*o.maxPositionPct/100/fill,(eq*o.maxSectorPct/100-sectorValue)/fill,
+      eq*o.riskPct/100*(t?.riskMultiplier??1)/unitRisk,riskRoom/unitRisk)/100)*100
      :Math.floor(Math.min(allocationCash/unitCost,eq*o.maxPositionPct/100/unitCost,Math.max(0,eq*o.maxSectorPct/100-sectorValue)/unitCost,eq*o.riskPct/100*(t?.riskMultiplier??1)/unitRisk,t?.shares??Infinity,riskRoom/unitRisk,prev.volume*o.participationPct/100)/100)*100;
-    if(order)order.intended=intended;
-    if(intended<100){reject('Thiếu vốn / room rủi ro / room ngành / thanh khoản');continue;}
-    allocationCash-=intended*unitCost;allocationRisk+=intended*unitRisk;allocationSlots++;allocationSectors.set(x.sector,sectorValue+intended*unitCost);allocationSymbols.push(x.symbol);
+    if(order)order.intended=reservation?Math.max(0,intended):intended;
+    if(intended<100){reject(reservation?'Giá mở cửa giảm room tiền, gross, rủi ro, ngành hoặc thanh khoản':'Thiếu vốn / room rủi ro / room ngành / thanh khoản');continue;}
+    const notional=intended*fill;
+    allocationCash-=intended*unitCost;allocationRisk+=intended*unitRisk;allocationSlots++;
+    allocationGross+=notional;
+    allocationSectors.set(x.sector,sectorValue+(reservation?notional:intended*unitCost));allocationSymbols.push(x.symbol);
     // Fill constraints may use the completed session, but cannot release budget for another decision at that same open.
     if(lockedBar(b,prev.close,x.exchange,'BUY',o.scenario)){reject('Không giả định khớp mua trong phiên khóa / một giá');continue;}
     const shares=Math.min(intended,Math.max(0,Math.floor((b.volume*o.participationPct/100-(capacityUsed.get(x.symbol)??0))/100)*100));
