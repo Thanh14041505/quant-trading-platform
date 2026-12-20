@@ -1,3 +1,4 @@
+import {archiveFiscal} from './point-in-time.mjs';
 import {publicationOf,released} from './publication.mjs';
 import {DAILY_FIELDS,FISCAL_FIELDS,METRICS,today} from './catalog.mjs';
 import {historyStats,valuationWindows} from './history.mjs';
@@ -13,7 +14,7 @@ const fatal=(err,options)=>options.signal?.aborted||[401,403,429].includes(err.s
 
 async function batch(input,options){
   try{
-    const result=await pages(input,options,3);
+    const result=await pages(input,{...options,retryRateLimit:true},3);
     if(result.truncated)throw Error('Thiếu trang dữ liệu.');
     return result;
   }catch(err){
@@ -95,7 +96,7 @@ export async function syncFundamentalBoard(symbols,existing,options,onProgress=(
     try{daily=await batch({action:'fundamentals',group:'daily',symbols:codes,asOf},options);}
     catch(e){
       if(offset===0&&e.status===400&&/action không hợp lệ/i.test(e.message))
-        return syncFundamentals(ids,existing,options,onProgress);
+        return syncFundamentals(ids,existing,{...options,retryRateLimit:true},onProgress);
       throw e;
     }
     const quarter=await batch({action:'fundamentals',group:'quarter',symbols:codes,asOf},options);
@@ -149,7 +150,11 @@ export async function syncFundamentalBoard(symbols,existing,options,onProgress=(
     }
     await references(bundles,membership,asOf,options);
     options.signal?.throwIfAborted();
-    for(const b of bundles)out[b.symbol]=b;
+    for(const b of bundles){
+      try{await archiveFiscal(b);}
+      catch(error){b.warnings.push('Chưa lưu được revision cơ bản PIT: '+String(error));}
+      out[b.symbol]=b;
+    }
     await Promise.all(bundles.map(b=>writeRecord('company:'+b.symbol,b)));
     onProgress(offset+group.length,ids.length,{...out});
   }

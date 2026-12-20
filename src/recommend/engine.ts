@@ -1,3 +1,5 @@
+import type {HorizonRecord} from '../decision/horizons';
+import type {ResearchPolicy} from '../decision/research-policy';
 import {detectRegime} from '../quant/regime';
 import {isLeader,applyExposure} from '../alpha/position-limit';
 import type {ExposureRead} from '../alpha/exposure';
@@ -92,6 +94,8 @@ export interface SectorFlow {
   coverage: number; members: number; baseSymbols: string[]; accumulation: number; leaders: string[]; rank: number | null; inflow: boolean; note: string;
 }
 export interface RecommendReport {
+  horizonRecords?:HorizonRecord[];
+  horizonRun?:import('../decision/horizons').HorizonRun;
   decisionRun?:import('../decision/record').DecisionRun;
   market?:ExposureRead|null;
   marketObservation?:ExposureRead|null;
@@ -569,11 +573,11 @@ export function scannerDecision(a:Analysis,record?:import('../decision/record').
  return {...result,ticket:record.finalTicket};
 }
 // Shared admission, Focus and structure routing. No mutation of the underlying strategy reads.
-export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,settings:Settings,mode:'live'|'demo',clock=Date.now(),universe?:Universe) {
+export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,settings:Settings,mode:'live'|'demo',clock=Date.now(),universe?:Universe,experiment?:ResearchPolicy) {
   const benchmark = feeds.VNINDEX;
   const benchmarkClosed = benchmark ? closedDaily(benchmark.candles,Math.min(clock,benchmark.fetchedAt)) : [];
   const benchmarkOpen = !!benchmark && benchmarkClosed.length < benchmark.candles.length;
-  const focus = buildFocusReport(analyses, benchmark, settings, { clock, asOf: vnDateFromUnix(clock/1000) });
+  const focus = buildFocusReport(analyses, benchmark, settings, { clock, asOf: vnDateFromUnix(clock/1000),experiment });
   const focusBySymbol = new Map(focus.reads.map(r => [r.symbol, r]));
   const regime = focus.regime;
   const strongBear = regime === 'STRONG_BEAR';
@@ -618,7 +622,7 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
     if (incomplete) gates.unshift({id:'data',detail:'Chờ nến ngày của mã và VNINDEX chốt phiên.'});
     const standard = !incomplete && (f?.buy === 'READY' || f?.buy === 'PROBE') ? f.buy : 'WAIT';
     const structureRows = !incomplete ? structureConfluence(a,settings,{clock,marketSession:benchmark?.sessionDate,
-      marketRegime:benchmarkClosed.length>=200 ? regime : 'UNKNOWN'}) : [];
+      marketRegime:benchmarkClosed.length>=200 ? regime : 'UNKNOWN',ignoreMarketFreeze:experiment?.ignoreMarketFreeze}) : [];
     const checkedStructures = structureRows.map(row=>applyStructurePolicy(row,a,gates,settings,mode));
     const structure = checkedStructures.find(row=>row.status==='READY') ?? checkedStructures.find(isStructureWatch) ?? checkedStructures[0];
     const useStructure = standard==='WAIT' && structure?.status==='READY' && !!structure.ticket;
@@ -633,11 +637,11 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
       execution.status='BLOCKED';
     }
     execution.reason = status==='WAIT' ? execution.gates[0]?.detail || a.reason : useStructure ? structure!.reason : f?.buyText;
-    if(settings.alphaExposure){
+    if(experiment?.exposureSizing??settings.alphaExposure){
       const t=recommendationTicket(a,execution),ctx=alpha.get(a.row.symbol);
       const leader=isLeader(ctx?.rank?.rating??null,ctx?.flow?.score!=null?ctx.flow.state:undefined,
        ctx?.sector?.grade,a.trendMatrix?.D.state,a.trendMatrix?.W.state);
-      const market=universe?.market;
+      const market=experiment?.exposureSizing?universe?.marketObservation??universe?.market:universe?.market;
       execution.exposure={level:market?.level??0,leader};
       if(execution.status==='PROBE'||execution.status==='READY'){
         const size=t?applyExposure(t,execution.exposure.level,leader):null;
@@ -656,7 +660,7 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
     }
     tplusExecution.set(a.row.symbol,execution);
   }
-  if(settings.alphaExposure){
+  if(experiment?.exposureSizing??settings.alphaExposure){
     // Danh sách ưu tiên đã sao chép từng dòng trước khi chặn, cần xếp lại từ kết quả cuối.
     focus.shortlist=focusShortlist(focus.reads,settings);
     focus.ready=focus.shortlist.filter(r=>r.buy==='READY').length;
@@ -668,7 +672,7 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
 }
 
 // Optional observer for research. It sees the eligible rows before the presentation limit.
-export interface ResearchPicks {ready:Pick[];waiting:Pick[];technical:Pick[];bases:Pick[];reversals:Pick[]}
+export interface ResearchPicks {ready:Pick[];waiting:Pick[];technical:Pick[];bases:Pick[];reversals:Pick[];technicalAll:Pick[];combined:Pick[];nearValue:Pick[]}
 export function buildRecommendations(
   analyses: Analysis[], feeds: Record<string, Feed>, settings: Settings,
   industryMap?: Record<string, { id: string; name: string }>, mode: 'live' | 'demo' = 'live', financials: Record<string, HoldEvidence> = {},
@@ -799,7 +803,7 @@ export function buildRecommendations(
   const accumulate=ranked(allBase);
   const reversals=pool.map(a=>buildReversal(a,st(a),settings,benchmark,alpha.get(a.row.symbol),clock)).filter(p=>p.score>=cfg.minScore.reversal);
   const reversal=reversals.sort((x,y)=>y.score-x.score).slice(0,cfg.perGroupLimit);
-  observe?.({ready,waiting,technical:[...techBySymbol.values()],bases:allBase,reversals},tplusExecution);
+  observe?.({ready,waiting,technical:[...techBySymbol.values()],bases:allBase,reversals,technicalAll:[...technicalView.values()],combined:holdPicks,nearValue},tplusExecution);
 
   // --- Dòng tiền ngành qua market-map ---
   let sectorFlow: SectorFlow[] = [];

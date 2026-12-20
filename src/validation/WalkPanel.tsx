@@ -18,5 +18,12 @@ export function WalkPanel({study:s}:{study:ReturnType<typeof walkForward>}){
    {s.suggestions.map(x=><p key={x.kind}>{x.kind} · n={x.baseline.n} · MAE P75 {fmt(x.mae75)} ATR · {x.proposal?
     'thử lọc từ '+(x.proposal.rule.rr||'ngưỡng cũ')+'R, '+(x.proposal.rule.managed?'chia lô':'bán TP1')+' · '+row(x.proposal.stats):'giữ cấu hình'}</p>)}
   </details>
+  {s.hierarchical&&<details><summary>Strategy Evidence · co ước lượng mã → ngành → toàn rổ</summary>
+   <p>{s.hierarchical.protocol.version} · {s.evidenceN} ticket có kết quả ròng · giữ riêng từ {s.hierarchical.reservedFrom}. Train mở rộng với gap {s.hierarchical.protocol.gap} phiên, loại nhãn vượt ranh giới theo ngày thực biết kết quả. Mỗi ngày có trọng số bằng nhau; số kỳ ngày không chồng lấn dùng làm n hiệu dụng xấp xỉ, không khẳng định độc lập. Ngành hiện tại không chứng minh membership lịch sử.</p>
+   {s.hierarchical.folds.map(f=><details key={f.from}><summary>{f.from} → {f.to} · train {f.trainN} · test {f.testN} · loại biên {f.purged} · k={f.fit.k}{f.fit.tuned?' (train)':' (mặc định nghiên cứu)'}</summary>
+    <p>Dự báo {f.predicted}/{f.testN} · MSE theo cụm {fmt(f.meanSquaredError)} R². Dưới 30 cụm hoặc ít mẫu mã: chỉ mô tả, không chọn chiến thuật tốt nhất.</p>
+    <div className="table-scroll"><table><thead><tr><th>Mã / setup</th><th>Mã n / cụm</th><th>Ngành n / cụm</th><th>Rổ khác n / cụm</th><th>E(R) co</th><th>Trạng thái</th></tr></thead><tbody>{f.estimates.slice(0,100).map(e=><tr key={e.symbol+e.setup}><td>{e.symbol} · {e.setup}</td><td>{e.symbolSample.n}/{e.symbolSample.nEff}</td><td>{e.sectorSample.n}/{e.sectorSample.nEff}</td><td>{e.marketSample.n}/{e.marketSample.nEff}</td><td>{fmt(e.estimate)}</td><td>{e.descriptive?'Chỉ mô tả':'Có mẫu nghiên cứu'}</td></tr>)}</tbody></table></div>
+   </details>)}
+  </details>}
  </details>;
 }

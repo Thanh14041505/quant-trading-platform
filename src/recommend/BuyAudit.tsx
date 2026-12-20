@@ -44,6 +44,7 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
       </p>
       {recommend && <p className="buy-audit-context">Trước khi xét Focus và cấu trúc có <b>{audit.scannerReady} mua · {audit.scannerProbe} thăm dò</b>.
         {' '}Khuyến nghị có <b>{audit.ready} mua · {audit.probe} thăm dò</b>{audit.structureReady>0 && `, gồm ${audit.structureReady} ticket cấu trúc`}.</p>}
+      {input.decisionRun && <p className="buy-audit-context">revision {input.decisionRun.id}</p>}
       {input.scanIssue && <p className="buy-audit-context" role="status">{input.scanIssue}</p>}
       <div className="buy-audit-steps" role="group" aria-label="Tiến độ xét mua">
         <button type="button" aria-pressed={view==='all'} onClick={() => change('all')}><b>{audit.analyzed}/{audit.rows.length}</b> Đã phân tích</button>

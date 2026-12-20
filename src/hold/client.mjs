@@ -5,17 +5,27 @@ import {cleanHistory,readValuationHistory} from './history.mjs';
 import {readRecord,writeRecord} from './storage.mjs';
 /**
  * @param {Record<string,string>} input
- * @param {{signal?: AbortSignal, apiKey?: string, persist?: boolean}} [options]
+ * @param {{signal?: AbortSignal, apiKey?: string, persist?: boolean, retryRateLimit?: boolean}} [options]
  */
-export async function resource(input,{signal,apiKey='',persist=true}={}){
+export async function resource(input,{signal,apiKey='',persist=true,retryRateLimit=false}={}){
  signal?.throwIfAborted();const q=new URLSearchParams(Object.entries(input).sort(([a],[b])=>a.localeCompare(b))),key='raw:'+q;
  const hit=persist?await readRecord(key):null;if(hit?.schema===1&&hit.expiresAt>Date.now()&&hit.fetchedAt<=Date.now())return {...hit,clientCached:true};
- const res=await fetch('/api/finfo?'+q,{headers:apiKey?{'x-market-key':apiKey}:{},signal:signal?AbortSignal.any([signal,AbortSignal.timeout(24000)]):AbortSignal.timeout(24000)});
- const data=await res.json().catch(()=>null);
- if(!res.ok||data?.unavailable)throw Object.assign(Error(data?.error||`Finfo HTTP ${res.status}`),{status:res.status,retryAfter:data?.retryAfter??res.headers.get('retry-after')});
- if(data?.schema!==1||!Array.isArray(data.data))throw Error('Schema API không hợp lệ.');
- if(persist)await writeRecord(key,data);
- return data;
+ for(let attempt=0;;attempt++){
+  signal?.throwIfAborted();
+  const res=await fetch('/api/finfo?'+q,{headers:apiKey?{'x-market-key':apiKey}:{},signal:signal?AbortSignal.any([signal,AbortSignal.timeout(24000)]):AbortSignal.timeout(24000)});
+  const data=await res.json().catch(()=>null);
+  if(!res.ok||data?.unavailable){
+   const retryAfter=data?.retryAfter??res.headers.get('retry-after');
+   if(res.status===429&&retryRateLimit&&attempt<2){
+    const {rateLimitWait,waitRateLimit}=await import('./rate-limit.mjs');
+    const delay=rateLimitWait(retryAfter);if(delay!==null){await waitRateLimit(delay,signal);continue;}
+   }
+   throw Object.assign(Error(data?.error||`Finfo HTTP ${res.status}`),{status:res.status,retryAfter});
+  }
+  if(data?.schema!==1||!Array.isArray(data.data))throw Error('Schema API không hợp lệ.');
+  if(persist)await writeRecord(key,data);
+  return data;
+ }
 }
 export async function pages(input,options={},maxPages=3,until){
  const out=[],responses=[];let truncated=false;for(let page=1;page<=maxPages;page++){
@@ -122,6 +132,7 @@ export async function syncFundamentals(symbols,existing,options,onProgress=()=>{
    bundle.provenance.seed=bundle.provenance.daily[seedField];
    if(previous?.fiscalDetails)bundle.fiscalDetails=previous.fiscalDetails;
    if(previous?.history)bundle.history=previous.history;if(previous?.statementForm)bundle.statementForm=previous.statementForm;
+   try{await (await import('./point-in-time.mjs')).archiveFiscal(bundle);}catch(error){bundle.warnings.push('Chưa lưu được revision cơ bản PIT: '+String(error));}
    output[symbol]=bundle;await writeRecord('company:'+symbol,bundle);done++;onProgress(done,symbols.length,{...output});
   }
  }

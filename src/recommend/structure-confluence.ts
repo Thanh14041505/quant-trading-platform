@@ -87,7 +87,7 @@ export interface StructureConfluenceRow {
   gates:BuyGate[];
   reason:string;
 }
-export interface StructureConfluenceOptions {clock?:number; marketSession?:string|null; marketRegime?:Regime}
+export interface StructureConfluenceOptions {clock?:number; marketSession?:string|null; marketRegime?:Regime;ignoreMarketFreeze?:boolean}
 
 const positive = (n: number | null | undefined): n is number => n != null && Number.isFinite(n) && n > 0;
 const vnNumber = (n:number) => n.toLocaleString('vi-VN',{maximumFractionDigits:0});
@@ -270,7 +270,7 @@ function sharedGates(a:Analysis, last:Candle, asOf:string, options:StructureConf
   if(a.decision==='BLOCKED')gates.push({id:'veto',detail:a.reason||'Engine gốc đang chặn mua mới.'});
   const regime=options.marketRegime??a.marketContext?.market;
   if(!regime||regime==='UNKNOWN')gates.push({id:'data',detail:'Thiếu regime VNINDEX cùng phiên.'});
-  else if(regime==='BEAR'||regime==='STRONG_BEAR')gates.push({id:'policy',detail:regime==='STRONG_BEAR'
+  else if(regime==='BEAR'||regime==='STRONG_BEAR'&&!options.ignoreMarketFreeze)gates.push({id:'policy',ruleId:regime==='STRONG_BEAR'?'MARKET_FREEZE':'WEAK_MARKET_PROBE_ONLY',detail:regime==='STRONG_BEAR'
     ?'VNINDEX giảm mạnh: tạm dừng mở mua mới.':'VNINDEX yếu: hợp lưu chỉ để theo dõi.'});
   const loc=last.high>last.low?(last.close-last.low)/(last.high-last.low):0;
   if(a.vsa!=='DISTRIBUTION'&&(a.rvol??0)>=1.5&&loc<=.3&&last.close<last.open){
