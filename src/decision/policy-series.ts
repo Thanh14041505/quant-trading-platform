@@ -48,6 +48,7 @@ interface TicketProjection {
  decisionId:string; setup:string|null;
  rawTicket:ReturnType<typeof ticketGeometry>; finalTicket:ReturnType<typeof ticketGeometry>;
  candidates:number; group:string; order?:PortfolioSignal;
+ confirmed?:{setup:string;source:'SCANNER'|'STRUCTURE';signalOn:string|null;confirmedOn:string}[];
 }
 function ticketGeometry(t:Ticket|null){
  return t?{low:t.low,high:t.high,entry:t.entry,maxBuyPrice:t.maxBuyPrice,sl:t.sl,tp1:t.tp1,tp2:t.tp2,shares:t.shares,
@@ -184,8 +185,12 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
        expiresOn:t.validUntilSession,stressStop:t.gapRisk?.stressPrice};
       order={ready:true,buy:true,sell:false,reason:strategy,anchor:null,stop:t.sl,ticket,priority:ready?1:0,decisionId};
      }
+     const confirmed=r.candidates.flatMap(c=>{
+      const confirmedOn=c.confirmedAt??(c.source==='SCANNER'&&c.triggerOk?c.signalAt:null);
+      return c.triggerOk&&confirmedOn===on?[{setup:c.setupId,source:c.source,signalOn:c.signalAt,confirmedOn}]:[];
+     });
      return {decisionId,setup:selected?.setupId??null,rawTicket:ticketGeometry(r.rawTicket),finalTicket:ticketGeometry(t),
-      candidates:r.candidates.length,group:r.group,...(order?{order}:{})};
+      candidates:r.candidates.length,group:r.group,...(order?{order}:{}),confirmed};
     });
     // Store only the research projection, with variant-scoped IDs.
     ticketDetails.set(name,{funnel:decisionFunnel(run.records),rows:summary});

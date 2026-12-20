@@ -8,6 +8,7 @@ import type {BuyGateId} from '../execution';
 import type {SectorContext} from '../workspace/sector-context';
 import {SymbolSectorWave} from './SectorWaveRead';
 import './buy-audit.css';
+import {EvidenceLink} from '../validation/EvidenceLink';
 
 const PAGE_SIZE = 20;
 type View = 'all'|'ready'|'probe'|'screened'|'setup'|'scannerHeld'|BuyGateId;
@@ -20,6 +21,7 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
   sectorContext?: SectorContext;
 }) {
   const audit = useMemo(() => buildBuyAudit(input), [input]);
+  const canonical=useMemo(()=>new Map(input.decisionRun?.records.map(r=>[r.symbol,r])),[input.decisionRun]);
   const aid = useId();
   const [view, setView] = useState<View>('all');
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -84,6 +86,7 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
               {row.trigger && <p><strong>Tín hiệu cần thấy</strong> · {row.trigger}</p>}
               {row.reason && <p><strong>Kết quả engine</strong> · {row.reason}</p>}
               {!!row.gates.length && <ul>{row.gates.map(gate => <li key={gate.id+gate.detail}><b>{GATE_LABELS[gate.id]}</b> · {gate.detail}</li>)}</ul>}
+              <EvidenceLink row={canonical.get(row.symbol)} asOf={input.decisionRun?.snapshot.asOf}/>
               {onOpen && row.quote!=null && <button type="button" className="button ghost" onClick={() => onOpen(row.symbol)}>Mở chart {row.symbol}</button>}
             </div>
           </details>

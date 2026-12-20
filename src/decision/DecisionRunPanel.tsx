@@ -2,6 +2,7 @@ import {useMemo,useState} from 'react';
 import {price} from '../model';
 import {ticketEntry} from '../execution';
 import {decisionFunnel,type DecisionRun,type OpportunityGroup} from './record';
+import {EvidenceLink} from '../validation/EvidenceLink';
 import {GATE_LABELS} from '../recommend/buy-audit';
 
 export const GROUP_LABEL:Record<OpportunityGroup,string>={
@@ -44,6 +45,7 @@ export function DecisionRunPanel({run,onOpen,onResearch,status}:{run?:DecisionRu
    {r.diagnosticGates.length>0&&<ul>{r.diagnosticGates.map(g=><li key={g.id+g.detail}>{GATE_LABELS[g.id]} · {g.detail}</li>)}</ul>}
    <details><summary>{r.candidates.length} ứng viên trước khi chọn</summary>{r.candidates.map(c=><p key={c.id}>{c.id===r.selectedId?'Được chọn · ':''}{c.name} · {c.source} · {c.rawDecision} · {c.trigger}{c.conflicts.length?' · '+c.conflicts.join(' · '):''}</p>)}</details>
    {onOpen&&<button type="button" className="button ghost" onClick={()=>onOpen(r.symbol)}>Mở mã {r.symbol}</button>}
+   <EvidenceLink row={r} asOf={run.snapshot.asOf}/>
    {onResearch&&<button type="button" className="button ghost" onClick={()=>onResearch(r.symbol)}>Backtest mã {r.symbol}</button>}
   </details>})}
   {visible.length>limit&&<button type="button" className="button ghost" onClick={()=>setLimit(limit+20)}>Xem thêm ({visible.length-limit})</button>}

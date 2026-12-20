@@ -117,7 +117,7 @@ test('range replay preserves missing rows, canonical tickets and status on actua
  const single=studyPolicy({feeds:cut,scope:['ACB','SSI'],settings:{...settings,capital:100e6},mode:'live',
   clock:replayClock(knownFrom),membership:{},participants:[]});
  const actual=report.sessions[0].variants[0].rows;
- assert.deepEqual(actual.map(({decisionId,rawTicket,finalTicket,candidates,group,...r})=>r),single.variants[0].rows);
+ assert.deepEqual(actual.map(({decisionId,rawTicket,finalTicket,candidates,group,confirmed,order,...r})=>r),single.variants[0].rows);
  assert.equal(actual[1].status,'UNKNOWN');
  assert.equal(actual[1].issued,false);
  assert.equal(new Set(report.sessions[0].variants.flatMap(v=>v.rows.map(r=>r.decisionId))).size,12);
