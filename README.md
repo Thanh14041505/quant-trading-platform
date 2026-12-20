@@ -1,4 +1,4 @@
-# T+ Lab v1.134.0
+# T+ Lab v1.135.0
 
 Ứng dụng nghiên cứu cổ phiếu Việt Nam. Scanner đọc OHLCV và tính tín hiệu trên trình duyệt. Khuyến nghị tổng hợp đối chiếu điểm vào, mức vô hiệu, kháng cự và chi phí. Fundamental & Hold bổ sung báo cáo doanh nghiệp, định giá theo ngành và vùng theo dõi trung, dài hạn.
 
@@ -40,6 +40,8 @@ Vite tự cập nhật giao diện. Nếu sửa mã máy chủ hay `.env.local`,
 **Tải tiếp lịch sử Hold** trong **Fundamental & Hold → Tải lịch sử P/E, P/B cả danh sách**. Dùng cùng trình duyệt và địa chỉ để ứng dụng nhận lại các mã đã tải đủ cùng kỳ. Bấm **Đồng bộ cơ bản** trước nếu danh sách có mã mới chưa có dữ liệu doanh nghiệp.
 
 ## Đọc một phiên
+
+Chọn **Tổng quan → Chuẩn bị cuối phiên** để tải giá và xem **Kế hoạch đầu tư phiên**. Mở cơ hội T+, hồ sơ gom/Hold/cổ tức, cấp vốn theo ảnh tài khoản và Forward gắn cùng revision. Các nguồn cơ bản, cổ tức và giao dịch chỉ tải khi bạn yêu cầu. [Hướng dẫn luồng cuối phiên v1.135](docs/RELEASE-v1.135.md)
 
 **Tổng quan → Khuyến nghị phiên** dùng cùng báo cáo với Khuyến nghị tổng hợp. Xem **Sức khỏe thị trường** ở Tổng quan hoặc **T+ Scanner → Market Health**. Tìm nhiều mã ở bảng Amihud để so độ nhạy hai chiều. Bản đồ khối lượng lấy 100 mã, RVOL20 lấy 40 mã và dùng chung ngưỡng GTGD TB20 mặc định 5 tỷ. [Công thức và giới hạn](docs/RELEASE-v1.103.md).
 

@@ -57,8 +57,8 @@ export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:
         const response=await fetch(`/api/market?symbols=${missing.join(',')}&bars=${bars}`,{
           headers:key?{'x-market-key':key}:{},signal:AbortSignal.any([signal,AbortSignal.timeout(27_000)]),
         });
-        payload=await response.json();
-        if([401,403,429].includes(response.status))throw Object.assign(Error(payload.error||'HTTP '+response.status),{fatal:true});
+        payload=await response.json().catch(()=>({}));
+        if([401,403,429].includes(response.status))throw Object.assign(Error(payload.error||'HTTP '+response.status),{fatal:true,status:response.status,retryAfter:response.headers.get('Retry-After')});
         if(!response.ok&&!payload.errors)throw Error(payload.error||'HTTP '+response.status);
       }
       const accept=async(s:string)=>{
