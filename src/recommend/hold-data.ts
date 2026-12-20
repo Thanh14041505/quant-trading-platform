@@ -22,3 +22,16 @@ export function incomeAt(packet:unknown,symbol:string,quote:{date:string;basis:s
   return {yieldPct:d.yieldPct,cash12:d.cash12,regular:d.recurring,coverage:coverage.text,
     warning:!!d.warnings.length||coverage.caution||Number(d.special12)>0};
 }
+
+export function researchIncomes(scope:string,packets:Record<string,unknown>,companies:Record<string,any>,
+ industryMap:Record<string,unknown>,day:string,clock:number,financials:Record<string,import('./engine').HoldEvidence>){
+ const incomes:Record<string,Income>={},incomeObservedAt:Record<string,number>={};
+ for(const symbol of scope.split(',')){
+  const packet=packets[symbol] as {quote?:any;stamp?:number}|undefined;
+  const legacy=incomeAt(packet,symbol,companies[symbol]?.quote,day,clock,companies[symbol],industryMap[symbol]);
+  const income=legacy??incomeAt(packet,symbol,packet?.quote,day,clock,companies[symbol],industryMap[symbol]);
+  if(financials[symbol])financials[symbol].income=legacy;
+  if(income){incomes[symbol]=income;if(typeof packet?.stamp==='number')incomeObservedAt[symbol]=packet.stamp;}
+ }
+ return {incomes,incomeObservedAt};
+}

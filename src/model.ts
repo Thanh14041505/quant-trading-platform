@@ -1,3 +1,4 @@
+import type {ResearchPolicy} from './decision/research-policy';
 import {vsaLimit} from './quant/smart-money';
 import {buildMarketContext,type MarketContext} from './market-context';
 import {methodFit} from './method-fit';
@@ -111,12 +112,12 @@ export function prepareAnalysis(symbol:string,feed:Feed,benchmark:Feed|undefined
  const technical=buildTechnicalMap(c,s,s.dgTolerance,availableAt);
  return {c,availableAt,benchmarkAt,daily,bm,regime,priceBasis,ctx,liquidity,row,pivots,dataBlockers,scanGates,technical};
 }
-export function analyze(symbol:string,feed:Feed,benchmark:Feed|undefined,s:Settings,demo=false,detail=true,clock=Date.now(),researchView=false):Analysis {
+export function analyze(symbol:string,feed:Feed,benchmark:Feed|undefined,s:Settings,demo=false,detail=true,clock=Date.now(),researchView=false,experiment?:ResearchPolicy):Analysis {
  const {c,availableAt,benchmarkAt,daily,bm,regime,priceBasis,ctx,liquidity,row,pivots,dataBlockers,scanGates,technical}=prepareAnalysis(symbol,feed,benchmark,s,demo,clock);
  let smartSnapshot:SmartSnapshot|undefined;
  const research=buildResearch(c,s,detail,packs=>{smartSnapshot=buildSmartSnapshot(c,benchmark?.candles??[],s,packs,availableAt,benchmarkAt);},availableAt,symbol);
  const methodVariants:Playbook[]|undefined=researchView?[]:undefined;
- const playbooks=buildPlaybooks(ctx,pivots,s,dataBlockers,technical,smartSnapshot,availableAt,methodVariants),primary=selectPlaybook(playbooks,s);
+ const playbooks=buildPlaybooks(ctx,pivots,s,dataBlockers,technical,smartSnapshot,availableAt,methodVariants,experiment),primary=selectPlaybook(playbooks,s);
  const decision:DecisionCode=dataBlockers.length?'BLOCKED':primary?.decision ?? 'WAIT_SETUP';
  const reason=dataBlockers.length?dataBlockers.join(' '):primary?.reason ?? (allLeading(s)?`Chưa có điểm vào theo rule hiện tại; không đồng nghĩa xu hướng xấu. Mốc phiên ${feed.sessionDate}: ${playbooks.find(p=>p.id==='BREAKOUT')?.trigger ?? ''} Hoặc chờ test MA9 ${technical.bands.D.ma9?.toFixed(0)??'N/A'} / MA20 ${technical.bands.D.ma20?.toFixed(0)??'N/A'} và nến xác nhận. Mốc các rule động có thể đổi mỗi phiên; Replay có thể ghim kế hoạch để đối chiếu.`:'Chưa có setup của họ chủ đạo '+profileLabel(s)+'; các kế hoạch tham khảo vẫn hiển thị riêng.');
  const historicalPlan=primary?.decision==='EXTENDED'?'Kế hoạch quanh vùng vào cũ đã hết hiệu lực. Các mức entry/TP cũ bị loại khỏi chart mua mới.':null;

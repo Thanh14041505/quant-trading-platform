@@ -60,7 +60,7 @@ async function readBatch(group,options,progress){
   options.signal.throwIfAborted();
   progress.requests++;
   const packet=await resource({action:'valuation',symbols:symbols.join(','),from,asOf,page:String(page)},
-   {...options,persist:false});
+   {...options,persist:false,retryRateLimit:true});
   if(packet.currentPage!==page||packet.rejected)throw Error('Trang lịch sử không đầy đủ.');
   if(page===1)total=packet.totalElements;
   if(total!==packet.totalElements)throw Error('Số dòng thay đổi giữa các trang.');

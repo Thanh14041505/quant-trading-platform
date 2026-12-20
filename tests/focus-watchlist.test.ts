@@ -77,3 +77,17 @@ test('real OCB moved past its old entry is excluded from the next-session shortl
  const benchmark=feed(f.VNINDEX),a=analyze('OCB',feed(f.OCB),benchmark,defaults),r=buildFocusReport([a],benchmark,defaults,{asOf:'2026-10-25'});
  assert.equal(a.row.price,10800);assert.equal(a.decision,'EXTENDED');assert.equal(r.shortlist.length,0);assert.equal(r.reads[0].buy,'NO_NEW');assert.ok(r.reads[0].exclusions.some(x=>x.includes('Không')||x.includes('không mua đuổi')));
 });
+
+test('research-only freeze rerun rechecks R:R and independent veto; default remains frozen',()=>{
+ const {a,benchmark,asOf}=scenario();
+ a.row.regime='STRONG_BEAR';
+ const original=focusRead(a,benchmark,defaults,asOf);
+ assert.equal(original.buy,'NO_NEW');
+ const without=()=>focusRead(a,benchmark,defaults,asOf,'STRONG_BEAR',a.feed.fetchedAt,{ignoreMarketFreeze:true});
+ assert.equal(without().buy,'READY');
+ a.ticket=makeLongTicket({low:9900,high:10100,sl:9500,targets:[10080],entrySource:'boundary test',targetSource:'boundary test'},10000,defaults);
+ assert.equal(without().buy,'WAIT');
+ a.technical.bands.D.maLoss=true;
+ assert.equal(without().buy,'NO_NEW');
+ assert.equal(focusRead(a,benchmark,defaults,asOf).buy,'NO_NEW');
+});

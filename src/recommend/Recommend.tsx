@@ -1,3 +1,5 @@
+import {HorizonPanel} from '../decision/HorizonPanel';
+import {PolicyExperimentPanel} from '../decision/PolicyExperimentPanel';
 import {DecisionRunPanel} from '../decision/DecisionRunPanel';
 import {lazy,Suspense} from 'react';
 const TrendMatrix=lazy(()=>import('./TrendMatrix'));
@@ -327,6 +329,8 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
         {r.symbol} · {r.setup.name} · {r.state==='BUY'?'Canh mua':'Theo dõi'}</button>)}
     </section>}
     {tab==='plan' && <DecisionRunPanel run={report.decisionRun} onOpen={onOpen} onResearch={onBacktest}/>}
+    {tab==='plan'&&<HorizonPanel run={report.horizonRun} mode={mode} onOpen={onOpen} status={research.horizonStatus}/>}
+    {tab==='plan'&&report.decisionRun&&<PolicyExperimentPanel revision={report.decisionRun.id} input={{feeds,scope:auditInput.scope,settings,clock:report.decisionRun.observedAt,membership:industryMap,participants:participants.rows,mode}}/>}
     {tab==='plan' && <OpportunityBoard active={active} analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
       attention={attention} participantHistory={flowHistory}
       sectorContext={sectorContext}

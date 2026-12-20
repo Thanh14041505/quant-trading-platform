@@ -1,3 +1,4 @@
+import {hierarchicalWalk,type EvidenceOutcome} from './strategy-evidence';
 import type {Feed} from '../model';
 import {scoreForward,type ForwardSignal} from '../signal-events/forward';
 import {quantile,unitRisk} from '../signal-events/path';
@@ -71,9 +72,11 @@ export function rollingStudy(samples:Sample[],days:string[],train=120,test=40){
  return {config:walkConfig,folds,suggestions,reservedFrom:days[end],total:oos.length};
 }
 
-export function walkForward(records:ForwardSignal[],feeds:Record<string,Feed>,days:string[],train?:number,test?:number){
+export function walkForward(records:ForwardSignal[],feeds:Record<string,Feed>,days:string[],train?:number,test?:number,sectors:Record<string,string>={}){
  const at=new Map(days.map((day,i)=>[day,i])),h=walkConfig.horizon;
  const rows:Sample[]=[];
+ const evidence:EvidenceOutcome[]=[];
+ const end=Math.floor(days.length*(1-walkConfig.reserve));
  let excluded=0;
  for(const t of records){
   const i=at.get(t.session);
@@ -83,10 +86,18 @@ export function walkForward(records:ForwardSignal[],feeds:Record<string,Feed>,da
    if(x.state!=='CLOSED'||!x.knownOn||x.knownOn>days[i+h])return;
    return {r:x.netPct/unitRisk(t,x.entry).pct,net:x.netPct,mae:t.atr&&x.mae!=null?-x.mae*x.entry/(100*t.atr):null};
   };
+  // Allow an outstanding sell to extend until before the untouched reserve.
+  // The fold builder then purges labels whose actual knownOn crosses a boundary.
+  const extended=scoreForward(t,feeds,h,end-i-1,'OPEN');
+  if(extended.state==='CLOSED'&&extended.knownOn&&at.has(extended.knownOn)){
+   const risk=unitRisk(t,extended.entry).pct;
+   if(risk>0&&Number.isFinite(extended.netPct/risk))evidence.push({id:t.id,symbol:t.symbol,
+    setup:t.playbook,sector:sectors[t.symbol]??null,signalOn:t.session,knownOn:extended.knownOn,netR:extended.netPct/risk});
+  }
   const normal=outcome(false),managed=outcome(true);
   const rr=estimate(t.close,t.stop,t.target,t.costs,t.exchange??'HOSE')?.netRR;
   if(!normal||!managed||rr==null||!t.limits){excluded++;continue;}
   rows.push({i,kind:t.limits.kind,symbol:t.symbol,rr,...normal,managed});
  }
- return {...rollingStudy(rows,days,train,test),excluded};
+ return {...rollingStudy(rows,days,train,test),excluded,hierarchical:hierarchicalWalk(evidence,days,train??120,test??40),evidenceN:evidence.length};
 }

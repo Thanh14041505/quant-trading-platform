@@ -218,7 +218,7 @@ export function runStudy(input:StudyInput,progress?:(done:number,total:number,da
   }
  }
  progress?.(scans.length,scans.length,days.at(-1)!);
- const rolling=options.walkForward?walkForward(frozen,feeds,days.slice(start),options.trainBars,options.testBars):null;
+ const rolling=options.walkForward?walkForward(frozen,feeds,days.slice(start),options.trainBars,options.testBars,sectors):null;
  return {rolling,version,cost:COST_VERSION,engine:STRATEGY_VERSION,protocol:'OOS-1',options,settings,sectors,sources,symbols,
   config:RECOMMEND_CONFIG,weights:{TPLUS_WEIGHTS:settings.alphaFlow||settings.alphaRank?TPLUS_RANK:TPLUS_WEIGHTS,ACCUMULATE_WEIGHTS,
    TECH_HOLD_WEIGHTS:settings.alphaRank?HOLD_RANK:TECH_HOLD_WEIGHTS,REVERSAL_WEIGHTS:settings.alphaTurn?TURN_WEIGHTS:REVERSAL_WEIGHTS},
