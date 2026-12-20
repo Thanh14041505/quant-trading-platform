@@ -138,7 +138,7 @@ export function fullBuyGates(p:Playbook,price:number,s:Settings):{gates:BuyGate[
  if(stopBreached(t,price))return {gates:[...gates,{id:'plan',detail:'Giá đã chạm hoặc xuyên SL. Chờ cấu trúc mới.'}],complete:false};
 
  const full=t.pricing && p.probeKind==='EARLY_SUPPORT'
-   ? priceTicket(t,price,s,limitsFor(planKind(p.id,p.countertrend),s,t.pricing.rules.board),1)
+   ? priceTicket(t,price,s,limitsFor(planKind(p.id,p.countertrend,s),s,t.pricing.rules.board),1)
    : ticketPolicy(t,s,s.minRR,p.countertrend?.5:1);
  const inZone=price>=t.low&&price<=t.high;
  if(!inZone)gates.push({id:'price',detail:`Giá ${price>t.high?'trên':'dưới'} vùng kỹ thuật ${t.low.toFixed(0)}–${t.high.toFixed(0)} VNĐ.`});
@@ -286,10 +286,10 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
   const result:Playbook={...p,score:0,decision:'WAIT_SETUP',reason:''};
   if(gapSample&&result.ticket)result.ticket={...result.ticket,gapSample};
   if(enhanced&&result.ticket&&contextual&&s.alphaRunner&&!p.countertrend&&cc.length){
-   const kind=planKind(p.id);
+   const kind=planKind(p.id,false,s);
    result.ticket={...result.ticket,managed:managedPlan(kind,vnDateFromUnix(cc.at(-1)!.time),s.pricingProfiles?.[kind]?.tp1Pct)};
   }
-  if(enhanced&&result.ticket)result.ticket=priceTicket(result.ticket,price,s,limitsFor(planKind(p.id,p.countertrend),s,board),p.countertrend?.5:result.ticket.riskMultiplier,regime==='BEAR'||regime==='STRONG_BEAR');
+  if(enhanced&&result.ticket)result.ticket=priceTicket(result.ticket,price,s,limitsFor(planKind(p.id,p.countertrend,s),s,board),p.countertrend?.5:result.ticket.riskMultiplier,regime==='BEAR'||regime==='STRONG_BEAR');
   Object.assign(result,decide(result,price,s));
   if(enhanced&&result.ticket&&result.probeKind==='EARLY_SUPPORT')result.ticket=priceTicket(result.ticket,price,s,limitsFor('PROBE',s,board),.5);
   result.score=evidenceChecklist(result).score;
@@ -399,7 +399,8 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
   const r=smart?.reads.D[preset.id];
   if(!r||!r.trigger||!r.ready||r.anchor==null||r.stop==null||r.stop>=r.anchor||(preset.id.startsWith('DG_')||preset.id.startsWith('ICHI_'))&&(allLeading(s)||!familyIsLead(SMART_FAMILIES[preset.id],s)))continue;
   const low=r.anchor*.995,high=r.anchor+Math.max(buffer,Math.min(atr*.6,r.anchor*.025));
-  const counter=regime==='BEAR'||!trendUp||preset.id.startsWith('DIV');
+  // Phân kỳ BASE ở chế độ thử nghiệm cũng phải qua cổng thăm dò và nửa ngân sách.
+  const counter=regime==='BEAR'||!trendUp||preset.id.startsWith('DIV')||planKind(preset.id,false,s)==='PROBE';
   const baseline=Math.min(low-buffer,r.stop);
   const stop=enhanced&&preset.id==='BREAK_RETEST'&&cc.length===n
    ?retestStop(cc,r.anchor,low,atr,baseline):baseline;

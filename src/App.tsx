@@ -93,7 +93,7 @@ const SmartFilters=lazy(()=>import('./SmartFilters').then(m=>({default:m.SmartFi
 import {validateSettings} from './settings-validation';
 const Detail=lazy(()=>import('./StockDetail'));
 const SettingsModal=lazy(()=>import('./SettingsModal'));
-function loadSettings():Settings {try{const raw=JSON.parse(localStorage.getItem('tplus.settings')||'null');if(!raw)return defaults;const next={...defaults};for(const key of Object.keys(defaults) as (keyof Settings)[])if(typeof raw[key]===typeof defaults[key])Object.assign(next,{[key]:raw[key]});validateSettings(next);return next;}catch{return defaults;}}
+function loadSettings():Settings {try{const raw=JSON.parse(localStorage.getItem('tplus.settings')||'null');if(!raw)return defaults;const next={...defaults};for(const key of Object.keys(defaults) as (keyof Settings)[])if(typeof raw[key]===typeof defaults[key])Object.assign(next,{[key]:raw[key]});if(raw.setupPricing==='SETUP-1')next.setupPricing=raw.setupPricing;validateSettings(next);return next;}catch{return defaults;}}
 function settingsCloudRequired(a:Analysis){return a.technical.config.spanBPeriod+a.technical.config.displacement;}
 function Badge({children,tone='neutral'}:{children:React.ReactNode;tone?:string}){return <span className={`badge ${tone}`}>{children}</span>;}
 function tone(a:string){return /CÓ THỂ|THĂM DÒ|BULL|STRONG_BUY|^BUY$|Tích lũy/.test(a)?'up':/BỎ QUA|EXIT|BEAR|SKIP|Phân phối|ERROR|HẾT HIỆU/.test(a)?'down':/CHỜ|WATCH|WAIT/.test(a)?'amber':'neutral';}

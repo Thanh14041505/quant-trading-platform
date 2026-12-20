@@ -73,8 +73,22 @@ const families:Record<PlanKind,string[]>={
   PROBE:['PROBE'],FAST:['FAST'],HOLD:['HOLD'],
 };
 export const setupMap=new Map((Object.keys(families) as PlanKind[]).flatMap(k=>families[k].map(id=>[id,k] as const)));
-export function planKind(id:string,countertrend=false):PlanKind {
-  return countertrend?'PROBE':setupMap.get(id.startsWith('RULE_TRIGGER:')?id.slice(13):id)??'PULLBACK';
+// SETUP-1 phân loại theo điều kiện kích hoạt, không suy đoán từ tiền tố BASE.
+export const setupPricingGroups = {
+  PULLBACK:['BASE_MA','BASE_ICHIMOKU','BASE_SMC','BASE_CONFLUENCE'],
+  BREAKOUT:['BASE_BB','BASE_WYCKOFF','BB_BASE'],
+  PROBE:['BASE_RSI','BASE_MACD','BASE_MFI','BASE_CMF'],
+  SWING:['DG_W','DG_M'],
+  BASE:['BASE'],
+} as const satisfies Partial<Record<PlanKind,readonly string[]>>;
+const setupV1=new Map<string,PlanKind>(Object.entries(setupPricingGroups)
+  .flatMap(([kind,ids])=>ids.map(id=>[id,kind as PlanKind] as const)));
+
+export function planKind(id:string,countertrend=false,s?:Pick<Settings,'setupPricing'|'planMode'>):PlanKind {
+  if(countertrend)return 'PROBE';
+  const key=id.startsWith('RULE_TRIGGER:')?id.slice(13):id;
+  if(s?.setupPricing==='SETUP-1'&&s.planMode!=='CLASSIC'&&setupV1.has(key))return setupV1.get(key)!;
+  return setupMap.get(key)??'PULLBACK';
 }
 
 // Không kéo SL vào trong mốc vô hiệu để đạt R:R.

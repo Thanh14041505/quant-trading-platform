@@ -11,6 +11,7 @@ export const profileFields={
 } as const;
 export const numericRules:Record<string,[number,number]>={smcSwingPct:[SMC_SWING_MIN,SMC_SWING_MAX],bars:[400,3000],tenkanPeriod:[2,100],kijunPeriod:[2,200],spanBPeriod:[2,200],displacement:[0,100],dgTolerance:[1.5,2],minValue:[0,1e6],minVol:[0,1e10],minPrice:[0,1e9],minRR:[0,20],probeMinRR:[1,20],minProfitPct:[1,30],capital:[1e5,1e14],risk:[.01,10],maxPosition:[1,100],buyFee:[0,5],sellFee:[0,5],sellTax:[0,5],slippage:[0,5]};
 export function validateSettings(s:Settings){
+ if(s.setupPricing!==undefined&&s.setupPricing!=="SETUP-1")throw Error("Sai phiên bản định giá setup.");
  for(const map of [s.autoBoards,s.pricingProfiles])if(map!==undefined&&(!map||typeof map!=='object'||Array.isArray(map)))throw Error('Sai cấu hình giá.');
  for(const [symbol,board] of Object.entries(s.autoBoards??{}))
    if(!/^[A-Z0-9]{2,10}$/.test(symbol)||!['HOSE','HNX','UPCOM'].includes(board))throw Error('Sai dữ liệu sàn.');

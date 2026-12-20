@@ -40,7 +40,7 @@ import type { TechnicalMap } from './technical';
 import { detectVsa } from './quant/smart-money';
 import { demoSeries } from './quant/demo-data';
 export const SETUPS: Record<TradeSetupType,string> = {PULLBACK_UPTREND:'Pullback xu hướng tăng',UPTREND_BREAKOUT_CONTINUATION:'Breakout tiếp diễn',DOWNTREND_RELIEF_RALLY:'Hồi trong xu hướng giảm',MAJOR_REVERSAL:'Đảo chiều khung lớn',NONE:'Chưa có setup'};
-export interface Settings {alphaExposure?:boolean;alphaTurn?:boolean;alphaHold?:boolean;alphaGap?:boolean;alphaRunner?:boolean;alphaSector?:boolean;alphaFlow?:boolean;alphaRank?:boolean;alphaTrend?:boolean;
+export interface Settings {alphaExposure?:boolean;alphaTurn?:boolean;alphaHold?:boolean;alphaGap?:boolean;alphaRunner?:boolean;alphaSector?:boolean;alphaFlow?:boolean;alphaRank?:boolean;alphaTrend?:boolean;setupPricing?:'SETUP-1';
  pricingProfiles?:Partial<Record<import('./entry-pricing').PlanKind,Partial<import('./entry-pricing').Profile>>>;
  autoBoards?:Record<string,import('./quant/fills').Exchange>;
  planMode?:import("./entry-pricing").PlanMode;defaultExchange?:import("./quant/fills").Exchange;boardOverrides?:string;targetPolicy?:'CONSERVATIVE'|'CONTEXTUAL'; watchlist:string; smcSwingPct:number;strategyLeads:string; bars:400|800|1000|2000|3000;tenkanPeriod:number;kijunPeriod:number;spanBPeriod:number;displacement:number;dgTolerance:number; minValue:number; minVol:number; minPrice:number; minRR:number; capital:number; risk:number; maxPosition:number; buyFee:number; sellFee:number; sellTax:number; slippage:number; allowCountertrend:boolean; allowEarlyProbe:boolean; probeMinRR:number; minProfitPct:number }
