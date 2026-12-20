@@ -268,9 +268,9 @@ export function runSetupEvidence(cases:readonly SetupCase[],feeds:Record<string,
     const fit=fits.get(r.group)??fitTakeProfit(labelsBySetup.get(r.group)??[],r.group,f.trainBefore);
     fits.set(r.group,fit);
     const capped=fit.cap===null?null:capTakeProfit(ticket,fit.cap);
-    const tp=capped?.state==='OK'?scoreForward(capped.ticket,cut,h,limit):null;
+    const tp=capped?.state==='OK'?scoreForward(capped.ticket,cut,h,limit):capped;
     return [{id:r.id,baseline:baseline.state,baseR:tradeR(ticket,baseline),ma20:ma20.state,ma20R:tradeR(ticket,ma20),
-     tp:tp?.state??capped?.state??'FALLBACK',tpR:tp?tradeR(ticket,tp):null,trainN:fit.n,trainClusters:fit.nEff}];
+     tp:tp?.state??'FALLBACK',tpR:tp?.state==='CLOSED'?tradeR(ticket,tp):null,trainN:fit.n,trainClusters:fit.nEff}];
    });
    const comparison=(field:'ma20R'|'tpR')=>{
     const common=items.filter(i=>i.baseR!==null&&i[field]!==null);

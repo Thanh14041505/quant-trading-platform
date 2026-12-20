@@ -63,6 +63,17 @@ export function study(input=cache()){
    add(pairs,k+' / '+l,spearman(r.map(x=>x.f[k]!),r.map(x=>x.f[l]!)));
   }
   for(const h of config.horizons){
+   if(h!==40&&i+h<n&&partition(i+h,n)===segment){
+    const matched=rows.flatMap(({symbol,f})=>{
+     const w=forwardWindow(feeds[symbol],bm,'live',date,date,h);
+     if(w.state!=='COMPLETE')return [];
+     const net=w.bars[h-1].close*sellFactor/(w.bars[0].open*buyFactor)-1;
+     const excess=net-(w.benchmark[h-1].close/w.benchmark[0].open-1);
+     return [{symbol,pattern:f.dScore,rs20:f.RS20,rs60:f.RS60,excess}];
+    });
+    const pair=pairedRank(matched);
+    if(pair)paired.push({date,segment,horizon:h,...pair});
+   }
    if(i+h+1>=n||partition(i+h+1,n)!==segment)continue;
    const samples=rows.flatMap(({symbol,f})=>{
     const w=forwardWindow(feeds[symbol],bm,'live',date,date,h+1);
@@ -70,10 +81,6 @@ export function study(input=cache()){
     const net=w.bars[h].close*sellFactor/(w.bars[0].open*buyFactor)-1;
     return [{symbol,f,net,excess:net-(w.benchmark[h].close/w.benchmark[0].open-1)}];
    });
-   if(h!==40){
-    const pair=pairedRank(samples.map(s=>({symbol:s.symbol,pattern:s.f.dScore,rs20:s.f.RS20,rs60:s.f.RS60,excess:s.excess})));
-    if(pair)paired.push({date,segment,horizon:h,...pair});
-   }
    for(const k of keys){
     const r=samples.filter(x=>x.f[k]!=null);
     for(const y of ['net','excess'] as const){
@@ -89,7 +96,8 @@ export function study(input=cache()){
   const buckets=samples.filter(p=>p.baseline.topVsEqualPct!==null&&p.withRs.topVsEqualPct!==null);
   return {id,days:samples.length,meanCoverage:mean(samples.map(p=>p.symbols)),
    pairedIC:ic.length,icDifference:ic.length?mean(ic.map(p=>p.withRs.ic!-p.baseline.ic!)):null,
-   pairedBuckets:buckets.length,topDifferencePct:buckets.length?mean(buckets.map(p=>p.withRs.topVsEqualPct!-p.baseline.topVsEqualPct!)):null};
+   pairedBuckets:buckets.length,topDifferencePct:buckets.length?mean(buckets.map(p=>p.withRs.topVsEqualPct!-p.baseline.topVsEqualPct!)):null,
+   positiveTopDifferenceDays:buckets.filter(p=>p.withRs.topVsEqualPct!>p.baseline.topVsEqualPct!).length};
  });
  return {settings,symbols,observations:dates.length,
   rankAblation:{protocol:rankAblationProtocol,folds,paired,

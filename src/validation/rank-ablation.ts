@@ -1,6 +1,7 @@
 import {ranks,spearman} from './statistics';
 
-export const rankAblationProtocol={id:'RS-PAIRED-1',minimum:3,top:.2,weights:[.5,.25,.25]} as const;
+export const rankAblationProtocol={id:'RS-PAIRED-1',minimum:3,top:.2,weights:[.5,.25,.25],
+ horizonBasis:'NEXT_OPEN_TO_NTH_CLOSE',cohort:'MATCHED_COMPLETE_RETURN'} as const;
 interface Row {symbol:string;pattern:number|null;rs20:number|null;rs60:number|null;excess:number}
 const average=(xs:number[])=>xs.reduce((n,v)=>n+v,0)/xs.length;
 
