@@ -215,8 +215,11 @@ export function computeFeatures(candles: Candle[]): Features {
     const ll = rollingMin(low, 14, i);
     if (hh != null && ll != null && hh !== ll) stochK[i] = ((close[i]! - ll) / (hh - ll)) * 100;
     else if (hh != null) stochK[i] = 50;
-    stochD[i] = sma(stochK.map((v) => v ?? 50), 3, i);
   }
+  // Chỉ tạo mảng đã điền mặc định MỘT lần. Trước đây map cả mảng trong mỗi vòng lặp nên chi phí là O(n²).
+  // sma tại i chỉ đọc các phần tử tới i, nên kết quả không đổi.
+  const stochKFilled = stochK.map((v) => v ?? 50);
+  for (let i = 0; i < n; i++) stochD[i] = sma(stochKFilled, 3, i);
 
   const cmf20: Array<number | null> = Array(n).fill(null);
   const mfv: number[] = Array(n).fill(0);
@@ -403,17 +406,28 @@ export function lastSnapshot(f: Features, benchmarkCloses?: number[] | null): Sn
   return snapshotAt(f, f.n - 1, benchmarkCloses);
 }
 
+// Khoá tuần/tháng chỉ phụ thuộc timestamp. resample được gọi lặp lại rất nhiều lần trên cùng các phiên
+// (mọi mã dùng chung lịch giao dịch), nên nhớ lại kết quả thay vì tạo Date mới cho từng nến.
+const periodKeys = { week: new Map<number, string>(), month: new Map<number, string>() };
+function periodKey(time: number, kind: "week" | "month"): string {
+  const cache = periodKeys[kind];
+  let key = cache.get(time);
+  if (key === undefined) {
+    const d = new Date(vnDateFromUnix(time)+"T12:00:00Z");
+    key = kind === "week" ? isoWeekKey(d) : `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
+    if (cache.size >= 8192) cache.clear(); // chặn bộ nhớ phình ra
+    cache.set(time, key);
+  }
+  return key;
+}
+
 export function resample(
   candles: Candle[],
   kind: "week" | "month",
 ): Candle[] {
   const groups = new Map<string, Candle[]>();
   for (const c of candles) {
-    const d = new Date(vnDateFromUnix(c.time)+"T12:00:00Z");
-    const key =
-      kind === "week"
-        ? isoWeekKey(d)
-        : `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
+    const key = periodKey(c.time, kind);
     const arr = groups.get(key) ?? [];
     arr.push(c);
     groups.set(key, arr);

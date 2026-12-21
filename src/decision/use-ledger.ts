@@ -19,8 +19,8 @@ export function useDecisionLedger(run:DecisionRun|undefined){
   appendRecords(DECISION_BOOK,[run]).then(async n=>{
    if(!alive)return;
    setStatus(n?'Đã lưu quyết định cuối.':'Đã có revision này, giữ nguyên bản đầu.');
-   const rows=await loadRecords<DecisionRun>(DECISION_BOOK);
-   if(alive)setSaved(rows);
+   // Chỉ nối bản vừa lưu, không đọc lại toàn bộ nhật ký (mỗi revision nặng vài MB).
+   if(n)setSaved(prev=>prev.some(r=>r.id===run.id)?prev:[...prev,run]);
   }).catch(e=>{if(alive)setStatus('CHƯA LƯU QUYẾT ĐỊNH: '+String(e));});
   return()=>{alive=false;};
  },[run]);

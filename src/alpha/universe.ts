@@ -19,6 +19,9 @@ export function universe(feeds:Record<string,Feed>,scope:string[],membership:Mem
  const days=index.slice(-21).map(b=>day(b.time));
  const matched=moneyFlowMatchedShares(feeds,scope,days).bySymbol;
  const flow=new Map<string,FlowRead>();
+ // Gom dòng ngoại/tự doanh theo mã một lần, thay vì lọc toàn bộ rows cho từng mã.
+ const rowsBySymbol=new Map<string,ParticipantHistoryRow[]>();
+ for(const r of rows){const list=rowsBySymbol.get(r.symbol);if(list)list.push(r);else rowsBySymbol.set(r.symbol,[r]);}
  const members=scope.flatMap(symbol=>{
   const f=feeds[symbol];if(!f||f.fetchedAt>clock||!days.length)return [];
   const c=closedDaily(f.candles,Math.min(clock,f.fetchedAt));
@@ -31,7 +34,7 @@ export function universe(feeds:Record<string,Feed>,scope:string[],membership:Mem
   const price5=read?.stock??null;
   const {state}=classifyFlow({symbol,price5,rs5:read?read.stock-read.benchmark:null,sector5,
    matched:matched[symbol],flow:flowPersistence(feeds[symbol],days,clock)});
-  flow.set(symbol,readFlow(feeds[symbol],rows.filter(r=>r.symbol===symbol),days,clock,state));
+  flow.set(symbol,readFlow(feeds[symbol],rowsBySymbol.get(symbol)??[],days,clock,state));
  }
  const sectors=new Map<string,SectorRead>();
  if(days.length&&Object.keys(membership).length){

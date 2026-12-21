@@ -277,6 +277,10 @@ export function useParticipantHistory(mode:'live'|'demo',apiKey:string,marketFee
   },[retryAt]);
 
   const benchmark=mode==='live'?marketFeed??data.benchmark:undefined;
+  // Engine quyết định rất nặng: giữ nguyên đầu vào trong lúc đang đồng bộ, chỉ cập nhật khi xong hoặc dừng.
+  // Bảng ngoại/tự doanh vẫn dùng data.rows nên vẫn hiện dần.
+  const [engineRows,setEngineRows]=useState(data.rows);
+  if(!loading&&engineRows!==data.rows)setEngineRows(data.rows);
   const stop=useCallback(()=>controller.current?.abort(),[]);
   const load=useCallback(async(symbols:readonly string[],through?:string)=>{
     if(mode!=='live'||!ready||controller.current||retryAt!==undefined&&retryAt>Date.now())return;
@@ -332,8 +336,8 @@ export function useParticipantHistory(mode:'live'|'demo',apiKey:string,marketFee
   },[apiKey,benchmark,data,marketFeed,mode,ready,retryAt]);
 
   return useMemo(()=>({
-    rows:mode==='live'?data.rows:[],coverage:mode==='live'?data.coverage:{},benchmark,
+    rows:mode==='live'?data.rows:[],engineRows:mode==='live'?engineRows:[],coverage:mode==='live'?data.coverage:{},benchmark,
     ready:ready&&mode==='live',loading,progress,retryAt,issues,load,stop,
-  }),[mode,data,benchmark,ready,loading,progress,retryAt,issues,load,stop]);
+  }),[mode,data,engineRows,benchmark,ready,loading,progress,retryAt,issues,load,stop]);
 }
 export type ParticipantHistoryClient=ReturnType<typeof useParticipantHistory>;
