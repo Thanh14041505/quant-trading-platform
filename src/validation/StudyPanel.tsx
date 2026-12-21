@@ -26,7 +26,7 @@ function summarize(r:StudyReport,g:Group,h:Horizon,s:Segment){
  const filter=(x:{group:Group;horizon:Horizon;segment:Segment})=>x.group===g&&x.horizon===h&&x.segment===s;
  return stats(r.observed.filter(filter),r.excluded.filter(filter));
 }
-export function StudyResults({report:r}:{report:StudyReport}){
+export function StudyResults({report:r,accountOnly=false}:{report:StudyReport,accountOnly?:boolean}){
  const [segment,setSegment]=useState<Segment>('test');
  const [horizon,setHorizon]=useState<Horizon>(5);
  const rows=useMemo(()=>groupIds.map(id=>({id,...summarize(r,id,horizon,segment)})),[r,horizon,segment]);
@@ -57,6 +57,7 @@ export function StudyResults({report:r}:{report:StudyReport}){
   {r.sources.some(f=>f.symbol!=='VNINDEX'&&f.basis!=='ADJUSTED_OHLC')&&
    <p className="validation-note">Có giá thô hoặc chưa xác minh điều chỉnh. Chỉ dùng để khảo sát.</p>}
   {r.portfolio?<ScannerPanel report={r.portfolio}/>:<p>Danh mục Scanner cần bước 1 và tối đa 400 mã.</p>}
+  <div hidden={accountOnly}>
   <div className="validation-fields">
    <label>Tập thời gian<select value={segment} onChange={e=>setSegment(e.target.value as Segment)}>
     {segments.map(id=><option key={id} value={id}>{segmentNames[id]}</option>)}</select></label>
@@ -91,11 +92,11 @@ export function StudyResults({report:r}:{report:StudyReport}){
     <td>{fmt(x.baseIC,3)} / {fmt(x.equalIC,3)}</td><td>{pct(x.top)} / {pct(x.uniform)}</td><td>{x.topDays}</td></tr>)}
   </tbody></table></div>
   {groupIds.indexOf(group)<6&&selected.pairs<10&&<p className="validation-note">Chỉ có {selected.pairs} ngày so hạng hợp lệ. Chưa đủ căn cứ chọn bộ trọng số.</p>}
-  <p>So hạng cho 6 nhóm đầu khi có ít nhất 3 mã đủ kỳ cùng ngày và không thiếu kết quả. Bỏ ngày có điểm hoặc lợi suất đồng hạng toàn bộ khi đo Spearman. Top 1 lấy trung bình nếu đồng điểm.</p>
+  <p>So hạng cho 6 nhóm đầu khi có ít nhất 3 mã đủ kỳ cùng ngày và không thiếu kết quả. Bỏ ngày có điểm hoặc lợi suất đồng hạng toàn bộ khi đo Spearman. Top 1 lấy trung bình nếu đồng điểm.</p></div>
  </div>;
 }
 
-export function StudyPanel({feeds,settings,mode,membership,scanning}:{
+export function StudyPanel({feeds,settings,mode,membership,scanning,accountOnly=false}:{accountOnly?:boolean;
  feeds:Record<string,Feed>;settings:Settings;mode:string;membership:TradingMembership;scanning:boolean;
 }){
  const [labels,setLabels]=useState('');
@@ -137,10 +138,10 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
   }catch(e){stop(e instanceof Error?e.message:String(e));}
  };
  return <section className="panel validation">
-  <SetupEvidencePanel feeds={feeds} mode={mode} settings={settings}/>
+  {!accountOnly&&<><SetupEvidencePanel feeds={feeds} mode={mode} settings={settings}/>
   <span className="eyebrow">NGHIÊN CỨU · D1</span>
   <h2>Kiểm định tín hiệu và trọng số</h2>
-  <SetupStudy/>
+  <SetupStudy/></>}{accountOnly&&<h2>Danh mục Scanner T+ · dùng chung vốn</h2>}
   <p>Đo biến động sau tín hiệu trên giá thực đã quét. So trọng số hiện hành với chia đều, giữ nguyên quy tắc chọn mã. Kết quả không tự thay đổi Scanner.</p>
   <details><summary>Phương pháp và giới hạn</summary>
    <p>Ngoài bảng danh mục, các bảng đo lợi suất sau khi xuất hiện tín hiệu. Phép đo này không giả định đã khớp ticket, chạm dừng lỗ hoặc chốt lời. Một mã có thể xuất hiện nhiều ngày và thuộc nhiều nhóm.</p>
@@ -171,9 +172,9 @@ export function StudyPanel({feeds,settings,mode,membership,scanning}:{
    <p>Bước 1 mở thống kê chuyển pha Wyckoff và VSA. Rổ lớn có thể mất nhiều phút. Nên thử vài mã trước. Cần ít nhất 349 nến VNINDEX. Khi lịch sử ngắn, số phiên xét tự giảm để dành 249 phiên khởi tạo.</p>
   </>}
   {progress?<><progress value={progress.done} max={progress.total}/><button className="button stop" onClick={()=>stop('Đã hủy lượt chạy.')}>Hủy kiểm định</button></>:
-   mode==='live'&&<><button className="button primary" disabled={scanning} onClick={()=>run()}>Chạy kiểm định</button>{' '}
+   mode==='live'&&<><button hidden={accountOnly} className="button primary" disabled={scanning} onClick={()=>run()}>Chạy kiểm định</button>{' '}
     <button className="button ghost" disabled={scanning} onClick={()=>run(true)}>Backtest Scanner từng phiên</button></>}
   <span role="status" aria-live="polite">{message}</span>
-  {report&&<StudyResults report={report}/>}
+  {report&&<StudyResults report={report} accountOnly={accountOnly}/>}
  </section>;
 }

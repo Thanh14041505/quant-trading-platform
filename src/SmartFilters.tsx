@@ -79,7 +79,7 @@ function RuleEvidence({preset,frame,matches,ready,total,onOpen,onBacktest,onFami
   return <section className="scanner-rule-selection" aria-label="Điều kiện đang áp dụng">
     <div className="scanner-rule-selection-head">
       <div><h3>{preset.name}</h3><span className="scanner-rule-muted">{choiceText(id)} · {frame} · {ready}/{total} mã đủ dữ liệu · {matches.length} mã khớp trước lọc bổ sung</span></div>
-      {!context&&onBacktest&&<button type="button" className="button subtle" onClick={()=>onBacktest(id,frame)}>Kiểm định đúng rule trong Strategy Lab</button>}
+      {!context&&onBacktest&&<button type="button" className="button subtle" onClick={()=>onBacktest(id,frame)}>Kiểm định đúng rule trong Backtest Lab</button>}
     </div>
     <p>{preset.note}</p>
     {shown.length>0&&<details className="scanner-rule-evidence">
@@ -298,7 +298,7 @@ export function SmartFilters({rows,divergenceScope=rows,value,view,frame,timing,
       <details className="scanner-rule-help"><summary>Cách đọc kết quả</summary>
         <p><b>Bối cảnh</b> mô tả vị trí giá hoặc cấu trúc. <b>Chuẩn bị</b> có mốc để theo dõi. <b>Kích hoạt</b> là điều kiện kỹ thuật đã đạt. Quyền mua còn phụ thuộc vùng giá, thanh khoản và R:R ròng của ticket.</p>
         <p>Độ mới tính ở lần bắt đầu kích hoạt. Các điều kiện chuẩn bị hiển thị theo phiên đánh giá. Khung D/W dùng nến đã đóng tại lúc tải. Bộ lọc có ghi D/W/M trong tên dùng khung của chính điều kiện.</p>
-        <p>Quy tắc PK trong Strategy Lab yêu cầu nến phục hồi tại thời điểm xác nhận. Lọc nhanh PK dương ở trên đếm sự kiện xác nhận và có thể hiện cả mã bị chặn giao dịch.</p>
+        <p>Quy tắc PK trong Backtest Lab yêu cầu nến phục hồi tại thời điểm xác nhận. Lọc nhanh PK dương ở trên đếm sự kiện xác nhận và có thể hiện cả mã bị chặn giao dịch.</p>
         <p>Họ chủ đạo · {profileLabel({strategyLeads})}. Ngưỡng swing SMC dùng chung · {smcSwingPercent({smcSwingPct})}%. <button type="button" className="button ghost" onClick={()=>{location.hash='scanner-confluence';}}>Xem chủ đạo & hợp lưu</button></p>
       </details>
     </div>}

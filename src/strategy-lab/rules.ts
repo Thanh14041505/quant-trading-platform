@@ -78,7 +78,16 @@ export function smartExecutionAt(ctx:RuleContext,i:number,id:SmartId,frame:Smart
  }
  return {...current,...(chosen?.oscillator?{oscillator:chosen.oscillator}:{}),ready:current.ready||!!chosen,buy:!!chosen&&!current.sell,anchor:top,stop:chosen?.stop??current.stop,reason:`Chuẩn bị ${id} trong10 nến trước → đóng vượt đỉnh6 của nền đó với RVOL≥1.2 và nến phục hồi; không mua khi chỉ mới khớp bộ chuẩn bị.`};
 }
-export function historicalEligible(c:Candle[],i:number,s:Settings){if(i<249||!c[i]||c[i].volume<=0||c[i].close<s.minPrice)return false;const w=c.slice(i-19,i+1);return w.reduce((v,b)=>v+b.volume,0)/20>=s.minVol&&(liquidity20(undefined,w,0).avgValue20??-1)>=s.minValue*1e6;}
+export function eligibilityIssue(c:Candle[],i:number,s:Settings){
+ if(i<249||!c[i])return 'Chưa đủ 250 nến D'
+ if(c[i].volume<=0)return 'Không có giao dịch'
+ if(c[i].close<s.minPrice)return 'Giá dưới ngưỡng Scanner'
+ const w=c.slice(i-19,i+1)
+ if(!(w.reduce((v,b)=>v+b.volume,0)/20>=s.minVol))return 'Khối lượng TB20 dưới ngưỡng'
+ if(!((liquidity20(undefined,w,0).avgValue20??-1)>=s.minValue*1e6))return 'GTGD20 thiếu hoặc dưới ngưỡng'
+ return null
+}
+export function historicalEligible(c:Candle[],i:number,s:Settings){return eligibilityIssue(c,i,s)===null}
 export interface SignalTiming {signalDate:string|null;signalClose:number|null;signalAge:number|null;episodeDate:string|null;episodeClose:number|null;episodeAge:number|null;episodeTruncated:boolean;newSignal:boolean;changePct:number|null;episodeChangePct:number|null}
 /** A raw technical rule hit can repeat while a simulated account is already invested.
  * Date fields describe technical evidence, never a filled order. Scan at most60 prior bars. */

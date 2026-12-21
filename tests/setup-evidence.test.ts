@@ -85,6 +85,7 @@ test('two setups on one close have separate signal labels, and later evidence is
 test('setup deep links preserve the exact source, revision and confirmed cutoff',()=>{
  const context={symbol:'VNM',setup:'BOX:A/B & C',source:'STRUCTURE',revision:'77ed763a65528866',asOf:'2026-08-12'};
  assert.deepEqual(readEvidenceContext(evidenceHref(context)),context);
+ assert.deepEqual(readEvidenceContext(evidenceHref(context).replace('#backtest?tab=study&','#strategy-lab?')),context);
  assert.equal(readEvidenceContext(evidenceHref({...context,revision:'bad'})),null);
  assert.equal(readEvidenceContext(evidenceHref({...context,asOf:'2026-02-31'})),null);
 });

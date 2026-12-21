@@ -3,7 +3,7 @@ import {closedDaily} from '../money-flow/pack';
 import {vnDateFromUnix as day} from '../quant/dates';
 import {EXACT_SMART_PRESETS,D_ONLY_SMART,type SmartFrame,type SmartId} from '../smart-filters';
 import {STRATEGY_VERSION} from './rules';
-import {evidenceStatus,feedFingerprint,runStrategySymbol,strategyDefaults,type StrategyResult} from './backtest';
+import {evidenceCode,evidenceStatus,feedFingerprint,runStrategySymbol,strategyDefaults,type StrategyResult} from './backtest';
 import {strategyKey as settingsKey} from '../desk/settings-key';
 
 export const profileKey=(s:Settings,mode:string)=>JSON.stringify(['PROFILE-1',STRATEGY_VERSION,mode,settingsKey(s)]);
@@ -16,7 +16,7 @@ export function studyCutoff(benchmark:Feed){
   if(!last)throw Error('Cần ít nhất hai phiên VNINDEX đã chốt.');
   return day(last.time);
 }
-function prefix(f:Feed,cut:string,start?:string):Feed|null {
+export function prefix(f:Feed,cut:string,start?:string):Feed|null {
   const candles=closedDaily(f.candles,f.fetchedAt).filter(b=>{
     const d=day(b.time);return d<=cut && (!start||d>=start);
   });
@@ -28,9 +28,10 @@ export function summarizeRule(r:StrategyResult,min:number){
     trainReturn:r.train.metrics.netReturnPct,trades:r.test.metrics.trades,mean:r.test.meanTradePct,
     net:r.test.metrics.netReturnPct,dd:r.test.metrics.maxDrawdownPct,win:r.test.metrics.winRate,
     positiveFolds:r.positiveFolds,nonemptyFolds:r.nonemptyFolds,stress:r.costStress?.metrics.netReturnPct??null,
-    evidence:evidenceStatus(r,min),firstTest:r.splitDate,triggerBars:r.triggerBars};
+    evidenceCode:evidenceCode(r,min),evidence:evidenceStatus(r,min),firstTest:r.splitDate,triggerBars:r.triggerBars};
 }
-export type RuleProfile=ReturnType<typeof summarizeRule>;
+// Older IndexedDB profiles only carry the translated status.
+export type RuleProfile=Omit<ReturnType<typeof summarizeRule>,'evidenceCode'>&{evidenceCode?:ReturnType<typeof evidenceCode>};
 export function developmentPick(rows:RuleProfile[],min:number) {
   return rows.filter(r=>r.trainTrades>=min && r.trainReturn>0 && (r.trainMean??0)>0)
     .sort((a,b)=>b.trainMean!-a.trainMean!||b.trainTrades-a.trainTrades||a.id.localeCompare(b.id)||a.frame.localeCompare(b.frame))[0]??null;
@@ -73,6 +74,6 @@ export function profileMatch(a:Analysis,p:SymbolProfile|undefined,bm:Feed|undefi
   if(!row)return {note:'Chưa có rule đủ mẫu và dương ở kỳ chọn.'};
   const signal=a.smartSnapshot?.reads[row.frame][row.id];
   const matched=!!signal?.ready && signal.trigger && !!signal.timing.signalDate && signal.timing.signalDate>p.cut && signal.timing.signalDate<=a.feed.sessionDate;
-  return {row,matched,alert:matched && row.evidence==='ỨNG VIÊN KIỂM TRA THÊM',
+  return {row,matched,alert:matched && (row.evidenceCode?row.evidenceCode==='POSITIVE':['ỨNG VIÊN KIỂM TRA THÊM','DƯƠNG TRÊN TEST'].includes(row.evidence)),
     note:matched?'Đúng trigger sau kỳ nghiên cứu':'Chờ đúng trigger sau kỳ nghiên cứu'};
 }
