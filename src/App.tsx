@@ -153,9 +153,9 @@ export function App(){
   [feeds,scanScope,scanStrength,sectorContext.membership]);
  const [alphaModule,setAlphaModule]=useState<typeof import('./alpha/universe')>();
  useEffect(()=>{void import('./alpha/universe').then(setAlphaModule).catch(()=>setMessage('Thiếu bộ dữ liệu xếp hạng.'));},[]);
- const decisionClock=useMemo(()=>Math.max(analysis.clock??0,Date.now()),[analysis.clock,feeds,settings,mode,sectorContext.membership,participants.rows]);
- const universe=useMemo(()=>scanWorking||!analyses.length?undefined:alphaModule?.universe(feeds,scanScope,sectorContext.membership,participants.rows,decisionClock,settings.alphaExposure),
-  [alphaModule,analyses,feeds,scanScope,sectorContext.membership,participants.rows,scanWorking,settings.alphaExposure,decisionClock]);
+ const decisionClock=useMemo(()=>Math.max(analysis.clock??0,Date.now()),[analysis.clock,feeds,settings,mode,sectorContext.membership,participants.engineRows]);
+ const universe=useMemo(()=>scanWorking||!analyses.length?undefined:alphaModule?.universe(feeds,scanScope,sectorContext.membership,participants.engineRows,decisionClock,settings.alphaExposure),
+  [alphaModule,analyses,feeds,scanScope,sectorContext.membership,participants.engineRows,scanWorking,settings.alphaExposure,decisionClock]);
  const canFinalize=!scanWorking&&!analysis.pending&&!analysis.failure&&!analysis.paused&&!!universe&&analyses.length>0&&
    analyses.every(a=>a.feed===feeds[a.row.symbol]&&a.analysisSettingsKey===settingsKey(settings));
  const signals=useMemo(()=>!canFinalize?undefined:prepareSignals(analyses,feeds,settings,mode,decisionClock,universe),
@@ -163,11 +163,11 @@ export function App(){
  const decisionRun=useMemo(()=>{
   if(!signals||scanWorking||analysis.pending||analysis.failure||analysis.paused||!universe||
     analyses.some(a=>a.feed!==feeds[a.row.symbol]||a.analysisSettingsKey!==settingsKey(settings)))return undefined;
-  const snapshot=scanSnapshot(feeds,scanScope,settings,mode,signals.clock,sectorContext.membership,participants.rows,
+  const snapshot=scanSnapshot(feeds,scanScope,settings,mode,signals.clock,sectorContext.membership,participants.engineRows,
    [analyses.map(a=>a.row.symbol).sort(),Object.entries({...errors,...analysisErrors}).sort(),
     [...signals.tplusExecution].sort(([a],[b])=>a.localeCompare(b)).map(([s,x])=>[s,x.status,x.source,x.reason,x.sized?.shares,x.structure?.id])]);
   return buildDecisionRun(snapshot,analyses,signals.tplusExecution,settings,signals.focusBySymbol,{...errors,...analysisErrors});
- },[signals,scanWorking,analysis.pending,analysis.failure,analysis.paused,universe,analyses,feeds,scanScope,settings,mode,sectorContext.membership,participants.rows,errors,analysisErrors]);
+ },[signals,scanWorking,analysis.pending,analysis.failure,analysis.paused,universe,analyses,feeds,scanScope,settings,mode,sectorContext.membership,participants.engineRows,errors,analysisErrors]);
  const decisionBook=useDecisionLedger(decisionRun);
  const decisionBySymbol=useMemo(()=>new Map(decisionRun?.records.map(r=>[r.symbol,r])??[]),[decisionRun]);
  const research=useReport(analyses,feeds,settings,mode,sectorContext.membership,signals,scanScope,scanWorking,screen==='hold',decisionRun);
