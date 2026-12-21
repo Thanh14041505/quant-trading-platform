@@ -1,65 +1,592 @@
-import {ProfileLab} from './ProfileLab';
-import {profileKey} from './profiles';
-import {exitDescription} from '../exit-engine';
-import {closedDaily} from '../money-flow/pack';
-import {ExitStudyPanel} from '../ExitStudyPanel';
-import {ExitControls} from '../ExitControls';
-import {ExitReview} from '../ExitReview';
-import {exitPlanDefaults} from '../exit-engine';
-import {profileLabel} from '../strategy-profile';
-import {smcSwingPercent} from '../quant/smc-config';
-import {SignalHistory} from '../SignalHistory';
-import {EXECUTION_REASONS} from './diagnosis';
-import {ExperimentPanel} from './ExperimentPanel';
-import {performanceTone} from '../ui-semantics';
-import {useEffect,useMemo,useRef,useState} from 'react';
-import type {Analysis,Feed,Settings} from '../model';
-import {fmt,price} from '../model';
-import {EXACT_SMART_PRESETS,D_ONLY_SMART} from '../smart-filters';
-import type {SmartId,SmartFrame} from '../smart-filters';
-import {strategyGroup,STRATEGY_VERSION} from './rules';
-import {strategyDefaults,validateOptions,rankStrategies,strategyCacheKey,evidenceStatus} from './backtest';
-import type {StrategyOptions,StrategyResult,StrategyRank} from './backtest';
-import {readRecord,writeRecord} from '../hold/storage.mjs';
-export interface StrategyLaunch {id:SmartId;frame:SmartFrame;symbols:string[];at:number}
-export function StrategyLab({analyses,feeds,settings,mode,launch,onOpen}:{analyses:Analysis[];feeds:Record<string,Feed>;settings:Settings;mode:string;launch:StrategyLaunch|null;onOpen:(s:string)=>void}){
- const [options,setOptions]=useState<StrategyOptions>(()=>({...strategyDefaults(settings),sampleMode:'SPLIT',config:{...strategyDefaults(settings).config,exitPlan:{...exitPlanDefaults(),mode:'THESIS',strongResistance:false}},ids:[launch?.id??'MA_FAST'],frame:launch?.frame??'D'})),[scope,setScope]=useState<'FILTERED'|'SCAN'>('FILTERED'),[symbols,setSymbols]=useState(launch?.symbols??analyses.map(a=>a.row.symbol)),[results,setResults]=useState<StrategyResult[]>([]),[errors,setErrors]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false),[progress,setProgress]=useState(''),[message,setMessage]=useState(''),[rank,setRank]=useState<StrategyRank>('wilsonLow'),[filterId,setFilterId]=useState('all'),[detail,setDetail]=useState<StrategyResult|null>(null),[page,setPage]=useState(0),[captured,setCaptured]=useState<any>(null);
- const pending=useRef<((e:Error)=>void)|null>(null);
- const worker=useRef<Worker|null>(null),running=useRef(false),generation=useRef(0),cancelled=useRef(false),capturedRef=useRef<{options:StrategyOptions;settings:Settings;signatures:Record<string,string>}|null>(null);
- useEffect(()=>{if(launch&&!running.current){setOptions(o=>({...o,ids:[launch.id],frame:launch.frame}));setSymbols(launch.symbols);setScope('FILTERED');setMessage('Đã nhận đúng danh sách đang hiển thị sau các bộ lọc bổ sung; chưa chạy backtest.');}},[launch?.at]);
- useEffect(()=>()=>{cancelled.current=true;generation.current++;worker.current?.terminate();pending.current?.(Error('Đã hủy'));pending.current=null;},[]);
- const stop=()=>{pending.current?.(Error('Đã hủy'));pending.current=null;cancelled.current=true;generation.current++;worker.current?.terminate();worker.current=null;running.current=false;setBusy(false);setMessage('Đã dừng; kết quả các mã hoàn tất được giữ. Chạy lại sẽ dùng cache đúng cấu hình và dữ liệu.');};
- const choose=scope==='SCAN'?analyses.map(a=>a.row.symbol):symbols;
- const compute=(w:Worker,symbol:string,feed:Feed,job:number,detail=false)=>new Promise<StrategyResult[]>((resolve,reject)=>{
-  pending.current=reject;
-  w.onerror=e=>{pending.current=null;reject(Object.assign(Error(e.message||'Worker lỗi'),{fatal:true}));};
-  w.onmessage=e=>{if(e.data.job!==job)return;if(e.data.type==='progress')setProgress(p=>p.split(' · kỹ thuật')[0]+` · kỹ thuật ${e.data.done}/${e.data.total}`);else if(e.data.type==='error'){pending.current=null;reject(Error(e.data.error));}else {pending.current=null;resolve(e.data.rows);}};w.postMessage({job,symbol,feed,detail});
- });
- const run=async()=>{
-  if(running.current)return;try{validateOptions(options);if(!choose.length||choose.length>500)throw Error('Cần1–500 mã đã tải giá.');}catch(e){setMessage(String(e));return;}
-  const token=++generation.current,o=structuredClone(options),s={...settings},cohort=[...new Set(choose)],benchmark=feeds.VNINDEX,snapshot=feeds,signatures:Record<string,string>={};capturedRef.current={options:o,settings:s,signatures};
-  setResults([]);setErrors({});setDetail(null);setPage(0);setBusy(true);setMessage('');running.current=true;cancelled.current=false;const w=new Worker(new URL('./worker.ts',import.meta.url),{type:'module'});worker.current=w;w.postMessage({type:'configure',settings:s,options:o,benchmark});let all:StrategyResult[]=[],issues:Record<string,string>={},hits=0;
-  const meta={version:STRATEGY_VERSION,options:o,settings:s,cohort,mode,scope,startedAt:new Date().toISOString(),note:'Current selected cohort; independent accounts, not portfolio. Existing downloaded OHLCV only, no extra API request.'};setCaptured(meta);
-  try{for(let i=0;i<cohort.length;i++){
-   if(cancelled.current||token!==generation.current)break;const symbol=cohort[i],feed=snapshot[symbol];setProgress(`${i}/${cohort.length} · ${symbol}`);
-   try{if(!feed)throw Error('Chưa có giá trong snapshot; quét Scanner trước.');if(mode!=='demo'&&/DEMO/i.test(feed.source))throw Error('Không trộn giá DEMO trong lượt dữ liệu thật.');const signature=strategyCacheKey(symbol,feed,benchmark,s,o);signatures[symbol]=signature;
-    const key='strategy-lab:'+symbol,cached=await readRecord(key);if(cancelled.current||token!==generation.current)break;let rows:StrategyResult[];
-    if(cached?.signature===signature&&cached?.rows&&Date.now()-cached.savedAt<7*86400000){rows=cached.rows;hits++;}else{rows=await compute(w,symbol,feed,i+1);if(cancelled.current||token!==generation.current)break;await writeRecord(key,{signature,rows,savedAt:Date.now()});}
-    all=[...all,...rows];setResults(all);
-   }catch(e){if(cancelled.current||token!==generation.current)break;if((e as {fatal?:boolean}).fatal)throw e;issues={...issues,[symbol]:String(e)};setErrors(issues);}
-   if(token===generation.current)await writeRecord('strategy-lab:last',{...meta,results:all,errors:issues,signatures,updatedAt:new Date().toISOString()});
-  }if(token===generation.current){setProgress(`${cohort.length}/${cohort.length}`);setMessage(`Hoàn tất ${all.length} tổ hợp; cache ${hits} mã; lỗi ${Object.keys(issues).length}. Không gọi thêm API.`);}}
-  catch(e){if(token===generation.current)setMessage(String(e));}finally{w.terminate();if(worker.current===w)worker.current=null;if(token===generation.current){running.current=false;setBusy(false);}}
- };
- const load=async()=>{const saved=await readRecord('strategy-lab:last');if(!saved?.results){setMessage('Chưa có lượt lưu.');return;}setResults(saved.results);setErrors(saved.errors??{});setCaptured(saved);setOptions(saved.options);setSymbols(saved.cohort);setScope('FILTERED');capturedRef.current={options:saved.options,settings:saved.settings,signatures:saved.signatures};setMessage('Đã nạp kết quả lịch sử. Ngày giá và cấu hình ở snapshot lượt chạy; thay form không làm kết quả cũ đổi theo.');};
- const showDetail=async(r:StrategyResult)=>{if(running.current)return;const saved=capturedRef.current,f=feeds[r.symbol];if(!saved||!f||saved.signatures[r.symbol]!==strategyCacheKey(r.symbol,f,feeds.VNINDEX,saved.settings,saved.options)){setMessage('Giá/benchmark hoặc cấu hình dữ liệu đã đổi. Chạy lại lượt để dựng chi tiết đúng snapshot; không ghép lệnh mới vào báo cáo cũ.');return;}
-  setDetail(null);setBusy(true);running.current=true;const token=++generation.current,w=new Worker(new URL('./worker.ts',import.meta.url),{type:'module'});worker.current=w;w.postMessage({type:'configure',settings:saved.settings,options:{...saved.options,ids:[r.id]},benchmark:feeds.VNINDEX});
-  try{const rows=await compute(w,r.symbol,f,1,true);if(token===generation.current)setDetail(rows[0]??null);}catch(e){if(token===generation.current)setMessage(String(e));}finally{w.terminate();if(worker.current===w)worker.current=null;if(token===generation.current){running.current=false;setBusy(false);}}
- };
- const shown=useMemo(()=>rankStrategies(results.filter(r=>filterId==='all'||r.id===filterId),rank,captured?.options?.minTestTrades??options.minTestTrades),[results,rank,filterId,options.minTestTrades,captured]),display=shown.slice(page*30,page*30+30);
- const trainingRead=(r:StrategyResult)=> (r.sampleMode==='EXPLORE'?'Toàn kỳ':'Train')+' · '+r.train.metrics.trades+' lệnh · '+fmt(rank==='meanTradePct'?r.train.meanTradePct:r.train.metrics[rank],2);
- const leaders=useMemo(()=>EXACT_SMART_PRESETS.map(p=>shown.find(r=>r.id===p.id)).filter((r):r is StrategyResult=>!!r),[shown]);
- const exportFile=(csv=false)=>{const columns=['symbol','strategy','frame','evidenceScope','exitModel','testTrades','winRate','wilsonLow','returnPct','meanTradePct','ddPct','profitFactor','stressReturn','positiveFolds','nonemptyFolds','source','session'];const values=shown.map(r=>[r.symbol,r.id,r.frame,r.sampleMode??'SPLIT',JSON.stringify(captured?.options?.config?.exitPlan??null),r.test.metrics.trades,r.test.metrics.winRate,r.test.metrics.wilsonLow,r.test.metrics.netReturnPct,r.test.meanTradePct,r.test.metrics.maxDrawdownPct,r.test.metrics.profitFactor,r.costStress?.metrics.netReturnPct,r.positiveFolds,r.nonemptyFolds,r.source,r.session]);const body=csv?'\uFEFF'+[columns,...values].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n'):JSON.stringify({captured,ranking:rank,results,errors},null,2),url=URL.createObjectURL(new Blob([body],{type:csv?'text/csv;charset=utf-8':'application/json'})),a=document.createElement('a');a.href=url;a.download='strategy-lab-'+(csv?'results.csv':'audit.json');a.click();URL.revokeObjectURL(url);};
- const updateConfig=(key:keyof StrategyOptions['config'],value:number|string)=>setOptions(o=>({...o,config:{...o.config,[key]:value}}));
- return <><ProfileLab key={profileKey(settings,mode)} feeds={feeds} settings={settings} mode={mode}/><section className="panel sl-panel"><span className="eyebrow">SCREEN → EXACT RULE → HISTORICAL TEST → REVIEW</span><h2>Strategy Lab · Backtest đúng bộ lọc</h2><p className="muted">Ưu tiên Scanner: {profileLabel(settings)}. Backtest ở đây vẫn chạy đúng rule được chọn; hồ sơ ưu tiên không tự đổi quy tắc vào/ra. Dùng kiểm định Scanner để đánh giá thay đổi khuyến nghị tổng hợp.</p><p>SMC chung cho lượt chạy mới: <b>{smcSwingPercent(settings)}%</b> · đổi tại Cài đặt & danh sách. {captured?.settings&&<>Kết quả đang xem dùng {captured.settings.smcSwingPct??'8 (bản cũ)'}%; chạy lại để áp dụng ngưỡng mới.</>}</p><p>Chạy cùng quy tắc đã lọc, trên giá đã tải. Bộ chuẩn bị cần trigger trước entry. Mỗi mã là một tài khoản giả lập riêng; kết quả test trên danh sách đang chọn có selection bias, không phải dự báo xác suất thắng.</p><p>Lab kiểm định quy tắc kích hoạt của bộ lọc. Ticket Scanner còn xét vùng vào, cản gần, phí/R:R và chọn giữa các playbook; kết quả này chưa tái lập toàn bộ lớp quyết định đó. Replay và kiểm định hạng dùng trực tiếp engine Scanner.</p><div className="sl-form"><label>Phạm vi<select disabled={busy} value={scope} onChange={e=>setScope(e.target.value as 'FILTERED'|'SCAN')}><option value="FILTERED">Danh sách nhận từ bộ lọc ({symbols.length})</option><option value="SCAN">Toàn danh sách đã phân tích ({analyses.length})</option></select></label><label>Khung<select disabled={busy} value={options.frame} onChange={e=>{const frame=e.target.value as SmartFrame;setOptions(o=>({...o,frame,ids:frame==='W'?(o.ids.filter(id=>!D_ONLY_SMART.has(id)).length?o.ids.filter(id=>!D_ONLY_SMART.has(id)):['MA_FAST']):o.ids}));}}><option value="D">D đã chốt</option><option value="W">W đã chốt · DG luôn thực thi D</option></select></label><label>Mốc số lệnh để ghi chú mẫu<input disabled={busy} type="number" min="5" max="200" value={options.minTestTrades} onChange={e=>setOptions(o=>({...o,minTestTrades:Number(e.target.value)}))}/></label><label>Train %<input disabled={busy} type="number" min="50" max="90" value={options.config.splitPct} onChange={e=>updateConfig('splitPct',Number(e.target.value))}/></label><label>Giữ tối đa (phiên D)<input disabled={busy} type="number" min="3" max="3000" value={options.config.maxHold} onChange={e=>updateConfig('maxHold',Number(e.target.value))}/></label><label>SL<select disabled={busy} value={options.config.stopPolicy} onChange={e=>updateConfig('stopPolicy',e.target.value)}><option value="SIGNAL">Theo mốc tín hiệu / ATR</option><option value="FIXED">% cố định để so sánh</option></select></label><label>SL cố định / dự phòng %<input disabled={busy} type="number" min=".1" max="80" value={options.config.stopPct} onChange={e=>updateConfig('stopPct',Number(e.target.value))}/></label><label>TP % (0 = thoát theo rule)<input disabled={busy} type="number" min="0" max="500" value={options.config.takeProfitPct} onChange={e=>updateConfig('takeProfitPct',Number(e.target.value))}/></label><label>Từ ngày<input disabled={busy} type="date" value={options.config.start} onChange={e=>updateConfig('start',e.target.value)}/></label><label>Đến ngày<input disabled={busy} type="date" value={options.config.end} onChange={e=>updateConfig('end',e.target.value)}/></label></div><ExitControls value={options.config.exitPlan} disabled={busy} onChange={exitPlan=>setOptions(o=>({...o,config:{...o.config,exitPlan}}))}/><label>Phạm vi bằng chứng<select disabled={busy} value={options.sampleMode??'SPLIT'} onChange={e=>setOptions(o=>({...o,sampleMode:e.target.value as 'EXPLORE'|'SPLIT'}))}><option value="EXPLORE">Khảo sát toàn kỳ · phù hợp tín hiệu ít</option><option value="SPLIT">Chia development/test theo thời gian</option></select></label><p>Khảo sát toàn kỳ giữ toàn bộ từng lệnh để đọc, không có ngoài mẫu. Chia tập vẫn chạy khi ít lệnh, chỉ ghi rõ số mẫu; không ép có tín hiệu hoặc tự nới rule.</p><details><summary>Chọn chiến thuật để so sánh ({options.ids.length}/{EXACT_SMART_PRESETS.length})</summary><div className="sl-presets">{EXACT_SMART_PRESETS.map(p=><label key={p.id} title={p.note}><input disabled={busy||options.frame==='W'&&D_ONLY_SMART.has(p.id)} type="checkbox" checked={options.ids.includes(p.id)} onChange={e=>setOptions(o=>({...o,ids:e.target.checked?[...o.ids,p.id]:o.ids.filter(id=>id!==p.id)}))}/>{p.name}</label>)}</div></details><p>{choose.length} mã · {options.ids.length} bộ · {mode==='demo'?'DEMO TỔNG HỢP':'SNAPSHOT GIÁ THẬT'} · vốn {fmt(options.config.capital,0)}đ, phí mua/bán/thuế/slippage {options.config.buyFee}/{options.config.sellFee}/{options.config.sellTax}/{options.config.slippage}%. Chi phí lấy khi mở Lab từ Settings; không cập nhật ngầm kết quả đã chạy.</p><label><input disabled={busy} type="checkbox" checked={options.stressCosts} onChange={e=>setOptions(o=>({...o,stressCosts:e.target.checked}))}/> Thử chi phí mua/bán + slippage ×2 (thuế giữ nguyên)</label><div className="sl-actions">{busy?<button className="button stop" onClick={stop}>Dừng · giữ kết quả</button>:<><button className="button primary" onClick={()=>void run()}>Backtest đúng bộ lọc</button><button className="button ghost" onClick={()=>void load()}>Nạp lượt lưu</button></>}<button disabled={!results.length} className="button subtle" onClick={()=>exportFile(false)}>Xuất audit JSON</button><button disabled={!results.length} className="button subtle" onClick={()=>exportFile(true)}>Xuất bảng CSV</button><span role="status">{progress}</span></div>{message&&<p role="status">{message}</p>}<p className="muted">Lượt đang hiển thị: {captured?.startedAt??'chưa chạy'} · {captured?.version??STRATEGY_VERSION}. Chạy lại tận dụng cache khi fingerprint OHLCV/benchmark/quy tắc/tham số trùng. Không có mã vừa lọc thì chọn toàn danh sách scan.</p></section><section className="panel sl-panel"><div className="sl-actions"><h3>So mã trong phạm vi đã chạy</h3>{captured?.options?.sampleMode==='EXPLORE'&&<p className="amber-text">KHẢO SÁT TOÀN KỲ: thống kê dưới đây dùng toàn kỳ; chưa có ngoài mẫu. Đọc từng lệnh, không coi thứ hạng là kiểm chứng chiến thuật.</p>}<select aria-label="Xếp hạng Strategy Lab" value={rank} onChange={e=>{setRank(e.target.value as StrategyRank);setPage(0);}}><option value="wilsonLow">Cận dưới Wilson95% cao trước</option><option value="winRate">Win rate cao trước</option><option value="netReturnPct">Return ròng cao trước</option><option value="meanTradePct">Lợi suất/lệnh TB cao trước</option><option value="maxDrawdownPct">Drawdown nhẹ trước</option><option value="profitFactor">Profit factor cao trước</option></select><select aria-label="Lọc chiến thuật kết quả" value={filterId} onChange={e=>{setFilterId(e.target.value);setPage(0);}}><option value="all">Tất cả chiến thuật</option>{EXACT_SMART_PRESETS.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div><p>{results.length} cấu hình đã thử. Xếp hạng theo số lệnh tối thiểu rồi chỉ tiêu trên train. Test chỉ để báo cáo khi chia tập. Wilson là cận thống kê của tỷ lệ thắng lịch sử với giả định đơn giản; giao dịch phụ thuộc/regime và chọn nhiều mẫu có thể làm nó quá lạc quan. Không coi là xác suất thắng lệnh tới.</p><div className="smart-card-grid">{leaders.map(r=><button key={r.id} data-tone={performanceTone(r.test.metrics.netReturnPct,r.sampleEnough)} className="button result-card" disabled={busy} onClick={()=>void showDetail(r)}><span>{EXACT_SMART_PRESETS.find(p=>p.id===r.id)?.name}<small>{trainingRead(r)}</small><small>{r.test.metrics.trades} lệnh {r.sampleMode==='EXPLORE'?'toàn kỳ':'test'} · {r.sampleEnough?'đạt ngưỡng mẫu':'mẫu nhỏ'} · win {fmt(r.test.metrics.winRate,1)}%</small></span><b>{r.symbol}</b></button>)}</div><div className="table-scroll"><table><thead><tr>{['Hạng','Mã / đúng kỹ thuật',captured?.options?.sampleMode==='EXPLORE'?'Lệnh khảo sát / toàn kỳ':'Lệnh test / toàn kỳ',captured?.options?.sampleMode==='EXPLORE'?'Win% toàn kỳ':'Win% test / train','Wilson thấp%','Return% / lệnh TB%','DD% / PF','Chi phí ×2 return%','Giai đoạn có lệnh / dương','Bằng chứng / nguồn'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{display.map((r,i)=><tr key={r.symbol+r.id}><td>{page*30+i+1}</td><td><button className="ticker" disabled={busy} onClick={()=>void showDetail(r)}>{r.symbol}</button><small>{EXACT_SMART_PRESETS.find(p=>p.id===r.id)?.name} · {r.frame}</small><small>{trainingRead(r)}</small></td><td>{r.test.metrics.trades} / {r.full.metrics.trades}</td><td>{fmt(r.test.metrics.winRate,1)}%{r.sampleMode!=='EXPLORE'&&<small>train {fmt(r.train.metrics.winRate,1)}%</small>}</td><td>{fmt(r.test.metrics.wilsonLow,1)}%</td><td>{fmt(r.test.metrics.netReturnPct,2)}%<small>{fmt(r.test.meanTradePct,2)}%/lệnh</small></td><td>{fmt(r.test.metrics.maxDrawdownPct,2)}%<small>PF {fmt(r.test.metrics.profitFactor,2)}</small></td><td>{fmt(r.costStress?.metrics.netReturnPct,2)}%</td><td>{r.nonemptyFolds}/{r.folds.length} có lệnh<small>{r.positiveFolds} dương</small></td><td><span className="result-status" data-tone={performanceTone(r.test.metrics.netReturnPct,r.sampleEnough)}>{evidenceStatus(r,captured?.options?.minTestTrades??options.minTestTrades)}</span><small>{r.source} · {r.last} · split {r.splitDate}</small><small>{r.currentMatch?'Hiện khớp filter':'Hiện không khớp filter'} · {r.currentTrigger?'có trigger':'chưa trigger'}</small><small>Kế hoạch hiện tại: {analyses.find(a=>a.row.symbol===r.symbol)?.action??'chưa có phân tích T+'}</small></td></tr>)}</tbody></table></div><div className="sl-actions"><button disabled={page===0} onClick={()=>setPage(page-1)}>Trước</button><span>{shown.length} tổ hợp · trang {page+1}</span><button disabled={(page+1)*30>=shown.length} onClick={()=>setPage(page+1)}>Sau</button></div>{!results.length&&<p>Chọn bộ lọc ở Scanner rồi bấm “Backtest đúng bộ lọc”, hoặc chọn phạm vi đã tải giá tại đây.</p>}<details><summary>{Object.keys(errors).length} mã lỗi</summary>{Object.entries(errors).map(([s,e])=><p key={s}>{s}: {e}</p>)}</details></section>{detail&&<section className="panel sl-panel"><h3>{detail.symbol} · {detail.id} · lệnh trong phạm vi đã chạy</h3><p>{exitDescription(captured?.options?.config?.exitPlan)}</p><ExitReview trades={detail.test.trades} legs={detail.test.exitLegs} open={detail.test.openPosition}/>{feeds[detail.symbol]&&capturedRef.current&&capturedRef.current.signatures[detail.symbol]===strategyCacheKey(detail.symbol,feeds[detail.symbol],feeds.VNINDEX,capturedRef.current.settings,capturedRef.current.options)&&<ExitStudyPanel key={detail.symbol+detail.id+captured?.startedAt} daily={closedDaily(feeds[detail.symbol].candles,feeds[detail.symbol].fetchedAt)} benchmark={closedDaily(feeds.VNINDEX?.candles??[],feeds.VNINDEX?.fetchedAt)} config={{...capturedRef.current.options.config,frame:detail.frame}} settings={capturedRef.current.settings} smartId={detail.id} gate={capturedRef.current.options.gateVariant}/>}<p>{EXACT_SMART_PRESETS.find(p=>p.id===detail.id)?.note}</p><SignalHistory rows={detail.test.signalLog} currentPrice={detail.test.lastClose}/>{detail.test.openPosition&&<p>Vị thế test đang mở: {detail.test.openPosition.shares} cp · entry {price(detail.test.openPosition.entry)}. Chưa cộng vào win rate lệnh đóng.</p>}<p>{detail.setupBars} nến khớp điều kiện, {detail.triggerBars} nến kích hoạt đủ thanh khoản trong toàn cửa sổ. Đếm nến không phải số lệnh; còn điều kiện vốn/vị thế/settlement.</p><button className="button ghost" onClick={()=>onOpen(detail.symbol)}>Mở chart & ticket hiện tại</button><p>Chart hiện tại và ticket không phải mức khớp lệnh lịch sử. Các mốc dưới là kết quả đúng snapshot đã chạy.</p><ul>{detail.notes.map(x=><li key={x}>{x}</li>)}</ul><div className="sl-folds">{detail.folds.map((f,i)=><div key={i}><b>Giai đoạn {i+1}</b><small>{f.first} → {f.last}</small><p>{f.metrics.trades} lệnh · win {fmt(f.metrics.winRate,1)}% · return {fmt(f.metrics.netReturnPct,2)}%</p></div>)}</div>{detail.ablation?.length&&feeds[detail.symbol]&&capturedRef.current&&capturedRef.current.signatures[detail.symbol]===strategyCacheKey(detail.symbol,feeds[detail.symbol],feeds.VNINDEX,capturedRef.current.settings,capturedRef.current.options)?<ExperimentPanel key={detail.symbol+detail.id+captured?.startedAt} detail={detail} feed={feeds[detail.symbol]} benchmark={feeds.VNINDEX} settings={capturedRef.current.settings} options={capturedRef.current.options}/>:<p>Thí nghiệm khóa holdout chỉ có trong chế độ chia tập và cùng snapshot; khảo sát toàn kỳ không tạo holdout giả.</p>}<section className="desk-panel"><h3>Mổ xẻ lệnh test · MFE / MAE / thoát lệnh</h3><p>{detail.test.diagnostics?.n??0} lệnh đóng; MFE TB {fmt(detail.test.diagnostics?.mfe,2)}%, MAE TB {fmt(detail.test.diagnostics?.mae,2)}%, lợi suất ròng TB {fmt(detail.test.diagnostics?.returnPct,2)}%. Có {detail.test.diagnostics?.gaveBack??0} lệnh từng có MFE dương nhưng kết thúc không lãi. MFE là giá tốt nhất trong nến, không chứng minh có thể khớp đúng đỉnh.</p>{detail.test.breakdown&&<><p>Pipeline test: {detail.test.breakdown.setups} nến khớp setup → {detail.test.breakdown.rawTriggers} trigger thô → {detail.test.breakdown.eligibleTriggers} qua thanh khoản/giá → {detail.test.breakdown.queued} lệnh chờ → {detail.test.breakdown.entries} entry ({detail.test.breakdown.closed} đóng, {detail.test.breakdown.open} còn mở). {detail.test.breakdown.skipped} entry bị bỏ theo simulator; {detail.test.breakdown.settlementBlocks} lần thoát bị hạn chế bởi giả định thanh toán.</p><p>Lý do thực thi (một lần bỏ lệnh có thể có nhiều lý do): {Object.entries(detail.test.breakdown.execution??{}).map(([key,n])=>`${EXECUTION_REASONS[key]??key}: ${n}`).join(' · ')||'Chưa có thống kê lý do; chạy lại để cập nhật.'}</p><p>Stop rồi trở lại entry trong5 phiên: {detail.test.breakdown.stopThenBackToEntry}/{detail.test.breakdown.stopFollowupMatured} lệnh stop đủ kỳ. Tăng giá3 phiên trước tín hiệu TB {fmt(detail.test.breakdown.preSignalMove3,2)}%. Lợi suất/lệnh TB trước phí (đã có slippage) {fmt(detail.test.breakdown.grossMean,2)}%, sau phí {fmt(detail.test.breakdown.netMean,2)}%.</p><ul>{detail.test.breakdown.hypotheses.map(x=><li key={x}>{x}</li>)}</ul></>}<div className="table-scroll"><table><thead><tr><th>Thoát vì</th><th>Lệnh</th><th>Return TB%</th><th>MFE / MAE TB%</th></tr></thead><tbody>{detail.test.diagnostics?.exitGroups.map(g=><tr key={g.reason}><td>{g.reason}</td><td>{g.n}</td><td>{fmt(g.returnPct,2)}</td><td>{fmt(g.mfe,2)} / {fmt(g.mae,2)}</td></tr>)}</tbody></table></div><h3>Theo regime VNINDEX tại ngày tín hiệu</h3><p>Chỉ dùng nến chỉ số có thời gian không sau tín hiệu. Đây là phân tổ hồi cứu của tập test; mẫu ít không đủ kết luận chiến thuật phù hợp regime.</p><div className="table-scroll"><table><thead><tr><th>Regime</th><th>Lệnh</th><th>Return ròng TB%</th><th>MFE / MAE TB%</th></tr></thead><tbody>{detail.test.regimes?.map(g=><tr key={g.regime}><td>{g.regime}</td><td>{g.diagnostics.n}</td><td>{fmt(g.diagnostics.returnPct,2)}</td><td>{fmt(g.diagnostics.mfe,2)} / {fmt(g.diagnostics.mae,2)}</td></tr>)}</tbody></table></div></section><div className="table-scroll"><table><thead><tr>{['Signal','Mua','Bán','Entry / exit','SL / TP','Lãi ròng%','MFE% / MAE%','Lý do'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{detail.test.trades.map((t,i)=><tr key={i}><td>{new Date(t.signalTime*1000).toLocaleDateString('vi-VN')}</td><td>{new Date(t.entryTime*1000).toLocaleDateString('vi-VN')}</td><td>{new Date(t.exitTime*1000).toLocaleDateString('vi-VN')}</td><td>{price(t.entry)} / {price(t.exit)}</td><td>{price(t.stop)} / {price(t.tp)}</td><td>{fmt(t.returnPct,2)}</td><td>{fmt(t.mfePct,2)} / {fmt(t.maePct,2)}</td><td>{t.reason}</td></tr>)}</tbody></table></div></section>}</>;
+import { useState, useEffect } from 'react';
+import { type Analysis, type Feed, type Settings, parseWatchlist } from '../model';
+import { ExitControls } from '../ExitControls';
+import { exitPlanDefaults, exitDescription } from '../exit-engine';
+import { boardFor } from '../entry-pricing';
+import { BULK_PRESET } from '../bulk-backtest';
+import { type SmartId, type SmartFrame, SMART_CONTEXT, EXACT_SMART_PRESETS } from '../smart-filters';
+import { strategyDefaults, validateOptions, feedFingerprint, type StrategyOptions } from './backtest';
+import { strategyGroup, STRATEGY_GROUPS } from './rules';
+import { ProfileLab } from './ProfileLab';
+import { prefix, profileKey, type RuleProfile, type SymbolProfile } from './profiles';
+import { schema, plan, type Frames, type Run } from '../lab/matrix';
+import { Results } from '../lab/Results';
+import { useJobs } from '../lab/jobs';
+import { forget, listRuns, type Saved } from '../lab/store';
+import type { TradingMembership } from '../workspace/sector-context';
+export interface StrategyLaunch {
+  id: SmartId;
+  frame: SmartFrame;
+  symbols: string[];
+  at: number;
+}
+interface Props {
+  analyses: Analysis[];
+  feeds: Record<string, Feed>;
+  settings: Settings;
+  mode: string;
+  launch: StrategyLaunch | null;
+  onOpen: (s: string) => void;
+  onSymbol?: (s: string) => void;
+  matrix?: boolean;
+  initialSymbol?: string;
+  apiKey?: string;
+  membership?: TradingMembership;
+}
+function defaults(settings: Settings): StrategyOptions {
+  const o = strategyDefaults(settings);
+  return {
+    ...o,
+    sampleMode: 'SPLIT',
+    config: { ...o.config, exitPlan: { ...exitPlanDefaults(), mode: 'THESIS', strongResistance: false } },
+  };
+}
+export function StrategyLab({
+  analyses,
+  feeds,
+  settings,
+  mode,
+  launch,
+  onOpen,
+  onSymbol,
+  matrix = false,
+  initialSymbol = 'OCB',
+  apiKey = '',
+  membership = {},
+}: Props) {
+  const jobs = useJobs(),
+    { busy, batch, message, setMessage } = jobs;
+  const [options, update] = useState(() => ({ ...defaults(settings), ids: [launch?.id ?? 'MA_FAST'] as SmartId[] }));
+  const [frames, setFrames] = useState<Frames>(launch?.frame ?? 'D');
+  const [symbol, setSymbol] = useState(launch?.symbols[0] ?? initialSymbol);
+  const [scope, setScope] = useState(launch ? 'custom' : 'loaded'),
+    [manual, setManual] = useState(launch?.symbols.join(', ') ?? '');
+  const [source, setSource] = useState('auto'),
+    [search, setSearch] = useState(''),
+    [group, setGroup] = useState('');
+  const [saved, setSaved] = useState<Saved[]>([]);
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!matrix) {
+      setSymbol(initialSymbol);
+      setDirty(true);
+    }
+  }, [initialSymbol, matrix]);
+  useEffect(() => {
+    if (!launch) return;
+    update((o) => ({ ...o, ids: [launch.id] }));
+    setFrames(launch.frame);
+    setSource('auto');
+    if (matrix) {
+      setManual(launch.symbols.join(', '));
+      setScope('custom');
+    } else setSymbol(launch.symbols[0]);
+    setDirty(true);
+  }, [launch, matrix]);
+  const real = source === 'demo' ? false : source === 'auto' ? mode !== 'demo' : true;
+  const cfg = options.config;
+  const config = (patch: Partial<typeof cfg>) => update((o) => ({ ...o, config: { ...o.config, ...patch } }));
+  const presets = EXACT_SMART_PRESETS.filter((p) => !group || strategyGroup(p.id) === group).filter((p) =>
+    (p.id + ' ' + p.name).toLowerCase().includes(search.toLowerCase()),
+  );
+  const jobsPlan = plan(options.ids, frames);
+  const stocks = Object.keys(feeds).filter((s) => s !== 'VNINDEX' && s !== 'VN30');
+  function selection() {
+    const list = parseWatchlist(
+      !matrix
+        ? symbol
+        : scope === 'loaded'
+          ? stocks.join(',')
+          : scope === 'watch'
+            ? settings.watchlist
+            : scope === 'scan'
+              ? analyses.map((a) => a.row.symbol).join(',')
+              : scope === 'bulk'
+                ? BULK_PRESET.join(',')
+                : manual,
+    );
+    if (list.length > (matrix ? 500 : 1))
+      throw Error(matrix ? 'Tối đa 500 mã.' : 'Nhập một mã hoặc chuyển sang Ma trận.');
+    return list;
+  }
+  let symbols: string[] = [];
+  try {
+    symbols = selection();
+  } catch {
+    /* Validation messages appear on submit. */
+  }
+  const preview =
+    !matrix && feeds[symbol] && /demo/i.test(feeds[symbol].source) !== real && source !== 'api'
+      ? feeds[symbol]
+      : undefined;
+  const available = symbols.filter((s) => feeds[s] && /demo/i.test(feeds[s].source) !== real).length;
+  function baseRun(codes: string[], o: StrategyOptions, tf: Frames): Run {
+    const now = Date.now();
+    return {
+      id: now.toString() + '-' + Math.random().toString(36).slice(2, 8),
+      startedAt: new Date(now).toISOString(),
+      settings: structuredClone(settings),
+      options: structuredClone({ ...o, clock: now }),
+      version: schema,
+      frames: tf,
+      mode: real ? 'live' : 'demo',
+      symbols: codes,
+      boards: Object.fromEntries(codes.map((s) => [s, o.config.exchange ?? boardFor(settings, s)])),
+      sectors: Object.fromEntries(codes.map((s) => [s, membership[s]?.name ?? 'Chưa rõ'])),
+      stamps: Object.fromEntries(
+        codes
+          .filter((s) => feeds[s] && source !== 'api' && /demo/i.test(feeds[s].source) !== real)
+          .map((s) => [s, feedFingerprint(feeds[s])]),
+      ),
+      source: source === 'auto' ? (matrix ? 'snapshot' : 'missing') : source,
+    };
+  }
+  function run() {
+    try {
+      const list = selection();
+      if (!jobsPlan.length) throw Error('Chọn ít nhất một chiến thuật hợp lệ trên khung này.');
+      const o = { ...options, frame: jobsPlan[0].frame, ids: [...new Set(jobsPlan.map((c) => c.id))] };
+      validateOptions(o);
+      if (o.splitOn && (!Number.isFinite(Date.parse(o.splitOn)) || o.sampleMode === 'EXPLORE'))
+        throw Error('Ngày chia chung không hợp lệ.');
+      const request = baseRun(list, o, frames);
+      setDirty(false);
+      void jobs.start(request, feeds, apiKey).then((ok) => {
+        if (!ok) setDirty(true);
+      });
+    } catch (e) {
+      setMessage(String(e));
+    }
+  }
+  function openProfile(p: SymbolProfile, r: RuleProfile) {
+    const f = feeds[p.symbol] && prefix(feeds[p.symbol], p.cut, p.first),
+      bm = feeds.VNINDEX && prefix(feeds.VNINDEX, p.cut, p.bmFirst);
+    if (!f || !bm || p.stamp !== feedFingerprint(f) || p.bmStamp !== feedFingerprint(bm)) {
+      setMessage('Thiếu dữ liệu khớp ngày chốt hồ sơ.');
+      return;
+    }
+    const run = baseRun(
+      [p.symbol],
+      { ...strategyDefaults(settings), sampleMode: 'SPLIT', ids: [r.id], frame: r.frame },
+      r.frame,
+    );
+    run.mode = mode;
+    run.source = 'profile';
+    run.boards = {};
+    run.stamps = {};
+    setDirty(true);
+    void jobs.start(run, { [p.symbol]: f, VNINDEX: bm }, apiKey);
+  }
+  function toggle(id: SmartId) {
+    update((o) => ({ ...o, ids: o.ids.includes(id) ? o.ids.filter((x) => x !== id) : [...o.ids, id] }));
+  }
+  function choose(ids: SmartId[], tf: Frames) {
+    setFrames(tf);
+    update((o) => ({ ...o, ids }));
+    setDirty(true);
+  }
+  const numeric = (k: keyof typeof cfg, label: string, disabled = false) => (
+    <label>
+      {label}
+      <input
+        type="number"
+        step="any"
+        disabled={disabled}
+        value={cfg[k] as number}
+        onChange={(e) => config({ [k]: +e.target.value })}
+      />
+    </label>
+  );
+  const refresh = () =>
+    listRuns()
+      .then(setSaved)
+      .catch(() => setMessage('Trình duyệt không cho đọc IndexedDB.'));
+  return (
+    <>
+      <section className="panel sl-panel">
+        <div className="lab-line">
+          <h2>{matrix ? 'Ma trận chiến thuật' : 'Backtest đúng bộ lọc'}</h2>
+          <span className="badge neutral">{real ? 'OHLCV' : 'DEMO TỔNG HỢP'}</span>
+          <details
+            onToggle={(e) => {
+              if (e.currentTarget.open) void refresh();
+            }}
+          >
+            <summary>Lượt đã lưu</summary>
+            {saved.map((s) => (
+              <div key={s.run.id} className="lab-line">
+                <button
+                  className="button ghost"
+                  disabled={busy}
+                  onClick={() => {
+                    setDirty(true);
+                    void jobs.open(s, feeds);
+                  }}
+                >
+                  {s.run.startedAt.slice(0, 19)} · {s.run.mode} · {s.run.symbols[0]} · {s.done}/{s.run.symbols.length}{' '}
+                  mã × {plan(s.run.options.ids, s.run.frames).length} · {Object.keys(s.errors).length} lỗi
+                </button>
+                <button
+                  className="button subtle"
+                  disabled={busy}
+                  onClick={async () => {
+                    if (confirm('Xóa lượt đã lưu này?')) {
+                      await forget(s.run);
+                      await refresh();
+                    }
+                  }}
+                >
+                  Xóa
+                </button>
+              </div>
+            ))}
+            <button
+              disabled={busy}
+              className="button subtle"
+              onClick={() => {
+                setDirty(true);
+                void jobs.open(undefined, feeds);
+              }}
+            >
+              Nạp lượt Strategy Lab cũ
+            </button>
+          </details>
+        </div>
+        <fieldset disabled={busy} onChange={() => setDirty(true)}>
+          <div className="sl-form">
+            {matrix ? (
+              <label>
+                Danh sách
+                <select value={scope} onChange={(e) => setScope(e.target.value)}>
+                  <option value="loaded">Đã tải ({stocks.length})</option>
+                  <option value="watch">Watchlist trong Cài đặt</option>
+                  <option value="scan">Đã phân tích ({analyses.length})</option>
+                  <option value="bulk">Rổ {BULK_PRESET.length} mã</option>
+                  <option value="custom">Scanner / nhập mã</option>
+                </select>
+              </label>
+            ) : (
+              <label>
+                Mã cổ phiếu
+                <input
+                  value={symbol}
+                  onChange={(e) => {
+                    const next = e.target.value.toUpperCase();
+                    setSymbol(next);
+                    onSymbol?.(next);
+                  }}
+                />
+              </label>
+            )}
+            {matrix && scope === 'custom' && (
+              <label>
+                Danh sách mã
+                <input value={manual} onChange={(e) => setManual(e.target.value)} />
+              </label>
+            )}
+            <label>
+              Nguồn dữ liệu
+              <select value={source} onChange={(e) => setSource(e.target.value)}>
+                <option value="auto">
+                  {mode === 'demo'
+                    ? 'Demo theo workspace'
+                    : matrix
+                      ? 'Snapshot hiện tại'
+                      : 'Snapshot hoặc tải mã thiếu'}
+                </option>
+                <option value="snapshot">Chỉ snapshot thật</option>
+                <option value="missing">Giá thật · tải mã thiếu</option>
+                {!matrix && <option value="api">Tải mới mã và VNINDEX</option>}
+                <option value="demo">Demo tổng hợp</option>
+              </select>
+            </label>
+            <label>
+              Chiến thuật
+              <select
+                value={options.ids.length === 1 ? options.ids[0] : ''}
+                onChange={(e) => choose([e.target.value as SmartId], frames)}
+              >
+                <option value="" disabled>
+                  {options.ids.length} chiến thuật
+                </option>
+                {STRATEGY_GROUPS.map((g) => (
+                  <optgroup key={g} label={g}>
+                    {EXACT_SMART_PRESETS.filter((p) => strategyGroup(p.id) === g).map((p) => (
+                      <option key={p.id} value={p.id} disabled={!plan([p.id], frames).length}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <label>
+              Khung tín hiệu
+              <select value={frames} onChange={(e) => setFrames(e.target.value as Frames)}>
+                <option value="D">Ngày D</option>
+                <option value="W">Tuần W đã chốt</option>
+                <option value="DW">D và W hợp lệ</option>
+              </select>
+            </label>
+            {(['start', 'end'] as const).map((k) => (
+              <label key={k}>
+                {k === 'start' ? 'Từ ngày' : 'Đến ngày'}
+                <input type="date" value={cfg[k]} onChange={(e) => config({ [k]: e.target.value })} />
+              </label>
+            ))}
+          </div>
+          {options.ids.length === 1 && (
+            <p>
+              {options.ids[0]} · {EXACT_SMART_PRESETS.find((p) => p.id === options.ids[0])?.note}
+            </p>
+          )}
+          <details>
+            <summary>
+              Chọn chiến thuật để so sánh ({options.ids.length}/{EXACT_SMART_PRESETS.length})
+            </summary>
+            <div className="sl-form">
+              <label>
+                Tìm tên hoặc ID
+                <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+              </label>
+              <label>
+                Nhóm kỹ thuật
+                <select value={group} onChange={(e) => setGroup(e.target.value)}>
+                  <option value="">Tất cả</option>
+                  {STRATEGY_GROUPS.map((g) => (
+                    <option key={g}>{g}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="lab-line">
+              <button
+                className="button ghost"
+                onClick={() =>
+                  choose(
+                    presets.filter((p) => plan([p.id], frames).length).map((p) => p.id),
+                    frames,
+                  )
+                }
+              >
+                Chọn nhóm đang xem
+              </button>
+              <button
+                className="button ghost"
+                onClick={() =>
+                  choose(
+                    EXACT_SMART_PRESETS.map((p) => p.id),
+                    'D',
+                  )
+                }
+              >
+                Tất cả rule D
+              </button>
+              <button
+                className="button ghost"
+                onClick={() =>
+                  choose(
+                    EXACT_SMART_PRESETS.map((p) => p.id),
+                    'DW',
+                  )
+                }
+              >
+                Tất cả D và W hợp lệ
+              </button>
+              <button className="button subtle" onClick={() => choose([], frames)}>
+                Bỏ chọn
+              </button>
+            </div>
+            <div className="sl-presets">
+              {presets.map((p) => (
+                <label key={p.id}>
+                  <input
+                    type="checkbox"
+                    disabled={!plan([p.id], frames).length && !options.ids.includes(p.id)}
+                    checked={options.ids.includes(p.id)}
+                    onChange={() => toggle(p.id)}
+                  />
+                  <span>
+                    {p.name}
+                    <small>
+                      {p.id} · {plan([p.id], 'W').length ? 'D/W' : 'D'} · {p.note}
+                    </small>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p>
+              {SMART_CONTEXT.size} bộ lọc bối cảnh chỉ dùng để nghiên cứu. DG_W và DG_M dùng nến D. S1–S6, S8, S9 thuộc
+              hệ thống chấm điểm Scanner, chưa có luồng giao dịch độc lập trong ma trận. Rule đúng bộ lọc vẫn xét 249
+              nến khởi tạo, giá và thanh khoản. Ticket Scanner có kiểm định riêng.
+            </p>
+          </details>
+          <details>
+            <summary>
+              Vốn, Chi phí, thanh toán và chia mẫu · {cfg.capital.toLocaleString('vi-VN')} đ ·{' '}
+              {options.sampleMode === 'EXPLORE' ? 'Toàn kỳ' : (options.splitOn ?? 'Train ' + cfg.splitPct + '%')}
+            </summary>
+            <div className="sl-form">
+              <label>
+                Sàn áp dụng
+                <select
+                  value={cfg.exchange ?? ''}
+                  onChange={(e) => config({ exchange: (e.target.value as typeof cfg.exchange) || undefined })}
+                >
+                  <option value="">Theo mã · mặc định {settings.defaultExchange ?? 'HOSE'}</option>
+                  {['HOSE', 'HNX', 'UPCOM'].map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              {numeric('capital', 'Vốn ban đầu (đ)')}
+              {numeric('riskPct', 'Rủi ro / lệnh %')}
+              {numeric('maxPositionPct', 'Tỷ trọng tối đa %')}
+              {numeric('participationPct', 'Tham gia KL %')}
+              {numeric('buyFee', 'Phí mua %')}
+              {numeric('sellFee', 'Phí bán %')}
+              {numeric('sellTax', 'Thuế bán %')}
+              {numeric('slippage', 'Trượt giá %')}
+              {numeric('minSellSessions', 'Bán sớm nhất (phiên)')}
+              {numeric('cashSettlementSessions', 'Tiền về (phiên)')}
+              <label>
+                Phạm vi bằng chứng
+                <select
+                  value={options.sampleMode}
+                  onChange={(e) =>
+                    update({
+                      ...options,
+                      sampleMode: e.target.value as StrategyOptions['sampleMode'],
+                      splitOn: undefined,
+                    })
+                  }
+                >
+                  <option value="SPLIT">Chia Train/Test</option>
+                  <option value="EXPLORE">Khảo sát toàn kỳ</option>
+                </select>
+              </label>
+              {options.sampleMode === 'SPLIT' && (
+                <>
+                  {numeric('splitPct', 'Train %', !!options.splitOn)}
+                  <label>
+                    Test từ ngày chung (tùy chọn)
+                    <input
+                      type="date"
+                      value={options.splitOn ?? ''}
+                      onChange={(e) => update({ ...options, splitOn: e.target.value || undefined })}
+                    />
+                  </label>
+                </>
+              )}
+              <label>
+                Ngưỡng mẫu · Wilson
+                <input
+                  type="number"
+                  min={5}
+                  max={200}
+                  value={options.minTestTrades}
+                  onChange={(e) => update({ ...options, minTestTrades: +e.target.value })}
+                />
+              </label>
+            </div>
+            <label>
+              <input
+                type="checkbox"
+                checked={options.stressCosts}
+                onChange={(e) => update({ ...options, stressCosts: e.target.checked })}
+              />{' '}
+              Thử phí mua/bán và trượt giá ×2, giữ thuế
+            </label>
+            <p>
+              Xếp hạng theo dữ liệu Train, mặc định ưu tiên đủ mẫu và cận dưới Wilson. Có thể đổi sang Win rate, PF hoặc
+              lợi nhuận ròng.
+            </p>
+            <button
+              className="button subtle"
+              onClick={() => {
+                update({ ...defaults(settings), ids: options.ids });
+                setDirty(true);
+              }}
+            >
+              Nạp lại mặc định từ Cài đặt
+            </button>
+          </details>
+          <details>
+            <summary>Quản trị thoát lệnh · {exitDescription(cfg.exitPlan)}</summary>
+            <div className="sl-form">
+              <label>
+                SL
+                <select
+                  value={cfg.stopPolicy}
+                  onChange={(e) => config({ stopPolicy: e.target.value as typeof cfg.stopPolicy })}
+                >
+                  <option value="SIGNAL">Theo tín hiệu</option>
+                  <option value="FIXED">Cố định</option>
+                </select>
+              </label>
+              {numeric('stopPct', 'SL cố định / dự phòng %')}
+              {numeric('takeProfitPct', 'TP cũ %', !!cfg.exitPlan)}
+              {numeric('maxHold', 'Giữ tối đa (phiên D)', cfg.exitPlan?.timeExit === 'NONE')}
+            </div>
+            <ExitControls
+              value={cfg.exitPlan}
+              disabled={busy}
+              onChange={(exitPlan) => {
+                config({ exitPlan });
+                setDirty(true);
+              }}
+            />
+          </details>
+        </fieldset>
+        <div className="sl-actions">
+          {busy ? (
+            <button onClick={jobs.stop} className="button stop">
+              Dừng · giữ kết quả
+            </button>
+          ) : (
+            <button className="button primary" onClick={run}>
+              Chạy backtest
+            </button>
+          )}
+          <span>
+            {symbols.length} mã × {jobsPlan.length} tổ hợp = {symbols.length * jobsPlan.length} ·{' '}
+            {real ? 'Có giá thật trong snapshot ' + available + '/' + symbols.length : 'Tạo Demo cho mã thiếu'}
+            {preview
+              ? ' · ' + preview.source + ' · ' + preview.sessionDate + ' · ' + preview.candles.length + ' nến'
+              : ''}{' '}
+            · SMC {settings.smcSwingPct}%
+          </span>
+          {frames === 'W' && options.ids.length !== jobsPlan.length && (
+            <span className="amber-text">
+              {options.ids.length - jobsPlan.length} rule không hỗ trợ W, sẽ không chạy
+            </span>
+          )}
+          {batch && batch.run.id !== 'legacy' && batch.done < batch.run.symbols.length && (
+            <button
+              className="button ghost"
+              disabled={busy}
+              onClick={() => jobs.start(batch.run, feeds, apiKey, batch)}
+            >
+              Tiếp tục / thử lại mã lỗi
+            </button>
+          )}
+        </div>
+        {batch && dirty && (
+          <p className="amber-text">Form và kết quả đã chụp độc lập. Chạy lại để áp dụng cấu hình mới.</p>
+        )}
+        <span role="status">{message}</span>
+      </section>
+      {batch && <Results key={batch.run.id} jobs={jobs} batch={batch} onOpen={onOpen} />}
+      {matrix && (
+        <ProfileLab
+          key={profileKey(settings, mode)}
+          feeds={feeds}
+          settings={settings}
+          mode={mode}
+          onSelect={openProfile}
+          locked={busy}
+        />
+      )}
+    </>
+  );
 }

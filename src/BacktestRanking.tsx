@@ -6,7 +6,7 @@ import {fmt} from './model';
 
 const columns:[RankKey,string][]=[['trades','Lệnh'],['winRate','Win %'],['wilsonLow','Wilson thấp %'],
   ['netReturnPct','Return %'],['maxDrawdownPct','DD %'],['expectancy','Expectancy'],['sharpe','Sharpe']];
-export function BacktestRanking({report}:{report:BacktestRun}){
+export function BacktestRanking({report,onPick}:{report:BacktestRun;onPick?:(family:BacktestRun["selected"]["config"]["family"])=>void}){
  const [key,setKey]=useState<RankKey>('netReturnPct'),[desc,setDesc]=useState(true);
  const rows=rankedComparisons(report.comparisons,key,desc);
  return <section className="panel bt-ranking"><h2>So sánh chiến thuật · xếp hạng theo train</h2>
@@ -17,7 +17,7 @@ export function BacktestRanking({report}:{report:BacktestRun}){
      setDesc(k===key?!desc:true);setKey(k);
    }}>{label} train{key===k?(desc?' ↓':' ↑'):''}</button></th>)}
    {columns.map(([k,label])=><th key={k}>{label} test</th>)}</tr></thead>
-   <tbody>{rows.map(r=><tr key={r.family}><td>{r.rank}</td><td>{FAMILY_NAMES[r.family]}
+   <tbody>{rows.map(r=><tr key={r.family}><td>{r.rank}</td><td>{onPick?<button className="ticker" onClick={()=>onPick(r.family)}>{FAMILY_NAMES[r.family]}</button>:FAMILY_NAMES[r.family]}
     <small>{r.qualified?'Đạt trên train':'Chưa đạt trên train'}{r.test.metrics.trades<report.selected.config.minTrades?' · test ít lệnh':''}</small>
    </td><td>{rows.length}</td>{[r.train,r.test].map((part,i)=>columns.map(([k])=>
     <td key={i+k}>{fmt(part.metrics[k],k==='trades'||k==='expectancy'?0:2)}</td>))}</tr>)}</tbody>

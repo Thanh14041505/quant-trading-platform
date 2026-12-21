@@ -19,14 +19,16 @@ test('profile needs an exact fresh trigger and unchanged historical feeds',()=>{
   assert.equal(p.rows.length,profileTrials);
   assert.equal(studySymbol('ACB',f,bm,defaults,'live',cut,p),p);
   const base=p.rows.find(r=>r.id==='MA_FLOW'&&r.frame==='D')!;
-  const profile={...p,pick:{id:base.id,frame:base.frame},rows:[{...base,evidence:'ỨNG VIÊN KIỂM TRA THÊM'}]};
+  const profile={...p,pick:{id:base.id,frame:base.frame},rows:[{...base,evidenceCode:undefined,evidence:'ỨNG VIÊN KIỂM TRA THÊM'}]};
   const read=(date:string)=>({ready:true,trigger:true,timing:{signalDate:date}});
   const analysis=(date:string)=>({row:{symbol:'ACB'},feed:f,smartSnapshot:{reads:{D:{MA_FLOW:read(date)},W:{}}}} as unknown as Analysis);
   assert.ok(profileMatch(analysis(f.sessionDate),profile,bm,p.key).alert);
+  assert.ok(profileMatch(analysis(f.sessionDate),{...profile,rows:[{...base,evidence:'DƯƠNG TRÊN TEST',evidenceCode:'POSITIVE'}]},bm,p.key).alert);
+  assert.ok(!profileMatch(analysis(f.sessionDate),{...profile,rows:[{...base,evidence:'DƯƠNG TRÊN TEST',evidenceCode:'SMALL'}]},bm,p.key).alert);
   assert.ok(!profileMatch(analysis(cut),profile,bm,p.key).alert);
   assert.ok(!profileMatch(analysis(f.sessionDate),profile,{...bm,source:'revised'},p.key).alert);
   assert.ok(!profileMatch(analysis(f.sessionDate),profile,bm,profileKey(defaults,'demo')).alert);
   const revised={...f,candles:f.candles.map((b,i)=>i===10?{...b,volume:b.volume+1}:b)};
   assert.ok(!profileMatch({...analysis(f.sessionDate),feed:revised},profile,bm,p.key).alert);
-  assert.ok(!profileMatch(analysis(f.sessionDate),{...profile,rows:[{...base,evidence:'MẪU NHỎ'}]},bm,p.key).alert);
+  assert.ok(!profileMatch(analysis(f.sessionDate),{...profile,rows:[{...base,evidenceCode:undefined,evidence:'MẪU NHỎ'}]},bm,p.key).alert);
 });

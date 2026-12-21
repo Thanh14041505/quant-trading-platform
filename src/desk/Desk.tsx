@@ -5,7 +5,7 @@ import {CohortPanel} from './CohortPanel';
 import {WorkspaceSlot} from '../workspace/WorkspaceSlot';
 import {DESK_ATTENTION_HASH,readUi,writeUi} from '../workspace/ui-state';
 import {HistoricalRanking} from '../ranking/HistoricalRanking';
-import {PortfolioLab} from '../portfolio/PortfolioLab';
+
 import {Replay} from '../replay/Replay';
 import {EventCalendar} from './EventCalendar';
 import {DecisionRunPanel,downloadDecisionRun} from '../decision/DecisionRunPanel';
@@ -162,7 +162,7 @@ export function Desk({analyses,feeds,settings,mode,runs,ledgerStatus,onRestore,a
  return <div className="desk"><section className="panel desk-panel"><span className="eyebrow">SCAN CUỐI NGÀY → CHUẨN BỊ → THEO DÕI</span><h2>Theo dõi lựa chọn của Scanner</h2><p>Nhật ký quan sát cũ (legacy) giữ nguyên; xem quyết định cuối chung tại Cơ hội &amp; điều kiện.</p><p>Tự lưu mã từng được ưu tiên, có thể mua và thăm dò sau khi scan xong, rồi so sức mạnh qua nhiều phiên. Không cần nhập giao dịch. Nhật ký giữ lần quan sát đầu tiên theo ngày/phase/cấu hình; Demo tách riêng.</p><p role="status">{ledgerStatus}</p><details><summary>Phục hồi bản sao nhật ký</summary><p>Nhập JSON đã xuất từ Bàn giao dịch. Chỉ thêm lượt còn thiếu, không ghi đè bản đã có; file không chứa giá lịch sử.</p><input type="file" accept=".json" aria-label="Phục hồi nhật ký" onChange={e=>{const file=e.target.files?.[0];if(file)void onRestore(file);e.target.value='';}}/></details><div className="tabs">{[['cohort','Theo dõi tự động'],['journal','Nhật ký tín hiệu'],['rank','Kiểm định thứ hạng'],['attention','Hậu kiểm radar mới'],['watch','Theo dõi trong phiên'],['alerts','Cảnh báo']].map(([id,title])=><button key={id} className={tab===id?'active':''} onClick={()=>selectTab(id)}>{title}</button>)}</div><details className="desk-extra-tools"><summary>Công cụ nghiên cứu / bổ sung</summary><div className="tabs">{[['next','Phiên tới'],['opportunities','Cơ hội & điều kiện'],['risk','Vốn & rủi ro'],['portfolio','Backtest danh mục'],['replay','Replay giá'],['events','Lịch sự kiện']].map(([id,title])=><button key={id} className={tab===id?'active':''} onClick={()=>selectTab(id)}>{title}</button>)}</div></details></section>
  <WorkspaceSlot name="desk-cohort" active={tab==='cohort'}><CohortPanel runs={runs} feeds={feeds} mode={mode} working={working} onOpen={onOpen} onWatch={symbol=>{try{const old=watch.trim()?parseWatchlist(watch):[],next=[...new Set([...old,symbol])];if(next.length>20){setQuoteStatus('Theo dõi trong phiên đã đủ20 mã; nhóm theo dõi tự động vẫn giữ mã này.');return;}setWatch(next.join(', '));setQuoteStatus('Đã thêm '+symbol+' vào theo dõi trong phiên.');}catch(e){setQuoteStatus(String(e));}}}/></WorkspaceSlot>
  <WorkspaceSlot name="desk-rank" active={tab==='rank'}><HistoricalRanking feeds={feeds} settings={settings}/></WorkspaceSlot>
- <WorkspaceSlot name="desk-portfolio" active={tab==='portfolio'}><PortfolioLab feeds={feeds} settings={settings} mode={mode}/></WorkspaceSlot>
+ <WorkspaceSlot name="desk-portfolio" active={tab==='portfolio'}><section className="panel desk-panel"><h3>Backtest danh mục · dùng chung vốn</h3><a className="button primary" href="#backtest?tab=portfolio">Mở Danh mục trong Backtest Lab</a></section></WorkspaceSlot>
  <WorkspaceSlot name="desk-replay" active={tab==='replay'}><Replay feeds={feeds} settings={settings}/></WorkspaceSlot>
  {tab==='events'&&<EventCalendar/>}
  {tab==='attention'&&<AttentionStudyPanel feeds={feeds} mode={mode}/>}

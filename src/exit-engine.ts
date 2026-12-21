@@ -9,9 +9,9 @@ export function exitDescription(p?:ExitPlan){return p?`${EXIT_VERSION} · ${EXIT
 type Pack={p:FramePack;available:number[];index:number[];atr:Map<number,(number|null)[]>};
 export interface ExitContext {daily:Candle[];dailyIndex:Map<number,number>;packs:Record<Frame,Pack>;settings:Settings}
 const cache=new WeakMap<Candle[],Map<string,ExitContext>>(),recent:Candle[][]=[];
-export function exitContext(daily:Candle[],settings:Settings):ExitContext{
- const key=JSON.stringify([settings.tenkanPeriod,settings.kijunPeriod,settings.spanBPeriod,settings.displacement,settings.dgTolerance,settings.smcSwingPct,day(Date.now()/1000),new Date().getUTCHours()]);let m=cache.get(daily);if(!m){m=new Map();cache.set(daily,m);}const old=m.get(key);if(old){const n=recent.indexOf(daily);if(n>=0)recent.splice(n,1);recent.push(daily);return old;}
- const packs={} as ExitContext['packs'];for(const tf of ['D','W','M'] as const){const g=tf==='D'?{bars:daily,available:daily.map((_,i)=>i)}:closedFrameSeries(daily,tf),p=prepareFrame(g.bars,tf,settings);let at=-1;const index=daily.map((_,i)=>{while(at+1<g.available.length&&g.available[at+1]<=i)at++;return at;});packs[tf]={p,available:g.available,index,atr:new Map()};}
+export function exitContext(daily:Candle[],settings:Settings,clock=Date.now()):ExitContext{
+ const key=JSON.stringify([settings.tenkanPeriod,settings.kijunPeriod,settings.spanBPeriod,settings.displacement,settings.dgTolerance,settings.smcSwingPct,Math.floor(clock/60000)]);let m=cache.get(daily);if(!m){m=new Map();cache.set(daily,m);}const old=m.get(key);if(old){const n=recent.indexOf(daily);if(n>=0)recent.splice(n,1);recent.push(daily);return old;}
+ const packs={} as ExitContext['packs'];for(const tf of ['D','W','M'] as const){const g=tf==='D'?{bars:daily,available:daily.map((_,i)=>i)}:closedFrameSeries(daily,tf,clock),p=prepareFrame(g.bars,tf,settings);let at=-1;const index=daily.map((_,i)=>{while(at+1<g.available.length&&g.available[at+1]<=i)at++;return at;});packs[tf]={p,available:g.available,index,atr:new Map()};}
  const ctx={daily,dailyIndex:new Map(daily.map((b,i)=>[b.time,i])),packs,settings};m.set(key,ctx);const seen=recent.indexOf(daily);if(seen>=0)recent.splice(seen,1);recent.push(daily);while(recent.length>32)cache.delete(recent.shift()!);if(m.size>3)m.delete(m.keys().next().value!);return ctx;
 }
 export function effectiveExitFrame(p:ExitPlan,id:ExitIdentity):Frame{return p.frame==='ENTRY'?(id.smartId?.startsWith('DG_')?id.smartId.slice(-1) as Frame:id.frame):p.frame;}

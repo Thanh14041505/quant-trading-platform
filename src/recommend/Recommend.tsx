@@ -314,7 +314,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       </div>
       {report.regimeObservation&&<p>Xu hướng VNINDEX (nến đã chốt): {report.regimeObservation.regime} · {report.regimeObservation.score??'—'}/100 · {report.regimeObservation.reason}</p>}
       {report.marketObservation&&<p>{settings.alphaExposure?'Mức đang dùng để co từng ticket':'Quan sát, không thay quyền giao dịch'}: {report.marketObservation.score.toFixed(1)}/100 · mức {report.marketObservation.level}% · phủ {report.marketObservation.coverage} mã. {report.marketObservation.reasons.join(' ')}</p>}
-      <p className="rc-disclaimer">Điểm phản ánh mức đạt tiêu chí. Vùng mua gom dùng bộ trọng số gốc. Chưa đủ bằng chứng xác nhận hiệu quả ngoài mẫu. <a href="#strategy-lab">Kiểm định trên giá thật</a>. CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
+      <p className="rc-disclaimer">Điểm phản ánh mức đạt tiêu chí. Vùng mua gom dùng bộ trọng số gốc. Chưa đủ bằng chứng xác nhận hiệu quả ngoài mẫu. <a href="#backtest?tab=study">Kiểm định trên giá thật</a>. CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
       {!!report.excluded && <details><summary>Lý do loại mã khỏi danh sách</summary>{Object.entries(report.exclusionReasons).map(([why,n])=><p key={why}>{why} · {n} mã</p>)}</details>}
     </div>
 

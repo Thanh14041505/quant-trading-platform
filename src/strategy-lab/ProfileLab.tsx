@@ -5,8 +5,8 @@ import {profileKey,profileTrials,studyCutoff,type SymbolProfile} from './profile
 import {loadProfiles,saveProfile,useProfiles} from './profile-storage';
 
 const names=new Map(SMART_PRESETS.map(p=>[p.id,p.name]));
-interface Props {feeds:Record<string,Feed>;settings:Settings;mode:string}
-export function ProfileLab({feeds,settings,mode}:Props){
+interface Props {locked?:boolean;onSelect?:(p:SymbolProfile,r:SymbolProfile["rows"][number])=>void;feeds:Record<string,Feed>;settings:Settings;mode:string}
+export function ProfileLab({feeds,settings,mode,onSelect,locked}:Props){
   const key=profileKey(settings,mode),saved=useProfiles(key);
   const [message,setMessage]=useState(''),[errors,setErrors]=useState<string[]>([]),[busy,setBusy]=useState(false);
   const [selected,setSelected]=useState('');
@@ -55,7 +55,7 @@ export function ProfileLab({feeds,settings,mode}:Props){
   }
   return <section className="panel sl-panel"><h2>Hồ sơ chiến thuật từng mã</h2>
     <p>Chạy {profileTrials} tổ hợp rule × khung cho mỗi mã đã tải, dùng dữ liệu đến phiên trước nến VNINDEX đã chốt gần nhất. Chọn rule bằng 70% đầu, kiểm tra riêng trên 30% sau. Mỗi mã hoàn tất được lưu tại trình duyệt.</p>
-    <button className="button primary" onClick={run} disabled={busy||!symbols.length||!feeds.VNINDEX}>Chạy {symbols.length} mã × {profileTrials} tổ hợp</button>
+    <button className="button primary" onClick={run} disabled={locked||busy||!symbols.length||!feeds.VNINDEX}>Chạy {symbols.length} mã × {profileTrials} tổ hợp</button>
     {busy&&<button className="button subtle" onClick={stop}>Dừng</button>}
     <p role="status">{message||saved.error||`Đã lưu ${profiles.length} hồ sơ cho cấu hình này.`}</p>
     {errors.length>0&&<details><summary>{errors.length} mã lỗi</summary>{errors.map(e=><p key={e}>{e}</p>)}</details>}
@@ -63,6 +63,6 @@ export function ProfileLab({feeds,settings,mode}:Props){
     <p>{profile.source} · {profile.first} → {profile.cut} · chuẩn chọn tối thiểu {profile.min} lệnh đóng ở kỳ đầu. {profile.pick?'Rule đứng đầu kỳ chọn: '+names.get(profile.pick.id)+' · '+profile.pick.frame:'Chưa có rule đủ mẫu, lợi nhuận ròng và lãi bình quân dương ở kỳ chọn.'}</p>
     <details><summary>Xem {profile.rows.length} tổ hợp, gồm cả kết quả âm và không có lệnh</summary>
       <div className="table-scroll"><table><thead><tr>{['Rule / khung','Lệnh kỳ chọn','Lãi TB kỳ chọn %','Kỳ test từ','Lệnh test','Lãi TB test %','Return test %','DD test %','Win %','Fold dương / có lệnh','Return stress %','Bằng chứng'].map(v=><th key={v}>{v}</th>)}</tr></thead><tbody>
-      {[...profile.rows].sort((a,b)=>(b.trainMean??-Infinity)-(a.trainMean??-Infinity)).map(r=><tr key={r.id+r.frame}><td>{names.get(r.id)} · {r.frame}</td><td>{r.trainTrades}</td><td>{fmt(r.trainMean,2)}</td><td>{r.firstTest}</td><td>{r.trades}</td><td>{fmt(r.mean,2)}</td><td>{fmt(r.net,2)}</td><td>{fmt(r.dd,2)}</td><td>{fmt(r.win,1)}</td><td>{r.positiveFolds}/{r.nonemptyFolds}</td><td>{fmt(r.stress,2)}</td><td>{r.evidence}</td></tr>)}</tbody></table></div></details></>}
+      {[...profile.rows].sort((a,b)=>(b.trainMean??-Infinity)-(a.trainMean??-Infinity)).map(r=><tr key={r.id+r.frame}><td><button className="ticker" disabled={locked||busy||!onSelect} onClick={()=>onSelect?.(profile,r)}>{names.get(r.id)} · {r.frame}</button></td><td>{r.trainTrades}</td><td>{fmt(r.trainMean,2)}</td><td>{r.firstTest}</td><td>{r.trades}</td><td>{fmt(r.mean,2)}</td><td>{fmt(r.net,2)}</td><td>{fmt(r.dd,2)}</td><td>{fmt(r.win,1)}</td><td>{r.positiveFolds}/{r.nonemptyFolds}</td><td>{fmt(r.stress,2)}</td><td>{r.evidence}</td></tr>)}</tbody></table></div></details></>}
   </section>;
 }

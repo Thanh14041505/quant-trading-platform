@@ -187,7 +187,7 @@ export function ResearchMethods({a, profile, profileError, loading, missing}: Pr
       </> : <p role={loading ? 'status' : undefined}>
         {loading ? 'Đang đối chiếu hồ sơ…' : profileError || (a ? profile?.match?.note || 'Chưa có hồ sơ đúng cấu hình.' : 'Cần dữ liệu giá để đối chiếu hồ sơ của mã.')}
       </p>}
-      {a && !row && <p className="research-method-meta">Xem hồ sơ trong Strategy Lab → Hồ sơ chiến thuật từng mã.</p>}
+      {a && !row && <p className="research-method-meta">Xem hồ sơ trong Backtest Lab → Ma trận → Hồ sơ chiến thuật từng mã.</p>}
     </section>
   </div>;
 }

@@ -22,8 +22,9 @@ export function backtestLabDefaults(s:Settings):BacktestConfig{return {...backte
 export interface Trade {positionId?:string;exitSignalTime?:number;exitDetail?:string;partial?:boolean;signalTime:number;entryTime:number;exitTime:number;entryIndex:number;exitIndex:number;entry:number;exit:number;shares:number;grossPnl:number;fees:number;netPnl:number;returnPct:number;holdSessions:number;reason:string;stop:number;tp:number|null;maePct:number;mfePct:number}
 export interface EquityPoint {time:number;equity:number;drawdown:number;benchmark:number;cash:number;shares:number}
 export interface Metrics {trades:number;wins:number;winRate:number|null;wilsonLow:number|null;netReturnPct:number;cagr:number|null;maxDrawdownPct:number;profitFactor:number|null;expectancy:number|null;payoff:number|null;sharpe:number|null;sortino:number|null;exposurePct:number;avgHold:number|null;fees:number;endEquity:number;openPnl:number;benchmarkReturnPct:number;skipped:number;blockedBySettlement:number;worstTradePct:number|null;bestTradePct:number|null}
-export interface SignalAudit {signalTime:number;close:number;status:'QUEUED'|'WAIT_NEXT_SESSION'|'POSITION_OPEN'|'FILLED_OPEN'|'FILLED_CLOSED'|'SKIPPED';entryTime?:number;exitTime?:number}
-export interface BacktestResult {exitVersion?:string;exitLegs?:Trade[];signalLog?:SignalAudit[];execution?:Record<string,number>;config:BacktestConfig;equity:EquityPoint[];trades:Trade[];metrics:Metrics;monthly:{month:string;returnPct:number}[];signalCount:number;warmupBars:number;frameBars:number;openPosition:{shares:number;entry:number;since:number;mark:number}|null;warnings:string[];firstTime:number;lastTime:number}
+export interface SignalAudit {reasons?:string[];trigger?:string;signalTime:number;close:number;status:'QUEUED'|'WAIT_NEXT_SESSION'|'POSITION_OPEN'|'FILLED_OPEN'|'FILLED_CLOSED'|'SKIPPED';entryTime?:number;exitTime?:number}
+export interface SetupAudit {time:number;close:number;kind:'SETUP'|'INELIGIBLE'|'GATE';reason:string}
+export interface BacktestResult {preSignals?:SetupAudit[];exitVersion?:string;exitLegs?:Trade[];signalLog?:SignalAudit[];execution?:Record<string,number>;config:BacktestConfig;equity:EquityPoint[];trades:Trade[];metrics:Metrics;monthly:{month:string;returnPct:number}[];signalCount:number;warmupBars:number;frameBars:number;openPosition:{shares:number;entry:number;since:number;mark:number}|null;warnings:string[];firstTime:number;lastTime:number}
 export interface Comparison {family:Family;result:BacktestResult;train:BacktestResult;test:BacktestResult;qualified:boolean;rank:number|null}
 export interface BacktestRun {selected:BacktestResult;comparisons:Comparison[];splitDate:string;ruleDefinition:string;source:string;symbol:string;mode:string;runAt:string;indicatorConfig:{smcSwingPct?:number;tenkanPeriod:number;kijunPeriod:number;spanBPeriod:number;displacement:number;dgTolerance:number}}
 export function validateBacktest(c:BacktestConfig){
@@ -53,9 +54,9 @@ export function summarize(trades:Trade[],equity:EquityPoint[],capital:number,ski
  return {trades:trades.length,wins:winners.length,winRate:trades.length?winners.length/trades.length*100:null,wilsonLow:wilsonLower(winners.length,trades.length),netReturnPct:(end/capital-1)*100,cagr:days>=365?(Math.pow(end/capital,365.25/days)-1)*100:null,maxDrawdownPct:Math.min(0,...equity.map(p=>p.drawdown)),profitFactor:loss>0?gains/loss:null,expectancy:trades.length?mean(trades.map(t=>t.netPnl)):null,payoff:winners.length&&losers.length?mean(winners.map(t=>t.netPnl))/-mean(losers.map(t=>t.netPnl)):null,sharpe:sd>0?avg/sd*Math.sqrt(252):null,sortino:down>0?avg/down*Math.sqrt(252):null,exposurePct:equity.length?equity.filter(p=>p.shares>0).length/equity.length*100:0,avgHold:trades.length?mean(trades.map(t=>t.holdSessions)):null,fees:trades.reduce((s,t)=>s+t.fees,0),endEquity:end,openPnl,benchmarkReturnPct:equity.length?(equity.at(-1)!.benchmark/capital-1)*100:0,skipped,blockedBySettlement:blocked,worstTradePct:trades.length?Math.min(...trades.map(t=>t.returnPct)):null,bestTradePct:trades.length?Math.max(...trades.map(t=>t.returnPct)):null};
 }
 /** Daily execution simulator. Higher-frame signals map to their availability close, fill next daily open. */
-export function simulate(daily:Candle[],signals:Map<number,RuleSignal>,cfg:BacktestConfig,frameBars=0,indicatorSettings:Settings=DEFAULT_EXIT_SETTINGS as Settings,identity?:ExitIdentity):BacktestResult {
+export function simulate(daily:Candle[],signals:Map<number,RuleSignal>,cfg:BacktestConfig,frameBars=0,indicatorSettings:Settings=DEFAULT_EXIT_SETTINGS as Settings,identity?:ExitIdentity,audit={full:false,clock:undefined as number|undefined}):BacktestResult {
  validateBacktest(cfg);
- const plan=cfg.exitPlan,managed=!!plan,exitId=identity??{family:cfg.family,frame:cfg.frame},exitCtx=plan?exitContext(daily,indicatorSettings):null,legs:Trade[]=[];let pendingDetail='',pendingTime:number|undefined;
+ const plan=cfg.exitPlan,managed=!!plan,exitId=identity??{family:cfg.family,frame:cfg.frame},exitCtx=plan?exitContext(daily,indicatorSettings,audit.clock):null,legs:Trade[]=[];let pendingDetail='',pendingTime:number|undefined;
  const adaptive=!managed&&cfg.exitPolicy==='ADAPTIVE',reads=adaptive?adaptiveExitReads(daily,cfg.frame,indicatorSettings):null;
  const valid=daily.every((c,i)=>[c.open,c.high,c.low,c.close,c.volume,c.time].every(Number.isFinite)&&c.low>0&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close)&&c.volume>=0&&(i===0||c.time>daily[i-1].time));
  if(!valid)throw Error('OHLCV phải hợp lệ, tăng dần và không trùng ngày.');
@@ -96,12 +97,16 @@ export function simulate(daily:Candle[],signals:Map<number,RuleSignal>,cfg:Backt
    const perShare=fill*(1+buyFeeRate)-fillPrice(stop,'SELL',slip,cfg.exchange)*(1-sellFeeRate);
    const shares=Math.floor(Math.min(cash/(fill*(1+buyFeeRate)),cfg.capital*cfg.maxPositionPct/100/(fill*(1+buyFeeRate)),riskBudget/perShare,(daily[i-1]?.volume ?? 0)*cfg.participationPct/100)/100)*100;
    if(shares>=100&&!buyLocked&&stop>0&&stop<fill){observe('BUY_FILLED');const fee=fill*shares*buyFeeRate,cost=fill*shares+fee;cash-=cost;position={stopDetail:`SL gốc ${stop.toFixed(0)}; không bảo đảm giá khớp khi gap/không bán được.`,originalStop:stop,originalShares:shares,signalIndex:i-1,oscillators:pendingBuy.oscillator?[pendingBuy.oscillator]:plan?exitOscillators(exitCtx!,i-1,exitId,plan):[],partialDone:false,legs:[],entry:fill,shares,index:i,time:b.time,signalTime:pendingBuy.signalTime,cost,buyFee:fee,stop,tp:!managed&&cfg.takeProfitPct>0?fill*(1+cfg.takeProfitPct/100):null,peak:fill,mae:0,mfe:0,blockedExit:false};}else {skipped++;
-    if(buyLocked)observe(b.volume<=0?'NO_TRADE_VOLUME':'LOCKED_CEILING');
-    if(!(stop>0&&stop<fill))observe('GAP_OR_STOP_INVALID');
-    if(cash/(fill*(1+buyFeeRate))<100){observe('CASH_LT_LOT');if(settlements.length)observe('CASH_UNSETTLED');}
-    if(cfg.capital*cfg.maxPositionPct/100/(fill*(1+buyFeeRate))<100)observe('POSITION_LT_LOT');
-    if(perShare>0&&riskBudget/perShare<100)observe('RISK_LT_LOT');
-    if((daily[i-1]?.volume??0)*cfg.participationPct/100<100)observe('LIQUIDITY_LT_LOT');
+    const reasons:string[]=[];
+    const reject=(key:string)=>{observe(key);reasons.push(key);};
+    if(buyLocked)reject(b.volume<=0?'NO_TRADE_VOLUME':'LOCKED_CEILING');
+    if(!(stop>0&&stop<fill))reject('GAP_OR_STOP_INVALID');
+    if(cash/(fill*(1+buyFeeRate))<100){reject('CASH_LT_LOT');if(settlements.length)reject('CASH_UNSETTLED');}
+    if(cfg.capital*cfg.maxPositionPct/100/(fill*(1+buyFeeRate))<100)reject('POSITION_LT_LOT');
+    if(perShare>0&&riskBudget/perShare<100)reject('RISK_LT_LOT');
+    if((daily[i-1]?.volume??0)*cfg.participationPct/100<100)reject('LIQUIDITY_LT_LOT');
+    const queued=signalLog.at(-1);
+    if(queued?.signalTime===pendingBuy.signalTime)queued.reasons=reasons;
    }
    pendingBuy=null;
   }
@@ -120,7 +125,7 @@ export function simulate(daily:Candle[],signals:Map<number,RuleSignal>,cfg:Backt
    if(position){position.mae=Math.min(position.mae,(b.low/position.entry-1)*100);position.mfe=Math.max(position.mfe,(b.high/position.entry-1)*100);position.peak=Math.max(position.peak,b.high);if(!managed&&cfg.trailingPct>0&&(!adaptive||age(i,position.index)>=minHold))position.stop=Math.max(position.stop,position.peak*(1-cfg.trailingPct/100));}
   }
   const signal=signals.get(i);
-  if(signal?.ready&&signal.buy){signalLog.push({signalTime:b.time,close:b.close,status:position?'POSITION_OPEN':i===finish?'WAIT_NEXT_SESSION':'QUEUED'});if(position)observe('BUY_WHILE_HELD');else if(i===finish)observe('NO_NEXT_OPEN');}
+  if(signal?.ready&&signal.buy){signalLog.push({trigger:audit.full?signal.reason:undefined,signalTime:b.time,close:b.close,status:position?'POSITION_OPEN':i===finish?'WAIT_NEXT_SESSION':'QUEUED'});if(position)observe('BUY_WHILE_HELD');else if(i===finish)observe('NO_NEXT_OPEN');}
   if(signal?.ready){if(!managed&&signal.sell&&position&&(!adaptive||age(i,position.index)>=minHold)&&!(adaptive&&cfg.extendTrend&&reads![i].continueHold&&!reads![i].reason)){if(i-position.index<cfg.minSellSessions){if(!position.blockedExit)blocked++;position.blockedExit=true;}pendingExit=true;pendingReason='STRATEGY_EXIT';}else if(signal.buy&&!position&&!pendingBuy&&i<finish){pendingBuy={at:i+1,signalTime:b.time,stop:signal.stop,oscillator:signal.oscillator};signalCount++;observe('BUY_QUEUED');}}
   if(adaptive&&position&&age(i,position.index)>=minHold){const read=reads![i],hit=read.levels.filter(l=>l.value>position!.entry*1.005&&(daily[i-1]?.close??b.close)<l.value*.995&&b.high>=l.value*.995&&b.close<=l.value*1.005).sort((a,b)=>a.value-b.value)[0];const reason=read.reason??(hit?'ADAPTIVE_RESISTANCE '+hit.label:null);if(reason){pendingExit=true;pendingReason=reason;}}
   if(plan&&position){
@@ -138,7 +143,7 @@ export function simulate(daily:Candle[],signals:Map<number,RuleSignal>,cfg:Backt
  const metrics=summarize(trades,equity,cfg.capital,skipped,blocked,openPnl);
  if(position)metrics.fees+=position.buyFee+(managed?position.legs.reduce((n,t)=>n+t.fees,0):0);
  for(const row of signalLog){const trade=trades.find(t=>t.signalTime===row.signalTime);if(trade){row.status='FILLED_CLOSED';row.entryTime=trade.entryTime;row.exitTime=trade.exitTime;}else if(position&&position.signalTime===row.signalTime){row.status='FILLED_OPEN';row.entryTime=position.time;}else if(row.status==='QUEUED')row.status='SKIPPED';}
- return {...(managed?{exitVersion:EXIT_VERSION,exitLegs:legs}:{}),signalLog:signalLog.slice(-30),execution,config:cfg,equity,trades,metrics,monthly,signalCount,warmupBars:begin,frameBars,openPosition:position?{shares:position.shares,entry:position.entry,since:position.time,mark:daily[finish].close}:null,firstTime:daily[begin].time,lastTime:daily[finish].time,warnings:[cfg.exchange?'Bước giá và biên độ theo '+cfg.exchange:'Thiếu sàn, áp dụng bước giá HOSE và biên ±7%.',
+ return {...(managed?{exitVersion:EXIT_VERSION,exitLegs:legs}:{}),signalLog:audit.full?signalLog:signalLog.slice(-30),execution,config:cfg,equity,trades,metrics,monthly,signalCount,warmupBars:begin,frameBars,openPosition:position?{shares:position.shares,entry:position.entry,since:position.time,mark:daily[finish].close}:null,firstTime:daily[begin].time,lastTime:daily[finish].time,warnings:[cfg.exchange?'Bước giá và biên độ theo '+cfg.exchange:'Thiếu sàn, áp dụng bước giá HOSE và biên ±7%.',
  'Giá tham chiếu suy từ close hôm trước. Phiên sát biên có biên độ ≤ một bước giá có thể bị coi là kẹt. Rổ hiện tại thiếu mã đã hủy niêm yết.',
  ...(plan?[exitDescription(plan),'EXIT-1: stop từ close chỉ có hiệu lực phiên sau; thoát kỹ thuật ở open phiên sau, SL gốc luôn ưu tiên. Chốt một phần cần ít nhất100cp bán và100cp giữ; win rate theo vị thế đã đóng toàn bộ, không theo từng leg.']:[]),...(cfg.minSellSessions<3?['Mô hình cho bán sớm hơn mặc định 3 phiên: chỉ dùng phân tích độ nhạy, không khẳng định cổ phiếu thực tế đã về.']:[]),...(frameBars<50?['Ít nến trên khung chọn; các chỉ báo dài có thể thiếu warm-up.']:[]),...(metrics.trades<cfg.minTrades?[`Chỉ ${metrics.trades} lệnh đóng, mẫu nhỏ so với mốc ${cfg.minTrades}; vẫn xếp hạng, không coi là xác suất chắc chắn.`]:[]),'Dữ liệu giá điều chỉnh có thể thay đổi do corporate actions; chưa mô hình cổ tức tiền, thuế riêng từng tài khoản, độ sâu sổ lệnh hoặc intraday T+2.','Không ép đóng vị thế cuối kỳ; đường vốn đánh dấu theo close, thống kê win rate chỉ dùng lệnh đã đóng. Benchmark buy-and-hold cùng lô/phí mua, chưa thanh lý cuối kỳ.']};
 }
@@ -147,9 +152,9 @@ export function backtest(daily:Candle[],cfg:BacktestConfig,s:Settings):BacktestR
  for(let i=0;i<groups.bars.length;i++)signals.set(groups.ends[i],ruleAt(pack,i,cfg.family,s,s.dgTolerance));
  return simulate(daily,signals,cfg,groups.bars.length,s);
 }
-export function runBacktest(daily:Candle[],cfg:BacktestConfig,s:Settings,compare:boolean,progress?:(done:number,total:number)=>void,families:Family[]=[...FAMILIES]):BacktestRun {
+export function runBacktest(daily:Candle[],cfg:BacktestConfig,s:Settings,compare:boolean,progress?:(done:number,total:number)=>void,families:Family[]=[...FAMILIES],fullAudit=false):BacktestRun {
  validateBacktest(cfg);const groups=frameGroups(daily,cfg.frame),pack=prepareFrame(groups.bars,cfg.frame,s),signalCache=new Map<Family,Map<number,RuleSignal>>();
- const evaluate=(config:BacktestConfig)=>{let signals=signalCache.get(config.family);if(!signals){signals=new Map(groups.bars.map((_,i)=>[groups.ends[i],ruleAt(pack,i,config.family,s,s.dgTolerance)]));signalCache.set(config.family,signals);}return simulate(daily,signals,config,groups.bars.length,s);};
+ const evaluate=(config:BacktestConfig)=>{let signals=signalCache.get(config.family);if(!signals){signals=new Map(groups.bars.map((_,i)=>[groups.ends[i],ruleAt(pack,i,config.family,s,s.dgTolerance)]));signalCache.set(config.family,signals);}return simulate(daily,signals,config,groups.bars.length,s,undefined,{full:fullAudit,clock:undefined});};
  const selected=evaluate(cfg),comparisons:Comparison[]=[];
  const sample=daily.filter(b=>(!cfg.start||vnDateFromUnix(b.time)>=cfg.start)&&(!cfg.end||vnDateFromUnix(b.time)<=cfg.end));
  if(compare&&sample.length<120)throw Error('So sánh train/test cần ít nhất 120 phiên trong khoảng đã chọn.');

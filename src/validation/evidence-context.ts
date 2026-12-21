@@ -5,12 +5,12 @@ export function evidenceHref(context:EvidenceContext){
  const query=new URLSearchParams({symbol,revision,asOf});
  if(setup)query.set('setup',setup);
  if(source)query.set('source',source);
- return '#strategy-lab?'+query;
+ return '#backtest?tab=study&'+query;
 }
 
 export function readEvidenceContext(hash:string):EvidenceContext|null{
- if(!hash.startsWith('#strategy-lab?'))return null;
- const query=new URLSearchParams(hash.slice(14));
+ const query=new URLSearchParams(hash.slice(hash.indexOf('?')+1));
+ if(!hash.startsWith('#strategy-lab?')&&!(hash.startsWith('#backtest?')&&query.get('tab')==='study'))return null;
  const symbol=query.get('symbol'),revision=query.get('revision'),asOf=query.get('asOf');
  const setup=query.get('setup'),source=query.get('source');
  if(!symbol||!/^[A-Z][A-Z0-9]{1,7}$/.test(symbol)||!revision||!/^[a-f0-9]{16}$/.test(revision)||
