@@ -30,7 +30,7 @@ export function PositionGuide({position:p,feed,storage,settings}:{position:Holdi
    <label className="form-field">Hồ sơ<select value={kind} onChange={e=>edit({...form,kind:e.target.value})}>{Object.keys(presets).map(k=><option key={k}>{k}</option>)}</select></label>
    {['sl','tp1','tp2'].map(k=><label className="form-field" key={k}>{k.toUpperCase()} (đ)<input type="number" min="0" value={form[k]??''} onChange={e=>edit({...form,[k]:e.target.value})}/></label>)}
   </div>
-  <button type="button" className="button ghost" onClick={()=>{try{localStorage.setItem(key,JSON.stringify(form));say('Đã lưu tại máy.');}catch{say('Không lưu được.');}}}>Lưu mốc</button> {message}
+  <button type="button" className="button ghost" onClick={()=>{try{localStorage.setItem(key,JSON.stringify(form));window.dispatchEvent(new Event('holding-saved'));say('Đã lưu tại máy.');}catch{say('Không lưu được.');}}}>Lưu mốc</button> {message}
   {exit&&<p className="warning">Stage 2 · {exit}</p>}
   {trail?<p>SL hiện tại {price(trail.stop)} · gốc {price(sl)} · hiệu lực sau {trail.knownOn}. {trail.hit?'Đã chạm SL ngày '+trail.hit+', đối chiếu giao dịch thực tế.':leg?
    'Mốc kế tiếp '+leg.label+' · '+leg.quantity+' CP tại '+price(leg.target):'Theo dõi phần còn lại bằng SL.'}</p>:
