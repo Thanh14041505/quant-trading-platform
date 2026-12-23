@@ -295,7 +295,7 @@ export function App(){
  {Object.keys({...errors,...analysisErrors}).length>0&&<details className="error-list" open><summary>{Object.keys({...errors,...analysisErrors}).length} nguồn/mã lỗi · Không có kết quả thay thế</summary>{Object.entries({...errors,...analysisErrors}).map(([s,e])=><p key={s}><b>{s}</b> {e}</p>)}</details>}
  </>}
   <WorkspaceSlot name="overview" active={overview}>
-   <Overview settings={settings} report={research.report} apiKey={key} active={overview} analyses={analyses} execution={signals?.tplusExecution}
+   <Overview focus={focus} settings={settings} report={research.report} apiKey={key} active={overview} analyses={analyses} execution={signals?.tplusExecution}
     daily={{run:decisionRun,book:decisionBook,research,participants,scan:{busy,progress,mayRetry,message,retryAt,issues:{...errors,...analysisErrors},
       paused:analysis.paused,onResume:analysis.resume,onPause:analysis.pause,run,stop:()=>abort.current?.abort()}}}
     relative={scanStrength} feeds={feeds} scope={scanScope} membership={sectorContext.membership} demo={mode==='demo'}

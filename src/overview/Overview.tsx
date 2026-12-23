@@ -1,4 +1,4 @@
-import {lazy,useMemo,useRef,useState} from 'react';
+import {lazy,Suspense,useMemo,useRef,useState} from 'react';
 import {ArrowUpRight,CalendarDays,ChartNoAxesCombined,ChevronRight,Layers3,Radio,Search,Settings2} from 'lucide-react';
 import type {Feed} from '../model';
 import {fmt,price} from '../model';
@@ -17,6 +17,8 @@ import {marketLiquidity} from './impact';
 import type {OpenSetup} from '../recommend/StructureSetups';
 import type {RecommendReport} from '../recommend/engine';
 import {ScanStrip} from './ScanStrip';
+// Tải lười để không làm nặng gói khởi động.
+const DailyConclusion=lazy(()=>import('../decision/DailyConclusion'));
 
 const MarketRead=lazy(()=>import('./MarketRead'));
 const Insights=lazy(()=>import('./Insights'));
@@ -24,6 +26,7 @@ const regimes={STRONG_BULL:'Tăng mạnh',BULL:'Tăng',SIDEWAYS:'Đi ngang',BEAR
 const sorts={hot:'Tăng mạnh',cold:'Giảm mạnh',volume:'RVOL20',relative:'Vượt rổ · 20 phiên'};
 type Sort=keyof typeof sorts;
 interface Props extends ScanInput {
+  focus:ReturnType<typeof import('../focus').buildFocusReport>;
   settings:import('../model').Settings;
   apiKey:string;
   active:boolean;
@@ -104,7 +107,7 @@ function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,rese
   </section>;
 }
 
-export function Overview({settings,report,apiKey,active,analyses,execution,daily,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings}:Props) {
+export function Overview({settings,report,apiKey,active,analyses,execution,daily,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus}:Props) {
   const [liquidity,onFilter]=useState({enabled:true,billions:'5'});
   const watchRef=useRef<HTMLDivElement>(null);
   const [filter,setFilter]=useState(()=>readUi('overviewSector','',(v):v is string=>typeof v==='string'));
@@ -147,6 +150,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
       e.target instanceof Element&&e.target.closest('a[href^="#"]'))window.scrollTo(0,0);
   }}>
     <DailyControl {...frame}/>
+    {!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion {...{analyses,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
     <div className="ov-meta">
       <span><CalendarDays size={15}/> Phiên chốt <b>{formatVnSession(last.time)}</b></span>
       <span>{demo?'DEMO':feeds.VNINDEX.source} · {total}/{requested} mã khớp phiên</span>
