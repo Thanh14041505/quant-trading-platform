@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {PolicyInput,studyPolicy} from './policy-study';
+import {summarizeBlockers} from './blocker-summary';
 import {PolicySeriesPanel} from './PolicySeriesPanel';
 export function PolicyExperimentPanel({input,revision}:{input:PolicyInput;revision:string}){
  const worker=useRef<Worker|null>(null);
@@ -25,6 +26,9 @@ export function PolicyExperimentPanel({input,revision}:{input:PolicyInput;revisi
   {report&&<><p>{report.snapshot.asOf} · {report.scope.length} mã · chưa phân bổ vốn. {report.caveat}</p>
    <div className="table-scroll"><table><thead><tr><th>Chính sách</th><th>READY</th><th>PROBE</th><th>Thêm</th><th>Mất</th></tr></thead><tbody>
    {report.variants.map(v=>{const c=report.comparisons.find(x=>x.name===v.name);return <tr key={v.name}><td>{v.name}</td><td>{v.ready}</td><td>{v.probe}</td><td>{c?.added.join(', ')||'—'}</td><td>{c?.lost.join(', ')||'—'}</td></tr>;})}</tbody></table></div>
+   {report.variants.filter(v=>v.name==='CURRENT'||v.name==='FREEZE_DIAGNOSTIC').map(v=><div className="table-scroll" key={v.name}>
+    <table><thead><tr><th>Trở ngại · {v.name}</th><th>Số mã vướng</th><th>Chỉ vướng nhóm này</th><th>Ví dụ</th></tr></thead>
+     <tbody>{summarizeBlockers(v.rows).map(b=><tr key={b.group}><td>{b.group}</td><td>{b.affected}</td><td>{b.only}</td><td>{b.examples.join(', ')||'—'}</td></tr>)}</tbody></table></div>)}
    <details><summary>Chuyển trạng thái và trở ngại từng mã</summary>{report.comparisons.map(c=><details key={c.name}><summary>{c.name} / {c.comparedTo}</summary>{Object.entries(c.transitions).map(([k,n])=><p key={k}>{k}: {n}</p>)}
     {report.variants.find(v=>v.name===c.name)?.rows.filter(r=>c.added.includes(r.symbol)||c.lost.includes(r.symbol)||c.name==='FREEZE_DIAGNOSTIC'&&r.gates.length).map(r=><p key={r.symbol}>{r.symbol} · {r.status} · {r.gates.map(g=>g.reason).join(' · ')||'Không ghi nhận blocker'}</p>)}</details>)}</details>
    <button className="button ghost" onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='policy-research-'+report.snapshot.runId+'.json';a.click();URL.revokeObjectURL(url);}}>Xuất kết quả JSON</button>

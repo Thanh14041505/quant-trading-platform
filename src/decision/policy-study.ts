@@ -54,7 +54,7 @@ export function studyPolicy(input:PolicyInput,onProgress?:(done:number,total:num
    const t=a&&x?recommendationTicket(a,x):null;
    return {symbol:r.symbol,rawStatus:r.rawStatus,status:r.finalStatus,source:r.source,setup:r.candidates.find(c=>c.id===r.selectedId)?.setupId??null,
     shares:t?.shares??0,entry:t?.entry??null,sl:t?.sl??null,tp1:t?.tp1??null,
-    gates:r.diagnosticGates.map(g=>({rule:g.ruleId??g.id,reason:g.detail})),
+    gates:r.diagnosticGates.map(g=>({id:g.id,rule:g.ruleId??g.id,reason:g.detail})),
     issued:issued(r.finalStatus)&&!!t&&t.shares>=100};
   });
   onProgress?.(i+1,variants.length);
