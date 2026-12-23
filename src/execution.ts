@@ -296,6 +296,12 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
    const kind=planKind(p.id,false,s);
    result.ticket={...result.ticket,managed:managedPlan(kind,vnDateFromUnix(cc.at(-1)!.time),s.pricingProfiles?.[kind]?.tp1Pct)};
   }
+  // Vượt đỉnh khi phía trên chưa có kháng cự xác nhận: đánh dấu để định giá theo rủi ro tới SL.
+  // Loại 10 nến gần nhất khỏi đỉnh so sánh để các phiên ngay sau breakout vẫn được tính.
+  if(enhanced&&s.alphaBlueSky&&result.ticket&&!result.ticket.tp1Zone&&(result.id==='BREAKOUT'||result.id==='TREND_CONTINUATION')){
+   const prior=candles.slice(-262,-10);
+   if(prior.length>=200&&price>=Math.max(...prior.map(b=>b.high)))result.ticket={...result.ticket,blueSky:true};
+  }
   if(enhanced&&result.ticket)result.ticket=priceTicket(result.ticket,price,s,limitsFor(planKind(p.id,p.countertrend,s),s,board),p.countertrend?.5:result.ticket.riskMultiplier,regime==='BEAR'||regime==='STRONG_BEAR');
   Object.assign(result,decide(result,price,s));
   if(enhanced&&result.ticket&&result.probeKind==='EARLY_SUPPORT')result.ticket=priceTicket(result.ticket,price,s,limitsFor('PROBE',s,board),.5);
@@ -419,7 +425,10 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
 }
 export function selectPlaybook(playbooks:Playbook[],settings?:Settings):Playbook|null {
  const priority:Record<DecisionCode,number>={BUY_NOW:10,PROBE:9,WAIT_PRICE:8,WAIT_BREAKOUT:7,WAIT_CONFIRMATION:6,LOW_RR:5,LOW_REWARD:5,COUNTERTREND_OFF:4,EXTENDED:3,NO_PLAN:2,WAIT_SETUP:1,BLOCKED:0};
- const value=(p:Playbook)=>{if(p.decision==='COUNTERTREND_OFF')return p.ticket?.state==='IN_ZONE'&&ticketEntry(p.ticket)?14:.5;const immediate=['BUY_NOW','PROBE'].includes(p.decision);const viable=p.ticket?.pricing?!!p.ticket.pricing.zone:!!p.ticket&&p.ticket.maxBuyPrice>=p.ticket.low&&p.ticket.state!=='INVALIDATED'&&p.ticket.state!=='TARGET_PASSED';return immediate?priority[p.decision]+20:priority[p.decision]+(viable?10:0);};
+ const value=(p:Playbook)=>{
+  // Setup đã kích hoạt nhưng thiếu kế hoạch (vd. chưa có kháng cự) là lý do đáng đọc hơn
+  // "không mua đuổi" của một setup phụ, nên xếp trên EXTENDED (3) và dưới COUNTERTREND_OFF (4).
+  if(p.decision==='NO_PLAN'&&p.triggerOk)return 3.5;if(p.decision==='COUNTERTREND_OFF')return p.ticket?.state==='IN_ZONE'&&ticketEntry(p.ticket)?14:.5;const immediate=['BUY_NOW','PROBE'].includes(p.decision);const viable=p.ticket?.pricing?!!p.ticket.pricing.zone:!!p.ticket&&p.ticket.maxBuyPrice>=p.ticket.low&&p.ticket.state!=='INVALIDATED'&&p.ticket.state!=='TARGET_PASSED';return immediate?priority[p.decision]+20:priority[p.decision]+(viable?10:0);};
  // Retain the existing relative importance of leading and confirming rules for variant ties.
  const tieBreak=(p:Playbook)=>{
   const checks=tradeEvidence(p),total=checks.reduce((n,e)=>n+e.weight,0);

@@ -37,6 +37,7 @@ export default function SettingsModal({settings,apiKey,onSave,onClose}:{settings
  <ProfileEditor draft={draft} change={setDraft} apiKey={key}/>
  <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaRunner} onChange={e=>setDraft({...draft,alphaRunner:e.target.checked})}/> Thử R:R hỗn hợp khi P25 dương và đủ 100 lệnh</span></label>
  <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaGap} onChange={e=>setDraft({...draft,alphaGap:e.target.checked})}/> Giảm cỡ lệnh T+ theo rủi ro ba phiên chưa thể bán</span></label>
+ <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaBlueSky} onChange={e=>setDraft({...draft,alphaBlueSky:e.target.checked})}/> Thử cho mua breakout đỉnh mới (chưa có kháng cự, thoát theo trailing)</span></label>
  <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaHold} onChange={e=>setDraft({...draft,alphaHold:e.target.checked})}/> Thử Hold theo ATR tuần, ba phần giải ngân và Stage 2</span></label>
  <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaTurn} onChange={e=>setDraft({...draft,alphaTurn:e.target.checked})}/> Thử điểm đảo chiều theo bốn xác nhận</span></label>
  <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaExposure} onChange={e=>setDraft({...draft,alphaExposure:e.target.checked})}/> Thử thang tỷ trọng theo VNINDEX và độ rộng thị trường</span></label>

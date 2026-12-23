@@ -189,8 +189,16 @@ export function priceTicket(t:Ticket,quote:number,s:Settings,rules:Limits,multip
   const structuralStop=t.pricing?.structuralStop??t.sl;
   const sl=bufferedStop(structuralStop,t.minMove??0,quote,rules,weak);
   t={...t,sl};
+  // Blue sky: không có kháng cự để làm TP. TP1 là MỐC CHỐT MỘT PHẦN theo bội số rủi ro (cộng phí),
+  // không phải dự báo giá. Bộ lọc thật lúc này là giới hạn lỗ ròng và khoảng cách SL theo ATR.
+  if(t.blueSky){
+    const risk=t.high-sl;
+    const tp1=roundUp(t.high+Math.max((rules.rr+.3)*risk+(rules.rr+1)*t.high*.006,
+      t.high*(Math.max(rules.minNet,s.minProfitPct)+1)/100,(t.minMove??0)*1.2),rules.board);
+    t={...t,tp1,tp2:null,targetSource:'Đỉnh mới: mốc chốt một phần theo R, phần còn lại dời SL theo xu hướng'};
+  }
   const read=solveEntry(t.low,t.high,t.sl,t.tp1,t.minMove??0,rules,s);
-  const projected=!t.tp1Zone;
+  const projected=!t.tp1Zone&&!t.blueSky;
   const zone=projected||t.state==='INVALIDATED'||t.state==='TARGET_PASSED'?null:read.zone;
   const atCap=zone?read.atCap:null;
   const atQuote=estimate(quote,t.sl,t.tp1,s,rules.board);
