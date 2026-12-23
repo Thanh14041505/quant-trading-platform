@@ -27,6 +27,7 @@ const sorts={hot:'Tăng mạnh',cold:'Giảm mạnh',volume:'RVOL20',relative:'V
 type Sort=keyof typeof sorts;
 interface Props extends ScanInput {
   focus:ReturnType<typeof import('../focus').buildFocusReport>;
+  finals?:import('../model').Analysis[];
   settings:import('../model').Settings;
   apiKey:string;
   active:boolean;
@@ -107,7 +108,7 @@ function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,rese
   </section>;
 }
 
-export function Overview({settings,report,apiKey,active,analyses,execution,daily,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus}:Props) {
+export function Overview({settings,report,apiKey,active,analyses,execution,daily,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus,finals}:Props) {
   const [liquidity,onFilter]=useState({enabled:true,billions:'5'});
   const watchRef=useRef<HTMLDivElement>(null);
   const [filter,setFilter]=useState(()=>readUi('overviewSector','',(v):v is string=>typeof v==='string'));
@@ -150,7 +151,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
       e.target instanceof Element&&e.target.closest('a[href^="#"]'))window.scrollTo(0,0);
   }}>
     <DailyControl {...frame}/>
-    {!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion {...{analyses,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
+    {!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion {...{analyses,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
     <div className="ov-meta">
       <span><CalendarDays size={15}/> Phiên chốt <b>{formatVnSession(last.time)}</b></span>
       <span>{demo?'DEMO':feeds.VNINDEX.source} · {total}/{requested} mã khớp phiên</span>

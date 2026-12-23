@@ -16,7 +16,7 @@ function group(items:{code:DecisionCode;symbol:string}[]):FunnelRow[]{
 export function buildFunnel(analyses:readonly Analysis[]){
  return {
   total:analyses.length,
-  // Theo quyết định cuối của từng mã trong Scanner (chưa qua Focus).
+  // Quyết định cuối của từng mã (đầu vào là scannerRows: đã gồm Focus và khoá thị trường).
   bySymbol:group(analyses.map(a=>({code:a.decision,symbol:a.row.symbol}))),
   // Theo từng setup đã nhận diện: thấy cổng chặn cả những kế hoạch không được chọn làm chính.
   byPlan:group(analyses.flatMap(a=>a.playbooks.filter(p=>p.candidate).map(p=>({code:p.decision,symbol:a.row.symbol})))),

@@ -14,6 +14,6 @@ export function FunnelPanel({analyses}:{analyses:readonly Analysis[]}){
  if(!f.total)return null;
  const plans=f.byPlan.reduce((n,r)=>n+r.count,0);
  return <details className="panel"><summary>Phễu lọc: {f.total} mã đang dừng ở đâu</summary>
-  <div style={{overflowX:'auto'}}><Table title="Quyết định Scanner (chưa qua Focus)" rows={f.bySymbol} total={f.total}/>
-  <Table title="Theo từng setup đã nhận diện" rows={f.byPlan} total={plans}/></div></details>;
+  <div style={{overflowX:'auto'}}><Table title="Quyết định cuối (mỗi mã 1 dòng, khớp nút lọc)" rows={f.bySymbol} total={f.total}/>
+  <Table title="Setup kỹ thuật, trước lớp quyết định cuối (1 mã có thể nhiều setup)" rows={f.byPlan} total={plans}/></div></details>;
 }
