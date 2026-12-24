@@ -5,6 +5,7 @@ import {ledger} from '../research/portfolio.mjs';
 import {HoldingsToday} from '../research/HoldingsToday';
 import type {RecommendReport} from '../recommend/engine';
 import {HoldSection} from './HoldSection';
+import {UnlockSection} from './UnlockSection';
 import {JournalPanel} from '../journal/JournalPanel';
 import {dailyConclusion,type BuyRow} from './daily-conclusion';
 
@@ -33,6 +34,7 @@ export default function DailyConclusion({report,analyses,finals,focus,feeds,sett
  if(!analyses.length)return null;
  return <details className="panel" open><summary>Kết luận cuối ngày</summary>
   <p><strong>Thị trường:</strong> {focus.marketText}</p>
+  <UnlockSection analyses={analyses} feeds={feeds} minValue={focus.minValue} onOpen={onOpen}/>
   {held.error?<p className="warning">Sổ giao dịch lỗi: {held.error}</p>:
    held.rows.length?<HoldingsToday held={held.rows} storage={storage} feeds={feeds} settings={settings}/>:
    <p>Chưa có vị thế trong Sổ giao dịch.</p>}
