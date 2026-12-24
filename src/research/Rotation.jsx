@@ -47,7 +47,14 @@ export function Rotation({ rows, market, scope, membership, onOpen, participants
   );
   const [selected, set] = useState(''),
     [span, trail] = useState(10);
-  const g = groups.find((x) => x.name === selected) ?? groups[0];
+  // Xếp theo sức mạnh 20 phiên + đà 5 phiên; mặc định mở ngành dẫn dắt mạnh nhất.
+  const ranked = [...groups].sort((a, b) => b.rs + b.delta - (a.rs + a.delta));
+  const views = [
+    ['Đang dẫn dắt', ranked.filter((v) => v.rs > 0 && v.delta >= 0)],
+    ['Đang cải thiện, nên để ý', ranked.filter((v) => v.rs <= 0 && v.delta > 0)],
+    ['Đang hạ nhiệt, thận trọng', ranked.filter((v) => v.rs > 0 && v.delta < 0)]
+  ];
+  const g = groups.find((x) => x.name === selected) ?? views[0][1][0] ?? ranked[0];
   const actors = useMemo(
     () =>
       g && !demo
@@ -77,6 +84,18 @@ export function Rotation({ rows, market, scope, membership, onOpen, participants
   const hit = (k, r) => active?.[k]?.some((p) => p.symbol === r.symbol);
   return (
     <>
+      {views.map(([title, list]) => (
+        <p key={title}>
+          <strong>{title}:</strong>{' '}
+          {!list.length && 'chưa có ngành nào'}
+          {list.slice(0, 3).map((v) => (
+            <button type="button" className="button subtle" key={v.name} onClick={() => set(v.name)}>
+              {v.name} · {num(v.rs)} / {num(v.delta)}
+            </button>
+          ))}
+        </p>
+      ))}
+      <p>Số đầu là hơn kém VNINDEX 20 phiên, số sau là thay đổi trong 5 phiên (điểm %).</p>
       <h2>Luân chuyển ngành · {g.name}</h2>
       <div className="session-inputs">
         <label>

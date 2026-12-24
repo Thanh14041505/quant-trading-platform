@@ -21,7 +21,7 @@ export function streak(q:Quote){
   return count>=3?{count,change:(q.price/bars.at(-1-count)!.close-1)*100}:null;
 }
 
-export const contractionConfig={version:'CONTRACTION-2',risePct:3,minRatio:1.5,minDropPct:30} as const;
+export const contractionConfig={version:'CONTRACTION-3',risePct:3,minRatio:1.5,minDropPct:30} as const;
 
 type Surge={index:number;rise:number;ratio:number;total:number};
 export function contraction({symbol,sessions,price}:Quote){
@@ -36,7 +36,8 @@ export function contraction({symbol,sessions,price}:Quote){
     if(active){
       const origin=sessions[active.index];
       if(!traded)continue;
-      if(close>=origin.low&&close<=origin.high){
+      // KL vượt cây nổ thanh khoản cũng kết thúc pha co: nguồn cung hoặc cầu mới đã vào.
+      if(close>=origin.low&&close<=origin.high&&volume<=origin.volume){
         active.total+=volume;
         active.count++;
         continue;
@@ -51,7 +52,7 @@ export function contraction({symbol,sessions,price}:Quote){
     // giữ nguyên mốc gốc và mức co lúc xác nhận, không lọc lại theo KL mỗi ngày.
     for(let k=pending.length-1;k>=0;k--){
       const candidate=pending[k],origin=sessions[candidate.index];
-      if(close<origin.low||close>origin.high){
+      if(close<origin.low||close>origin.high||volume>origin.volume){
         pending.splice(k,1);
         continue;
       }
@@ -76,7 +77,8 @@ export function contraction({symbol,sessions,price}:Quote){
   const {index,ratio,rise,confirmedAt,confirmedDrop,total,count}=active;
   const {time,high,low,close,volume}=sessions[index];
   const drop=100*(1-total/count/volume);
-  return {symbol,age:sessions.length-index-1,time,high,low,rise,ratio,confirmedAt,confirmedDrop,drop,change:(price/close-1)*100};
+  return {symbol,age:sessions.length-index-1,time,high,low,rise,ratio,confirmedAt,confirmedDrop,drop,change:(price/close-1)*100,
+    origin:close,price,lastVolume:100*sessions.at(-1)!.volume/volume,position:high>low?100*(price-low)/(high-low):50};
 }
 
 // A listed-HOSE approximation only. Never scale the scanned subset to index points.

@@ -822,7 +822,7 @@ test('Co khối lượng giữ đủ mã qua nhiều phiên và hiển thị bi�
       for(const b of candles)Object.assign(b,{open:10000,low:9900,high:10100,close:10000,volume:1e6});
       Object.assign(candles.at(-81)!,{high:10800,low:9800,close:10600,volume:2e6});
       candles.slice(-80).forEach((b,i)=>Object.assign(b,{open:10400,close:10400,high:10500,low:10300,
-        volume:i===0?1.6e6:i===1?1.2e6:2.5e6}));
+        volume:i===0?1.6e6:i===1?1.2e6:1.9e6}));
     }
     return {source:'VNDirect',sessionDate:'2026-12-11',fetchedAt,cached:false,unit:symbol==='VNINDEX'?'INDEX_POINTS':'VND',
       priceBasis:symbol==='VNINDEX'?'INDEX_RAW':'ADJUSTED_OHLC',candles};

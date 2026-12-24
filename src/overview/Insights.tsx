@@ -6,6 +6,7 @@ import {Heat,Periods} from './Heat';
 import {Hold} from './Hold';
 import {Highlights} from './SessionHighlights';
 import './insights.css';
+import {FlowPressure} from './FlowPressure';
 import type {Feed} from '../model';
 import type {TradingMembership} from '../workspace/sector-context';
 import {signed,tint} from './IndexChart';
@@ -62,18 +63,14 @@ function Participants({participants,market,demo}:Props){
 }
 
 export default function Insights(props:Props){
-  const {flow,market}=props;
-  const positive=flow.filter(r=>r.value>0).slice(0,3);
-  const negative=flow.filter(r=>r.value<0).reverse().slice(0,3);
+  const {market}=props;
   return <div className="ov-grid ov-insights">
     <Heat {...props}/>
     <Highlights {...props}/>
     <section className="ov-card">
       <div className="ov-head"><h2><ChartColumn size={18}/> Áp lực dòng tiền</h2>
         <a href="#money-flow">Money Flow <ArrowUpRight size={14}/></a></div>
-      <p>CMF20 · {flow.length}/{market.quotes.length} mã. Ước lượng từ giá và khối lượng.</p>
-      <Ranks rows={[...positive,...negative]} format={signed}/>
-      {!positive.length&&!negative.length&&<p>{flow.length?'CMF20 bằng 0 ở các mã có số liệu.':'Chưa có CMF20 cùng phiên.'}</p>}
+      <FlowPressure symbols={market.quotes.map(q=>q.symbol)} feeds={props.feeds} benchmark={market.benchmark} ready={props.ready} onOpen={props.onOpen}/>
     </section>
     <Hold {...props}/>
     <Participants {...props}/>

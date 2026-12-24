@@ -33,19 +33,19 @@ test('Co KL · đủ hai phiên so sánh, không giới hạn ở 3/5 hay 26 n�
   }
 });
 
-test('Co KL · có thể xác nhận muộn, giữ nguyên nến gốc khi KL tăng lại',()=>{
+test('Co KL · có thể xác nhận muộn, giữ nguyên nến gốc khi KL tăng lại nhưng chưa vượt nến nổ',()=>{
   const {after,origin,read}=setup(10);
   after.forEach(b=>b.volume=150);
   assert.equal(read(),null);
   after[9].volume=50;
   assert.equal(read()?.confirmedAt,after[9].time);
   after[3].volume=50;
-  Object.assign(after[6],{volume:900,close:108,high:110});
+  Object.assign(after[6],{volume:190,close:108,high:110});
   after[7].volume=0;
   const row=read()!;
   assert.equal(row.confirmedAt,after[3].time);
   assert.equal(row.time,origin.time);
-  assert.ok(row.drop<0);
+  assert.ok(row.drop>0);
 });
 
 test('Co KL · đóng đúng biên, xuyên biên trong phiên hay mất 3% chưa phải thoát',()=>{
@@ -81,5 +81,12 @@ test('Co KL · bỏ nến chưa chốt và không nối qua khoảng trống l�
   stock.fetchedAt-=3600e3;index.fetchedAt=stock.fetchedAt;
   assert.equal(read()?.age,59);
   stock.candles.splice(25,1);
+  assert.equal(read(),null);
+});
+
+test('Co KL · một phiên KL vượt nến nổ thì loại khỏi danh sách',()=>{
+  const {after,origin,read}=setup(5);
+  assert.ok(read());
+  after[3].volume=origin.volume+1;
   assert.equal(read(),null);
 });

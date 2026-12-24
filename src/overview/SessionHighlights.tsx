@@ -12,7 +12,7 @@ import {volumeLeaders} from './market';
 const tabs={
   extremes:['Sát đỉnh / đáy','Tăng sát đỉnh','Giảm sát đáy','Giá tăng đóng ở 10% trên cùng hoặc giá giảm đóng ở 10% dưới cùng biên độ phiên.'],
   streaks:['Chuỗi tăng / giảm','Tăng liên tiếp','Giảm liên tiếp','Từ 3 phiên liên tiếp, xét tối đa 10 phiên. Hiển thị biến động lũy kế của chuỗi.'],
-  dry:['Co khối lượng','','',`Phiên gốc tăng ≥ ${dry.risePct}% và RVOL20 ≥ ${fmt(dry.minRatio,1)}×. Xác nhận từ phiên thứ 2 khi KL bình quân sau đó giảm ≥ ${dry.minDropPct}% so với phiên gốc và KL phiên xét thấp hơn phiên đầu sau đó. Giữ mã đến khi giá đóng cửa vượt đỉnh hoặc thủng đáy phiên gốc.`],
+  dry:['Co khối lượng','','',`Phiên gốc tăng ≥ ${dry.risePct}% và RVOL20 ≥ ${fmt(dry.minRatio,1)}×. Xác nhận từ phiên thứ 2 khi KL bình quân sau đó giảm ≥ ${dry.minDropPct}% so với phiên gốc và KL phiên xét thấp hơn phiên đầu sau đó. Giữ mã đến khi giá đóng cửa vượt đỉnh, thủng đáy, hoặc khối lượng một phiên vượt phiên gốc.`],
   moves:['Top giá','Tăng mạnh','Giảm mạnh','Thay đổi so với đóng cửa phiên trước · Khối lượng triệu cổ phiếu.'],
   volume:['Bùng nổ / KL thấp','Bùng nổ ≥ 2×','KL thấp ≤ 0,7×','RVOL20 so với 20 phiên trước. Loại phiên không có giao dịch.'],
   impact:['Tác động VN-Index','Kéo lên','Kéo xuống',''],
@@ -43,15 +43,16 @@ function Contractions({market,ready,onOpen}:Props){
     <div className="ov-head"><h3>Đang theo dõi · {rows.length} mã</h3>
       <small>KL bình quân so với phiên gốc · Giá tính bằng đồng</small></div>
     <div className="ov-contractions">
-      <div><span>Mã</span><span>Phiên gốc</span><span>RVOL20</span><span>Cách đây</span>
-        <span>KL khi xác nhận</span><span>KL từ đó</span><span>Giá từ đó</span><span>Đáy – đỉnh gốc</span></div>
+      <div><span>Mã</span><span>Phiên nổ</span><span>Đã co</span><span>KL TB so phiên nổ</span>
+        <span>KL phiên cuối</span><span>Giá hiện tại</span><span>Đáy – đỉnh phiên nổ</span><span>Vị trí trong biên</span></div>
       {rows.map(r=><button key={r.symbol} disabled={!ready.has(r.symbol)} onClick={()=>onOpen(r.symbol)}>
         <strong>{r.symbol}</strong>
-        <span><b className="rise">{signed(r.rise)}%</b><small>{formatVnSession(r.time)}</small></span>
-        <span>{fmt(r.ratio,2)}×</span><span>{r.age} phiên</span>
-        <span><b>−{fmt(r.confirmedDrop,1)}%</b><small>{formatVnSession(r.confirmedAt)}</small></span>
-        <span>{signed(-r.drop)}%</span><span className={tint(r.change)}>{signed(r.change)}%</span>
+        <span><b className="rise">{signed(r.rise)}% · {fmt(r.ratio,1)}×</b><small>{formatVnSession(r.time)}</small></span>
+        <span>{r.age} phiên<small>xác nhận {formatVnSession(r.confirmedAt)} · −{fmt(r.confirmedDrop,1)}%</small></span>
+        <span>{signed(-r.drop)}%</span><span>{fmt(r.lastVolume,0)}%</span>
+        <span><b>{r.price.toLocaleString('vi-VN')}</b><small className={tint(r.change)}>từ {r.origin.toLocaleString('vi-VN')} ({signed(r.change)}%)</small></span>
         <span>{r.low.toLocaleString('vi-VN')} – {r.high.toLocaleString('vi-VN')}</span>
+        <span>{fmt(r.position,0)}%<small>{r.position>=75?'sát đỉnh':r.position<=25?'sát đáy':'giữa biên'}</small></span>
       </button>)}
     </div>
   </>;

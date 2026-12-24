@@ -1,0 +1,8 @@
+/* Khối kết luận: thêm lề, bảng trải đủ rộng, bỏ chấm đầu dòng cho danh sách ngắn. */
+.daily-conclusion{padding:16px 20px}
+.daily-conclusion>summary{font-size:1.15rem;font-weight:700;cursor:pointer}
+.daily-conclusion h3{margin-top:24px;border-top:1px solid rgba(148,163,184,.25);padding-top:16px}
+.daily-conclusion table{width:100%}
+.daily-conclusion th,.daily-conclusion td{text-align:left;padding:8px 12px}
+.daily-conclusion ul{list-style:none;padding-left:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:4px 16px}
+.daily-conclusion .warning{font-size:.9rem}
