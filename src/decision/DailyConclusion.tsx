@@ -5,6 +5,7 @@ import {ledger} from '../research/portfolio.mjs';
 import {HoldingsToday} from '../research/HoldingsToday';
 import type {RecommendReport} from '../recommend/engine';
 import {HoldSection} from './HoldSection';
+import {JournalPanel} from '../journal/JournalPanel';
 import {dailyConclusion,type BuyRow} from './daily-conclusion';
 
 type Props={report?:RecommendReport|null;analyses:Analysis[];finals?:Analysis[];focus:ReturnType<typeof buildFocusReport>;feeds:Record<string,Feed>;settings:Settings;demo:boolean;asOf:string;onOpen:(symbol:string)=>void};
@@ -27,6 +28,8 @@ export default function DailyConclusion({report,analyses,finals,focus,feeds,sett
    .map(p=>({...p,verified:demo||feeds[p.symbol]?.priceBasis==='ADJUSTED_OHLC'}))};
  },[storage,asOf,demo,feeds]);
  const c=useMemo(()=>dailyConclusion(analyses,finals??[],focus.reads,focus.minValue),[analyses,finals,focus]);
+ // Sổ tín hiệu cần TOÀN BỘ danh sách, không chỉ 5 mã đang hiển thị.
+ const all=useMemo(()=>finals&&dailyConclusion(analyses,finals,focus.reads,focus.minValue,Infinity),[analyses,finals,focus]);
  if(!analyses.length)return null;
  return <details className="panel" open><summary>Kết luận cuối ngày</summary>
   <p><strong>Thị trường:</strong> {focus.marketText}</p>
@@ -39,5 +42,6 @@ export default function DailyConclusion({report,analyses,finals,focus,feeds,sett
   {c.locked.length>0&&<List title="Chỉ theo dõi: có kế hoạch kỹ thuật nhưng đang bị khoá" rows={c.locked} empty="" onOpen={onOpen}/>}
   </>}
   <HoldSection report={report} demo={demo} onOpen={onOpen}/>
+  {!demo&&<JournalPanel all={all} feeds={feeds} session={asOf}/>}
  </details>;
 }

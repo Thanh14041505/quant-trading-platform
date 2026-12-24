@@ -2,7 +2,7 @@ import type {Analysis} from '../model';
 import type {FocusRead} from '../focus';
 import type {DecisionCode} from '../execution';
 
-export type BuyRow={symbol:string;status:string;zone:[number,number]|null;stop:number|null;target:number|null;why:string;score:number};
+export type BuyRow={setup:string;symbol:string;status:string;zone:[number,number]|null;stop:number|null;target:number|null;why:string;score:number};
 export type Conclusion={buy:BuyRow[];pending:BuyRow[];locked:BuyRow[]};
 const buys=(d:DecisionCode)=>d==='BUY_NOW'||d==='PROBE';
 const waits=(d:DecisionCode)=>d==='WAIT_PRICE'||d==='WAIT_CONFIRMATION';
@@ -23,7 +23,7 @@ export function dailyConclusion(raw:readonly Analysis[],finals:readonly Analysis
   if(!r||!f||r.avgValue<minValue)continue;
   const t=f.ticket??a.playbooks.find(p=>p.id===a.primaryId)?.ticket;
   const zone=t?.pricing?t.pricing.zone:t?{low:t.low,high:t.maxBuyPrice}:null;
-  const row=(status:string,why:string):BuyRow=>({symbol,status,why,score:r.score,
+  const row=(status:string,why:string):BuyRow=>({symbol,status,why,score:r.score,setup:a.primaryId??'KHÁC',
    zone:zone?[zone.low,zone.high]:null,stop:t?.sl??null,target:t?.tp1??null});
   if(buys(f.decision))out.buy.push(row(f.decision==='BUY_NOW'?'MUA':'THĂM DÒ',f.reason));
   else if(waits(f.decision))out.pending.push(row(f.decision==='WAIT_PRICE'?'CHỜ GIÁ':'CHỜ XÁC NHẬN',f.reason));
