@@ -6,10 +6,13 @@ import {HoldingsToday} from '../research/HoldingsToday';
 import type {RecommendReport} from '../recommend/engine';
 import {HoldSection} from './HoldSection';
 import {UnlockSection} from './UnlockSection';
+import {FlowSection} from './FlowSection';
+import {strongerThanMarket} from './market-unlock';
+import type {ParticipantHistoryRow} from '../institutional/participant-history';
 import {JournalPanel} from '../journal/JournalPanel';
 import {dailyConclusion,type BuyRow} from './daily-conclusion';
 
-type Props={report?:RecommendReport|null;analyses:Analysis[];finals?:Analysis[];focus:ReturnType<typeof buildFocusReport>;feeds:Record<string,Feed>;settings:Settings;demo:boolean;asOf:string;onOpen:(symbol:string)=>void};
+type Props={participants:readonly ParticipantHistoryRow[];report?:RecommendReport|null;analyses:Analysis[];finals?:Analysis[];focus:ReturnType<typeof buildFocusReport>;feeds:Record<string,Feed>;settings:Settings;demo:boolean;asOf:string;onOpen:(symbol:string)=>void};
 
 function List({title,rows,empty,onOpen}:{title:string;rows:BuyRow[];empty:string;onOpen:(s:string)=>void}){
  return <><h4>{title}</h4>{!rows.length?<p>{empty}</p>:<div style={{overflowX:'auto'}}><table>
@@ -20,7 +23,7 @@ function List({title,rows,empty,onOpen}:{title:string;rows:BuyRow[];empty:string
 }
 
 /** Một chỗ đọc cuối ngày: thị trường → việc với mã đang giữ → mua / chờ mua. */
-export default function DailyConclusion({report,analyses,finals,focus,feeds,settings,demo,asOf,onOpen}:Props){
+export default function DailyConclusion({participants,report,analyses,finals,focus,feeds,settings,demo,asOf,onOpen}:Props){
  const storage='tplus-ledger-v1-'+(demo?'demo':'live'); // cùng khoá với Sổ giao dịch
  const held=useMemo(()=>{
   let text='';try{text=localStorage.getItem(storage)??'';}catch{/* trình duyệt chặn lưu trữ: coi như chưa có sổ */}
@@ -31,6 +34,14 @@ export default function DailyConclusion({report,analyses,finals,focus,feeds,sett
  const c=useMemo(()=>dailyConclusion(analyses,finals??[],focus.reads,focus.minValue),[analyses,finals,focus]);
  // Sổ tín hiệu cần TOÀN BỘ danh sách, không chỉ 5 mã đang hiển thị.
  const all=useMemo(()=>finals&&dailyConclusion(analyses,finals,focus.reads,focus.minValue,Infinity),[analyses,finals,focus]);
+ // Nhãn cho bảng dòng tiền: mã đang nằm ở danh sách nào.
+ const marks=useMemo(()=>{
+  const m=new Map<string,string[]>(),add=(s:string,label:string)=>m.set(s,[...(m.get(s)??[]),label]);
+  all?.buy.forEach(r=>add(r.symbol,'Có thể mua'));all?.pending.forEach(r=>add(r.symbol,'Canh phiên sau'));
+  all?.locked.forEach(r=>add(r.symbol,'Bị khoá'));report?.hold.forEach(p=>add(p.symbol,'Hold'));
+  strongerThanMarket(analyses,feeds,focus.minValue,Infinity).forEach(x=>add(x.symbol,'Khoẻ hơn thị trường'));
+  return m;
+ },[all,report,analyses,feeds,focus.minValue]);
  if(!analyses.length)return null;
  return <details className="panel" open><summary>Kết luận cuối ngày</summary>
   <p><strong>Thị trường:</strong> {focus.marketText}</p>
@@ -43,6 +54,7 @@ export default function DailyConclusion({report,analyses,finals,focus,feeds,sett
   <List title="Canh phiên sau" rows={c.pending} empty="Không có kế hoạch nào đang chờ." onOpen={onOpen}/>
   {c.locked.length>0&&<List title="Chỉ theo dõi: có kế hoạch kỹ thuật nhưng đang bị khoá" rows={c.locked} empty="" onOpen={onOpen}/>}
   </>}
+  {!demo&&<FlowSection report={report} participants={participants} asOf={asOf} marks={marks} onOpen={onOpen}/>}
   <HoldSection report={report} demo={demo} onOpen={onOpen}/>
   {!demo&&<JournalPanel all={all} feeds={feeds} session={asOf}/>}
  </details>;

@@ -151,7 +151,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
       e.target instanceof Element&&e.target.closest('a[href^="#"]'))window.scrollTo(0,0);
   }}>
     <DailyControl {...frame}/>
-    {!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion {...{report,analyses,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
+    {!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion {...{report,analyses,participants:daily.participants.rows,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
     <div className="ov-meta">
       <span><CalendarDays size={15}/> Phiên chốt <b>{formatVnSession(last.time)}</b></span>
       <span>{demo?'DEMO':feeds.VNINDEX.source} · {total}/{requested} mã khớp phiên</span>
