@@ -277,7 +277,7 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
   entryAnchor,atr,minProfitPct:s.minProfitPct ?? 3,stopSource
  });
  const supply=vsa!=='DISTRIBUTION'&&rvol>=1.5&&loc<=.3&&price<last.open;
- const bearishDiv=!referenceOnly('DIVERGENCE',s)&&d.confirmed&&(d.kind==='bear_reg'||d.kind==='bear_hid')&&d.age<=10&&((c.cmf20 ?? 0)<0||technical.bands.D.maLoss);
+  const bearishDiv=bearishDivergenceVeto(d,c.cmf20,technical.bands.D.maLoss,s);
  const sources={trend:'Phá đỉnh và kiểm định MA',location:'Vị trí giá và RSI',scanner:'Ichimoku, VSA và phân kỳ',live:'Khối lượng, biên nến, giá đóng và CMF',structure:'SMC, BOS/CHoCH và vùng chiết khấu'};
  const ev=(label:string,ok:boolean,role:Evidence['role'],source:string,weight=1):Evidence=>({label,ok,role,source,weight:role==='context'?0:weight});
  const rs20=exactRelativeStrength(candles,ctx.benchmarkCandles??[],20),rs60=exactRelativeStrength(candles,ctx.benchmarkCandles??[],60);
@@ -440,4 +440,12 @@ export function selectPlaybook(playbooks:Playbook[],settings?:Settings):Playbook
 /** Require every session in the stock window; never forward-fill a missing benchmark date. */
 export function exactRelativeStrength(c:Candle[],benchmark:Candle[],n:number):number|null {
  if(c.length<=n)return null;const w=c.slice(-n-1),map=new Map(benchmark.map(b=>[vnDateFromUnix(b.time),b.close]));if(w.some(b=>!map.has(vnDateFromUnix(b.time))))return null;const a=map.get(vnDateFromUnix(w[0].time))!,b=map.get(vnDateFromUnix(w.at(-1)!.time))!;return (w.at(-1)!.close/w[0].close/(b/a)-1)*100;
+}
+
+/**
+ * Định nghĩa DUY NHẤT của "phân kỳ âm chặn mua", dùng chung cho Engine, Focus và mô phỏng danh mục.
+ * Phân kỳ Composite đã xác nhận (thường hoặc ẩn), tuổi ≤10, VÀ có suy yếu (CMF âm hoặc mất MA9).
+ */
+export function bearishDivergenceVeto(d:{confirmed:boolean;kind:string;age:number|null},cmf20:number|null|undefined,maLoss:boolean,s:Parameters<typeof referenceOnly>[1]):boolean{
+ return !referenceOnly('DIVERGENCE',s)&&d.confirmed&&(d.kind==='bear_reg'||d.kind==='bear_hid')&&(d.age??0)<=10&&((cmf20??0)<0||maLoss);
 }

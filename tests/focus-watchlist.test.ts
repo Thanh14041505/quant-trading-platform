@@ -54,6 +54,8 @@ test('focus rejects stale, low-liquidity and extended setups, and never promotes
 test('MA loss and confirmed bearish divergence redirect to management, not a fresh buy',()=>{
  const {a,benchmark,asOf}=scenario();a.technical.bands.D.maLoss=true;let r=focusRead(a,benchmark,defaults,asOf);assert.equal(r.eligible,false);assert.equal(r.held,'REDUCE');
  a.technical.bands.D.maLoss=false;const time=a.feed.candles.at(-1)!.time;a.research.frames.D.divergences=[{indicator:'RSI',kind:'bear_reg',frame:'D',a:370,b:390,confirmedAt:393,aTime:time-25*86400,bTime:time-9*86400,confirmationTime:time-6*86400,aPrice:10100,bPrice:10200,oscA:70,oscB:60}];a.cmf=-.1;
+ // Chặn mua nay theo định nghĩa chung của Engine (bearVeto), không theo phân kỳ từng chỉ báo.
+ assert.ok(!focusRead(a,benchmark,defaults,asOf).exclusions.some(x=>x.includes('Phân kỳ âm')));a.bearVeto=true;
  r=focusRead(a,benchmark,defaults,asOf);assert.equal(r.buy,'NO_NEW');assert.equal(r.held,'REDUCE');assert.ok(r.exclusions.some(x=>x.includes('Phân kỳ âm')));
 });
 test('market policy blocks full buys in BEAR, all new buys in STRONG_BEAR, and requires explicit PROBE permission',()=>{
