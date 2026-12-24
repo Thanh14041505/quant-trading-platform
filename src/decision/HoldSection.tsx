@@ -1,4 +1,4 @@
-import {useMemo} from 'react';
+import {useMemo,useState} from 'react';
 import {price} from '../model';
 import type {RecommendReport} from '../recommend/engine';
 import {holdConclusion,type HoldRow} from './hold-conclusion';
@@ -14,9 +14,14 @@ function List({title,rows,onOpen}:{title:string;rows:HoldRow[];onOpen:(s:string)
 
 export function HoldSection({report,demo,onOpen}:{report?:RecommendReport|null;demo:boolean;onOpen:(s:string)=>void}){
  const c=useMemo(()=>report&&holdConclusion(report),[report]);
+ const [copied,setCopied]=useState('');
  if(demo)return <p>Hold và cổ tức chỉ tính trên dữ liệu thật.</p>;
  if(!c)return <p>Đang lập danh sách Hold và cổ tức…</p>;
  const none=!c.income.length&&!c.hold.length&&!c.waiting.length;
+ // Chỉ chép mã đang cần xét (tối đa 50 mỗi lượt tải), thay vì phải tải cơ bản cho cả rổ.
+ const needed=[...new Set([...report!.technicalHold,...report!.holdWatch,...report!.hold].map(p=>p.symbol))].slice(0,50);
+ const copy=()=>navigator.clipboard.writeText(needed.join(', '))
+  .then(()=>setCopied('Đã chép. Dán vào ô mã trong mục Bổ sung cơ bản.'),()=>setCopied(needed.join(', ')));
  return <>
   <h3>Trung và dài hạn</h3>
   {report!.summary.strongBear&&<p className="warning">Thị trường giảm mạnh: nếu gom thì chia nhỏ, thăm dò ở vùng nền; không giải ngân một lần.</p>}
@@ -26,5 +31,6 @@ export function HoldSection({report,demo,onOpen}:{report?:RecommendReport|null;d
   {none&&<p>Chưa có mã đạt cả kỹ thuật lẫn cơ bản.</p>}
   <List title="Chỉ đạt kỹ thuật, CHƯA kiểm tra được cơ bản" rows={c.technicalOnly} onOpen={onOpen}/>
   {c.missingFinancials>0&&<p>{c.missingFinancials} mã thiếu dữ liệu tài chính. Mở "Bổ sung cơ bản, cổ tức và giao dịch" để tải rồi xem lại.</p>}
+  {needed.length>0&&<p><button type="button" className="button subtle" onClick={()=>void copy()}>Chép {needed.length} mã cần tải cơ bản</button> {copied}</p>}
  </>;
 }

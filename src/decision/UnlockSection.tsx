@@ -11,6 +11,6 @@ export function UnlockSection({analyses,feeds,minValue,onOpen}:{analyses:readonl
   <p>Mốc MA thay đổi theo từng phiên. Hết khoá thị trường chưa có nghĩa là có lệnh mua: mã vẫn phải qua các cổng còn lại.</p>
   <h4>Khoẻ hơn thị trường, để canh sẵn</h4>
   {!strong.length?<p>Chưa mã nào vượt VNINDEX ở cả 20 và 60 phiên mà còn trên MA20, MA50.</p>:
-   <ul>{strong.map(x=><li key={x.symbol}><button type="button" className="ov-link" onClick={()=>onOpen(x.symbol)}>{x.symbol}</button> · hơn VNINDEX {x.rs20.toFixed(1)}% (20 phiên), {x.rs60.toFixed(1)}% (60 phiên)</li>)}</ul>}
+   <ul>{strong.map(x=><li key={x.symbol}><button type="button" className="ov-link" onClick={()=>onOpen(x.symbol)}>{x.symbol}</button> · hơn VNINDEX {x.rs20.toFixed(1)}% (20 phiên), {x.rs60.toFixed(1)}% (60 phiên) · cách MA20 {x.stretch.toFixed(1)}%{x.hot&&<strong> · Quá nóng ({x.atrs.toFixed(1)} ATR), chờ nghỉ, đừng đuổi</strong>}</li>)}</ul>}
  </details>;
 }

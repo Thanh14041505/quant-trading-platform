@@ -28,7 +28,16 @@ export function marketUnlock(index?:Feed):Unlock|null{
   flag('MA20 dốc lên',s.ma20Slope!>0,10),flag('MA50 dốc lên',s.ma50Slope!>0,10),flag('CMF20 dương',s.cmf20!>0,10)]};
 }
 
-export type Strong={symbol:string;rs20:number;rs60:number};
+export type Strong={symbol:string;rs20:number;rs60:number;stretch:number;atrs:number;hot:boolean};
+/** Cách MA20 bao nhiêu % và bao nhiêu ATR14. Trên 3 ATR coi là quá nóng: mạnh nhưng không nên đuổi. Ngưỡng tham khảo, chưa backtest. */
+export const HOT_ATR=3;
+export function stretchOf(b:readonly {high:number;low:number;close:number}[]){
+ const close=b.at(-1)!.close,ma=b.slice(-20).reduce((t,x)=>t+x.close,0)/Math.min(20,b.length);
+ const tr=b.slice(-15).slice(1).map((x,i,_)=>{const prev=b[b.length-_.length+i-1].close;return Math.max(x.high-x.low,Math.abs(x.high-prev),Math.abs(x.low-prev));});
+ const atr=tr.reduce((t,x)=>t+x,0)/tr.length;
+ const atrs=atr>0?(close-ma)/atr:0;
+ return {stretch:(close/ma-1)*100,atrs,hot:atrs>HOT_ATR};
+}
 /** Mã khoẻ hơn thị trường ở cả 20 và 60 phiên, trên MA20 và MA50, đủ thanh khoản. Chỉ để canh, không phải lệnh mua. */
 export function strongerThanMarket(analyses:readonly Analysis[],feeds:Record<string,Feed>,minValue:number,limit=8):Strong[]{
  const index=feeds.VNINDEX;
@@ -45,6 +54,6 @@ export function strongerThanMarket(analyses:readonly Analysis[],feeds:Record<str
   const rs=(k:number)=>{const old=b[b.length-1-k],i=base.get(old.time);
    return i?((now.close/old.close)/(base.get(now.time)!/i)-1)*100:null;};
   const rs20=rs(20),rs60=rs(60);
-  return rs20!=null&&rs60!=null&&rs20>0&&rs60>0&&now.close>avg(20)&&now.close>avg(50)?[{symbol,rs20,rs60}]:[];
+  return rs20!=null&&rs60!=null&&rs20>0&&rs60>0&&now.close>avg(20)&&now.close>avg(50)?[{symbol,rs20,rs60,...stretchOf(b)}]:[];
  }).sort((x,y)=>y.rs20-x.rs20||x.symbol.localeCompare(y.symbol)).slice(0,limit);
 }
