@@ -1,5 +1,6 @@
+import {Compact,Tag,Note} from './Compact';
 import {SessionAudit} from './SessionAudit';
-import {useMemo,useState} from 'react';
+import {useMemo} from 'react';
 import './daily-conclusion.css';
 import {price,type Analysis,type Feed,type Settings} from '../model';
 import type {buildFocusReport} from '../focus';
@@ -16,26 +17,6 @@ import {dailyView,noTicketSummary,type DailyRow} from './daily-view';
 
 
 type Props={book:{status:string;saved:import("./record").DecisionRun[]};run?:import("./record").DecisionRun;participants:readonly ParticipantHistoryRow[];report?:RecommendReport|null;analyses:Analysis[];finals?:Analysis[];focus:ReturnType<typeof buildFocusReport>;feeds:Record<string,Feed>;settings:Settings;demo:boolean;asOf:string;onOpen:(symbol:string)=>void};
-
-function List({title,rows,empty,onOpen}:{title:string;rows:DailyRow[];empty:string;onOpen:(s:string)=>void}){
- const [expanded,setExpanded]=useState(false);
- const visible=expanded?rows:rows.slice(0,5);
- return <section className="daily-group">
-  <h4>{title} · {rows.length}</h4>
-  {!rows.length?<p>{empty}</p>:<div style={{overflowX:'auto'}}><table>
-   <thead><tr><th>Mã</th><th>Trạng thái</th><th>Vùng mua</th><th>SL</th><th>TP1</th><th>Lý do</th></tr></thead>
-   <tbody>{visible.map(r=><tr key={r.symbol}>
-    <td data-label="Mã"><button type="button" className="ov-link" onClick={()=>onOpen(r.symbol)}>{r.symbol}</button></td>
-    <td data-label="Trạng thái"><div><strong>{r.status}</strong><small>{r.source&&r.source+' · '}{r.setup}</small></div></td>
-    <td data-label="Vùng mua">{r.zone?price(r.zone[0])+' – '+price(r.zone[1]):'—'}</td>
-    <td data-label="SL">{r.stop?price(r.stop):'—'}</td>
-    <td data-label="TP1">{r.target?price(r.target):'—'}</td>
-    <td data-label="Lý do">{r.why}</td>
-   </tr>)}</tbody></table></div>}
-  {rows.length>5&&<button type="button" className="button subtle" aria-expanded={expanded}
-   onClick={()=>setExpanded(!expanded)}>{expanded?'Thu gọn':'Xem thêm '+(rows.length-5)+' mã'} · {title}</button>}
- </section>;
-}
 
 /** Một chỗ đọc cuối ngày: thị trường → việc với mã đang giữ → mua / chờ mua. */
 export default function DailyConclusion({book,run,participants,report,analyses,finals,focus,feeds,settings,demo,asOf,onOpen}:Props){
@@ -65,13 +46,18 @@ export default function DailyConclusion({book,run,participants,report,analyses,f
    held.rows.length?<HoldingsToday held={held.rows} storage={storage} feeds={feeds} settings={settings}/>:
    <p>Chưa có vị thế trong Sổ giao dịch.</p>}
   {!c?<p>Chưa có quyết định cuối: đợi quét xong toàn bộ.</p>:<>
-  <p>Phiên {asOf} · revision {run?.id} · hiện 5 mã đầu mỗi nhóm</p>
-  <div key={run?.id}>
-  {!!c.data.length&&<List title="Thiếu dữ liệu" rows={c.data} empty="" onOpen={onOpen}/>}
-  <List title="Có thể mua" rows={c.buy} empty={noTicketSummary(c)} onOpen={onOpen}/>
-  <List title="Canh phiên sau" rows={c.pending} empty="Không có kế hoạch nào đang chờ." onOpen={onOpen}/>
-  {c.locked.length>0&&<List title="Bị khoá" rows={c.locked} empty="" onOpen={onOpen}/>}
-  </div>
+  <h3>Cơ hội T+ <Tag>{asOf}</Tag></h3>
+  {!c.buy.length&&<p>{noTicketSummary(c)}</p>}
+  <Compact key={run?.id} name="cơ hội T+" identify={r=>r.symbol+' '+r.setup+' '+r.status+' '+r.why}
+   groups={[{label:'Có thể mua',tone:'mint',items:c.buy},{label:'Canh phiên sau',tone:'sky',items:c.pending},
+    {label:'Bị khoá',tone:'red',items:c.locked},{label:'Thiếu dữ liệu',tone:'gold',items:c.data}]}>
+   {page=><table><thead><tr><th>Mã</th><th>Trạng thái</th><th>Vùng mua</th><th>SL</th><th>TP1</th><th className="ql-text">Lý do</th></tr></thead>
+    <tbody>{page.map(r=><tr key={r.symbol}><td><button className="ov-link" onClick={()=>onOpen(r.symbol)}>{r.symbol}</button></td>
+    <td><Tag tone={c.buy.includes(r)?'mint':c.data.includes(r)?'gold':c.locked.includes(r)?'red':'sky'}>{r.status}</Tag>
+    <small>{r.source} · {r.setup}</small></td><td>{r.zone?.map(price).join(' – ')??'—'}</td>
+    <td>{price(r.stop)}</td><td>{price(r.target)}</td><td className="ql-text"><Note text={r.why}/></td></tr>)}</tbody></table>}
+  </Compact>
+  <small>Phiên {asOf} · revision {run?.id}</small>
   </>}
   {!demo&&<FlowSection feeds={feeds} snapshot={snapshot} benchmark={feeds.VNINDEX} report={report} participants={participants} asOf={asOf} marks={marks} onOpen={onOpen}/>}
   <HoldSection key={report?.horizonRun?.id} parent={c?run?.id:undefined} report={report} demo={demo} onOpen={onOpen}/>

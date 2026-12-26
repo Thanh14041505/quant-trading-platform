@@ -1,3 +1,4 @@
+import {Tag,Meter} from './Compact';
 import {useMemo} from 'react';
 import type {Analysis,Feed} from '../model';
 import {marketUnlock,strongerThanMarket} from './market-unlock';
@@ -6,12 +7,16 @@ export function UnlockSection({analyses,feeds,minValue,onOpen}:{analyses:readonl
  const u=useMemo(()=>marketUnlock(feeds.VNINDEX),[feeds]);
  const strong=useMemo(()=>u?strongerThanMarket(analyses,feeds,minValue):[],[u,analyses,feeds,minValue]);
  if(!u)return null;
- return <details><summary>Khi nào được mua lại: VNINDEX {u.score} điểm, cần {u.need}</summary>
-  {u.regime==='STRONG_BEAR'&&<p>40 điểm chỉ đưa thị trường về BEAR. Điểm thị trường không tự cấp quyền mua hay xác định tỷ lệ vốn.</p>}
-  <ul>{u.conditions.map(c=><li key={c.label}>{c.met?'✅':'⬜'} {c.label}{c.met?'':' (+'+c.points+' điểm)'} · {c.detail}</li>)}</ul>
-  <p>Mốc MA thay đổi theo từng phiên. Hết khoá thị trường chưa có nghĩa là có lệnh mua: mã vẫn phải qua các cổng còn lại.</p>
-  <h4>Khoẻ hơn thị trường, để canh sẵn</h4>
+ const max=Math.max(1,...strong.flatMap(x=>[x.rs20,x.rs60,Math.abs(x.rs120??0)]));
+ return <details className="ql-unlock" open><summary>Khi nào được mua lại · VNINDEX
+   <progress value={u.score} max={100}/><Tag tone="gold">{u.score}/100 · cần {u.need} điểm</Tag></summary>
+  <div className="ql-factors">{u.conditions.map(c=><div key={c.label}><Tag tone={c.met?'mint':'gold'}>{c.met?'✓ Đạt':'Thiếu · +'+c.points}</Tag> {c.label}<small>{c.detail}</small></div>)}</div>
+  <p>{u.regime==='STRONG_BEAR'&&'40 điểm chỉ đưa thị trường về BEAR. '}Mốc MA thay đổi theo phiên. Đạt ngưỡng chưa tự cấp quyền mua.</p>
+  <h4>Khoẻ hơn thị trường · RS so với VNINDEX</h4>
   {!strong.length?<p>Chưa mã nào vượt VNINDEX ở cả 20 và 60 phiên mà còn trên MA20, MA50.</p>:
-   <ul>{strong.map(x=><li key={x.symbol}><button type="button" className="ov-link" onClick={()=>onOpen(x.symbol)}>{x.symbol}</button> · hơn VNINDEX {x.rs20.toFixed(1)}% (20 phiên), {x.rs60.toFixed(1)}% (60 phiên), {x.rs120?.toFixed(1)??"—"}% (120 phiên) · chênh 20 phiên {x.diff20.toFixed(1)} điểm % · cách MA20 {x.stretch.toFixed(1)}%{x.atrs==null?" · Chưa đủ ATR":x.hot&&<strong> · Quá nóng ({x.atrs.toFixed(1)} ATR), chờ nghỉ, đừng đuổi</strong>}</li>)}</ul>}
+   <div className="ql-table"><table><thead><tr><th>Mã</th><th>RS 20 (%)</th><th>RS 60 (%)</th><th>RS 120 (%)</th><th>Chênh 20 (điểm %)</th><th>Cách MA20</th><th>Độ giãn</th></tr></thead>
+    <tbody>{strong.map(x=><tr key={x.symbol}><td><button className="ov-link" onClick={()=>onOpen(x.symbol)}>{x.symbol}</button></td>
+    {[x.rs20,x.rs60,x.rs120].map((v,i)=><td key={i}><Meter value={v} max={max}/></td>)}
+    <td>{x.diff20.toFixed(1)}</td><td>{x.stretch.toFixed(1)}%</td><td>{x.atrs==null?'Thiếu ATR':<Tag tone={x.hot?'red':'sky'}>{x.hot?'Quá nóng · ':''}{x.atrs.toFixed(1)} ATR</Tag>}</td></tr>)}</tbody></table></div>}
  </details>;
 }

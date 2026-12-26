@@ -40,5 +40,5 @@ server.on('error',async(error)=>{
 server.listen(port,'0.0.0.0',()=>{
  const stopAttentionNews=startAttentionNews();
  server.once('close',stopAttentionNews);
- console.log(`T+ Lab: http://localhost:${port}`);
+ console.log(`QuantLens: http://localhost:${port}`);
 });

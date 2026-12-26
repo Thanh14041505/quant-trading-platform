@@ -1,3 +1,4 @@
+import {Compact,Tag,Meter} from "./Compact";
 import {turnover} from './session-audit';
 import {useMemo,useState} from 'react';
 import type {RecommendReport} from '../recommend/engine';
@@ -23,34 +24,48 @@ export function FlowSection({feeds,report,participants,asOf,marks,onOpen,snapsho
   return topBuyers(participants,{calendar,scope:snapshot.scope,asOf,
    clock:Math.min(snapshot.observedAt,Date.parse(snapshot.cutoffICT))},marks,period);
  },[period,participants,asOf,marks,snapshot,benchmark]);
- const cell=(x:Buyer['f'])=><td>{bil(x.net)}<small>{x.covered}/{x.expected} · {x.sources.join(', ')||'Chưa rõ nguồn'} {x.reason}</small></td>;
- function activity(symbol:string){
-  const a=data?.valid&&snapshot?turnover(feeds[symbol],data.dates,snapshot.observedAt):null;
-  return <td>{bil(a?.matched??null)} / {a?.ratio==null?'—':a.ratio.toFixed(1)+'%'}</td>;
- }
- function group(title:string,rows:Buyer[]){
-  const shown=rows.filter(b=>!related||b.marks.length);
-  if(!shown.length)return null;
-  return <details open={title==='Tổng dương'}><summary>{title} · {shown.length} mã</summary>
-   <div className="table-scroll"><table><thead><tr><th>Mã</th><th>Ngoại</th><th>Tự doanh</th><th>Tổng</th><th>Khớp (tỷ) / % thỏa thuận</th><th>Nhóm</th></tr></thead>
-   <tbody>{shown.map(b=><tr key={b.symbol}><td><button type="button" className="ov-link" onClick={()=>onOpen(b.symbol)}>{b.symbol}</button></td>
-    {cell(b.f)}{cell(b.p)}<td>{bil(b.total)}{b.both&&<small>Cả hai cùng mua</small>}</td>{activity(b.symbol)}<td>{b.marks.join(', ')||'—'}</td></tr>)}</tbody></table></div></details>;
- }
+ const flows=report?.sectorFlow??[];
+ const labels:Record<string,string>={LEADING:'Dẫn dắt',IMPROVING:'Cải thiện',WEAKENING:'Suy yếu',LAGGING:'Tụt hậu'};
+ const tone=(state:string|null)=>state==='LEADING'?'mint':state==='WEAKENING'?'gold':state==='LAGGING'?'red':'sky';
+ const state=(s:string|null)=>s?<Tag tone={tone(s)}>{labels[s]??s}</Tag>:'—';
+ const rsMax=Math.max(1,...flows.map(s=>Math.abs(s.rs??0)));
+ const groups=data?.valid?[
+  {label:'Mua ròng',tone:'mint',items:data.buyers},{label:'Bán ròng',tone:'red',items:data.negative},
+  {label:'Cân bằng',tone:'sky',items:data.flat},{label:'Đủ một bên',tone:'gold',items:data.partial},
+  {label:'Thiếu cả hai bên',tone:'lilac',items:data.missing}
+ ].map(g=>({...g,items:g.items.filter(b=>!related||b.marks.length)})):[];
+ const largest=Math.max(1,...groups.flatMap(g=>g.items.map(b=>Math.abs(b.total??0))));
+ const cell=(x:Buyer['f'])=><td><span style={{color:x.net==null?'#a4b7cd':x.net>0?'#57e4bd':x.net<0?'#ff899a':'inherit'}}>{bil(x.net)}</span>
+  <details><summary>{x.covered}/{x.expected} phiên</summary><small>{x.sources.join(', ')||'Chưa rõ nguồn'}</small>
+  <small style={{maxWidth:180,whiteSpace:'normal'}}>{x.reason}</small></details></td>;
  return <>
-  <h3>Dòng tiền</h3>
-  <p>Ngành theo CMF và sức mạnh tương đối · {sectors.map(s=>s.name+' '+s.leaders.slice(0,3).join(', ')).join(' · ')||'Chưa có ngành dẫn dắt hoặc thiếu dữ liệu'}</p>
-  <h4>Khối ngoại và tự doanh mua ròng {period} phiên</h4>
-  <label>Kỳ đối chiếu <select value={period} onChange={e=>change(Number(e.target.value) as 5|10|20)}>{[5,10,20].map(n=><option key={n} value={n}>{n} phiên</option>)}</select></label>
-  <details><summary>Luân chuyển toàn ngành · gồm cả ngành ngoài nhóm dẫn dắt</summary>
-   <p>CMF và RS phản ánh giá và khối lượng. Giá trị mua ròng của tổ chức được tính riêng bên dưới.</p>
-   {!report?.sectorFlow.length?<p>Chưa có dữ liệu ngành.</p>:report.sectorFlow.map(x=><p key={x.name}>{x.name} · {x.rotationState??'Thiếu trạng thái'} · {x.flowState??'Thiếu dòng tiền'} · {x.note} · {x.members} mã</p>)}
-  </details>
+  <h3>Dòng tiền ngành</h3>
+  <div className="ql-line">{sectors.length?sectors.map(s=><div key={s.name}><Tag tone="mint">{s.name}</Tag> {s.leaders.slice(0,3).map(code=><button className="ov-link" key={code} onClick={()=>onOpen(code)}>{code}</button>)}</div>):'Chưa có ngành dẫn dắt hoặc thiếu dữ liệu'}</div>
+  {flows.length>0&&<>
+   <Compact name="luân chuyển ngành" identify={s=>s.name+' '+s.leaders.join(' ')}
+    groups={[...new Set(flows.map(s=>s.rotationState))].map(k=>({label:k?labels[k]??k:'Thiếu dữ liệu',tone:tone(k),items:flows.filter(s=>s.rotationState===k)}))}>
+    {page=><table><thead><tr><th>Ngành</th><th>Luân chuyển</th><th>RS (%)</th><th>CMF</th><th>Dòng tiền</th><th>Số mã</th></tr></thead>
+    <tbody>{page.map(s=><tr key={s.name}><td className="ql-text"><details><summary>{s.name}</summary>{s.note}</details></td>
+    <td>{state(s.rotationState)}</td><td><Meter value={s.rs} max={rsMax}/></td><td><Meter value={s.flow} max={1}/></td>
+    <td>{state(s.flowState)}</td><td>{s.members}</td></tr>)}</tbody></table>}
+   </Compact>
+   <details><summary>Cách đọc RS và CMF</summary>RS so sức mạnh giá với VNINDEX. CMF ước lượng áp lực mua bán từ giá và khối lượng. Thanh bên phải là dương, bên trái là âm. Dấu — là thiếu dữ liệu. Giá trị mua ròng của tổ chức được tính riêng.</details>
+  </>}
+  <div className="ql-line"><h4>Khối ngoại và tự doanh</h4>
+   {[5,10,20].map(n=><button key={n} aria-pressed={period===n} onClick={()=>change(n as 5|10|20)}>{n} phiên</button>)}</div>
   {!data?.valid?<p>Chưa đủ lịch VNINDEX hoặc thiếu phiên quét đồng bộ.</p>:<>
-   <p>{data.dates[0]} – {asOf} · Tổ chức chốt 16h ICT · GTGD theo lúc quét · tỷ đồng · {data.all.length-data.partial.length-data.missing.length}/{data.all.length} mã đủ cả hai bên</p>
-   {!data.buyers.length&&data.negative.length+data.flat.length>0&&<p>Không có tổng mua ròng dương trong nhóm đủ dữ liệu.</p>}
+   <p>{data.dates[0]} – {asOf} · Chốt 16h ICT · Đơn vị tỷ đồng <Tag>{data.all.length-data.partial.length-data.missing.length}/{data.all.length} mã đủ hai bên</Tag></p>
    <label><input type="checkbox" checked={related} onChange={e=>setRelated(e.target.checked)}/> Chỉ mã trong danh sách theo dõi của phiên</label>
-   {group('Tổng dương',data.buyers)}{group('Tổng âm',data.negative)}{group('Tổng bằng 0',data.flat)}
-   {group('Chỉ đủ một bên',data.partial)}{group('Thiếu cả hai bên',data.missing)}
+   <Compact key={period+String(related)} groups={groups} name="giao dịch tổ chức" identify={b=>b.symbol+' '+b.marks.join(' ')}>
+    {page=><table><thead><tr><th>Mã</th><th>Ngoại</th><th>Tự doanh</th><th>Tổng ròng</th><th>Khớp / % thỏa thuận</th><th>Nhóm</th></tr></thead>
+    <tbody>{page.map(b=>{
+     const a=snapshot?turnover(feeds[b.symbol],data.dates,snapshot.observedAt):null;
+     return <tr key={b.symbol}><td><button className="ov-link" onClick={()=>onOpen(b.symbol)}>{b.symbol}</button></td>
+     {cell(b.f)}{cell(b.p)}<td><Meter value={b.total==null?null:b.total/1e9} max={largest/1e9}/>{b.both&&<small>Cả hai cùng mua</small>}</td>
+     <td>{bil(a?.matched??null)} / {a?.ratio==null?'—':a.ratio.toFixed(1)+'%'}</td>
+     <td className="ql-text">{b.marks.map(m=><Tag key={m} tone={m==='Bị khoá'?'red':'sky'}>{m}</Tag>)}</td></tr>;
+    })}</tbody></table>}
+   </Compact>
   </>}
  </>;
 }
