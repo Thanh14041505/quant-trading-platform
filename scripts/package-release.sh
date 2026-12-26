@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 test -s dist/index.html
 mkdir -p release
-archive="tplus-lab-$(node -p "require('./package.json').version").tar.gz"
+archive="quantlens-$(node -p "require('./package.json').version").tar.gz"
 # Only include runtime files. In particular, never include local quotes, keys or test reports.
 tar -czf "release/$archive" dist/index.html dist/assets server/*.mjs api/*.mjs \
   src/hold/catalog.mjs src/provider-prices.mjs src/session-clock.mjs package.json package-lock.json
