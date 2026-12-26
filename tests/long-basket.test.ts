@@ -6,7 +6,7 @@ import type {HorizonRecord} from '../src/decision/horizons';
 import type {Income} from '../src/recommend/income';
 
 const day='2026-12-24';
-const income:Income={yieldPct:5,cash12:1500,regular:true,coverage:'Đủ lịch'};
+const income:Income={yieldPct:5,cash12:1500,regular:true,warning:false,coverage:'Đủ lịch'};
 const fund:HoldEvidence={quality:true,ratio:.8,metric:'pe',multiple:8,reference:10,basis:'Ngành',roe:.2,roa:.08,day,valueCeiling:20_000,
   balance:{bank:false,debtEquity:.5,npl:null,llr:null}};
 const record=(symbol:string)=>({symbol,horizon:'INCOME',status:'WATCH',evidence:{session:day,yieldPct:5,incomeRegular:true}}) as HorizonRecord;
