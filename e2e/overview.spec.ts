@@ -225,10 +225,10 @@ test('combined Hold explains a steel margin peak despite low multiples and missi
     if(group==='pb')return packet(Array.from({length:1095},(_,i)=>ratio('PRICE_TO_BOOK',i%5===0?.9:1.4,i+1)));
     return packet([]);
   });
-  await page.goto('/#scanner-list');
+  // Đi thẳng tới workspace cần kiểm tra, không tải thêm bảng Scanner trước khi đổi tab.
+  await page.goto('/#recommend');
   await page.getByRole('button',{name:'Quét 8 mã',exact:true}).click();
   await expect(page.locator('main .analysis-status').filter({hasText:'Giá đã tải'})).toContainText('Phân tích xong: 8');
-  await page.goto('/#recommend');
   await page.getByRole('button',{name:/^Hold dài hạn/}).click();
   await page.getByRole('button',{name:/^PTKT \+ cơ bản/}).click();
   await page.getByRole('button',{name:'Đồng bộ cơ bản danh sách đang quét'}).click();

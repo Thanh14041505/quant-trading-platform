@@ -38,7 +38,7 @@ export function DecisionRunPanel({run,onOpen,onResearch,status,priority,preferen
   <div className="tabs">{(['all',...Object.keys(GROUP_LABEL)] as (OpportunityGroup|'all')[]).map(g=><button type="button" key={g} aria-pressed={group===g} onClick={()=>{setGroup(g);setLimit(20);if(preferencesKey)writeUi(preferencesKey+'DecisionGroup',g);}}>{g==='all'?'Tất cả':GROUP_LABEL[g]} <span>{g==='all'?funnel.symbols:counts[g]}</span></button>)}</div>
   <details open={preferencesKey&&!funnel.ready&&!funnel.probe?true:undefined}><summary>Phễu theo lỗi đầu tiên và các lỗi giao nhau</summary>
    <p>Đây là nhóm lỗi đầu tiên được quan sát, không phải một phép mô phỏng bỏ luật. Các lỗi đồng thời không cộng thành tổng số mã.</p>
-   <div className="table-scroll"><table><thead><tr><th>Nhóm</th><th>Lỗi đầu tiên / trạng thái</th><th>Tất cả lỗi</th></tr></thead><tbody>
+   <div role="region" aria-label="Thống kê lỗi" tabIndex={0} className="table-scroll" style={{contain:"inline-size",overflowX:"auto"}}><table><thead><tr><th>Nhóm</th><th>Lỗi đầu tiên / trạng thái</th><th>Tất cả lỗi</th></tr></thead><tbody>
     {[...new Set([...Object.keys(funnel.first),...Object.keys(funnel.all)])].map(key=><tr key={key}><td>{GATE_LABELS[key as keyof typeof GATE_LABELS]??key}</td><td>{funnel.first[key]??0}</td><td>{funnel.all[key]??0}</td></tr>)}
    </tbody></table></div></details>
   <label>Tìm mã <input value={query} onChange={e=>{setQuery(e.target.value);setLimit(20);if(preferencesKey)writeUi(preferencesKey+'DecisionQuery',e.target.value);}} placeholder="Mã cổ phiếu"/></label>

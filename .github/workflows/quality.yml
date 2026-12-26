@@ -1,7 +1,6 @@
 name: T+ Lab CI and delivery
 on:
-  pull_request:
-    branches: [main]
+  pull_request: {}
   push:
     branches: [main]
   workflow_dispatch:
