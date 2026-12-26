@@ -1,3 +1,4 @@
+import {CloseFunnel} from './CloseFunnel';
 import {Compact,Tag,Note} from './Compact';
 import {SessionAudit} from './SessionAudit';
 import {useMemo} from 'react';
@@ -47,6 +48,7 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
    <p>Chưa có vị thế trong Sổ giao dịch.</p>}
   {!c?<p>Chưa có quyết định cuối: đợi quét xong toàn bộ.</p>:<>
   <h3>Cơ hội T+ <Tag>{asOf}</Tag></h3>
+  {run&&<CloseFunnel key={run.id} run={run} onOpen={onOpen}/>}
   {!c.buy.length&&<p>{noTicketSummary(c)}</p>}
   <Compact key={run?.id} name="cơ hội T+" identify={r=>r.symbol+' '+r.setup+' '+r.status+' '+r.why}
    groups={[{label:'Có thể mua',tone:'mint',items:c.buy},{label:'Canh phiên sau',tone:'sky',items:c.pending},
