@@ -2,6 +2,8 @@
 // Đây là quy tắc NGHIÊN CỨU, không phải setup của Scanner. Ngưỡng là đề xuất ban đầu, chưa tối ưu.
 import type {Candle} from '../quant/types';
 import type {Quote} from './market';
+import {lockedSide} from '../quant/fills';
+import {sessionInterval,sleeveDrawdown,walkForward} from './regime-validation';
 
 export const REGIMES={STRONG_BULL:'Bull mạnh',BULL:'Bull',NEUTRAL:'Trung tính',BEAR:'Bear',STRONG_BEAR:'Bear mạnh'} as const;
 export type Regime=keyof typeof REGIMES;
@@ -52,51 +54,86 @@ export function signal(c:Candle[],i:number,s:Strategy){
   return prev.close<c[i-11].close*.88&&bar.close>prev.high;
 }
 
-export interface Trade{symbol:string;industry:string|null;strategy:Strategy;regime:Regime;entry:number;r:number;net:number}
-
-// Vào ở giá mở cửa phiên sau tín hiệu. Cắt lỗ 2×ATR14 xét theo giá đóng cửa, thoát muộn nhất sau 10 phiên.
-export function simulate(q:Quote,regimes:(Regime|null)[]):Trade[]{
-  const c=q.sessions,offset=regimes.length-c.length,out:Trade[]=[];
-  for(const strategy of Object.keys(STRATEGIES) as Strategy[]){
-    for(let i=50;i+1+MAX_HOLD<c.length;i++){
-      const regime=regimes[offset+i];
-      if(!regime||!signal(c,i,strategy))continue;
-      const entry=c[i+1].open;
-      // Mở cửa sát trần thì coi như không mua được.
-      if(!(entry>0)||entry>=c[i].close*1.065)continue;
-      const atr=mean(c.slice(i-13,i+1).map((b,j)=>{const p=c[i-14+j].close;return Math.max(b.high-b.low,Math.abs(b.high-p),Math.abs(b.low-p));}));
-      const risk=2*atr/entry*100;
-      if(!(risk>0))continue;
-      let exit=i+1+MIN_HOLD;
-      while(exit<i+1+MAX_HOLD&&c[exit].close>entry-2*atr)exit++;
-      const net=(c[exit].close/entry-1)*100-COST;
-      out.push({symbol:q.symbol,industry:q.industry,strategy,regime,entry:offset+i+1,r:net/risk,net});
-      i=exit; // không chồng lệnh trên cùng mã và chiến thuật
-    }
-  }
-  return out;
+export interface Trade {
+  symbol:string;industry:string|null;strategy:Strategy;regime:Regime;
+  signal:number;entry:number;exit:number;r:number;net:number;marks:number[];
 }
 
-export interface Stat{n:number;win:number;avgR:number;recentR:number|null}
-// recentR: 30% thời gian cuối, để thấy chiến thuật có đang suy giảm không.
-export function stat(trades:Trade[],cut:number):Stat|null{
+// Nến ngày không cho biết hàng đợi. Khi sàn bị khóa, hoãn bán đến phiên khớp được.
+function exitTrade(candles:Candle[],entryAt:number,stop:number){
+  const due=entryAt+MAX_HOLD;
+  let queued=false;
+  for(let day=entryAt+MIN_HOLD;day<candles.length;day++){
+    const bar=candles[day],previous=candles[day-1].close;
+    if(queued||day>=due){
+      if(!lockedSide(bar,previous,undefined,'SELL')&&bar.open>0)return {day,price:bar.open};
+      queued=true;
+    }else if(bar.close<=stop)queued=true;
+  }
+  return null;
+}
+
+function simulateSymbol(q:Quote,regimes:(Regime|null)[]){
+  const candles=q.sessions,offset=regimes.length-candles.length,trades:Trade[]=[];
+  let pending=0;
+  for(const strategy of Object.keys(STRATEGIES) as Strategy[]){
+    for(let i=50;i+1<candles.length;i++){
+      const regime=regimes[offset+i];
+      if(!regime||!signal(candles,i,strategy))continue;
+      const day=i+1,bar=candles[day],entry=bar.open;
+      // Giữ lọc mở sát trần và bỏ phiên đứng giá không có khối lượng giao dịch.
+      if(!(entry>0)||entry>=candles[i].close*1.065||lockedSide(bar,candles[i].close,undefined,'BUY'))continue;
+      const atr=mean(candles.slice(i-13,i+1).map((b,j)=>{
+        const previous=candles[i-14+j].close;
+        return Math.max(b.high-b.low,Math.abs(b.high-previous),Math.abs(b.low-previous));
+      }));
+      const risk=2*atr/entry*100;
+      if(!(risk>0))continue;
+      const exit=exitTrade(candles,day,entry-2*atr);
+      if(!exit){pending++;break;}
+      const net=(exit.price/entry*(1-COST/100)-1)*100;
+      const marks=candles.slice(day,exit.day).map(mark=>mark.close/entry);
+      marks.push(1+net/100);
+      trades.push({symbol:q.symbol,industry:q.industry,strategy,regime,signal:offset+i,
+        entry:offset+day,exit:offset+exit.day,r:net/risk,net,marks});
+      i=exit.day; // Không chồng lệnh của cùng một mã và chiến thuật.
+    }
+  }
+  return {trades,pending};
+}
+export const simulate=(quote:Quote,regimes:(Regime|null)[])=>simulateSymbol(quote,regimes).trades;
+
+export interface Stat{n:number;win:number;avgR:number;recentR:number|null;drawdown:number;interval:[number,number]|null}
+export function stat(trades:Trade[],cut:number,symbols:number):Stat|null{
   if(!trades.length)return null;
-  const recent=trades.filter(t=>t.entry>=cut);
+  const recent=trades.filter(t=>t.signal>=cut);
   return {n:trades.length,win:trades.filter(t=>t.net>0).length/trades.length*100,
-    avgR:mean(trades.map(t=>t.r)),recentR:recent.length?mean(recent.map(t=>t.r)):null};
+    avgR:mean(trades.map(t=>t.r)),recentR:recent.length?mean(recent.map(t=>t.r)):null,
+    drawdown:sleeveDrawdown(trades,symbols),interval:sessionInterval(trades)};
 }
 
 export interface Fit{symbol:string;strategy:Strategy;n:number;score:number}
 export function regimeReport(index:Candle[],quotes:Quote[]){
-  const regimes=regimeSeries(index,quotes),trades=quotes.flatMap(q=>simulate(q,regimes));
+  const regimes=regimeSeries(index,quotes),simulations=quotes.map(q=>simulateSymbol(q,regimes));
+  const trades=simulations.flatMap(result=>result.trades);
+  const pending=simulations.reduce((sum,result)=>sum+result.pending,0);
   const first=regimes.findIndex(Boolean),cut=first+Math.floor((index.length-first)*.7);
   const current=regimes.at(-1)??null;
+  const validation=(Object.keys(REGIMES) as Regime[]).map(regime=>({
+    regime,...walkForward(trades,regime,first,index.length,ENOUGH),
+  }));
   const matrix=(Object.keys(STRATEGIES) as Strategy[]).map(strategy=>({strategy,
-    cells:(Object.keys(REGIMES) as Regime[]).map(regime=>({regime,stat:stat(trades.filter(t=>t.strategy===strategy&&t.regime===regime),cut)}))}));
+    cells:(Object.keys(REGIMES) as Regime[]).map(regime=>({regime,stat:stat(trades.filter(t=>t.strategy===strategy&&t.regime===regime),cut,quotes.length)}))}));
   // Độ hợp của mã trong trạng thái hiện tại, co về trung bình ngành.
+  const currentValidation=validation.find(row=>row.regime===current);
+  const qualified=(currentValidation?.byStrategy??[]).filter(row=>{
+    const full=matrix.find(m=>m.strategy===row.strategy)?.cells.find(cell=>cell.regime===current)?.stat;
+    return row.n>=ENOUGH&&row.interval&&row.interval[0]>0&&full&&full.avgR>0&&(full.recentR??0)>0;
+  });
+  const validatedStrategies=new Set(qualified.map(row=>row.strategy));
   const groups=new Map<string,Trade[]>(),sectors=new Map<string,number[]>();
   for(const t of trades){
-    if(t.regime!==current)continue;
+    if(t.regime!==current||!validatedStrategies.has(t.strategy))continue;
     const key=t.symbol+'|'+t.strategy;groups.set(key,[...(groups.get(key)??[]),t]);
     const s=t.industry+'|'+t.strategy;if(!sectors.has(s))sectors.set(s,[]);sectors.get(s)!.push(t.r);
   }
@@ -104,7 +141,7 @@ export function regimeReport(index:Candle[],quotes:Quote[]){
     const {symbol,strategy,industry}=g[0],base=mean(sectors.get(industry+'|'+strategy)!);
     return {symbol,strategy,n:g.length,score:(g.length*mean(g.map(t=>t.r))+SHRINK*base)/(g.length+SHRINK)};
   }).filter(f=>f.score>0).sort((a,b)=>b.score-a.score);
-  return {current,matrix,fits,sessions:first<0?0:index.length-first};
+  return {current,matrix,fits,qualified,validation:validation.map(row=>({regime:row.regime,byStrategy:row.byStrategy,windows:row.selected.length})),pending,sessions:first<0?0:index.length-first};
 }
 
 export const THIN_EDGE=.15; // dưới mức này coi là lợi thế mỏng (ngưỡng đề xuất)
