@@ -1,3 +1,5 @@
+import {CandidateConditions} from '../overview/CandidateConditions';
+import {pickPlan} from '../overview/candidate-plan';
 import {Browse,Track} from './Browse';
 import {Tag} from '../decision/Compact';
 import {HorizonPanel} from '../decision/HorizonPanel';
@@ -113,7 +115,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
       {!entry && p.rr != null && <span><InfoKind of="economics"/>R:R ròng tại giá phiên <b>{fmt(p.rr, 2)}×</b></span>}
       <span className="rc-tf"><InfoKind of="horizon"/>{p.timeframe}</span>
     </div>
-    {!entry && p.label && <p className="rc-thesis"><InfoKind of="indicator"/><b>{p.label}</b></p>}
+    <CandidateConditions plan={pickPlan(p)}/>
     {p.incomePlan&&<p className="rc-thesis">{p.incomePlan.detail}</p>}
     <MarkHeld symbol={p.symbol}/>
     <button className="qr-expand" aria-expanded={open} onClick={()=>setOpen(!open)}>

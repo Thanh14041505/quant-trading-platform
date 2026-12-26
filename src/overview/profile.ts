@@ -1,11 +1,12 @@
+import type {CandidatePlan} from './candidate-plan';
 // Hồ sơ mã: gom kết quả ĐÃ TÍNH SẴN của các workspace về một mẫu tín hiệu chung.
 // Không tính lại, không đổi cổng mua. Thiếu dữ liệu là 'missing', không coi là xấu.
 import type {HorizonRecord} from '../decision/horizons';
 
 export type Verdict='support'|'against'|'neutral'|'missing';
-export interface Signal{source:string;verdict:Verdict;headline:string;note?:string}
+export interface Signal{source:string;verdict:Verdict;headline:string;note?:string;plan?:CandidatePlan}
 export interface ProfileInput{
-  horizons:number[];sectorLead:boolean;actionable:boolean;stance:string;
+  plan?:CandidatePlan;horizons:number[];sectorLead:boolean;actionable:boolean;stance:string;
   fit?:{strategy:string;n:number}|null; // undefined: chưa chạy backtest
   flow?:{foreign:number|null;prop:number|null;covered?:{foreign:number;prop:number}};records:readonly HorizonRecord[];
 }
@@ -44,7 +45,7 @@ export function buildSignals(x:ProfileInput):Signal[]{
     {source:'Thị trường',verdict:x.stance==='Mở mua có chọn lọc'?'support':x.stance==='Hạn chế mua mới'?'against':x.stance==='Chưa đủ dữ liệu'?'missing':'neutral',headline:x.stance},
     {source:'Backtest',verdict:x.fit===undefined?'missing':x.fit?'support':'neutral',
       headline:x.fit===undefined?'Chưa chạy backtest theo thị trường':x.fit?`Từng có lãi với ${x.fit.strategy} trong trạng thái này (${x.fit.n} lệnh, mẫu nhỏ)`:'Chưa đủ bằng chứng trong trạng thái này'},
-    {source:'Scanner',verdict:x.actionable?'support':'neutral',headline:x.actionable?'Có thể hành động':'Chưa có điểm mua'},
+    {source:'Scanner',verdict:x.actionable?'support':'neutral',headline:x.actionable?'Có thể hành động':'Chưa có điểm mua',plan:x.plan},
   ];
 }
 // Đếm, không cộng thành một điểm: chưa có số liệu để đặt trọng số.

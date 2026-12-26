@@ -1,3 +1,4 @@
+import {scannerPlan} from './candidate-plan';
 import {Tag} from '../decision/Compact';
 import {useMemo,useState} from 'react';
 import type {Candle} from '../quant/types';
@@ -32,7 +33,13 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     return {...view,leaders:view.leaders.filter(l=>liquid.has(l.symbol))};
   }),[index,quotes,floor]);
   const stance=marketStance(index,breadth50);
-  const picks=useMemo(()=>connectDots(views,actionable).slice(0,10),[views,actionable]);
+  const picks=useMemo(()=>{
+    const decisions=new Map(report?.decisionRun?.records.map(row=>[row.symbol,row]));
+    return connectDots(views,actionable).slice(0,10).map(pick=>{
+      const decision=decisions.get(pick.symbol);
+      return decision?{...pick,plan:scannerPlan(decision)}:pick;
+    });
+  },[views,actionable,report?.decisionRun]);
   // Cùng phép tính với bảng dòng tiền tổ chức và workspace Ngoại & tự doanh.
   const flows=useMemo(()=>{
     const calendar=index.map(c=>vnDateFromUnix(c.time));
