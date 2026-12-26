@@ -1,3 +1,4 @@
+import {drawdownAlert} from './desktop-risk';
 import type {DecisionRun} from '../decision/record';
 import type {Feed,Settings} from '../model';
 import {ticketEntry} from '../execution';
@@ -11,6 +12,7 @@ import {earliestSellSession,sellableShares,type AccountLot,type PendingCash} fro
 
 export interface Reservation {id:string;symbol:string;sector:string;notional:number;cash:number;risk:number}
 export interface AccountSnapshot {
+ maxInvestedVnd?:number;peakNav?:number|null;drawdownAlertPct?:number;
  asOf:string;settledCash:number;pendingCash:PendingCash[];reservations:Reservation[];lots:AccountLot[];
  grossPct:number;sectorPct:number;symbolPct:number;totalRiskPct:number;symbolRiskPct:number;
  boards:Record<string,Exchange>;sectors:Record<string,string>;
@@ -21,6 +23,7 @@ function validate(a:AccountSnapshot){
  if(!a||typeof a.asOf!=='string'||!finite(a.settledCash)||!Array.isArray(a.pendingCash)||!Array.isArray(a.reservations)||!Array.isArray(a.lots)||
   !a.boards||!a.sectors||![a.grossPct,a.sectorPct,a.symbolPct,a.totalRiskPct,a.symbolRiskPct].every(n=>finite(n)&&n<=100))
   throw Error('Cần tài khoản, số dư và hạn mức xác nhận (0–100%).');
+ if(a.maxInvestedVnd!==undefined&&(!positive(a.maxInvestedVnd)||!Number.isSafeInteger(a.maxInvestedVnd)))throw Error('Trần vốn không hợp lệ.');
  const ids=new Set<string>();
  for(const r of [...a.pendingCash,...a.lots,...a.reservations]){
   if(!r?.id||ids.has(r.id))throw Error('ID lô/tiền/lệnh chờ thiếu hoặc trùng.');ids.add(r.id);
@@ -34,7 +37,7 @@ function validate(a:AccountSnapshot){
 }
 const sum=(xs:number[])=>xs.reduce((n,x)=>n+x,0);
 const add=(m:Map<string,number>,key:string,value:number)=>m.set(key,(m.get(key)??0)+value);
-export function allocateDecisionRun(run:DecisionRun,account:AccountSnapshot,feeds:Record<string,Feed>,settings:Settings){
+export function allocateDecisionRun(run:DecisionRun,account:AccountSnapshot,feeds:Record<string,Feed>,settings:Settings,alphaAccountSlots83=false){
  validate(account);
  if(run.snapshot.mode!=='live'||!run.snapshot.asOf||account.asOf!==run.snapshot.asOf||run.snapshot.cutoffICT==null||
   run.observedAt<Date.parse(run.snapshot.cutoffICT)||!feeds.VNINDEX||feeds.VNINDEX.sessionDate!==account.asOf||feeds.VNINDEX.priceBasis!=='INDEX_RAW')
@@ -58,6 +61,11 @@ export function allocateDecisionRun(run:DecisionRun,account:AccountSnapshot,feed
    review:run.records.find(r=>r.symbol===l.symbol)?.heldContext??null};
  });
  for(const r of account.reservations){add(bySector,r.sector,r.notional);add(bySymbol,r.symbol,r.notional);add(riskBySymbol,r.symbol,r.risk);risk+=r.risk;}
+ const ceiling=Math.min(nav*account.grossPct/100,account.maxInvestedVnd??Infinity);
+ const drawdown=drawdownAlert(nav,account.peakNav,account.drawdownAlertPct);
+ // Kịch bản so sánh phải được yêu cầu rõ. Không đổi kết quả phân bổ cũ.
+ const occupied=new Map([...account.lots,...account.reservations].map(l=>[l.symbol,l.sector]));
+ const sectorSize=(sector:string)=>[...occupied.values()].filter(v=>v===sector).length;
  const rows=[...run.records].sort((a,b)=>Number(b.finalStatus==='READY')-Number(a.finalStatus==='READY')||
    Number(b.finalStatus==='PROBE')-Number(a.finalStatus==='PROBE')||a.symbol.localeCompare(b.symbol)).map(r=>{
   const base={symbol:r.symbol,decisionId:r.id,finalStatus:r.finalStatus,requestedShares:r.finalTicket?.shares??0,allocatedShares:0,cashReserved:0,grossReserved:0,riskReserved:0};
@@ -67,6 +75,11 @@ export function allocateDecisionRun(run:DecisionRun,account:AccountSnapshot,feed
   const t=r.finalTicket,zone=ticketEntry(t),board=account.boards[r.symbol],sector=account.sectors[r.symbol],f=feeds[r.symbol];
   if(!t||!zone||!positive(t.shares)||t.shares<100||t.validUntilSession&&t.validUntilSession<=account.asOf)return no('Thiếu ticket hợp lệ hoặc đã hết hạn.');
   if(!['HOSE','HNX','UPCOM'].includes(board)||!sector||t.pricing&&t.pricing.rules.board!==board)return no('Thiếu sàn/ngành xác nhận hoặc sàn khác ticket.');
+  if(alphaAccountSlots83){
+   if(occupied.size>8||[...occupied.values()].some(v=>sectorSize(v)>3))return no('Danh mục đã vượt trần 8/3.');
+   if(!occupied.has(r.symbol)&&occupied.size>=8)return no('Đủ 8 mã.');
+   if(!occupied.has(r.symbol)&&sectorSize(sector)>=3)return no('Ngành đủ 3 mã.');
+  }
   const raw=f?.activity?.rows.filter(x=>x.date===account.asOf)??[];
   // A raw, aligned observed close is required; adjusted historical series alone
   // cannot prove executable prices after a corporate action.
@@ -86,7 +99,7 @@ export function allocateDecisionRun(run:DecisionRun,account:AccountSnapshot,feed
   if(!positive(fill)||!positive(unitRisk)||!positive(stop)||stop>=zone.low)return no('Không xác định được rủi ro thực thi.');
   const limits=[
    ['Vé gốc',t.shares],['Tiền khả dụng',cash/unitCash],
-   ['Trần gross',(nav*account.grossPct/100-gross)/fill],
+   ['Trần gross',(ceiling-gross)/fill],
    ['Trần mã',(nav*account.symbolPct/100-(bySymbol.get(r.symbol)??0))/fill],
    ['Trần ngành',(nav*account.sectorPct/100-(bySector.get(sector)??0))/fill],
    ['Rủi ro danh mục',(nav*account.totalRiskPct/100-risk)/unitRisk],
@@ -95,11 +108,12 @@ export function allocateDecisionRun(run:DecisionRun,account:AccountSnapshot,feed
   const qty=Math.max(0,Math.floor(Math.min(...limits.map(x=>x[1]))/100)*100);
   if(qty<100)return no('Không đủ một lô: '+limits.filter(x=>x[1]<100).map(x=>x[0]).join(', '));
   const cashReserved=qty*unitCash,grossReserved=qty*fill,riskReserved=qty*unitRisk;
+  occupied.set(r.symbol,sector);
   cash-=cashReserved;gross+=grossReserved;risk+=riskReserved;
   add(bySymbol,r.symbol,grossReserved);add(bySector,sector,grossReserved);add(riskBySymbol,r.symbol,riskReserved);
   return {...base,allocatedShares:qty,cashReserved,grossReserved,riskReserved,reason:qty<t.shares?'Giới hạn bởi ngân sách chung.':'Đủ ngân sách theo ảnh tài khoản.'};
  });
  return {schema:1,kind:'ACCOUNT_RESEARCH' as const,accountSnapshotId:fingerprint(account),parentRevision:run.id,asOf:account.asOf,
-  nav,pendingCash:pending,previousReserved:reserved,availableCash:cash,gross,risk,holds,rows,
+  nav,ceiling,drawdown,pendingCash:pending,previousReserved:reserved,availableCash:cash,gross,risk,holds,rows,
   warning:'Chỉ mô phỏng cấp vốn. Không tự gửi lệnh, không dùng tiền chờ về, không tự bán để tạo room.'};
 }

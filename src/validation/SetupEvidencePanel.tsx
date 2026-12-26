@@ -1,3 +1,4 @@
+import {evidenceNote} from './desktop-policy';
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import type {Feed,Settings} from '../model';
 import {loadRecords} from '../desk/storage';
@@ -123,7 +124,7 @@ export function SetupEvidencePanel({feeds,mode,settings}:{feeds:Record<string,Fe
     {!exact&&groups.length>0&&<div className="table-scroll"><table><thead><tr><th>Mã · setup</th><th>Xác nhận</th>
      <th>Vượt VNINDEX</th><th>Phát vé / kết quả</th><th>Mã / cụm</th><th>Ngành / cụm</th><th>Rổ / cụm</th>
      <th>E(R) thô / co</th><th>CI theo khối</th><th>Dự báo OOS</th></tr></thead><tbody>
-     {groups.slice(0,limit).map(g=><tr key={g.symbol+g.group}><th scope="row">{g.symbol} · {g.group}</th><td>{g.confirmed}</td>
+     {groups.slice(0,limit).map(g=><tr key={g.symbol+g.group}><th scope="row">{g.symbol} · {g.group}<small>{evidenceNote(g.estimated.descriptive,g.estimated.symbolSample.n,g.pairedForecast)}</small></th><td>{g.confirmed}</td>
       <td>{fmt(g.meanExcessPct)} đpt</td><td>{g.issued} · {preview(g.execution)}</td>
       {[g.estimated.symbolSample,g.estimated.sectorSample,g.estimated.marketSample].map((s,i)=><td key={i}>{s.n}/{s.nEff}</td>)}
       <td>{fmt(g.estimated.symbolSample.mean)} / {fmt(g.estimated.estimate)}</td>
