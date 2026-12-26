@@ -145,7 +145,9 @@ export function App(){
  };
  const abort=useRef<AbortController|null>(null),feedsTouched=useRef(false),sourceGeneration=useRef(0);
  useEffect(()=>{let alive=true;restoreSavedSnapshot().then(saved=>{if(!alive||feedsTouched.current)return;if(saved){setFeeds(saved.feeds);setMode('live');setErrors(saved.meta.errors||{});setSnapshotMeta(saved.meta);setSnapshotStatus('Đã khôi phục dữ liệu đã lưu, chưa gọi lại nguồn giá.');}else setSnapshotStatus('Chưa có snapshot đã lưu.');}).catch(e=>{if(alive&&!feedsTouched.current)setSnapshotStatus('Không khôi phục được: '+String(e.message));});return()=>{alive=false;};},[]);
- const symbols=useMemo(()=>parseWatchlist(settings.watchlist),[settings.watchlist]);
+ const [extraScope,setExtraScope]=useState<{list:string;codes:string[]}>();
+ const symbols=useMemo(()=>extraScope?.list===settings.watchlist?extraScope.codes:parseWatchlist(settings.watchlist),[settings.watchlist,extraScope]);
+ useEffect(()=>{setExtraScope(undefined);},[settings.watchlist]);
  const participants=useParticipantHistory(mode,key,mode==='live'?feeds.VNINDEX:undefined);
  const analysis=useAnalysis({feeds,settings,symbols,mode},screen==='scanner'?selected:null);
  useEffect(()=>{writeUi('screen',screen);},[screen]);
@@ -297,7 +299,7 @@ export function App(){
  </>}
   <WorkspaceSlot name="overview" active={overview}>
    <Overview focus={focus} finals={decisionRun?scannerRows:undefined} settings={settings} report={research.report} apiKey={key} active={overview} analyses={analyses} execution={signals?.tplusExecution}
-    daily={{run:decisionRun,book:decisionBook,research,participants,scan:{busy,progress,mayRetry,message,retryAt,issues:{...errors,...analysisErrors},
+    daily={{run:decisionRun,book:decisionBook,research,participants,scan:{extend:codes=>setExtraScope({list:settings.watchlist,codes}),busy,progress,mayRetry,message,retryAt,issues:{...errors,...analysisErrors},
       paused:analysis.paused,onResume:analysis.resume,onPause:analysis.pause,run,stop:()=>abort.current?.abort()}}}
     relative={scanStrength} feeds={feeds} scope={scanScope} membership={sectorContext.membership} demo={mode==='demo'}
     ready={availableCharts} working={scanWorking} onOpen={openOverviewChart} onSettings={()=>setOpenSettings(true)}/>
@@ -305,7 +307,7 @@ export function App(){
   <WorkspaceSlot name="institutional" active={screen==='institutional'}><Institutional mode={mode} participants={participants} scope={symbols} feeds={mode==='live'?feeds:{}} analyses={mode==='live'?analyses:[]} industries={sectorContext.membership} onOpen={select}/></WorkspaceSlot>
   <WorkspaceSlot name="desk"  active={screen==='desk'}><Desk decisionRun={decisionRun} decisionBook={decisionBook} working={ledgerBusy} analyses={ledgerRows} feeds={feeds} settings={settings} mode={mode} runs={ledger.runs} ledgerStatus={ledger.status} onRestore={ledger.restore} apiKey={key} onOpen={select}/></WorkspaceSlot>
   {/* Keep the background attention ledger running for completed live scans. */}
-  <WorkspaceSlot name="recommend" active={screen==='recommend'} background={mode==='live'&&!scanWorking&&analyses.length>0}><Recommend research={research} participants={participants} sectorContext={sectorContext} scanning={scanWorking} apiKey={key} analyses={analyses} feeds={feeds} settings={settings} mode={mode} onOpen={openRecommended} onBacktest={symbol=>{setBtLaunch(null);openBacktest(symbol);}} onRelativeScanner={openRelativeScanner} scanStrength={scanStrength} peerGroups={scanPeerGroups} auditInput={auditInput} auditAvailable={auditAvailable} active={screen==='recommend'}/></WorkspaceSlot>
+  <WorkspaceSlot name="recommend" active={screen==='recommend'} background={mode==='live'&&!scanWorking&&analyses.length>0}><Recommend history={decisionBook.saved} research={research} participants={participants} sectorContext={sectorContext} scanning={scanWorking} apiKey={key} analyses={analyses} feeds={feeds} settings={settings} mode={mode} onOpen={openRecommended} onBacktest={symbol=>{setBtLaunch(null);openBacktest(symbol);}} onRelativeScanner={openRelativeScanner} scanStrength={scanStrength} peerGroups={scanPeerGroups} auditInput={auditInput} auditAvailable={auditAvailable} active={screen==='recommend'}/></WorkspaceSlot>
   <WorkspaceSlot name="structure" active={screen==='structure'}><StructureModule feeds={feeds} settings={settings} onOpen={select}/></WorkspaceSlot>
   <WorkspaceSlot name="flow" active={screen==='flow'}><MoneyFlow sectorContext={sectorContext} paused={analysis.paused} onPause={analysis.pause} onResume={analysis.resume} analyses={analyses} feeds={feeds} scope={scanScope} settings={settings} onOpen={openFlowStock} working={scanWorking} pending={analysis.pending} demo={mode==='demo'} scanStrength={scanStrength} peerGroups={scanPeerGroups} participants={participants}/></WorkspaceSlot>
   <WorkspaceSlot name="map" active={screen==='map'&&!mapStudyOpen}><button className="button ghost" onClick={()=>{setScreen('institutional');setSelected(null);location.hash='institutional';}}>Ma trận ngoại × tự doanh</button><MarketMap sectorContext={sectorContext} participantRows={participants.rows} active={screen==='map'&&!mapStudyOpen} feeds={feeds} symbols={symbols} mode={mode} scanWorking={busy} onPendingChange={setMapPending} onOpenStock={(symbol:string,origin?:MapOrigin)=>{if(origin)openMapStock(symbol,origin);else if(analyses.some(a=>a.row.symbol===symbol))select(symbol);else setMessage(symbol+': chưa có phân tích T+ hợp lệ để mở chart. Kiểm tra lỗi mã hoặc chờ lượt phân tích hoàn tất.');}}/></WorkspaceSlot>

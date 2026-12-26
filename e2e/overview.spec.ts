@@ -899,3 +899,20 @@ test('Kết luận cuối ngày đọc được lý do ở 390px, mở thêm b�
  await expect(group.locator('tbody tr')).toHaveCount(5);
  await noOverflow(page);
 });
+
+test('Desktop chuyển góc nhìn và so tối đa ba mã trong cùng mục tiêu',async({page})=>{
+ await demo(page);
+ const tabs=page.getByRole('group',{name:'Góc nhìn cuối phiên'});
+ await tabs.getByText('Thị trường',{exact:true}).click();
+ await expect(page.locator('.daily-conclusion')).toHaveCount(0);
+ await tabs.getByText('Hôm nay làm gì').click();
+ await expect(page.locator('.daily-conclusion')).toBeVisible();
+ await page.getByRole('button',{name:'Khuyến nghị tổng hợp'}).click();
+ const board=page.getByRole('region',{name:'Đối chiếu mục tiêu'});
+ const inputs=board.getByRole('checkbox');
+ await expect(inputs).toHaveCount(8);
+ for(let i=0;i<3;i++)await inputs.nth(i).check();
+ await expect(inputs.nth(3)).toBeDisabled();
+ await board.getByText('Hold · 3–12 tháng').click();
+ await expect(inputs.first()).not.toBeChecked();
+});
