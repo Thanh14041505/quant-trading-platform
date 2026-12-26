@@ -7,7 +7,8 @@ import Baskets from './Baskets';
 import StockCard from './StockCard';
 import {blockerOf} from './blocker';
 import type {Analysis} from '../model';
-import {buildSignals,flowOf} from './profile';
+import {vnDateFromUnix} from '../quant/dates';
+import {buildSignals,flowOf,workspaceSignals} from './profile';
 import {displayHistory} from '../institutional/display';
 import {useRegime} from './regime-store';
 import {STRATEGIES} from './regime-lab';
@@ -59,6 +60,11 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     return f?{strategy:STRATEGIES[f.strategy],n:f.n}:null;
   };
   const records=[...(report?.horizonRun?.records??report?.horizonRecords??[]),...(report?.decisionRun?.records??[])];
+  const dayBar=index.at(-1);
+  const asOf=dayBar?vnDateFromUnix(dayBar.time):'';
+  const analysisBySymbol=new Map(analyses.map(row=>[row.row.symbol,row]));
+  const decisionBySymbol=new Map(report?.decisionRun?.records.map(row=>[row.symbol,row]));
+  const flowBySector=new Map(report?.asOf===asOf?report.sectorFlow.map(row=>[row.name,row]):[]);
   const view=views.find(v=>v.h===h)!;
   const changes=useMemo(()=>pickChanges(index,quotes),[index,quotes]);
   const [term,search]=useState('');
@@ -90,7 +96,11 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     <ul className="hz-cards">{picks.map(p=><StockCard key={p.symbol} symbol={p.symbol} industry={p.industry} onOpen={onOpen}
       flowLoad={loadFor(p.symbol)}
       blocker={p.actionable?undefined:blockerOf(analyses.find(a=>a.row.symbol===p.symbol),final)}
-      signals={buildSignals({...p,stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}/>)}</ul>
+      signals={[
+        ...buildSignals({...p,stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)}),
+        ...workspaceSignals({asOf,sector:p.industry?flowBySector.get(p.industry):undefined,
+          analysis:analysisBySymbol.get(p.symbol),decision:decisionBySymbol.get(p.symbol),decisionAsOf:report?.decisionRun?.snapshot.asOf}),
+      ]}/>)}</ul>
     <Baskets report={report} onOpen={onOpen} leading={picks.map(p=>p.symbol)}/>
     <small>Tính trên rổ đang quét, không phải toàn thị trường. Tỷ trọng tiền là ước tính giá × khối lượng, không phải dòng tiền ròng.</small>
   </section>;

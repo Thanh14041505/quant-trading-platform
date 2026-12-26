@@ -14,6 +14,9 @@ export default function StockCard({symbol,industry,signals,blocker,onOpen,flowLo
     {blocker&&<p className="hz-block">{blocker}</p>}
     {signals.map(signal=>signal.plan&&<CandidateConditions key={signal.source} plan={signal.plan}/>)}
     <details><summary>Ủng hộ {n.support}, ngược {n.against}, thiếu {n.missing}. Xem lý do</summary>
-      <ul>{signals.map(s=><li key={s.source}><b>{s.source}:</b> {s.headline}</li>)}</ul></details>
+      <ul>{signals.map(s=><li key={s.source}><b>{s.source}:</b> {s.headline}
+        {s.asOf&&<small> · Phiên {s.asOf}</small>}
+        {!!s.detail?.length&&<ul>{s.detail.map(item=><li key={item}>{item}</li>)}</ul>}
+        {s.href&&<a href={s.href}>Mở {s.source}</a>}</li>)}</ul></details>
   </li>;
 }
