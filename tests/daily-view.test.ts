@@ -27,3 +27,13 @@ test('Hồ sơ con sai revision bị cách ly, chia lô mã cần tải không t
  assert.equal(view.technical.length,52);
  assert.deepEqual(view.batches.flat(),missing);
 });
+
+import {noTicketSummary} from '../src/decision/daily-view';
+test('Phân biệt thiếu nguồn, khóa thị trường và chờ thiết lập, không suy ra hết room',()=>{
+ const row={...run.records[0],group:'POLICY' as const,finalStatus:'BLOCKED' as const};
+ const gate={scope:'FINAL',severity:'BLOCKER',result:'FAIL',ruleId:'MARKET_FREEZE'} as const;
+ const view=(scope:string)=>dailyView({...run,records:[{...row,gates:[{...gate,scope} as any]}]});
+ assert.match(noTicketSummary(view('FINAL')),/1 mã thiếu dữ liệu. 1 mã bị chặn bởi thị trường/);
+ assert.match(noTicketSummary(view('FULL_BUY')),/1 mã chưa có thiết lập/);
+ assert.doesNotMatch(noTicketSummary(view('FULL_BUY')),/bị chặn bởi thị trường|hết vốn/);
+});
