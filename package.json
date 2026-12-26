@@ -1,9 +1,10 @@
 {
   "name": "tplus-lab",
-  "version": "1.135.0",
+  "version": "1.136.0",
   "private": true,
   "type": "module",
   "changelog": [
+    {"version":"1.136.0","date":"2026-12-26","changes":["Đổi tên thành QuantLens","Lọc nhanh theo trạng thái, xem sức mạnh tương đối và dòng tiền bằng biểu đồ","Sắp xếp lại Khuyến nghị theo mục tiêu"]},
     {"version": "1.135.0", "date": "2026-12-20", "changes": ["Chuẩn bị phiên đầu tư từ một lượt quét trong Tổng quan", "Xem revision T+, hồ sơ kỳ hạn, cấp vốn xác nhận và Forward cùng luồng cuối phiên"]},
     {"version": "1.134.0", "date": "2026-12-20", "changes": ["Nối bằng chứng mã/setup theo revision với Strategy Lab", "Đối chứng nghiên cứu MFE bán được, TP và thoát theo MA20 trên các fold khóa theo ngày"]},
     {"version": "1.133.0", "date": "2026-12-20", "changes": ["Replay chính sách T+ nhiều phiên với vốn nghiên cứu và trần gross riêng", "Xuất đối chứng từng mã, giữ vốn tại close và mô phỏng khớp phiên kế theo cơ sở giá đã khai báo"]},

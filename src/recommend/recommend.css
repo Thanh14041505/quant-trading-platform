@@ -94,3 +94,22 @@
   display:inline; font-size:.76rem; font-weight:500; line-height:1.4; color:inherit;
   text-transform:none; letter-spacing:normal; white-space:nowrap; opacity:.86;
 }
+
+/* QuantLens desktop */
+.rc-screen{gap:12px;min-width:0;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rc-screen>.rc-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px;background:#0a1320;border:1px solid #263749;border-radius:13px}
+.rc-screen>.rc-tabs button{border:1px solid transparent;background:transparent;padding:7px 4px;font-size:13px;color:#aac1d8;line-height:1.35}
+.rc-screen>.rc-tabs button:hover{background:#162537;color:white}
+.rc-screen>.rc-tabs button.active{color:#65e8cd;border-color:#267363;background:#103431;font-weight:650}
+.rc-screen .rc-tabs button span{font-size:12px}
+.rc-screen>.panel{border-radius:14px;border:1px solid #27384d;min-width:0}
+.rc-screen>.rc-summary{padding:13px 18px;background:linear-gradient(106deg,#123334,#102135 72%);border-color:#255058}
+.rc-screen>.rc-summary.bear{background:linear-gradient(106deg,#342027,#1e1a28 72%);border-color:#69404c}
+.rc-screen .rc-headline{margin:6px 0;font-size:16px}
+.rc-screen :is(.rc-summary-grid span,.eyebrow,small,th){font-size:12px}
+.rc-screen summary,.ql-storage summary{cursor:pointer;color:#abcae4;font-size:13px}
+.rc-screen .ql-summary summary:hover,.rc-screen>.panel>summary:hover{color:#6de7cd}
+.ql-storage{margin-bottom:12px}
+.rc-screen tbody tr:hover{background:#152637}
+.rc-screen table th{letter-spacing:.01em;color:#a4c1dc}
+.rc-screen :is(input,select):focus-visible{outline:2px solid #65e8cd;outline-offset:2px}

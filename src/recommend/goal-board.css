@@ -9,3 +9,20 @@
 .goal-scroll th{position:sticky;top:0;background:#19273a}
 .goal-scroll td,.goal-scroll th{padding:10px;text-align:left}
 .goal-scroll input{width:auto;accent-color:#5ee4c3}
+.rc-screen .goals{padding:16px;background:linear-gradient(125deg,#111f30,#0e1825 56%)}
+.goals .goal-tools:first-child button{padding:10px 14px;font-size:14px}
+.goals .goal-tools small{margin-left:auto;color:#91abc5}
+.goals .ql-tools{padding:0;margin:10px 0;background:transparent;font-size:13px}
+.goals .goal-tools :is(input,select){background:#0a1420;border:1px solid #314660;border-radius:8px;color:#d3e5f5;font-size:13px}
+.goals .goal-scroll,.goals aside{border:1px solid #294159;border-radius:11px;max-height:465px}
+.goals .goal-scroll :is(th,td){padding:10px 8px;font-size:13px;white-space:nowrap;text-align:right}
+.goals .goal-scroll :is(th,td):nth-child(-n+3){text-align:left}
+.goals .goal-scroll td:nth-last-child(2){color:#ff9eab}
+.goals .goal-scroll td:last-child{color:#63e1ba}
+.goals .ql-selected{background:#143338;box-shadow:inset 3px 0 #51dfbe}
+.goals article h3{font-size:22px;display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.goals article p{font-size:13px;color:#c1d3e5;line-height:1.55}
+.ql-prices{display:grid;grid-template-columns:repeat(3,1fr);background:#0d1724;border-radius:9px;margin:10px 0;padding:10px;gap:8px}
+.ql-prices b{display:block;font-size:17px}
+.ql-prices div:nth-child(2) b{color:#ff9eab}
+.ql-prices div:last-child b{color:#63e1ba}

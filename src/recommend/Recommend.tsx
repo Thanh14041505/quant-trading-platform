@@ -296,10 +296,6 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
   const volumeReads=new Map(analyses.map(a=>[a.row.symbol,a.priceVolume?.session===report.asOf?a.priceVolume:undefined]));
   const pickContext={sectorContext,asOf:report.asOf,volumeReads};
   return <Positions value={holdings}><section className="rc-screen">
-    <details className="panel" onToggle={e=>openMatrix(e.currentTarget.open)}>
-     <summary>Ma trận xu hướng ngày, tuần và tháng</summary>
-     {matrixOpen&&<Suspense fallback={<p>Đang mở ma trận…</p>}><TrendMatrix analyses={analyses} report={report}/></Suspense>}
-    </details>
     {/* ---- Tóm tắt: Hôm nay nên làm gì ---- */}
     <div className={'rc-summary' + (s.strongBear ? ' bear' : '')}>
       <div className="rc-summary-head">
@@ -308,7 +304,7 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
       </div>
       <p className="rc-headline">{s.headline}</p>
       {s.strongBear && <p className="rc-warn">⚠ Thị trường STRONG BEAR: danh sách vẫn hiển thị để theo dõi, nhưng ưu tiên nhóm <b>Vùng mua gom</b> / <b>Hold</b> có kỷ luật thay vì lướt T+.</p>}
-      <div className="rc-summary-grid">
+      <details className="ql-summary"><summary>Phân tích thị trường và độ phủ</summary><div className="rc-summary-grid">
         <div><span>Tỷ trọng gợi ý</span><p>{s.exposure}</p></div>
         <div><span>Sóng ngành và nhóm vốn hóa{sectorContext.wave.asOf && <> · <time dateTime={sectorContext.wave.asOf}>{sectorContext.wave.asOf.split('-').reverse().join('/')}</time></>}</span><p>{confirmedWaves.length ? confirmedWaves.slice(0,3).map(sector=>sector.name).join(' · ') :
           sectorContext.wave.rows.some(row=>row.phase!=='INSUFFICIENT') ? 'Chưa có nhóm đạt mức sóng lan tỏa.' : 'Chưa đủ dữ liệu để đọc sóng ngành.'}</p></div>
@@ -318,19 +314,23 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
       {report.marketObservation&&<p>{settings.alphaExposure?'Mức đang dùng để co từng ticket':'Quan sát, không thay quyền giao dịch'}: {report.marketObservation.score.toFixed(1)}/100 · mức {report.marketObservation.level}% · phủ {report.marketObservation.coverage} mã. {report.marketObservation.reasons.join(' ')}</p>}
       <p className="rc-disclaimer">Điểm phản ánh mức đạt tiêu chí. Vùng mua gom dùng bộ trọng số gốc. Chưa đủ bằng chứng xác nhận hiệu quả ngoài mẫu. <a href="#backtest?tab=study">Kiểm định trên giá thật</a>. CMF ước lượng áp lực mua/bán từ giá và khối lượng. Điểm thể hiện mức đáp ứng tiêu chí. Luôn tự kiểm chứng và quản trị rủi ro. Giá hiển thị: nghìn VNĐ. {report.excluded > 0 && `Đã loại ${report.excluded} mã do thiếu thanh khoản/dữ liệu.`}</p>
       {!!report.excluded && <details><summary>Lý do loại mã khỏi danh sách</summary>{Object.entries(report.exclusionReasons).map(([why,n])=><p key={why}>{why} · {n} mã</p>)}</details>}
+      </details>
     </div>
-
-    {mode==='live'&&<ForwardBook book={book} feeds={feeds}/>}
     {/* ---- Tabs ---- */}
     {tabs}
 
+    {active&&tab==='plan'&&report.decisionRun&&<Suspense fallback={<p>Đang mở mục tiêu…</p>}><GoalBoard key={report.decisionRun.id} run={report.decisionRun} report={report} history={history} industry={industryMap} benchmark={feeds.VNINDEX} onOpen={onOpen}/></Suspense>}
     {tab==='plan' && report.fast&&<section className="panel fast-panel">
       <div className="fast-title"><h3>T+ 2,5 phiên thử nghiệm · {report.fast.buys.length} mã canh mua</h3>
       <button className="button subtle" onClick={()=>setTab('tplus')}>Xem tín hiệu và tra lại 21 phiên</button></div>
       {report.fast.rows.filter(r=>!['BLOCK','LATE','THIN'].includes(r.state)).slice(0,4).map(r=><button key={r.symbol} className="rc-chip" onClick={()=>onOpen?.(r.symbol)}>
         {r.symbol} · {r.setup.name} · {r.state==='BUY'?'Canh mua':'Theo dõi'}</button>)}
     </section>}
-    {active&&tab==='plan'&&report.decisionRun&&<Suspense fallback={<p>Đang mở mục tiêu…</p>}><GoalBoard key={report.decisionRun.id} run={report.decisionRun} report={report} history={history} industry={industryMap} benchmark={feeds.VNINDEX} onOpen={onOpen}/></Suspense>}
+    <details className="panel" onToggle={e=>openMatrix(e.currentTarget.open)}>
+     <summary>Ma trận xu hướng ngày, tuần và tháng</summary>
+     {matrixOpen&&<Suspense fallback={<p>Đang mở ma trận…</p>}><TrendMatrix analyses={analyses} report={report}/></Suspense>}
+    </details>
+    {mode==='live'&&<ForwardBook book={book} feeds={feeds}/>}
     {tab==='plan' && <DecisionRunPanel run={report.decisionRun} onOpen={onOpen} onResearch={onBacktest}/>}
     {tab==='plan'&&<HorizonPanel run={report.horizonRun} mode={mode} onOpen={onOpen} status={research.horizonStatus}/>}
     {tab==='plan'&&report.decisionRun&&<PolicyExperimentPanel revision={report.decisionRun.id} input={{feeds,scope:auditInput.scope,settings,clock:report.decisionRun.observedAt,membership:industryMap,participants:participants.rows,mode}}/>}

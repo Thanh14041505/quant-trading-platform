@@ -916,3 +916,19 @@ test('Desktop chuyển góc nhìn và so tối đa ba mã trong cùng mục tiê
  await board.getByText('Hold · 3–12 tháng').click();
  await expect(inputs.first()).not.toBeChecked();
 });
+
+test('QuantLens giới hạn bảng Tổng quan, tìm mã và đổi nhóm không đổi rổ',async({page})=>{
+ await demo(page);
+ await expect(page).toHaveTitle(/QuantLens/);
+ const audit=page.getByRole('region',{name:'giá và sàn',includeHidden:true});
+ await page.getByText(/Đối chiếu giá và sàn/).first().click();
+ await audit.getByRole('button',{name:/Tất cả/}).click();
+ await expect(audit.locator('tbody tr')).toHaveCount(5);
+ await audit.getByRole('button',{name:/Sau ›/}).click();
+ await expect(audit.locator('tbody tr')).toHaveCount(3);
+ await audit.getByRole('searchbox').fill('fpt');
+ await expect(audit.locator('tbody tr')).toHaveCount(1);
+ await expect(audit.locator('tbody tr')).toContainText('FPT');
+ await expect(page.locator('.ov-storage summary')).toContainText('8/8');
+ await noOverflow(page);
+});
