@@ -77,3 +77,8 @@
 .rc-screen .pattern-board .pattern-outlook{font-size:14px;line-height:1.6}
 .rc-screen>.panel:has(>.ql-analysis){padding:14px}
 .ql-tools .mint{--ink:#57e4bd}.ql-tools .gold{--ink:#f8c270}.ql-tools .red{--ink:#ff899a}.ql-tools .sky{--ink:#74cfff}
+.candidate-conditions{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 12px;margin:0 12px 10px;background:#0a1521;border:1px solid #263b51;border-radius:8px;font-size:.82rem}
+.candidate-conditions>div:last-child{grid-column:1/-1}
+.candidate-conditions dt{color:#a7bdd5}
+.candidate-conditions dd{margin:2px 0 0;color:#dcecff}
+.hz-baskets{padding:8px}

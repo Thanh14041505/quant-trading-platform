@@ -58,7 +58,7 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     const f=regime.report.fits.find(x=>x.symbol===symbol);
     return f?{strategy:STRATEGIES[f.strategy],n:f.n}:null;
   };
-  const records=report?.horizonRun?.records??report?.horizonRecords??[];
+  const records=[...(report?.horizonRun?.records??report?.horizonRecords??[]),...(report?.decisionRun?.records??[])];
   const view=views.find(v=>v.h===h)!;
   const changes=useMemo(()=>pickChanges(index,quotes),[index,quotes]);
   const [term,search]=useState('');
