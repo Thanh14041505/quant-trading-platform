@@ -229,8 +229,8 @@ function ConfirmedDivergenceRadar({analyses,onOpen}:RadarProps) {
     {displayed.length>0?<div className="table-scroll early-div-table"><table>
       <thead><tr><th scope="col">Mã</th><th scope="col">Phân kỳ &amp; mốc xác nhận</th><th scope="col">Kế hoạch Scanner</th></tr></thead>
       <tbody>{displayed.map(({a,events})=><tr key={a.row.symbol}>
-        <th scope="row">{onOpen?<button type="button" className="ticker" onClick={()=>onOpen(a.row.symbol)}>{a.row.symbol}</button>:a.row.symbol}<small className="qr-count">{events.length} chỉ báo</small></th>
-        <td><ConfirmedDivergenceCell a={a} filter={filter}/></td><td><b className="qr-bias" data-bias={a.row.status}>{a.action}</b><small>{a.row.status}</small></td>
+        <th scope="row">{onOpen?<button type="button" className="ticker" onClick={()=>onOpen(a.row.symbol)}>{a.row.symbol}</button>:a.row.symbol}</th>
+        <td><small className="qr-count">{events.length} chỉ báo</small><ConfirmedDivergenceCell a={a} filter={filter}/></td><td><b className="qr-bias" data-bias={a.row.status}>{a.action}</b><small>{a.row.status}</small></td>
       </tr>)}</tbody>
     </table></div>:<p className="early-div-empty">{!analyses.length?'Chưa có mã đã phân tích.':!available?`Chưa có nến ${frame} hoàn tất.`:'Chưa thấy phân kỳ dương phù hợp với khung, chỉ báo và độ mới đã chọn.'}</p>}
     {lastPage>0&&<nav className="early-div-controls" aria-label="Trang kết quả phân kỳ xác nhận">
