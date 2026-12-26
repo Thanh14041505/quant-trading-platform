@@ -894,8 +894,7 @@ base('SETUP-1 lưu tùy chọn, xem báo cáo và khôi phục khóa mặc đị
   await noOverflow(page);
 });
 
-test('Kết luận cuối ngày đọc được lý do ở 390px, mở thêm bằng bàn phím',async({page})=>{
- await page.setViewportSize({width:390,height:844});
+test('Desktop · đọc lý do và chuyển trang cơ hội T+ bằng bàn phím',async({page})=>{
  await page.goto('/');
  // Fixture khởi tạo lại 8 mã khi tải trang. Đổi rổ qua giao diện để kiểm tra đúng nhóm trên 5 mã.
  await page.getByRole('button',{name:'Chỉnh danh sách'}).click();
@@ -904,17 +903,22 @@ test('Kết luận cuối ngày đọc được lý do ở 390px, mở thêm b�
  await dialog.getByRole('button',{name:'Lưu cài đặt'}).click();
  await expect(page.getByRole('button',{name:'Quét 16 mã',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Thử Demo'}).click();
- const more=page.locator('.daily-group button[aria-expanded]').first();
- await expect(more).toBeVisible();
- const group=more.locator('..');
- await expect(group.locator('tbody tr')).toHaveCount(5);
- await more.focus();
- await page.keyboard.press('Enter');
- await expect(group.locator('tbody tr').nth(5)).toBeVisible();
- const box=await group.locator('[data-label="Lý do"]').first().boundingBox();
- expect(box&&box.x+box.width).toBeLessThanOrEqual(390);
- await more.press('Enter');
- await expect(group.locator('tbody tr')).toHaveCount(5);
+ const group=page.getByRole('region',{name:'cơ hội T+',exact:true});
+ const rows=group.locator('tbody tr');
+ await expect(rows).toHaveCount(5);
+ const top=rows.first().getByRole('button').first();
+ const first=await top.innerText();
+ await group.getByRole('button',{name:'Sau ›'}).press('Enter');
+ await expect(group.locator('.ql-page')).toContainText('6–10');
+ await expect(top).not.toHaveText(first);
+ const reason=rows.first().locator('td').last();
+ await expect(reason).toBeVisible();
+ await expect(reason).not.toBeEmpty();
+ const box=await reason.boundingBox();
+ expect(box&&box.x+box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+ await group.getByRole('button',{name:'‹ Trước'}).press('Enter');
+ await expect(top).toHaveText(first);
+ await expect(rows).toHaveCount(5);
  await noOverflow(page);
 });
 
