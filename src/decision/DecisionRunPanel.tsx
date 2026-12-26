@@ -1,3 +1,4 @@
+import {describeSetup} from './setup-catalog';
 import {useMemo,useState} from 'react';
 import {fmt,price} from '../model';
 import {readUi,writeUi} from '../workspace/ui-state';
@@ -52,7 +53,7 @@ export function DecisionRunPanel({run,onOpen,onResearch,status,priority,preferen
      {' · hiệu lực đến '+(r.finalTicket.validUntilSession??'chưa ghi hết hạn')}</>}</p>}
    {r.heldContext&&<p>Nếu đang giữ: {r.heldContext.reason}</p>}
    {r.diagnosticGates.length>0&&<ul>{r.diagnosticGates.map(g=><li key={g.id+g.detail}>{GATE_LABELS[g.id]} · {g.detail}</li>)}</ul>}
-   <details><summary>{r.candidates.length} ứng viên trước khi chọn</summary>{r.candidates.map(c=><p key={c.id}>{c.id===r.selectedId?'Được chọn · ':''}{c.name} · {c.source} · {c.rawDecision} · {c.trigger}{c.conflicts.length?' · '+c.conflicts.join(' · '):''}</p>)}</details>
+   <details><summary>{r.candidates.length} ứng viên trước khi chọn</summary>{r.candidates.map(c=><p key={c.id}>{c.id===r.selectedId?'Được chọn · ':''}{c.name} · {describeSetup(c.setupId,c.source).group??(c.source==='STRUCTURE'?'Cấu trúc':'Chưa phân nhóm')} · {c.source} · {c.rawDecision} · {c.trigger}{c.conflicts.length?' · '+c.conflicts.join(' · '):''}</p>)}</details>
    {onOpen&&<button type="button" className="button ghost" onClick={()=>onOpen(r.symbol)}>Mở mã {r.symbol}</button>}
    <EvidenceLink row={r} asOf={run.snapshot.asOf}/>
    {onResearch&&<button type="button" className="button ghost" onClick={()=>onResearch(r.symbol)}>Backtest mã {r.symbol}</button>}

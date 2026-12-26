@@ -800,7 +800,7 @@ test('Tỷ trọng và ma trận dùng dữ liệu đã quét khi bật các tù
   await page.getByRole('button',{name:'Thử Demo'}).click();
   await expect(page.locator('.ov-storage summary')).toContainText('8/8');
   await page.goto('/#recommend');
-  await expect(page.locator('.rc-summary')).toContainText('Thiếu lịch sử hoặc chỉ báo VNINDEX');
+  await expect(page.locator('.rc-summary')).toContainText('phủ 8 mã. Thiếu 100 mã đủ lịch sử, chỉ dùng VNINDEX');
   await page.getByText('Ma trận xu hướng ngày, tuần và tháng').click();
   const matrix=page.locator('.rc-screen details.panel').filter({hasText:'Ma trận xu hướng ngày'});
   await expect(matrix.locator('tbody tr')).toHaveCount(8);
