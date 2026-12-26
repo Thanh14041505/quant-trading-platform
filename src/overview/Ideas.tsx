@@ -1,3 +1,4 @@
+import {netCashYield} from '../overview/events';
 import {Portfolio} from '../research/Portfolio.jsx';
 import {ArrowUpRight,Sparkles} from 'lucide-react';
 import {price,fmt,type Feed,type Settings} from '../model';
@@ -116,7 +117,7 @@ export function Ideas({feeds,settings,scope,market,report,liquidity,ready,onOpen
       {!demo&&<div className="yield-board research">
         <h3>Hold · Cấu trúc giá + cổ tức · {lowCash.length} mã</h3>
         {lowCash.slice(0,3).map(p=><button className="ov-idea" key={p.symbol} onClick={()=>onOpen(p.symbol)}>
-          <span><strong>{p.symbol}</strong> Cân nhắc gom từng phần · Lợi suất {fmt(p.yieldPct,2)}%</span>
+          <span><strong>{p.symbol}</strong> Cân nhắc gom từng phần · Lợi suất gộp {fmt(p.yieldPct,2)}% · sau thuế 5% {fmt(netCashYield(p.yieldPct),2)}%</span>
           <small>Vị trí {fmt(p.position,1)}% biên {p.length} phiên · Giá {price(p.price)} · Trần đủ biên {price(p.entryCap)} · R:R {fmt(p.rr,2)}× · Xem lại dưới {price(p.support)}</small>
           <small>{p.coverage}</small></button>)}
         {!lowCash.length&&<p>{cash?.scanned?'Chưa có mã đủ điều kiện.':'Cần quét cổ tức.'}</p>}
