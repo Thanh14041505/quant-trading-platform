@@ -1,11 +1,10 @@
+import {DividendBadge} from '../overview/DividendBadge';
 import {Compact,Tag,Note} from './Compact';
 import {SessionAudit} from './SessionAudit';
 import {useMemo} from 'react';
 import './daily-conclusion.css';
 import {price,type Analysis,type Feed,type Settings} from '../model';
 import type {buildFocusReport} from '../focus';
-import {ledger} from '../research/portfolio.mjs';
-import {HoldingsToday} from '../research/HoldingsToday';
 import type {RecommendReport} from '../recommend/engine';
 import {HoldSection} from './HoldSection';
 import {UnlockSection} from './UnlockSection';
@@ -20,13 +19,6 @@ type Props={display?:import('../institutional/display').DisplayWindow;scope?:str
 
 /** Một chỗ đọc cuối ngày: thị trường → việc với mã đang giữ → mua / chờ mua. */
 export default function DailyConclusion({display,scope,book,run,participants,report,analyses,finals,focus,feeds,settings,demo,asOf,onOpen}:Props){
- const storage='tplus-ledger-v1-'+(demo?'demo':'live'); // cùng khoá với Sổ giao dịch
- const held=useMemo(()=>{
-  let text='';try{text=localStorage.getItem(storage)??'';}catch{return {error:'Không đọc được bộ nhớ. Chưa xác minh vị thế.',rows:[]};}
-  const book=ledger(text,asOf) as {error?:string;stocks?:{symbol:string;qty:number;opened:string;sold:number;basis:number}[]};
-  return {error:book.error,rows:(book.stocks??[]).filter(p=>p.qty>0)
-   .map(p=>({...p,verified:demo||feeds[p.symbol]?.priceBasis==='ADJUSTED_OHLC'}))};
- },[storage,asOf,demo,feeds]);
  const snapshot=run?.snapshot;
  const c=useMemo(()=>run&&run.snapshot.asOf===asOf?dailyView(run):null,[run,asOf]);
  // Nhãn cho bảng dòng tiền: mã đang nằm ở danh sách nào.
@@ -42,9 +34,6 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
   <p><strong>Thị trường:</strong> {focus.marketText}</p>
   {c&&snapshot&&<SessionAudit snapshot={snapshot} feeds={feeds} settings={settings} report={report}/>}
   <UnlockSection analyses={analyses} feeds={feeds} minValue={focus.minValue} onOpen={onOpen}/>
-  {held.error?<p className="warning">Sổ giao dịch lỗi: {held.error}</p>:
-   held.rows.length?<HoldingsToday participants={participants} held={held.rows} storage={storage} feeds={feeds} settings={settings}/>:
-   <p>Chưa có vị thế trong Sổ giao dịch.</p>}
   {!c?<p>Chưa có quyết định cuối: đợi quét xong toàn bộ.</p>:<>
   <h3>Cơ hội T+ <Tag>{asOf}</Tag></h3>
   {!c.buy.length&&<p>{noTicketSummary(c)}</p>}
@@ -54,7 +43,8 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
    {page=><table><thead><tr><th>Mã</th><th>Trạng thái</th><th>Vùng mua</th><th>SL</th><th>TP1</th><th className="ql-text">Lý do</th></tr></thead>
     <tbody>{page.map(r=><tr key={r.symbol}><td><button className="ov-link" onClick={()=>onOpen(r.symbol)}>{r.symbol}</button></td>
     <td><Tag tone={c.buy.includes(r)?'mint':c.data.includes(r)?'gold':c.locked.includes(r)?'red':'sky'}>{r.status}</Tag>
-    <small>{r.source} · {r.setup}</small></td><td>{r.zone?.map(price).join(' – ')??'—'}</td>
+    <small>{r.source} · {r.setup}</small>
+    {!demo&&<DividendBadge dates={report?.asOf===asOf?report.dividendNotices?.[r.symbol]:undefined}/>}</td><td>{r.zone?.map(price).join(' – ')??'—'}</td>
     <td>{price(r.stop)}</td><td>{price(r.target)}</td><td className="ql-text"><Note text={r.why}/></td></tr>)}</tbody></table>}
   </Compact>
   <small>Phiên {asOf} · revision {run?.id}</small>

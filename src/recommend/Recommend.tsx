@@ -1,3 +1,4 @@
+import {DividendBadge} from '../overview/DividendBadge';
 import {CandidateConditions} from '../overview/CandidateConditions';
 import {pickPlan,scannerPlan} from '../overview/candidate-plan';
 import type {DecisionRecord} from '../decision/record';
@@ -78,7 +79,7 @@ function ScoreBars({ p }: { p: Pick }) {
   ))}</div>;
 }
 
-function PickCard({ p, onOpen, sectorContext, asOf, volumeRead, decision }: { p: Pick; decision?:DecisionRecord; volumeRead?:PvRead; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
+function PickCard({ p, onOpen, sectorContext, asOf, volumeRead, decision, dividendDates }: { p: Pick; dividendDates?:readonly string[]; decision?:DecisionRecord; volumeRead?:PvRead; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
   const [open, setOpen] = useState(false);
   const showChart = () => onOpen?.(p.symbol,p.structureSelected ? p.structure : undefined);
   const entry = p.rangeEntry;
@@ -118,6 +119,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead, decision }: { p:
     </div>
     <CandidateConditions plan={p.category==='tplus'&&decision?scannerPlan(decision):pickPlan(p)}/>
     {p.incomePlan&&<p className="rc-thesis">{p.incomePlan.detail}</p>}
+    {p.category==='tplus'&&<DividendBadge dates={dividendDates}/>}
     <MarkHeld symbol={p.symbol}/>
     <button className="qr-expand" aria-expanded={open} onClick={()=>setOpen(!open)}>
       {open?'Thu gọn':'Xem luận điểm, dòng tiền và rủi ro'} <span>{open?'−':'+'}</span>
@@ -150,9 +152,9 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead, decision }: { p:
   </div>;
 }
 
-function PickList({ picks, empty, onOpen, sectorContext, asOf, volumeReads, decisions }: { picks: Pick[]; decisions:ReadonlyMap<string,DecisionRecord>; volumeReads:ReadonlyMap<string,PvRead|undefined>; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
+function PickList({ picks, empty, onOpen, sectorContext, asOf, volumeReads, decisions, dividendNotices }: { picks: Pick[]; dividendNotices?:RecommendReport['dividendNotices']; decisions:ReadonlyMap<string,DecisionRecord>; volumeReads:ReadonlyMap<string,PvRead|undefined>; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
   if (!picks.length) return <p className="rc-empty">{empty}</p>;
-  return <Browse rows={picks} label="mã hoặc ngành" identify={p=>p.symbol+" "+(p.sector?.name??"")}>{items=><div className="rc-list">{items.map(p => <PickCard key={p.symbol} p={p} decision={decisions.get(p.symbol)} volumeRead={volumeReads.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>}</Browse>;
+  return <Browse rows={picks} label="mã hoặc ngành" identify={p=>p.symbol+" "+(p.sector?.name??"")}>{items=><div className="rc-list">{items.map(p => <PickCard key={p.symbol} p={p} decision={decisions.get(p.symbol)} dividendDates={dividendNotices?.[p.symbol]} volumeRead={volumeReads.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>}</Browse>;
 }
 
 function RoomList(props:Parameters<typeof PickList>[0]){
@@ -315,7 +317,7 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
   const pendingStructure = structureRows.filter(row=>row.status!=='READY');
   const scannerWatch = report.watch.filter(p=>!p.structureSelected);
   const volumeReads=new Map(analyses.map(a=>[a.row.symbol,a.priceVolume?.session===report.asOf?a.priceVolume:undefined]));
-  const pickContext={sectorContext,asOf:report.asOf,volumeReads,decisions:new Map(report.decisionRun?.records.map(row=>[row.symbol,row]))};
+  const pickContext={sectorContext,asOf:report.asOf,volumeReads,dividendNotices:report.dividendNotices,decisions:new Map(report.decisionRun?.records.map(row=>[row.symbol,row]))};
   return <Positions value={holdings}><section className="rc-screen">
     {/* ---- Tóm tắt: Hôm nay nên làm gì ---- */}
     <div className={'rc-summary' + (s.strongBear ? ' bear' : '')}>

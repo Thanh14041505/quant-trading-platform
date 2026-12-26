@@ -94,6 +94,7 @@ export interface SectorFlow {
   coverage: number; members: number; baseSymbols: string[]; accumulation: number; leaders: string[]; rank: number | null; inflow: boolean; note: string;
 }
 export interface RecommendReport {
+  dividendNotices?:Readonly<Record<string,readonly string[]>>;
   longBasket?:ReturnType<typeof import('../overview/long-basket').longBasket>;
   horizonRecords?:HorizonRecord[];
   horizonRun?:import('../decision/horizons').HorizonRun;

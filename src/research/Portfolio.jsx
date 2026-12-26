@@ -56,6 +56,7 @@ export function Portfolio({ market, feeds, demo, apply, settings }) {
   function save() {
     try {
       localStorage.setItem(key, text);
+      window.dispatchEvent(new Event('trade-ledger-saved'));
       say('Đã lưu tại trình duyệt này.');
     } catch {
       say('Không thể lưu tại trình duyệt này.');
