@@ -1,3 +1,4 @@
+import {SessionAudit} from './SessionAudit';
 import {useMemo,useState} from 'react';
 import './daily-conclusion.css';
 import {price,type Analysis,type Feed,type Settings} from '../model';
@@ -58,6 +59,7 @@ export default function DailyConclusion({book,run,participants,report,analyses,f
  if(!analyses.length&&!run)return null;
  return <details className="panel daily-conclusion" open><summary>Kết luận cuối ngày</summary>
   <p><strong>Thị trường:</strong> {focus.marketText}</p>
+  {c&&snapshot&&<SessionAudit snapshot={snapshot} feeds={feeds} settings={settings} report={report}/>}
   <UnlockSection analyses={analyses} feeds={feeds} minValue={focus.minValue} onOpen={onOpen}/>
   {held.error?<p className="warning">Sổ giao dịch lỗi: {held.error}</p>:
    held.rows.length?<HoldingsToday held={held.rows} storage={storage} feeds={feeds} settings={settings}/>:
@@ -71,7 +73,7 @@ export default function DailyConclusion({book,run,participants,report,analyses,f
   {c.locked.length>0&&<List title="Bị khoá" rows={c.locked} empty="" onOpen={onOpen}/>}
   </div>
   </>}
-  {!demo&&<FlowSection snapshot={snapshot} benchmark={feeds.VNINDEX} report={report} participants={participants} asOf={asOf} marks={marks} onOpen={onOpen}/>}
+  {!demo&&<FlowSection feeds={feeds} snapshot={snapshot} benchmark={feeds.VNINDEX} report={report} participants={participants} asOf={asOf} marks={marks} onOpen={onOpen}/>}
   <HoldSection key={report?.horizonRun?.id} parent={c?run?.id:undefined} report={report} demo={demo} onOpen={onOpen}/>
   {!demo&&<JournalPanel {...book} feeds={feeds}/>}
  </details>;
