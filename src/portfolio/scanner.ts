@@ -42,8 +42,10 @@ export function freezeDecision(a:Analysis,execution:TplusExecution|undefined,o:S
  const status=o.source==='SCANNER'?(scaled?.reason?'WAIT':a.decision):execution?.status??'WAIT';
  const valid=a.row.status==='OK'&&!a.scanGates?.length&&f.candles.at(-1)!.volume>0&&!a.priceBasis?.provisional;
  const r:ScanDecision={symbol:a.row.symbol,day:f.sessionDate,scanner:a.decision,focus:execution?.status??'WAIT',status,
-  strategy,priority:Number.isFinite(a.score)?a.score:0,reason:'',stop:null,// Bán theo cùng cảnh báo mà Focus/Engine đang dùng, không theo phiếu bầu S1–S6.
-   sell:valid&&(!!a.technical?.bands.D.maLoss||!!a.bearVeto)};
+  strategy,priority:Number.isFinite(a.score)?a.score:0,reason:'',stop:null,
+   // Cờ bán của mô phỏng độc lập với veto Focus và cột hiển thị.
+   sell:valid&&(s.alphaExitMa9===true?(!!a.technical?.bands.D.maLoss||!!a.bearVeto)
+     :['SELL','EXIT'].includes(a.row.consensus.signal))};
  if(!valid||!['BUY_NOW','READY','PROBE'].includes(status)||o.source==='TPLUS'&&execution?.excluded){
   r.reason=scaled?.reason??(o.source==='TPLUS'&&execution?.gates?.length?execution.gates.map(g=>g.detail).join(' · '):a.reason);
   return r;
