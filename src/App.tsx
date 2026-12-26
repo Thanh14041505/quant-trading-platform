@@ -26,16 +26,13 @@ import {ScreenBoundary,WorkspaceSlot} from './workspace/WorkspaceSlot';
 import {screenFromHash,savedScreen,savedScannerTab,writeUi} from './workspace/ui-state';
 import './signal-events/signal-events.css';
 import './strength.css';
-import {StrengthCell,StrengthPanel} from './StrengthPanel';
 import {strengthMatches} from './strength';
 import type {StrengthBand} from './strength';
 import './workspace/workspace.css';
 import {scanRelative} from './workspace/scan-relative';
 import {createScanPeerGroups} from './workspace/scan-peer-groups';
 import type {ScanRelativePeriod} from './workspace/scan-relative';
-import {ScanRelativeCell} from './workspace/ScanRelativeEvidence';
 import {useSectorContext,type SectorContext} from './workspace/sector-context';
-import {SymbolSectorWave} from './recommend/SectorWaveRead';
 import {turnover20,sortAnalyses} from './scanner-sort';
 import './desk/desk.css';
 import './desk/health-read.css';
@@ -55,7 +52,6 @@ import {snapshotOf,validateSnapshot} from './snapshots';
 import type {SnapshotMeta,SavedSnapshot} from './snapshots';
 
 import {buildFocusReport} from './focus';
-import {FunnelPanel} from './decision/FunnelPanel';
 import type {MapOrigin,MapPending} from './market-map/MapResearch';
 import {ResearchPanel, ResearchFilters, matchResearch, emptyResearchFilter} from './ResearchPanel';
 
@@ -72,6 +68,10 @@ import { FULL_WATCHLIST } from './quant/config';
 import {Spark} from './Spark';
 import { assertSnapshotBasis, fetchFeeds, restoreFeeds, restoreSavedSnapshot, saveFeeds } from './data';
 
+const FunnelPanel=lazy(()=>import('./workspace/ScannerWidgets').then(m=>({default:m.FunnelPanel})));
+const SymbolSectorWave=lazy(()=>import('./workspace/ScannerWidgets').then(m=>({default:m.SymbolSectorWave})));
+const ScanRelativeCell=lazy(()=>import('./workspace/ScannerWidgets').then(m=>({default:m.ScanRelativeCell})));
+const StrengthCell=lazy(()=>import('./workspace/ScannerWidgets').then(m=>({default:m.StrengthCell})));
 const Overview=lazy(()=>import('./overview/Overview').then(m=>({default:m.Overview})));
 const FocusPanel=lazy(()=>import('./FocusPanel').then(m=>({default:m.FocusPanel})));
 const ConfirmedDivergenceCell=lazy(()=>import('./DivergenceMonitor').then(m=>({default:m.ConfirmedDivergenceCell})));

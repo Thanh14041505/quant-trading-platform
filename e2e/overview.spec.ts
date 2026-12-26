@@ -38,7 +38,7 @@ test('fresh overview defers workers and unopened routes, settings and links stil
   await expect(page.getByRole('heading',{name:'Bắt đầu phiên phân tích'})).toBeVisible();
   await expect(page.locator('.ov-quote')).toHaveCount(0);
   await noOverflow(page);
-  expect(requests.filter(url=>/\/(analysis\.worker|StockStudy|StudyPanel|ScanWorkspace|Desk|Recommend|StrategyLab|HoldWorkspace)-/.test(url))).toEqual([]);
+  expect(requests.filter(url=>/\/(analysis\.worker|StockStudy|StudyPanel|ScannerWidgets|ScanWorkspace|Desk|Recommend|StrategyLab|HoldWorkspace)-/.test(url))).toEqual([]);
   await page.getByRole('button',{name:'Chỉnh danh sách'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
