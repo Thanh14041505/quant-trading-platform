@@ -4,6 +4,13 @@ import type {Candle} from '../quant/types';
 import type {Quote} from './market';
 import {HORIZONS,horizonView,marketStance,connectDots,pickChanges,replayPicks,type Horizon} from './horizons';
 import Baskets from './Baskets';
+import StockCard from './StockCard';
+import {buildSignals} from './profile';
+import {displayHistory} from '../institutional/display';
+import {useRegime} from './regime-store';
+import {STRATEGIES} from './regime-lab';
+import {vnDateFromUnix} from '../quant/dates';
+import type {ParticipantHistoryRow} from '../institutional/participant-history';
 import type {RecommendReport} from '../recommend/engine';
 import './horizons.css';
 
@@ -12,9 +19,9 @@ const tone=(v:number|null)=>!v?'':v>0?'hz-up':'hz-down';
 const TREND={up:'Tăng',down:'Giảm',side:'Đi ngang'};
 const NAME:Record<Horizon,string>={1:'Phiên này',5:'5 phiên',20:'20 phiên',60:'60 phiên'};
 
-interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null}
+interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null;participants:readonly ParticipantHistoryRow[]}
 
-export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report}:Props){
+export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report,participants}:Props){
   const [h,setH]=useState<Horizon>(5);
   // Ngành tính trên toàn rổ; mã dẫn dắt phải đạt sàn thanh khoản người dùng chọn.
   const views=useMemo(()=>HORIZONS.map(x=>{
@@ -24,6 +31,19 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   }),[index,quotes,floor]);
   const stance=marketStance(index,breadth50);
   const picks=useMemo(()=>connectDots(views,actionable).slice(0,10),[views,actionable]);
+  // Cùng phép tính với bảng dòng tiền tổ chức và workspace Ngoại & tự doanh.
+  const flows=useMemo(()=>{
+    const calendar=index.map(c=>vnDateFromUnix(c.time));
+    const history=displayHistory({calendar,rows:participants,symbols:picks.map(p=>p.symbol),asOf:calendar.at(-1)??''});
+    return new Map(Object.values(history.bySymbol).map(s=>[s.symbol,{foreign:s.windows[5].foreign.net,prop:s.windows[5].proprietary.net}]));
+  },[index,participants,picks]);
+  const regime=useRegime();
+  const fitOf=(symbol:string)=>{
+    if(regime?.quotes!==quotes)return undefined;
+    const f=regime.report.fits.find(x=>x.symbol===symbol);
+    return f?{strategy:STRATEGIES[f.strategy],n:f.n}:null;
+  };
+  const records=report?.horizonRun?.records??report?.horizonRecords??[];
   const view=views.find(v=>v.h===h)!;
   const changes=useMemo(()=>pickChanges(index,quotes),[index,quotes]);
   // Phát lại tốn CPU nên chỉ chạy khi người dùng bấm.
@@ -54,11 +74,8 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
       {sectorNames.length>8&&<p><button onClick={()=>setAllSectors(!allSectors)}>{allSectors?'Thu gọn':`Xem cả ${sectorNames.length} ngành`}</button></p>}</div>
     <h3>Nên xem trước</h3>
     <p>Mới vào so với phiên trước: {changes.added.join(', ')||'không có'}. Rớt khỏi danh sách: {changes.removed.join(', ')||'không có'}.</p>
-    <ul className="hz-picks">{picks.map(p=><li key={p.symbol}>
-      <button onClick={()=>onOpen(p.symbol)}>{p.symbol}</button>
-      <span>Dẫn dắt khung {p.horizons.join(', ')} phiên{p.sectorLead?'; ngành đang hút tiền':''}</span>
-      <b><Tag tone={p.actionable?'mint':'sky'}>{p.actionable?'Có thể hành động':'Chờ điểm mua'}</Tag></b>
-    </li>)}</ul>
+    <ul className="hz-cards">{picks.map(p=><StockCard key={p.symbol} symbol={p.symbol} industry={p.industry} onOpen={onOpen}
+      signals={buildSignals({...p,stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}/>)}</ul>
     <p><button onClick={()=>setReplayed({quotes,result:replayPicks(index,quotes)})}>Kiểm chứng danh sách trong quá khứ</button></p>
     {replay&&<p>{replay.average===null?'Chưa đủ lịch sử để kiểm chứng.':`${replay.periods} đợt, mỗi đợt giữ 5 phiên: trung bình ${pct(replay.average)} so với VNINDEX, thắng chỉ số ${replay.wins}/${replay.periods} đợt. Chưa trừ phí, không lọc thanh khoản, không gồm điểm Scanner, chỉ trên các mã đang có trong rổ.`}</p>}
     <Baskets report={report} onOpen={onOpen} leading={picks.map(p=>p.symbol)}/>

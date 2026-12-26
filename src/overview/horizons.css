@@ -35,3 +35,11 @@
 .hz .ql-table .ql-text{text-align:left;white-space:normal;max-width:480px}
 .hz .ql-tools button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
 .hz .ql-tools button{padding:8px 12px}
+/* Thẻ mã: kết luận, nhãn nguồn, rồi mới tới lý do chi tiết. */
+.hz-cards{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+.hz-card{border:1px solid var(--line);border-radius:10px;padding:12px}
+.hz-card>div{display:flex;gap:10px;align-items:center}
+.hz-card>div b{margin-left:auto;font-weight:500}
+.hz-chip{display:inline-block;margin:0 6px 6px 0;padding:2px 8px;border:1px solid currentColor;border-radius:20px;font-size:.8rem}
+.hz-support{color:var(--up)}.hz-against{color:var(--down)}.hz-neutral{color:inherit}.hz-missing{color:var(--muted);border-style:dashed}
+.hz-card summary{cursor:pointer}
