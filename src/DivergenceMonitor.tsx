@@ -169,7 +169,7 @@ export function DivergenceMonitor({a,frame: suppliedFrame,onFrameChange}: {a: An
 
 type RadarFilter = Required<Pick<DivergenceCellProps,'frame'|'kind'|'indicator'|'status'>>;
 const initialFilter: RadarFilter = {frame:'D',kind:'all',indicator:'all',status:'active'};
-const RADAR_PAGE_SIZE = 30;
+const RADAR_PAGE_SIZE = 6;
 
 function matchingEpisode(row: EarlyDivergenceRead, {kind,indicator,status}: Omit<RadarFilter,'frame'>) {
   return (kind === 'all' || row.kind === kind) && (indicator === 'all' || row.indicator === indicator)
@@ -192,17 +192,18 @@ export function DivergenceRadar(props:RadarProps) {
 function ConfirmedDivergenceRadar({analyses,onOpen}:RadarProps) {
   const title=useId();
   const [filter,setFilter]=useState(defaultConfirmedDivergence);
+  const [query,search]=useState("");
   const [page,setPage]=useState(0);
   const {frame,indicator,age}=filter;
   const {entries,available}=useMemo(()=>{
     let available=0;
     const entries=analyses.map(a=>({a,...readConfirmedDivergences(a,filter)})).filter(row=>{
       if(row.asOf!=null)available++;
-      return row.events.length>0;
+      return row.events.length>0&&row.a.row.symbol.includes(query.trim().toUpperCase());
     });
     entries.sort((a,b)=>b.events.at(-1)!.confirmationTime-a.events.at(-1)!.confirmationTime||a.a.row.symbol.localeCompare(b.a.row.symbol));
     return {entries,available};
-  },[analyses,filter]);
+  },[analyses,filter,query]);
   const lastPage=Math.max(0,Math.ceil(entries.length/RADAR_PAGE_SIZE)-1);
   const currentPage=Math.min(page,lastPage);
   const displayed=entries.slice(currentPage*RADAR_PAGE_SIZE,(currentPage+1)*RADAR_PAGE_SIZE);
@@ -216,6 +217,7 @@ function ConfirmedDivergenceRadar({analyses,onOpen}:RadarProps) {
       </div>
     </header>
     <div className="early-div-controls">
+      <input type="search" placeholder="Tìm mã…" aria-label="Tìm mã phân kỳ" value={query} onChange={e=>{search(e.target.value);setPage(0)}}/>
       <label>Chỉ báo<select value={indicator} onChange={event=>update({indicator:event.target.value as DivergenceIndicator})}>
         <option value="all">Tất cả</option>{OSCILLATORS.map(name=><option key={name}>{name}</option>)}
       </select></label>
@@ -226,9 +228,9 @@ function ConfirmedDivergenceRadar({analyses,onOpen}:RadarProps) {
     <p className="early-div-coverage" role="status">{entries.length} mã có tín hiệu · {available}/{analyses.length} mã có nến {frame} đã đóng.</p>
     {displayed.length>0?<div className="table-scroll early-div-table"><table>
       <thead><tr><th scope="col">Mã</th><th scope="col">Phân kỳ &amp; mốc xác nhận</th><th scope="col">Kế hoạch Scanner</th></tr></thead>
-      <tbody>{displayed.map(({a})=><tr key={a.row.symbol}>
+      <tbody>{displayed.map(({a,events})=><tr key={a.row.symbol}>
         <th scope="row">{onOpen?<button type="button" className="ticker" onClick={()=>onOpen(a.row.symbol)}>{a.row.symbol}</button>:a.row.symbol}</th>
-        <td><ConfirmedDivergenceCell a={a} filter={filter}/></td><td><b>{a.action}</b><small>{a.row.status}</small></td>
+        <td><small className="qr-count">{events.length} chỉ báo</small><ConfirmedDivergenceCell a={a} filter={filter}/></td><td><b className="qr-bias" data-bias={a.row.status}>{a.action}</b><small>{a.row.status}</small></td>
       </tr>)}</tbody>
     </table></div>:<p className="early-div-empty">{!analyses.length?'Chưa có mã đã phân tích.':!available?`Chưa có nến ${frame} hoàn tất.`:'Chưa thấy phân kỳ dương phù hợp với khung, chỉ báo và độ mới đã chọn.'}</p>}
     {lastPage>0&&<nav className="early-div-controls" aria-label="Trang kết quả phân kỳ xác nhận">

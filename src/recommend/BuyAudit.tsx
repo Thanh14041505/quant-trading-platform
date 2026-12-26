@@ -1,3 +1,4 @@
+import {Track,usePage} from './Browse';
 import {signalLabel} from './engine';
 import {InfoKind} from './InfoKind';
 import {useId, useMemo, useState} from 'react';
@@ -10,7 +11,7 @@ import {SymbolSectorWave} from './SectorWaveRead';
 import './buy-audit.css';
 import {EvidenceLink} from '../validation/EvidenceLink';
 
-const PAGE_SIZE = 20;
+
 type View = 'all'|'ready'|'probe'|'screened'|'setup'|'scannerHeld'|BuyGateId;
 
 export function BuyAudit({input, onOpen, expanded, recommend = false, sectorContext}: {
@@ -24,9 +25,10 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
   const canonical=useMemo(()=>new Map(input.decisionRun?.records.map(r=>[r.symbol,r])),[input.decisionRun]);
   const aid = useId();
   const [view, setView] = useState<View>('all');
-  const [limit, setLimit] = useState(PAGE_SIZE);
-  const change = (next: View) => { setView(next); setLimit(PAGE_SIZE); };
+  const [query,search]=useState("");
+  const change = (next: View) => { setView(next); };
   const visible = audit.rows.filter(row => {
+    if(!row.symbol.includes(query.trim().toUpperCase()))return false;
     switch (view) {
       case 'all': return true;
       case 'ready': return row.status === 'READY';
@@ -37,6 +39,7 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
       default: return row.gates.some(gate => gate.id === view);
     }
   });
+  const {items,pager}=usePage(visible,view+":"+query);
   const headline = audit.ready ? `${audit.ready} mã có thể mua · Xem điều kiện từng mã` : 'Vì sao “Có thể mua” đang trống?';
   return <details className="panel buy-audit" open={expanded}>
     <summary>{headline} <small>{audit.probe} mã thăm dò</small></summary>
@@ -60,15 +63,15 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
         <div className="buy-audit-filters" role="group" aria-label="Điều kiện chặn mua">
           {audit.blockers.map(({id,count,only}) =>
             <button type="button" key={id} aria-pressed={view===id} onClick={() => change(view===id?'all':id)}>
-              {GATE_LABELS[id]} <strong>{count}</strong>{only>0 && <small> · một nhóm lỗi ghi nhận {only}</small>}
+              {GATE_LABELS[id]} <strong>{count}</strong><Track value={count} max={audit.rows.length}/>{only>0 && <small> · một nhóm lỗi ghi nhận {only}</small>}
             </button>)}
         </div>
         {audit.mostCommon.length>0 && <p className="buy-audit-context">Lý do lặp lại nhiều nhất · {audit.mostCommon.map(({gate,count}) => `${count} mã — ${gate.detail}`).join(' · ')}</p>}
         <p className="buy-audit-context">Mỗi dòng là một mã và setup chủ đạo của mã, nếu có. Một mã có thể vướng nhiều mục. “Một nhóm lỗi ghi nhận” không chứng minh bỏ một luật sẽ cấp vé; có thể chứa nhiều điều kiện cùng nhóm.</p>
       </>}
-      <p id={aid} aria-live="polite" className="buy-audit-context">Hiển thị {Math.min(limit,visible.length)}/{visible.length} mã trong mục đang chọn.</p>
+      <input type="search" aria-label="Tìm mã theo điều kiện chặn" placeholder="Tìm mã…" value={query} onChange={e=>search(e.target.value)}/> <p id={aid} aria-live="polite" className="buy-audit-context">Hiển thị {items.length}/{visible.length} mã trong mục đang chọn.</p>
       <div className="buy-audit-results" aria-describedby={aid}>
-        {visible.slice(0,limit).map(row => <div key={row.symbol} className="buy-audit-result">
+        {items.map(row => <div key={row.symbol} className="buy-audit-result">
           <details>
             <summary>
               <b>{row.symbol}</b> <span>{row.strategy || '—'}</span>
@@ -92,7 +95,7 @@ export function BuyAudit({input, onOpen, expanded, recommend = false, sectorCont
           </details>
         </div>)}
       </div>
-      {visible.length>limit && <button type="button" className="button ghost" onClick={() => setLimit(limit+PAGE_SIZE)}>Xem thêm mã</button>}
+      {pager}
     </div>
   </details>;
 }

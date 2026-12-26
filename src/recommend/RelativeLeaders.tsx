@@ -1,3 +1,4 @@
+import {Track,usePage} from './Browse';
 import {useId, useMemo, useState} from 'react';
 import type {Feed} from '../model';
 import type {ScanRelativeHorizon, ScanRelativeReport} from '../workspace/scan-relative';
@@ -143,7 +144,9 @@ export function RelativeLeaders({feeds, scope, relative, industry, peerGroups, m
   const {coverage, rows, sectors} = report;
   const missingSector = Math.max(0, relative.requested - sectors.reduce((total, sector) => total + sector.requested, 0));
   const leading = report.comparison === 'SECTOR' ? 'ngành' : 'rổ';
-  const picked = rows.find(row => row.symbol === opened);
+  const scale=Math.max(0,...rows.map(row=>Math.abs((report.comparison==='SECTOR'?row.industry:row.market)?.read.excessPp??0)));
+  const {items,pager}=usePage(rows,[period,activeSector,minimumValue,basis,applyFloor,volume].join("/"),5);
+  const picked = items.find(row => row.symbol === opened);
   const selectedName = activeSector ? report.sectorName ?? 'Ngành chưa có trong rổ' : 'Toàn rổ đã quét';
   const selectSector = (id: string) => {
     setActiveSector(id);
@@ -201,15 +204,15 @@ export function RelativeLeaders({feeds, scope, relative, industry, peerGroups, m
     </p>}
     {rows.length ? <div className="table-scroll relative-leaders-table"><table>
       <thead><tr><th scope="col">Hạng gốc / mã</th><th scope="col">Lợi suất mã</th><th scope="col">Chênh so {leading}</th><th scope="col">GTGD trung vị {period} phiên</th><th scope="col">Khối lượng so nền 20 phiên trước</th><th scope="col">Đối chiếu các kỳ</th></tr></thead>
-      <tbody>{rows.map(row => {
+      <tbody>{items.map(row => {
         const result = report.comparison === 'SECTOR' ? row.industry : row.market;
         const expanded = picked?.symbol === row.symbol;
         return <tr key={row.symbol} className={expanded ? 'selected' : undefined}>
-          <th scope="row"><span className="relative-rank">{row.rank}.</span> {onOpen ? <button type="button" className="rc-ticker" aria-label={`Mở chart ${row.symbol}`} onClick={() => onOpen(row.symbol)}>{row.symbol}</button> : <b>{row.symbol}</b>}
+          <th scope="row"><span className="relative-rank">#{row.rank}</span> {onOpen ? <button type="button" className="rc-ticker" aria-label={`Mở chart ${row.symbol}`} onClick={() => onOpen(row.symbol)}>{row.symbol}</button> : <b>{row.symbol}</b>}
             {sectorContext ? <SymbolSectorWave context={sectorContext} symbol={row.symbol} asOf={report.asOf}/>
               : row.sector && report.comparison === 'SCAN' && <small>{row.sector.name}</small>}</th>
           <td><PriceRead reading={result}/></td>
-          <td><ScopeRead reading={result} benchmark={report.comparison === 'SECTOR' ? 'Ngành' : 'Rổ'}/></td>
+          <td><Track value={result?.read.excessPp} max={scale} signed/><ScopeRead reading={result} benchmark={report.comparison === 'SECTOR' ? 'Ngành' : 'Rổ'}/></td>
           <td><TradeValue liquidity={row.liquidity}/></td>
           <td><VolumeContext liquidity={row.liquidity}/></td>
           <td><button type="button" className="button ghost" aria-label={`Đối chiếu 5, 10 và 20 phiên ${row.symbol}`} aria-expanded={expanded} aria-controls={expanded ? `${title}-details` : undefined}
@@ -217,6 +220,7 @@ export function RelativeLeaders({feeds, scope, relative, industry, peerGroups, m
         </tr>;
       })}</tbody>
     </table></div> : <EmptyResult report={report} minimumValue={applyFloor ? minimumValue : 0} volume={volume}/>}
+    {pager}
     {picked && <LeaderEvidence row={picked} id={`${title}-details`} period={period}/>}
     {!activeSector && <IndustryShortlist rows={rows} onSelect={selectSector}/>}
 

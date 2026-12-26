@@ -1,3 +1,4 @@
+import {usePage} from '../recommend/Browse';
 import {useMemo,useState} from 'react';
 import {holdEvidence} from '../recommend/fundamentals.mjs';
 import {positionPlan} from './position-plan.mjs';
@@ -31,19 +32,25 @@ function PositionRow({symbol,feed,evidence,missing}){
 }
 
 export function PositionBoard({symbols,feeds,financials,missing}){
-  const [query,setQuery]=useState(''),[limit,setLimit]=useState(10);
+  const [query,setQuery]=useState(''),[mode,setMode]=useState('all');
+  const covered=symbols.filter(s=>financials[s]).length;
+  const rows=symbols.filter(s=>(mode==='all'||Boolean(financials[s])===(mode==='ready'))&&s.includes(query.trim().toUpperCase()));
+  const {items,pager}=usePage(rows,mode+query);
   if(!symbols.length)return null;
-  const rows=symbols.filter(s=>s.includes(query.trim().toUpperCase()));
+
   return <section className="panel position-board">
     <h3>Vùng theo dõi trung và dài hạn</h3>
     <p>Hai khung xét riêng trên nến đã đóng. Vùng kiểm định từ MA20 đến +2%, giới hạn bởi định giá. Mốc vô hiệu có đệm theo ATR ngày. Đây là vùng quan sát, cần xác nhận dòng tiền trước khi vào vị thế.</p>
-    {symbols.length>1&&<input aria-label="Tìm mã trong vùng theo dõi" placeholder="Tìm mã…" value={query}
-      onChange={event=>{setQuery(event.target.value);setLimit(10);}}/>}
+    {symbols.length>1&&<div className="qr-tools"><select aria-label="Lọc dữ liệu định giá" value={mode} onChange={e=>setMode(e.target.value)}>
+      <option value="all">Tất cả · {symbols.length}</option><option value="ready">Có định giá · {covered}</option>
+      <option value="missing">Thiếu hoặc lệch ngày · {symbols.length-covered}</option>
+    </select><input aria-label="Tìm mã trong vùng theo dõi" placeholder="Tìm mã…" value={query}
+      onChange={event=>{setQuery(event.target.value);}}/></div>}
     <div className="table-scroll"><table><thead><tr><th>Mã</th><th>Định giá và chất lượng</th><th>Trung hạn · tuần</th><th>Dài hạn · tháng</th></tr></thead>
-      <tbody>{rows.slice(0,limit).map(s=><PositionRow key={s} symbol={s} feed={feeds[s]} evidence={financials[s]} missing={missing[s]}/>)}</tbody>
+      <tbody>{items.map(s=><PositionRow key={s} symbol={s} feed={feeds[s]} evidence={financials[s]} missing={missing[s]}/>)}</tbody>
     </table></div>
     {!rows.length&&<p>Không tìm thấy mã trong danh sách.</p>}
-    {rows.length>limit&&<button className="button ghost" onClick={()=>setLimit(n=>n+10)}>Xem thêm · còn {rows.length-limit} mã</button>}
+    {pager}
   </section>;
 }
 
