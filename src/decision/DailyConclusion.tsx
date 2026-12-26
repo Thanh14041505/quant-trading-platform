@@ -60,7 +60,7 @@ export default function DailyConclusion({run,participants,report,analyses,finals
   {c.locked.length>0&&<List title="Bị khoá" rows={c.locked} empty="" onOpen={onOpen}/>}
   </>}
   {!demo&&<FlowSection snapshot={snapshot} benchmark={feeds.VNINDEX} report={report} participants={participants} asOf={asOf} marks={marks} onOpen={onOpen}/>}
-  <HoldSection report={report} demo={demo} onOpen={onOpen}/>
+  <HoldSection key={report?.horizonRun?.id} parent={c?run?.id:undefined} report={report} demo={demo} onOpen={onOpen}/>
   {!demo&&<JournalPanel all={all} feeds={feeds} session={asOf}/>}
  </details>;
 }

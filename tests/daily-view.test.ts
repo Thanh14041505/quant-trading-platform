@@ -15,3 +15,15 @@ test('Thiếu phiếu cuối không được dùng lại vùng thô, giữ mã l
  assert.equal(dailyView({...run,records:[a,a]}).data.length,2);
  assert.equal(dailyView({...run,records:[{...wait,runId:'khác'}]}).pending.length,0);
 });
+
+import {dailyHorizons} from '../src/decision/daily-view';
+test('Hồ sơ con sai revision bị cách ly, chia lô mã cần tải không trùng',()=>{
+ const records=Array.from({length:52},(_,i)=>({symbol:'M'+i,horizon:'HOLD_TECHNICAL',status:'WATCH'}));
+ const h={parentRevision:run.id,records} as any;
+ const missing=records.slice(1).map(x=>x.symbol);
+ assert.equal(dailyHorizons('khác',h,missing),null);
+ const view=dailyHorizons(run.id,h,missing)!;
+ assert.deepEqual(view.batches.map(x=>x.length),[50,1]);
+ assert.equal(view.technical.length,52);
+ assert.deepEqual(view.batches.flat(),missing);
+});
