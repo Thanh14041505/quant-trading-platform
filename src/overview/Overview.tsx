@@ -162,7 +162,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
     </div>
     {section==='research'&&<section className="ov-card"><h2>Đối chiếu quyết định</h2><p>{daily.book.status} · {daily.book.saved.length} phiên bản</p><a href="#scanner-list">Phễu Scanner</a> · <a href="#strategy-lab">Strategy Lab</a> · <a href="#desk">Nhật ký quyết định</a></section>}
     {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={participants} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
-    {studies&&!working&&<ScreenBoundary><Suspense fallback={null}><RegimeLab index={benchmark} quotes={quotes} onOpen={onOpen}/></Suspense></ScreenBoundary>}
+    {studies&&!working&&<ScreenBoundary><Suspense fallback={null}><RegimeLab index={benchmark} quotes={quotes} breadth50={market.breadth50} onOpen={onOpen}/></Suspense></ScreenBoundary>}
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion book={daily.book} run={daily.run} {...{report,analyses,participants:daily.participants.rows,display:daily.participants.display,scope,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
     <div className="ov-meta">
       <span><CalendarDays size={15}/> Phiên chốt <b>{formatVnSession(last.time)}</b></span>

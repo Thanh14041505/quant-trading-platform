@@ -2,12 +2,12 @@ import {Tag} from '../decision/Compact';
 import {useMemo,useState} from 'react';
 import type {Candle} from '../quant/types';
 import type {Quote} from './market';
-import {HORIZONS,horizonView,marketStance,connectDots,pickChanges,replayPicks,type Horizon} from './horizons';
+import {HORIZONS,horizonView,marketStance,connectDots,MIN_SECTOR_SHARE,pickChanges,replayPicks,type Horizon} from './horizons';
 import Baskets from './Baskets';
 import StockCard from './StockCard';
 import {blockerOf} from './blocker';
 import type {Analysis} from '../model';
-import {buildSignals} from './profile';
+import {buildSignals,flowOf} from './profile';
 import {displayHistory} from '../institutional/display';
 import {useRegime} from './regime-store';
 import {STRATEGIES} from './regime-lab';
@@ -37,7 +37,7 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   const flows=useMemo(()=>{
     const calendar=index.map(c=>vnDateFromUnix(c.time));
     const history=displayHistory({calendar,rows:participants,symbols:picks.map(p=>p.symbol),asOf:calendar.at(-1)??''});
-    return new Map(Object.values(history.bySymbol).map(s=>[s.symbol,{foreign:s.windows[5].foreign.net,prop:s.windows[5].proprietary.net}]));
+    return new Map(Object.values(history.bySymbol).map(s=>[s.symbol,flowOf(s.windows[5])]));
   },[index,participants,picks]);
   const regime=useRegime();
   const fitOf=(symbol:string)=>{
@@ -63,9 +63,9 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
       {v.breadth!==null&&<progress max={100} value={v.breadth}/>}
     </button>)}</div>
     <div className="hz-grid">
-      <div className="hz-scroll"><h3>Ngành dẫn dắt và dòng tiền</h3>
+      <div className="hz-scroll"><h3>Ngành dẫn dắt và dòng tiền <small>(từ {MIN_SECTOR_SHARE}% giá trị giao dịch)</small></h3>
         <table><thead><tr><th>Ngành</th><th>Giá</th><th>Tỷ trọng tiền</th><th>Thay đổi</th></tr></thead>
-        <tbody>{view.sectors.slice(0,6).map(s=><tr key={s.name}><td>{s.name}</td><td className={tone(s.change)}>{pct(s.change)}</td><td>{s.share.toFixed(1)}%</td><td className={tone(s.shareDelta)}>{s.shareDelta>0?'+':''}{s.shareDelta.toFixed(1)} điểm</td></tr>)}</tbody></table></div>
+        <tbody>{view.sectors.filter(s=>s.share>=MIN_SECTOR_SHARE).slice(0,6).map(s=><tr key={s.name}><td>{s.name} <small>{s.count} mã</small></td><td className={tone(s.change)}>{pct(s.change)}</td><td>{s.share.toFixed(1)}%</td><td className={tone(s.shareDelta)}>{s.shareDelta>0?'+':''}{s.shareDelta.toFixed(1)} điểm</td></tr>)}</tbody></table></div>
       <div className="hz-scroll"><h3>Mã mạnh hơn VNINDEX, tiền không giảm</h3>
         <table><thead><tr><th>Mã</th><th>Giá</th><th>So chỉ số</th><th>GTGD</th></tr></thead>
         <tbody>{view.leaders.slice(0,6).map(l=><tr key={l.symbol}><td><button onClick={()=>onOpen(l.symbol)}>{l.symbol}</button></td><td className={tone(l.change)}>{pct(l.change)}</td><td>{pct(l.excess)}</td><td>{l.valueRatio.toFixed(1)}×</td></tr>)}</tbody></table></div>

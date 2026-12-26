@@ -1,12 +1,13 @@
 import type {Candle} from '../quant/types';
 import type {Quote} from './market';
-import {REGIMES,STRATEGIES,ENOUGH,COST,regimeReport} from './regime-lab';
+import {REGIMES,STRATEGIES,ENOUGH,COST,regimeReport,regimeAdvice} from './regime-lab';
+import {marketStance} from './horizons';
 import {saveRegime,useRegime} from './regime-store';
 import './horizons.css';
 
 const r=(v:number)=>`${v>0?'+':''}${v.toFixed(2)}R`;
 
-export default function RegimeLab({index,quotes,onOpen}:{index:Candle[];quotes:Quote[];onOpen:(s:string)=>void}){
+export default function RegimeLab({index,quotes,breadth50,onOpen}:{breadth50:{above:number;covered:number};index:Candle[];quotes:Quote[];onOpen:(s:string)=>void}){
   const saved=useRegime();
   const report=saved?.quotes===quotes?saved.report:null;
   const now=report?.current;
@@ -17,7 +18,7 @@ export default function RegimeLab({index,quotes,onOpen}:{index:Candle[];quotes:Q
     <h2>Chiến thuật nào hợp thị trường hiện tại</h2>
     <p><button onClick={()=>saveRegime({quotes,report:regimeReport(index,quotes)})}>Chạy backtest theo trạng thái thị trường</button></p>
     {report&&(!now?<p>Cần hơn 205 phiên VNINDEX để gắn nhãn trạng thái.</p>:<>
-      <p>Hiện tại: <b>{REGIMES[now]}</b>. {best?`Đáng cân nhắc nhất: ${STRATEGIES[best.row.strategy]}.`:'Không chiến thuật nào đủ bằng chứng có lãi, nên đứng ngoài.'} Đã xét {report.sessions} phiên.</p>
+      <p>Hiện tại: <b>{REGIMES[now]}</b>. {regimeAdvice(marketStance(index,breadth50).label,best?{name:STRATEGIES[best.row.strategy],avgR:best.s!.avgR}:null)} Đã xét {report.sessions} phiên.</p>
       <div className="hz-scroll"><table><thead><tr><th>Chiến thuật</th>{Object.entries(REGIMES).map(([k,v])=><th key={k}>{v}{k===now?' (nay)':''}</th>)}</tr></thead>
       <tbody>{report.matrix.map(row=><tr key={row.strategy}><td>{STRATEGIES[row.strategy]}</td>{row.cells.map(({regime,stat:s})=><td key={regime}>
         {!s?'—':<><b className={s.n<ENOUGH?'':s.avgR>0?'hz-up':'hz-down'}>{r(s.avgR)}</b><br/><small>{s.n} lệnh, thắng {s.win.toFixed(0)}%<br/>{s.n<ENOUGH?'ít mẫu':`gần đây ${s.recentR===null?'—':r(s.recentR)}`}</small></>}

@@ -106,3 +106,12 @@ export function regimeReport(index:Candle[],quotes:Quote[]){
   }).filter(f=>f.score>0).sort((a,b)=>b.score-a.score);
   return {current,matrix,fits,sessions:first<0?0:index.length-first};
 }
+
+export const THIN_EDGE=.15; // dưới mức này coi là lợi thế mỏng (ngưỡng đề xuất)
+// Cổng thị trường luôn đứng trên backtest: đang hạn chế thì không gợi ý mua.
+export function regimeAdvice(stance:string,best:{name:string;avgR:number}|null):string{
+  const edge=best?`${best.name} (+${best.avgR.toFixed(2)}R${best.avgR<THIN_EDGE?', lợi thế mỏng':''})`:null;
+  if(stance==='Hạn chế mua mới'||stance==='Chưa đủ dữ liệu')
+    return `${stance==='Chưa đủ dữ liệu'?'Chưa đủ dữ liệu thị trường':'Thị trường đang hạn chế mua mới'}, nên đứng ngoài.${edge?` Chỉ để tham khảo, quá khứ nhỉnh nhất: ${edge}.`:''}`;
+  return edge?`Đáng cân nhắc nhất: ${edge}.`:'Không chiến thuật nào đủ bằng chứng có lãi, nên đứng ngoài.';
+}

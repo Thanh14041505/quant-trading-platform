@@ -22,6 +22,7 @@ export function trendOf(index:Candle[],n:number):'up'|'down'|'side'|null{
   return close>now&&now>before?'up':close<now&&now<before?'down':'side';
 }
 
+export const MIN_SECTOR_SHARE=.5; // % giá trị giao dịch của rổ (ngưỡng đề xuất)
 export interface SectorRow{name:string;count:number;change:number;breadth:number;share:number;shareDelta:number}
 export interface Leader{symbol:string;industry:string|null;change:number;excess:number;valueRatio:number}
 
@@ -70,7 +71,7 @@ export function connectDots(views:HorizonView[],actionable:string[]){
   const found=new Map<string,{symbol:string;industry:string|null;horizons:Horizon[];sectorLead:boolean;actionable:boolean}>();
   for(const v of views){
     if(v.h===1)continue; // một phiên quá nhiễu để chấm mã
-    const top=new Set(v.sectors.filter(s=>s.change>0&&s.shareDelta>0).slice(0,3).map(s=>s.name));
+    const top=new Set(v.sectors.filter(s=>s.share>=MIN_SECTOR_SHARE&&s.change>0&&s.shareDelta>0).slice(0,3).map(s=>s.name));
     for(const l of v.leaders.slice(0,20)){
       const row=found.get(l.symbol)??{symbol:l.symbol,industry:l.industry,horizons:[],sectorLead:false,actionable:actionable.includes(l.symbol)};
       row.horizons.push(v.h);
