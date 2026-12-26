@@ -54,7 +54,7 @@ export function allocateDecisionRun(run:DecisionRun,account:AccountSnapshot,feed
   if(!['HOSE','HNX','UPCOM'].includes(board))throw Error('Thiếu sàn xác nhận cho lô '+l.symbol);
   const loss=Math.max(0,l.mark*(1+buyFeeRate)-fillPrice(Math.min(l.stop,l.mark),'SELL',slip,board)*(1-sellFeeRate))*l.shares;
   risk+=loss;add(bySector,l.sector,l.mark*l.shares);add(bySymbol,l.symbol,l.mark*l.shares);add(riskBySymbol,l.symbol,loss);
-  return {...l,sellable:sellableShares(l,calendar,account.asOf),earliestSellOn:earliestSellSession(l.boughtOn,calendar),
+  return {...l,loss,sellable:sellableShares(l,calendar,account.asOf),earliestSellOn:earliestSellSession(l.boughtOn,calendar),
    review:run.records.find(r=>r.symbol===l.symbol)?.heldContext??null};
  });
  for(const r of account.reservations){add(bySector,r.sector,r.notional);add(bySymbol,r.symbol,r.notional);add(riskBySymbol,r.symbol,r.risk);risk+=r.risk;}

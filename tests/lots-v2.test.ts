@@ -34,3 +34,14 @@ test('Có số mặc định chưa có nghĩa người dùng đã xác nhận',(
  assert.equal(confirmedSizing({...s,risk:2},JSON.stringify(s)),false);
  assert.equal(confirmedSizing(s,'{'),false);
 });
+
+import {auditSlots} from '../src/portfolio/slot-audit';
+test('Hạn mức gộp các lô và giữ chỗ, không đếm lại cùng mã',()=>{
+ const rows=Array.from({length:7},(_,i)=>({symbol:'A'+i,sector:'S'+Math.floor(i/3),risk:10}));
+ const a=auditSlots([...rows,rows[0]],[rows[0],{symbol:'Y',sector:'S0',risk:10},{symbol:'Z',sector:'S3',risk:10},{symbol:'X',sector:'S4',risk:10}],50);
+ assert.equal(a.count,8);
+ assert.equal(a.risk.get('A0'),30);
+ assert.deepEqual(a.decisions.map(r=>r.issue),[null,'Ngành đủ 3 mã',null,'Đủ 8 mã']);
+ assert.equal(auditSlots(rows,[rows[0]],15).decisions[0].issue,'Vượt rủi ro mã');
+ assert.ok(auditSlots(rows,[rows[0]],null).decisions[0].issue);
+});
