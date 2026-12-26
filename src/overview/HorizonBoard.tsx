@@ -1,4 +1,3 @@
-import {scannerPlan} from './candidate-plan';
 import {Tag} from '../decision/Compact';
 import {useMemo,useState} from 'react';
 import type {Candle} from '../quant/types';
@@ -46,8 +45,7 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     const f=regime.report.fits.find(x=>x.symbol===symbol);
     return f?{strategy:STRATEGIES[f.strategy],n:f.n}:null;
   };
-  const bySymbol=new Map(report?.decisionRun?.records.map(row=>[row.symbol,scannerPlan(row)]));
-  const records=report?.horizonRun?.records??report?.horizonRecords??[];
+  const records=[...(report?.horizonRun?.records??report?.horizonRecords??[]),...(report?.decisionRun?.records??[])];
   const view=views.find(v=>v.h===h)!;
   const changes=useMemo(()=>pickChanges(index,quotes),[index,quotes]);
   // Phát lại tốn CPU nên chỉ chạy khi người dùng bấm.
@@ -80,7 +78,7 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     <p>Mới vào so với phiên trước: {changes.added.join(', ')||'không có'}. Rớt khỏi danh sách: {changes.removed.join(', ')||'không có'}.</p>
     <ul className="hz-cards">{picks.map(p=><StockCard key={p.symbol} symbol={p.symbol} industry={p.industry} onOpen={onOpen}
       blocker={p.actionable?undefined:blockerOf(analyses.find(a=>a.row.symbol===p.symbol),final)}
-      signals={buildSignals({...p,plan:bySymbol.get(p.symbol),stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}/>)}</ul>
+      signals={buildSignals({...p,stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}/>)}</ul>
     <p><button onClick={()=>setReplayed({quotes,result:replayPicks(index,quotes)})}>Kiểm chứng danh sách trong quá khứ</button></p>
     {replay&&<p>{replay.average===null?'Chưa đủ lịch sử để kiểm chứng.':`${replay.periods} đợt, mỗi đợt giữ 5 phiên: trung bình ${pct(replay.average)} so với VNINDEX, thắng chỉ số ${replay.wins}/${replay.periods} đợt. Chưa trừ phí, không lọc thanh khoản, không gồm điểm Scanner, chỉ trên các mã đang có trong rổ.`}</p>}
     <Baskets report={report} onOpen={onOpen} leading={picks.map(p=>p.symbol)}/>
