@@ -1,3 +1,4 @@
+import type {LedgerRun} from '../src/desk/engine';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {shortlistReplay} from '../src/overview/shortlist-replay';
@@ -39,4 +40,17 @@ test('điểm thưởng Scanner lấy bản lưu đủ mã trước giờ mở c
   const late={...run,observedAt:Date.parse(next+'T10:00:00+07:00')};
   assert.equal(shortlistReplay(index,quotes,{...options,history:[late]}).total.scannerDelta,null);
   assert.equal(shortlistReplay(index,quotes,{...options,history:[{...run,records:run.records.slice(0,1)}]}).total.scannerPeriods,0);
+});
+
+test('so top điểm Scanner bằng điểm Sức mạnh đã lưu cùng phiên',()=>{
+  const index=bars(2),quotes=[quote('FPT',25),quote('HPG',1)];
+  const day=vnDateFromUnix(index[204].time);
+  const run={mode:'live',phase:'CLOSED',partial:false,observedAt:Date.parse(day+'T17:00:00+07:00'),
+    rows:quotes.map(({symbol},i)=>({symbol,session:day,scoreSession:day,scoreAvailable:true,scoreVersion:'STRENGTH-1',score:70+i}))} as LedgerRun;
+
+  const options={floor:1e9,costs:noFee,history:[],demo:false};
+  const result=shortlistReplay(index,quotes,{...options,scanHistory:[run]});
+  assert.equal(result.total.rankedPeriods,1);
+  assert.ok(result.total.rankDelta!>0);
+  assert.equal(shortlistReplay(index,quotes,{...options,scanHistory:[{...run,partial:true}]}).total.rankDelta,null);
 });

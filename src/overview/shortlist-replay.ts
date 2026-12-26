@@ -1,3 +1,4 @@
+import type {LedgerRun} from '../desk/engine';
 import type {DecisionRun} from '../decision/record';
 import {liquidity20} from '../liquidity';
 import {vnDateFromUnix} from '../quant/dates';
@@ -11,10 +12,10 @@ const HOLD=5;
 const MAX_PERIODS=20;
 const mean=(values:number[])=>values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;
 
-type Trial={regime:Regime;list:number;basket:number;index:number;withScanner:number|null};
+type Trial={regime:Regime;list:number;basket:number;index:number;withScanner:number|null;scannerRank:number|null};
 
 export function shortlistReplay(index:Candle[],quotes:Quote[],options:{
-  floor:number|null;costs:TransactionCosts;history:readonly DecisionRun[];demo:boolean;
+  floor:number|null;costs:TransactionCosts;history:readonly DecisionRun[];scanHistory?:readonly LedgerRun[];demo:boolean;
 }){
   const marketDays=index.map(bar=>vnDateFromUnix(bar.time));
   const history=new Map<string,DecisionRun>();
@@ -27,6 +28,8 @@ export function shortlistReplay(index:Candle[],quotes:Quote[],options:{
     // Giữ bản lưu sớm nhất đã chốt để không dùng quyết định ghi khi cửa sổ chấm đã bắt đầu.
     if(!previous||time<previous.observedAt)history.set(day,run);
   }
+  const scannerHistory=(options.scanHistory??[]).filter(run=>run.mode===(options.demo?'demo':'live')&&
+    run.phase==='CLOSED'&&!run.partial).slice().sort((a,b)=>a.observedAt-b.observedAt);
   const regimes=regimeSeries(index,quotes);
   const {buyFactor,sellFactor}=tradingCosts(options.costs);
   const trials:Trial[]=[];
@@ -69,11 +72,24 @@ export function shortlistReplay(index:Candle[],quotes:Quote[],options:{
     const actionable=visible&&past.every(q=>visible.get(q.symbol)?.finalStatus&&visible.get(q.symbol)?.finalStatus!=='UNKNOWN')
       ?past.filter(q=>['READY','PROBE'].includes(visible.get(q.symbol)!.finalStatus)).map(q=>q.symbol):null;
     const withScanner=actionable?mean(connectDots(views,actionable).slice(0,10).map(row=>orders.get(row.symbol)!)):null;
-    trials.push({regime,list,basket,index:(index[end].close/index[signal+1].open-1)*100,withScanner});
+    const closeCutoff=Date.parse(marketDays[signal]+'T16:00:00+07:00');
+    let scannerRank:number|null=null;
+    for(const archive of scannerHistory){
+      if(archive.observedAt<closeCutoff||archive.observedAt>=openCutoff)continue;
+      const rows=new Map(archive.rows.filter(row=>row.session===marketDays[signal]&&row.scoreSession===marketDays[signal]&&
+        row.scoreAvailable===true&&row.scoreVersion==='STRENGTH-1'&&!row.missing&&row.issue!=='DATA'&&Number.isFinite(row.score))
+        .map(row=>[row.symbol,row.score]));
+      if(!past.every(quote=>rows.has(quote.symbol)))continue;
+      const ranked=past.slice().sort((a,b)=>rows.get(b.symbol)!-rows.get(a.symbol)!||a.symbol.localeCompare(b.symbol));
+      scannerRank=mean(ranked.slice(0,plain.length).map(row=>orders.get(row.symbol)!));
+      break;
+    }
+    trials.push({regime,list,basket,index:(index[end].close/index[signal+1].open-1)*100,withScanner,scannerRank});
   }
   const summarize=(rows:Trial[])=>{
     const paired=rows.filter(row=>row.withScanner!==null);
-    return {periods:rows.length,list:mean(rows.map(row=>row.list)),basket:mean(rows.map(row=>row.basket)),
+    const ranked=rows.filter(row=>row.scannerRank!==null);
+    return {rankedPeriods:ranked.length,rankDelta:mean(ranked.map(row=>row.list-row.scannerRank!)),periods:rows.length,list:mean(rows.map(row=>row.list)),basket:mean(rows.map(row=>row.basket)),
       excess:mean(rows.map(row=>row.list-row.basket)),vsIndex:mean(rows.map(row=>row.list-row.index)),
       scannerPeriods:paired.length,scannerDelta:mean(paired.map(row=>row.withScanner!-row.list))};
   };

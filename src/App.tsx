@@ -299,7 +299,7 @@ export function App(){
  </>}
   <WorkspaceSlot name="overview" active={overview}>
    <Overview focus={focus} finals={decisionRun?scannerRows:undefined} settings={settings} report={research.report} apiKey={key} active={overview} analyses={analyses} execution={signals?.tplusExecution}
-    daily={{run:decisionRun,book:decisionBook,research,participants,scan:{extend:codes=>setExtraScope({list:settings.watchlist,codes}),busy,progress,mayRetry,message,retryAt,issues:{...errors,...analysisErrors},
+    daily={{run:decisionRun,book:decisionBook,scanHistory:ledger.runs,research,participants,scan:{extend:codes=>setExtraScope({list:settings.watchlist,codes}),busy,progress,mayRetry,message,retryAt,issues:{...errors,...analysisErrors},
       paused:analysis.paused,onResume:analysis.resume,onPause:analysis.pause,run,stop:()=>abort.current?.abort()}}}
     relative={scanStrength} feeds={feeds} scope={scanScope} membership={sectorContext.membership} demo={mode==='demo'}
     ready={availableCharts} working={scanWorking} onOpen={openOverviewChart} onSettings={()=>setOpenSettings(true)}/>

@@ -165,7 +165,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
     {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={participants} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
     {studies&&!working&&<ScreenBoundary><Suspense fallback={null}><RegimeLab index={benchmark} quotes={quotes} breadth50={market.breadth50} onOpen={onOpen}/></Suspense></ScreenBoundary>}
     {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}>
-      <ShortlistReplay index={benchmark} quotes={quotes} options={{floor:minimum(liquidity),history:daily.book.saved,costs:settings,demo}}/>
+      <ShortlistReplay index={benchmark} quotes={quotes} options={{floor:minimum(liquidity),history:daily.book.saved,scanHistory:daily.scanHistory,costs:settings,demo}}/>
     </Suspense></ScreenBoundary>}
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion book={daily.book} run={daily.run} {...{report,analyses,participants:daily.participants.rows,display:daily.participants.display,scope,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
     <div className="ov-meta">
