@@ -39,6 +39,19 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     calendar:participantCalendar(benchmark),rows,symbols:picks.map(p=>p.symbol),asOf:day,
   }),[benchmark,rows,picks,day]);
   const [requested,setRequested]=useState<string|null>(null);
+  const flows=new Map(Object.values(history.bySymbol).map(symbol=>
+    [symbol.symbol,history.asOf?flowOf(symbol.windows[period],period):undefined]));
+  const loadFor=(symbol:string)=>{
+    const flow=flows.get(symbol);
+    const through=history.asOf;
+    if(demo||!through||(flow?.foreign!=null&&flow.prop!=null))return;
+    return {
+      disabled:!ready||loading||retryAt!==undefined,
+      label:loading&&requested===symbol?'Đang tra giao dịch…':'Tải giao dịch còn thiếu',
+      status:requested===symbol&&!loading?(issues.join(' · ')||'Nguồn vẫn thiếu dữ liệu cho kỳ này.'):undefined,
+      run:()=>{setRequested(symbol);void load([symbol],through);},
+    };
+  };
   const regime=useRegime();
   const fitOf=(symbol:string)=>{
     if(regime?.quotes!==quotes)return undefined;
@@ -77,20 +90,10 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     <h3>Nên xem trước</h3>
     <p>Mới vào so với phiên trước: {changes.added.join(', ')||'không có'}. Rớt khỏi danh sách: {changes.removed.join(', ')||'không có'}.</p>
     {!demo&&picks.length>0&&history.asOf&&<small>Giao dịch tổ chức · {period} phiên đến {history.asOf}</small>}
-    <ul className="hz-cards">{picks.map(p=>{
-      const window=history.bySymbol[p.symbol]?.windows[period];
-      const flow=window&&history.asOf?flowOf(window,period):undefined;
-      const canLoad=!demo&&!!history.asOf&&(flow?.foreign==null||flow?.prop==null);
-      return <StockCard key={p.symbol} symbol={p.symbol} industry={p.industry} onOpen={onOpen}
-        blocker={p.actionable?undefined:blockerOf(analyses.find(a=>a.row.symbol===p.symbol),final)}
-        signals={buildSignals({...p,stance:stance.label,flow,fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}
-        flowLoad={canLoad?{
-          disabled:!ready||loading||retryAt!==undefined,
-          label:loading&&requested===p.symbol?'Đang tra giao dịch…':'Tải giao dịch còn thiếu',
-          status:requested===p.symbol&&!loading?(issues.join(' · ')||'Nguồn vẫn thiếu dữ liệu cho kỳ này.'):undefined,
-          run:()=>{setRequested(p.symbol);void load([p.symbol],history.asOf!);},
-        }:undefined}/>;
-    })}</ul>
+    <ul className="hz-cards">{picks.map(p=><StockCard key={p.symbol} symbol={p.symbol} industry={p.industry} onOpen={onOpen}
+      flowLoad={loadFor(p.symbol)}
+      blocker={p.actionable?undefined:blockerOf(analyses.find(a=>a.row.symbol===p.symbol),final)}
+      signals={buildSignals({...p,stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}/>)}</ul>
     <p><button onClick={()=>setReplayed({quotes,result:replayPicks(index,quotes)})}>Kiểm chứng danh sách trong quá khứ</button></p>
     {replay&&<p>{replay.average===null?'Chưa đủ lịch sử để kiểm chứng.':`${replay.periods} đợt, mỗi đợt giữ 5 phiên: trung bình ${pct(replay.average)} so với VNINDEX, thắng chỉ số ${replay.wins}/${replay.periods} đợt. Chưa trừ phí, không lọc thanh khoản, không gồm điểm Scanner, chỉ trên các mã đang có trong rổ.`}</p>}
     <Baskets report={report} onOpen={onOpen} leading={picks.map(p=>p.symbol)}/>
