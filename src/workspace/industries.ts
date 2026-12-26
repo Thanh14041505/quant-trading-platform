@@ -42,13 +42,13 @@ export function tradingIndustryMembership(catalog:IndustryCatalogRow[],level='2'
     const base=broad[symbol],raw=map[symbol],item=PROPERTY_CLASSIFICATIONS[symbol];
     if(base?.id===PROPERTY||raw?.id.startsWith('86')||item?.bucket==='industrial'&&(base||raw)){
       const bucket=item?.bucket??'unclassified';
-      map[symbol]={id:`${PROPERTY}:${bucket}`,name:PROPERTY_NAMES[bucket],level,taxonomy:'T+ Lab',
+      map[symbol]={id:`${PROPERTY}:${bucket}`,name:PROPERTY_NAMES[bucket],level,taxonomy:'QuantLens',
         taxonomyVerified:PROPERTY_SCOPE,parentId:PROPERTY,source:item?.source};
     } else if(base?.id==='8700'&&leaf[symbol]?.id===BROKER){
       map[symbol]={...leaf[symbol],id:BROKER,name:BROKER_NAME,level,taxonomy:'VNDIRECT'};
     } else if(base&&raw&&leaf[symbol]!==null){
       const refined=refineTradingSector(symbol,base.id,leaf[symbol]?.id);
-      if(refined)map[symbol]={...refined,parentId:base.id,level,taxonomy:'T+ Lab'};
+      if(refined)map[symbol]={...refined,parentId:base.id,level,taxonomy:'QuantLens'};
     }
   }
   if(BANK_BY_LEVEL[level])map.PCB={id:BANK_BY_LEVEL[level],name:'Ngân hàng',level,taxonomy:'HNX',

@@ -319,7 +319,7 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
     {/* ---- Tabs ---- */}
     {tabs}
 
-    {active&&tab==='plan'&&report.decisionRun&&<Suspense fallback={<p>Đang mở mục tiêu…</p>}><GoalBoard key={report.decisionRun.id} run={report.decisionRun} report={report} history={history} industry={industryMap} benchmark={feeds.VNINDEX} onOpen={onOpen}/></Suspense>}
+    {active&&tab==='plan'&&report.decisionRun&&<Suspense fallback={<p>Đang mở mục tiêu…</p>}><GoalBoard key={report.decisionRun.id} run={report.decisionRun} report={report} history={history} industry={industryMap} feeds={feeds} benchmark={feeds.VNINDEX} onOpen={onOpen}/></Suspense>}
     {tab==='plan' && report.fast&&<section className="panel fast-panel">
       <div className="fast-title"><h3>T+ 2,5 phiên thử nghiệm · {report.fast.buys.length} mã canh mua</h3>
       <button className="button subtle" onClick={()=>setTab('tplus')}>Xem tín hiệu và tra lại 21 phiên</button></div>
