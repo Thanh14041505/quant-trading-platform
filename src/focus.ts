@@ -24,8 +24,8 @@ export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=da
  const divs=new Map<string,Analysis['research']['frames']['D']['divergences'][number]>();
  for(const d of a.research.frames.D.divergences){if(!last||d.confirmationTime>last.time)continue;const old=divs.get(d.indicator);if(!old||d.confirmedAt>old.confirmedAt||d.confirmedAt===old.confirmedAt&&d.kind.startsWith('bear'))divs.set(d.indicator,d);}
  const bull=[...divs.values()].some(d=>d.kind.startsWith('bull')),bearContext=[...divs.values()].some(d=>d.kind.startsWith('bear')&&price<=d.bPrice*1.005);
- // Chặn mua theo đúng định nghĩa của Engine; phân kỳ từng chỉ báo chỉ còn dùng để cảnh báo và chấm điểm.
- const bear=!!a.bearVeto;
+ // Giữ veto theo từng chỉ báo của b439079 đến khi có đối chứng ngoài mẫu.
+ const bear=s.alphaDivUnified===true?!!a.bearVeto:bearContext&&((a.cmf??0)<0||b.maLoss);
  const setupPoints=b.maBase&&b.squeeze?25:a.technical.dgTest.length?20:a.row.smc?.bias==='BULL'&&a.row.smc.retestOk?20:b.squeeze||primary?.candidate&&(['BREAKOUT','TREND_CONTINUATION','PULLBACK','MA_RETEST','ICHI_RETEST'].includes(primary.id)||primary.id.startsWith('RULE_TRIGGER:'))?15:0;
  // TREND_CONTINUATION (CONT-1) cũng là nền breakout; thiếu nó thì Focus loại cả lệnh engine đã cho mua.
  const setupReason=b.maBase&&b.squeeze?'MA9 bám nền + BB D nén':a.technical.dgTest.length?`Test DG ${a.technical.dgTest.join('/')}, W/M có thể đang hình thành`:a.row.smc?.bias==='BULL'&&a.row.smc.retestOk?'SMC tăng và retest giữ cấu trúc':b.squeeze?'BB D nén, còn thiếu nền MA':primary?.candidate&&(['BREAKOUT','TREND_CONTINUATION','PULLBACK','MA_RETEST','ICHI_RETEST'].includes(primary.id)||primary.id.startsWith('RULE_TRIGGER:'))?'Playbook breakout/pullback đã nhận diện, dù BB có thể vừa bung':'Chưa có nền / retest nổi bật';
@@ -58,7 +58,7 @@ export function focusRead(a:Analysis,benchmark:Feed|undefined,s:Settings,asOf=da
  if(!last||last.volume<=0)exclude('data','Phiên mới nhất không có khối lượng: chưa xét mua mới.');
  if(avgValue<minValue)exclude('liquidity',`GTGD20 dưới ${Math.round(minValue/1e9)} tỷ/ngày cho bộ ưu tiên.`,'FOCUS_LIQUIDITY',avgValue,minValue,'VND');
  if(!custom&&b.maLoss)exclude('veto','Hai phiên đóng dưới MA9: ưu tiên quản trị vị thế.');
- if(!custom&&bear)exclude('veto','Phân kỳ âm Composite còn hiệu lực kèm dòng tiền âm / mất MA9.');
+ if(!custom&&bear)exclude('veto',s.alphaDivUnified!==true?'Phân kỳ âm D chưa vô hiệu kèm dòng tiền âm / mất MA9.':'Phân kỳ âm Composite còn hiệu lực kèm dòng tiền âm / mất MA9.');
  if(!custom&&a.technical.dgBroken.includes('D'))exclude('veto','DG ngày vừa gãy quá dung sai.');
  if(a.decision==='EXTENDED')exclude('plan','Kế hoạch đã chạy quá vùng mua: không mua đuổi.');
  if(coverage<80||score<60||(custom?!leadSetup:setupPoints<15)){

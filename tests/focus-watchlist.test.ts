@@ -54,9 +54,11 @@ test('focus rejects stale, low-liquidity and extended setups, and never promotes
 test('MA loss and confirmed bearish divergence redirect to management, not a fresh buy',()=>{
  const {a,benchmark,asOf}=scenario();a.technical.bands.D.maLoss=true;let r=focusRead(a,benchmark,defaults,asOf);assert.equal(r.eligible,false);assert.equal(r.held,'REDUCE');
  a.technical.bands.D.maLoss=false;const time=a.feed.candles.at(-1)!.time;a.research.frames.D.divergences=[{indicator:'RSI',kind:'bear_reg',frame:'D',a:370,b:390,confirmedAt:393,aTime:time-25*86400,bTime:time-9*86400,confirmationTime:time-6*86400,aPrice:10100,bPrice:10200,oscA:70,oscB:60}];a.cmf=-.1;
- // Chặn mua nay theo định nghĩa chung của Engine (bearVeto), không theo phân kỳ từng chỉ báo.
- assert.ok(!focusRead(a,benchmark,defaults,asOf).exclusions.some(x=>x.includes('Phân kỳ âm')));a.bearVeto=true;
- r=focusRead(a,benchmark,defaults,asOf);assert.equal(r.buy,'NO_NEW');assert.equal(r.held,'REDUCE');assert.ok(r.exclusions.some(x=>x.includes('Phân kỳ âm')));
+ // Cùng một phân kỳ từng chỉ báo, cờ tắt phải giống b439079.
+ assert.ok(focusRead(a,benchmark,defaults,asOf).exclusions.some(x=>x.includes('Phân kỳ âm')));
+ const unified={...defaults,alphaDivUnified:true};
+ assert.ok(!focusRead(a,benchmark,unified,asOf).exclusions.some(x=>x.includes('Phân kỳ âm')));a.bearVeto=true;
+ r=focusRead(a,benchmark,unified,asOf);assert.equal(r.buy,'NO_NEW');assert.equal(r.held,'REDUCE');assert.ok(r.exclusions.some(x=>x.includes('Phân kỳ âm')));
 });
 test('market policy blocks full buys in BEAR, all new buys in STRONG_BEAR, and requires explicit PROBE permission',()=>{
  const {a,benchmark,asOf}=scenario();a.row.regime='BEAR';assert.equal(focusRead(a,benchmark,defaults,asOf).buy,'WAIT');a.decision='PROBE';assert.equal(focusRead(a,benchmark,defaults,asOf).buy,'WAIT');assert.equal(focusRead(a,benchmark,{...defaults,allowCountertrend:true},asOf).buy,'PROBE');a.row.regime='STRONG_BEAR';assert.equal(focusRead(a,benchmark,{...defaults,allowCountertrend:true},asOf).buy,'NO_NEW');
@@ -92,4 +94,22 @@ test('research-only freeze rerun rechecks R:R and independent veto; default rema
  a.technical.bands.D.maLoss=true;
  assert.equal(without().buy,'NO_NEW');
  assert.equal(focusRead(a,benchmark,defaults,asOf).buy,'NO_NEW');
+});
+
+import {freezeDecision,scannerDefaults} from '../src/portfolio/scanner';
+test('Ý định bán có hai cờ độc lập và đều cần phiên hợp lệ',()=>{
+ const {a}=scenario();
+ a.row.status='OK';a.scanGates=[];a.priceBasis=undefined;
+ const read=(alphaExitMa9=false)=>freezeDecision(a,undefined,scannerDefaults,{...defaults,alphaExitMa9}).sell;
+ for(const signal of ['SELL','EXIT','HOLD'] as const){
+  a.row.consensus.signal=signal;
+  a.bearVeto=false;a.technical.bands.D.maLoss=false;
+  assert.equal(read(),signal!=='HOLD');
+  assert.equal(read(true),false);
+  a.bearVeto=true;
+  assert.equal(read(true),true);
+  assert.equal(read(),signal!=='HOLD');
+ }
+ a.feed.candles.at(-1)!.volume=0;
+ assert.equal(read(true),false);
 });

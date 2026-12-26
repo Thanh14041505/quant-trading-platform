@@ -30,3 +30,16 @@ test('phễu đếm đủ mọi mã',()=>{
 test('lý do chính không bị "không mua đuổi" của setup phụ che mất',()=>{
  assert.equal(run(false).decision,'NO_PLAN');
 });
+
+import {limitsFor,priceTicket} from '../src/entry-pricing';
+test('Blue Sky giữ TP cơ học nhưng mất vùng sau khi tăng trượt giá',()=>{
+ const seed=breakout(run(true)).ticket!;
+ const quote=(slippage:number)=>priceTicket({...seed,low:20000,high:20000,sl:19300,minMove:500,
+  pricing:undefined,managed:undefined,blueSky:true},20000,{...defaults,slippage},limitsFor('BREAKOUT',defaults,'HOSE'));
+ const a=quote(.1),b=quote(.5);
+ assert.equal(a.tp1,21850);
+ assert.equal(b.tp1,21850);
+ assert.ok(a.pricing?.zone);
+ assert.equal(b.pricing?.zone,null);
+ assert.ok(a.netRRNow!>b.netRRNow!);
+});
