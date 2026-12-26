@@ -14,6 +14,8 @@ test('decision revision remains identical across Scanner, recommendation and Des
  await page.goto('/');
  await page.getByRole('button',{name:'Thử Demo'}).click();
  await expect(page.locator('.ov-storage summary')).toContainText('8/8');
+ await expect(page.locator('.daily-conclusion')).toBeVisible();
+ await expect(page.locator('.daily-conclusion')).not.toContainText('Chưa có VNINDEX đủ dữ liệu');
  await page.getByRole('button',{name:/T\+ Scanner/}).click();
  const scannerTabs=page.getByRole('navigation',{name:'Công cụ T+ Scanner'});
  await expect(scannerTabs.getByRole('button',{name:'Kết luận & phiên tới'})).toHaveAttribute('aria-current','page');
