@@ -26,7 +26,6 @@ export interface DailyScan {
  paused:boolean;onResume:()=>void;onPause:()=>void;run:(retry?:boolean)=>void;stop:()=>void;
 }
 export interface DailyState {
- scanHistory?:readonly import('../desk/engine').LedgerRun[];
  run?:DecisionRun;book:{status:string;saved:DecisionRun[]};scan:DailyScan;research:DailyResearch;participants:ParticipantHistoryClient;
 }
 interface Frame {

@@ -36,6 +36,7 @@ interface Props extends ScanInput {
   apiKey:string;
   active:boolean;
   daily:DailyState;
+  scanHistory?:readonly import('../desk/engine').LedgerRun[];
   relative:ScanRelativeReport;
   feeds:Record<string,Feed>;
   scope:string[];
@@ -112,7 +113,7 @@ function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,rese
   </section>;
 }
 
-export function Overview({settings,report,apiKey,active,analyses,execution,daily,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus,finals}:Props) {
+export function Overview({settings,report,apiKey,active,analyses,execution,daily,scanHistory,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus,finals}:Props) {
   const [section,switchTo]=useState('all');
   const today=section==='today'||section==='all',charts=section==='market'||section==='all',studies=section==='research'||section==='all';
   const [liquidity,onFilter]=useState({enabled:true,billions:'5'});
@@ -165,7 +166,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
     {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={participants} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
     {studies&&!working&&<ScreenBoundary><Suspense fallback={null}><RegimeLab index={benchmark} quotes={quotes} breadth50={market.breadth50} onOpen={onOpen}/></Suspense></ScreenBoundary>}
     {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}>
-      <ShortlistReplay index={benchmark} quotes={quotes} options={{floor:minimum(liquidity),history:daily.book.saved,scanHistory:daily.scanHistory,costs:settings,demo}}/>
+      <ShortlistReplay index={benchmark} quotes={quotes} options={{floor:minimum(liquidity),history:daily.book.saved,scanHistory,costs:settings,demo}}/>
     </Suspense></ScreenBoundary>}
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion book={daily.book} run={daily.run} {...{report,analyses,participants:daily.participants.rows,display:daily.participants.display,scope,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
     <div className="ov-meta">
