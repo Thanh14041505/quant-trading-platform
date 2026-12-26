@@ -1,3 +1,4 @@
+import {ExitHorizons} from './ExitHorizons';
 import {PathPanel} from './PathPanel';
 import {Adaptive} from '../research/Adaptive.jsx';
 import {useEffect,useMemo,useState} from 'react';
@@ -115,6 +116,7 @@ export function ForwardBook({book,feeds}:{book:ReturnType<typeof useForwardBook>
       <TicketResults rows={rows} asOf={book.asOf}/>
       {open&&<Scenarios records={records} feeds={feeds} h={h}/>}
       <Adaptive rows={rows} horizon={h}/>
+      {open&&<ExitHorizons records={records} feeds={feeds}/>}
       <details><summary>Chi tiết 100 tín hiệu gần nhất</summary>
         {rows.slice(-100).reverse().map(({ticket:t,result:r})=><p key={t.id}>
           {t.session} · <b>{t.symbol}</b> · {t.source} · {t.playbook} · {t.status} · {t.score}/100 · {t.regime}
