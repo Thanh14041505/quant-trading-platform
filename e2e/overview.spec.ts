@@ -116,6 +116,13 @@ test('open a stock, measure, change frame, expand and return to filtered list',a
   await expect(page.getByRole('dialog',{name:'Biểu đồ FPT'})).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  const profile=page.getByRole('region',{name:'Hồ sơ mã'});
+  await profile.getByRole('button',{name:'Tổ chức',exact:true}).click();
+  await expect(profile).toContainText('Chưa có lịch VNINDEX đã chốt');
+  await expect(profile.getByRole('link',{name:'Mở Ngoại & tự doanh'})).toHaveAttribute('href','#institutional');
+  await expect(chart).toHaveCount(0);
+  await profile.getByRole('button',{name:'Giá và vùng mua',exact:true}).click();
+  await expect(svg).toHaveAttribute('aria-label',/FPT W/);
   await page.getByRole('button',{name:'Về Tổng quan'}).click();
   await expect(search).toHaveValue('fpt');
   await expect(row).toBeInViewport();
