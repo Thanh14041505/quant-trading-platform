@@ -1,3 +1,4 @@
+import {SectorHeatmap} from './SectorHeatmap';
 import {Tag} from '../decision/Compact';
 import {useMemo,useState} from 'react';
 import type {Candle} from '../quant/types';
@@ -81,8 +82,7 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
         <tbody>{view.leaders.slice(0,6).map(l=><tr key={l.symbol}><td><button onClick={()=>onOpen(l.symbol)}>{l.symbol}</button></td><td className={tone(l.change)}>{pct(l.change)}</td><td>{pct(l.excess)}</td><td>{l.valueRatio.toFixed(1)}×</td></tr>)}</tbody></table></div>
     </div>
     <div className="hz-scroll"><div className="ql-line"><h3>Ngành qua các khung</h3><input type="search" placeholder="Tìm ngành" aria-label="Tìm ngành" value={term} onChange={e=>search(e.target.value)}/></div>
-      <table><thead><tr><th>Ngành</th>{views.map(v=><th key={v.h}>{NAME[v.h]}</th>)}</tr></thead>
-      <tbody>{sectorNames.slice(0,allSectors?undefined:8).map(n=><tr key={n}><td>{n}</td>{views.map(v=>{const s=v.sectors.find(x=>x.name===n);return <td key={v.h} style={{background:s?.change?'rgb('+(s.change>0?'42 207 170':'246 89 121')+' / '+Math.min(.36,.05+Math.abs(s.change)/65)+')':undefined}} className={tone(s?.change??null)}>{pct(s?.change??null)}</td>;})}</tr>)}</tbody></table>
+      <SectorHeatmap views={views} names={sectorNames.slice(0,allSectors?undefined:8)}/>
       {sectorNames.length>8&&<p><button onClick={()=>setAllSectors(!allSectors)}>{allSectors?'Thu gọn':`Xem cả ${sectorNames.length} ngành`}</button></p>}</div>
     <h3>Nên xem trước</h3>
     <p>Mới vào so với phiên trước: {changes.added.join(', ')||'không có'}. Rớt khỏi danh sách: {changes.removed.join(', ')||'không có'}.</p>
