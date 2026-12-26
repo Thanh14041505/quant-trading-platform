@@ -90,3 +90,17 @@ test('Co KL · một phiên KL vượt nến nổ thì loại khỏi danh sách'
   after[3].volume=origin.volume+1;
   assert.equal(read(),null);
 });
+
+test('KL lúc xác nhận khác KL hiện tại, thoát khi vượt gốc',()=>{
+ const {after,read}=setup(4);
+ after[2].volume=200;
+ for(const v of [199,200,201]){
+  after[3].volume=v;
+  const row=read();
+  if(v===201){assert.equal(row,null);continue;}
+  assert.ok(row);
+  assert.equal(Math.round(row.confirmedDrop),30);
+  assert.equal(Math.round(row.drop),15);
+  assert.equal(row.lastVolume,v/2);
+ }
+});

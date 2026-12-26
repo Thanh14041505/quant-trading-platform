@@ -30,42 +30,25 @@ function buffered(raw:ReturnType<typeof detectRegime>,prior:Regime) {
   return keep?{...raw,regime:prior,reason:'Trong vùng đệm 5 điểm. '+raw.reason}:raw;
 }
 
+// Điểm khi đảo điều kiện từ âm sang dương bằng hai lần trọng số.
+export function regimeFactors(s:ReturnType<typeof lastSnapshot>){
+ return [!!s.aboveMa20,!!s.aboveMa50,!!s.aboveMa200,s.ma20Slope!>0,s.ma50Slope!>0,s.cmf20!>0]
+  .map((met,i)=>({met,points:[20,20,30,10,10,10][i]}));
+}
+
 /** Shared causal classification for current and historical snapshots. */
 export function classifyRegime(snap:ReturnType<typeof lastSnapshot>):ReturnType<typeof detectRegime> {
   if (snap.bars<=200 || ![snap.close,snap.ma20,snap.ma50,snap.ma200].every(x=>x!=null&&x>0&&Number.isFinite(x))
       || ![snap.ma20Slope,snap.ma50Slope,snap.cmf20].every(Number.isFinite)) {
     return {regime:'UNKNOWN',score:NaN,reason:'Cần hơn 200 phiên và đủ MA, độ dốc, CMF20.',close:Number.isFinite(snap.close)?snap.close:null};
   }
-  let score = 50;
-  const reasons: string[] = [];
-  if (snap.aboveMa20) {
-    score += 10;
-    reasons.push("VNINDEX > MA20");
-  } else {
-    score -= 10;
-    reasons.push("VNINDEX < MA20");
-  }
-  if (snap.aboveMa50) {
-    score += 10;
-    reasons.push("VNINDEX > MA50");
-  } else {
-    score -= 10;
-    reasons.push("VNINDEX < MA50");
-  }
-  if (snap.aboveMa200) {
-    score += 15;
-    reasons.push("VNINDEX > MA200");
-  } else {
-    score -= 15;
-    reasons.push("VNINDEX < MA200");
-  }
-  score += snap.ma20Slope! > 0 ? 5 : -5;
-  score += snap.ma50Slope! > 0 ? 5 : -5;
-  if (snap.cmf20! > 0) {
-    score += 5;
-    reasons.push("market CMF positive");
-  } else {
-    score -= 5;
+  const factors=regimeFactors(snap);
+  let score=50;
+  const reasons:string[]=[];
+  for(const [i,{met,points}] of factors.entries()){
+    score+=met?points/2:-points/2;
+    if(i<3)reasons.push('VNINDEX '+(met?'>':'<')+' MA'+[20,50,200][i]);
+    if(i===5&&met)reasons.push('market CMF positive');
   }
   score = clamp(score, 0, 100);
   let regime: Regime = "SIDEWAYS";

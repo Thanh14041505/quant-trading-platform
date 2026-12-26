@@ -1,7 +1,7 @@
 import type {Analysis,Feed} from '../model';
 import {closedDaily} from '../money-flow/pack';
 import {computeFeatures,lastSnapshot} from '../quant/indicators';
-import {detectRegime} from '../quant/regime';
+import {detectRegime,regimeFactors} from '../quant/regime';
 import {liquidity20} from '../liquidity';
 
 export type Condition={label:string;met:boolean;points:number;detail:string};
@@ -20,23 +20,24 @@ export function marketUnlock(index?:Feed):Unlock|null{
  const state=detectRegime(bars);
  if(state.regime!=='BEAR'&&state.regime!=='STRONG_BEAR')return null;
  const s=lastSnapshot(computeFeatures(bars));
- const above=(label:string,ma:number,met:boolean,points:number):Condition=>({label:'Đóng cửa trên '+label,met,points,
-  detail:label+' '+n(ma)+', hiện '+n(s.close)+(met?'':' (cách '+n((ma/s.close-1)*100)+'%)')});
- const flag=(label:string,met:boolean,points:number):Condition=>({label,met,points,detail:met?'Đạt':'Chưa đạt'});
- return {regime:state.regime,score:state.score,need:state.regime==='STRONG_BEAR'?40:50,conditions:[
-  above('MA20',s.ma20!,!!s.aboveMa20,20),above('MA50',s.ma50!,!!s.aboveMa50,20),above('MA200',s.ma200!,!!s.aboveMa200,30),
-  flag('MA20 dốc lên',s.ma20Slope!>0,10),flag('MA50 dốc lên',s.ma50Slope!>0,10),flag('CMF20 dương',s.cmf20!>0,10)]};
+ const conditions=regimeFactors(s).map(({met,points},i)=>{
+  if(i>=3)return {label:['MA20 dốc lên','MA50 dốc lên','CMF20 dương'][i-3],met,points,detail:met?'Đạt':'Chưa đạt'};
+  const label=['MA20','MA50','MA200'][i],ma=[s.ma20!,s.ma50!,s.ma200!][i];
+  return {label:'Đóng cửa trên '+label,met,points,
+   detail:label+' '+n(ma)+', hiện '+n(s.close)+(met?'':' (cách '+n((ma/s.close-1)*100)+'%)')};
+ });
+ return {regime:state.regime,score:state.score,need:state.regime==='STRONG_BEAR'?40:50,conditions};
 }
 
-export type Strong={symbol:string;rs20:number;rs60:number;stretch:number;atrs:number;hot:boolean};
+export type Strong={symbol:string;rs20:number;rs60:number;stretch:number;atrs:number|null;hot:boolean};
 /** Cách MA20 bao nhiêu % và bao nhiêu ATR14. Trên 3 ATR coi là quá nóng: mạnh nhưng không nên đuổi. Ngưỡng tham khảo, chưa backtest. */
 export const HOT_ATR=3;
 export function stretchOf(b:readonly {high:number;low:number;close:number}[]){
  const close=b.at(-1)!.close,ma=b.slice(-20).reduce((t,x)=>t+x.close,0)/Math.min(20,b.length);
  const tr=b.slice(-15).slice(1).map((x,i,_)=>{const prev=b[b.length-_.length+i-1].close;return Math.max(x.high-x.low,Math.abs(x.high-prev),Math.abs(x.low-prev));});
  const atr=tr.reduce((t,x)=>t+x,0)/tr.length;
- const atrs=atr>0?(close-ma)/atr:0;
- return {stretch:(close/ma-1)*100,atrs,hot:atrs>HOT_ATR};
+ const atrs=Number.isFinite(atr)&&atr>0&&b.length>=20?(close-ma)/atr:null;
+ return {stretch:(close/ma-1)*100,atrs,hot:atrs!=null&&atrs>HOT_ATR};
 }
 /** Mã khoẻ hơn thị trường ở cả 20 và 60 phiên, trên MA20 và MA50, đủ thanh khoản. Chỉ để canh, không phải lệnh mua. */
 export function strongerThanMarket(analyses:readonly Analysis[],feeds:Record<string,Feed>,minValue:number,limit=8):Strong[]{

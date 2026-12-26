@@ -43,13 +43,13 @@ function Contractions({market,ready,onOpen}:Props){
     <div className="ov-head"><h3>Đang theo dõi · {rows.length} mã</h3>
       <small>KL bình quân so với phiên gốc · Giá tính bằng đồng</small></div>
     <div className="ov-contractions">
-      <div><span>Mã</span><span>Phiên nổ</span><span>Đã co</span><span>KL TB so phiên nổ</span>
+      <div><span>Mã</span><span>Phiên nổ</span><span>Tuổi · mức co khi xác nhận</span><span>KL TB hiện tại so gốc</span>
         <span>KL phiên cuối</span><span>Giá hiện tại</span><span>Đáy – đỉnh phiên nổ</span><span>Vị trí trong biên</span></div>
       {rows.map(r=><button key={r.symbol} disabled={!ready.has(r.symbol)} onClick={()=>onOpen(r.symbol)}>
         <strong>{r.symbol}</strong>
         <span><b className="rise">{signed(r.rise)}% · {fmt(r.ratio,1)}×</b><small>{formatVnSession(r.time)}</small></span>
         <span>{r.age} phiên<small>xác nhận {formatVnSession(r.confirmedAt)} · −{fmt(r.confirmedDrop,1)}%</small></span>
-        <span>{signed(-r.drop)}%</span><span>{fmt(r.lastVolume,0)}%</span>
+        <span>{signed(-r.drop)}%</span><span>{r.lastVolume===0?"Không giao dịch":fmt(r.lastVolume,1)+"%"}</span>
         <span><b>{r.price.toLocaleString('vi-VN')}</b><small className={tint(r.change)}>từ {r.origin.toLocaleString('vi-VN')} ({signed(r.change)}%)</small></span>
         <span>{r.low.toLocaleString('vi-VN')} – {r.high.toLocaleString('vi-VN')}</span>
         <span>{fmt(r.position,0)}%<small>{r.position>=75?'sát đỉnh':r.position<=25?'sát đáy':'giữa biên'}</small></span>
