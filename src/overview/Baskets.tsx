@@ -28,8 +28,7 @@ export default function Baskets({report,leading,onOpen}:{report:RecommendReport|
     <Compact name="ứng viên theo mục tiêu" identify={x=>x.symbol+' '+x.reason}
      groups={baskets.map(([label,items],i)=>({label,tone:['sky','mint','lilac'][i],items:items.map(x=>({...x,label}))}))}>
      {page=><ul className="hz-cards hz-baskets">{page.map(x=>{
-       const signals:Signal[]=[{source:'Scanner',verdict:'neutral',headline:x.reason,plan:x.plan},
-         {source:x.label,verdict:x.inRange?'support':'neutral',headline:x.reason}];
+       const signals:Signal[]=[{source:x.label,verdict:x.inRange?'support':'neutral',headline:x.reason,plan:x.plan}];
        if(leading.includes(x.symbol))signals.push({source:'Dẫn dắt',verdict:'support',headline:'Có trong Nên xem trước'});
        return <StockCard key={x.label+x.symbol} symbol={x.symbol} industry={x.industry} signals={signals} onOpen={onOpen}/>;
      })}</ul>}
