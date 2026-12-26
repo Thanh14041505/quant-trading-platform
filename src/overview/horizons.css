@@ -43,3 +43,4 @@
 .hz-chip{display:inline-block;margin:0 6px 6px 0;padding:2px 8px;border:1px solid currentColor;border-radius:20px;font-size:.8rem}
 .hz-support{color:var(--up)}.hz-against{color:var(--down)}.hz-neutral{color:inherit}.hz-missing{color:var(--muted);border-style:dashed}
 .hz-card summary{cursor:pointer}
+.hz-block{margin:4px 0 8px;font-size:.9rem;color:var(--muted)}

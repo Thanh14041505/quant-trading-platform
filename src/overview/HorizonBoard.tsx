@@ -5,6 +5,8 @@ import type {Quote} from './market';
 import {HORIZONS,horizonView,marketStance,connectDots,pickChanges,replayPicks,type Horizon} from './horizons';
 import Baskets from './Baskets';
 import StockCard from './StockCard';
+import {blockerOf} from './blocker';
+import type {Analysis} from '../model';
 import {buildSignals} from './profile';
 import {displayHistory} from '../institutional/display';
 import {useRegime} from './regime-store';
@@ -19,9 +21,9 @@ const tone=(v:number|null)=>!v?'':v>0?'hz-up':'hz-down';
 const TREND={up:'Tăng',down:'Giảm',side:'Đi ngang'};
 const NAME:Record<Horizon,string>={1:'Phiên này',5:'5 phiên',20:'20 phiên',60:'60 phiên'};
 
-interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null;participants:readonly ParticipantHistoryRow[]}
+interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null;participants:readonly ParticipantHistoryRow[];analyses:Analysis[];final:boolean}
 
-export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report,participants}:Props){
+export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report,participants,analyses,final}:Props){
   const [h,setH]=useState<Horizon>(5);
   // Ngành tính trên toàn rổ; mã dẫn dắt phải đạt sàn thanh khoản người dùng chọn.
   const views=useMemo(()=>HORIZONS.map(x=>{
@@ -75,6 +77,7 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     <h3>Nên xem trước</h3>
     <p>Mới vào so với phiên trước: {changes.added.join(', ')||'không có'}. Rớt khỏi danh sách: {changes.removed.join(', ')||'không có'}.</p>
     <ul className="hz-cards">{picks.map(p=><StockCard key={p.symbol} symbol={p.symbol} industry={p.industry} onOpen={onOpen}
+      blocker={p.actionable?undefined:blockerOf(analyses.find(a=>a.row.symbol===p.symbol),final)}
       signals={buildSignals({...p,stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}/>)}</ul>
     <p><button onClick={()=>setReplayed({quotes,result:replayPicks(index,quotes)})}>Kiểm chứng danh sách trong quá khứ</button></p>
     {replay&&<p>{replay.average===null?'Chưa đủ lịch sử để kiểm chứng.':`${replay.periods} đợt, mỗi đợt giữ 5 phiên: trung bình ${pct(replay.average)} so với VNINDEX, thắng chỉ số ${replay.wins}/${replay.periods} đợt. Chưa trừ phí, không lọc thanh khoản, không gồm điểm Scanner, chỉ trên các mã đang có trong rổ.`}</p>}
