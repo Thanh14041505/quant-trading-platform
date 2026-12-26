@@ -10,7 +10,10 @@ import {scanSnapshot} from '../src/decision/snapshot';
 
 const fixture=JSON.parse(readFileSync('docs/entry-audit/provider-sample.json','utf8')).feeds as Record<string,Feed>;
 const dates=['2026-01-13','2026-06-15','2026-10-23'];
+import {ticketEntry} from '../src/execution';
+import {deepStrictEqual} from 'node:assert';
 const results:unknown[]=[];
+const baseline:unknown[]=[];
 for(const date of dates){
  const clock=Date.parse(date+'T17:00:00+07:00');
  const feeds=Object.fromEntries(Object.entries(fixture).flatMap(([symbol,f])=>{
@@ -32,6 +35,9 @@ for(const date of dates){
   results.push({date,alphaExposure,regime:signals.regime,rows:analyses.map(a=>{
    const x=signals.tplusExecution.get(a.row.symbol)!;const t=recommendationTicket(a,x);
    const r=records.get(a.row.symbol)!;
+   const z=ticketEntry(r.finalTicket);
+   baseline.push([date,alphaExposure,r.symbol,r.finalStatus,r.source,r.selectedId,z?.low??null,z?.high??null,
+    r.finalTicket?.sl??null,r.finalTicket?.tp1??null,r.finalTicket?.tp2??null,r.finalTicket?.shares??null]);
    return {symbol:a.row.symbol,raw:a.decision,status:x.status,source:x.source,reason:x.reason,primary:a.primaryId,
     selected:r.candidates.find(c=>c.id===r.selectedId)?.setupId??null,rawTicket:r.rawTicket,finalTicket:r.finalTicket,
     gates:r.gates,
@@ -40,4 +46,7 @@ for(const date of dates){
   })});
  }
 }
-process.stdout.write(JSON.stringify(results,null,2)+'\n');
+if(process.argv.includes('--verify')){
+ deepStrictEqual(baseline,JSON.parse(readFileSync('docs/entry-audit/decision-4dcd537.json','utf8')));
+ console.log('Khớp '+baseline.length+' quyết định');
+}else console.log(JSON.stringify(process.argv.includes('--compact')?baseline:results,null,2));
