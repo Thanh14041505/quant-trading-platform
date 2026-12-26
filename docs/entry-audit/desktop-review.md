@@ -56,3 +56,13 @@ Lệnh cuối dự kiến từ chối bộ mẫu này. Mã lần chạy và SHA 
 ~~~sh
 node --import tsx scripts/compare-frozen.ts /tmp/lots.json
 ~~~
+
+## D02 · Giả định đã nắm giữ từ đầu kỳ
+
+Xét riêng từng mã như một vị thế mở sẵn, không gán số lượng hoặc tự suy luận quyền bán. Trong 12 mã, A2 báo bán lần đầu sớm hơn A0 cho 10 mã, cùng ngày cho MML và ORS. Chẳng hạn POW chuyển ngày báo đầu tiên từ 28/08 sang 20/05. Mỗi mã là một tình huống độc lập. Không gộp thành một danh mục giả định. Xem firstIntentForExistingPosition trong JSON.
+
+Khi có lịch lô được xác minh, thêm symbol cho mỗi lot và truyền tệp trace để đối chiếu cả A0–A3. Lô mở trước đầu lịch được xem là còn nguyên lúc bắt đầu. Cần khai báo sellable cho toàn bộ lượng còn lại của lô. Không nội suy phần quyền bán thiếu. Ý định cuối ngày chỉ xét ở mở cửa tiếp theo. Theo dõi riêng ngày chạm, ngày phát hiện, phiên khớp, lý do bị chặn, số cổ phiếu và kết quả sau phí. Thiếu ngày hoặc trùng tín hiệu sẽ làm phép so sánh dừng.
+
+~~~sh
+node --import tsx scripts/compare-frozen.ts /tmp/lots.json /tmp/d-trace
+~~~

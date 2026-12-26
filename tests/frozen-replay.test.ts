@@ -28,3 +28,22 @@ test('Đỉnh trước ngày phá nền cố định, dữ liệu sau ngày khó
  assert.equal(blueSkyWindow(candles,'2026-10-03','2026-10-03'),null);
  assert.match(evidenceNote(true,100,50),/Chỉ mô tả/);
 });
+
+import {compareHeld} from '../src/validation/frozen-replay';
+test('A0–3 trên cùng lô. Ý định sau chốt không dùng giá ngày phát hiện. Chờ đến khi có quyền bán.',()=>{
+ const held={...lot,symbol:'POW'},days=['2026-10-02','2026-10-05','2026-10-06'];
+ const rows=['A0','A1','A2','A3'].flatMap((variant,i)=>days.map((day,j)=>({variant,day,sell:i>1&&!j,symbol:'POW'})));
+ const bars=[bar(2,19600,20500),{...bar(5,19500,20100),sellable:false},bar(6,19300,20200,19500)];
+ const results=compareHeld(held,bars,days,rows);
+ assert.deepEqual(results.map(x=>x.frozen.remaining),[200,200,0,0]);
+ const events=results[2].frozen.trace;
+ assert.equal(events[0].qty,0);
+ assert.equal(events[1].blockedBy,'NOT_SELLABLE');
+ assert.equal(events[2].detected,days[0]);
+ assert.equal(events[2].filledOn,days[2]);
+ assert.equal(events[2].fill,19500);
+ assert.equal(events[2].reason,'INTENT');
+ assert.throws(()=>compareHeld(held,bars,days,rows.slice(1)));
+ assert.throws(()=>compareHeld(held,bars.slice(1),days,rows));
+ assert.throws(()=>replayExit({...held,day:'2026-02-31'},bars));
+});

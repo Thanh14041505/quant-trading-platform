@@ -16,6 +16,10 @@ const probes=intent.summaries.map(v=>{
  assert.equal(new Set(trace.map(x=>x.day+'/'+x.symbol)).size,trace.length);
  assert.ok(trace.every(x=>byDay.has(x.day+'/'+x.symbol)));
  return {...v,
+  firstIntentForExistingPosition:replay.manifest.scope.map(symbol=>{
+   const sells=trace.filter(x=>x.symbol===symbol&&x.sell).sort((a,b)=>a.day.localeCompare(b.day));
+   return {symbol,first:sells[0]?.day??null,execution:'UNVERIFIED'};
+  }),
   sellAndTicket:trace.filter(x=>x.sell&&x.ticket).map(({symbol,day,status,focus,maLoss,bearVeto})=>({symbol,day,status,focus,maLoss,bearVeto})),
   sellOnly:trace.filter(x=>x.sell&&!x.ticket).length};
 });

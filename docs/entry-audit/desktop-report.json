@@ -136,6 +136,68 @@
       "sells": 441,
       "focusChanged": 0,
       "sellOnly": 441,
+      "firstIntentForExistingPosition": [
+        {
+          "symbol": "ACB",
+          "first": "2026-05-05",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BAF",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BSR",
+          "first": "2026-06-26",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "CEO",
+          "first": "2026-05-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "DPR",
+          "first": "2026-06-24",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "MML",
+          "first": "2026-09-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "NAB",
+          "first": "2026-09-03",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "ORS",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "PAN",
+          "first": "2026-06-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "POW",
+          "first": "2026-08-28",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "TTA",
+          "first": "2026-05-08",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "VSC",
+          "first": "2026-05-06",
+          "execution": "UNVERIFIED"
+        }
+      ],
       "sellAndTicket": []
     },
     {
@@ -144,6 +206,68 @@
       "sells": 441,
       "focusChanged": 7,
       "sellOnly": 441,
+      "firstIntentForExistingPosition": [
+        {
+          "symbol": "ACB",
+          "first": "2026-05-05",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BAF",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BSR",
+          "first": "2026-06-26",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "CEO",
+          "first": "2026-05-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "DPR",
+          "first": "2026-06-24",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "MML",
+          "first": "2026-09-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "NAB",
+          "first": "2026-09-03",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "ORS",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "PAN",
+          "first": "2026-06-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "POW",
+          "first": "2026-08-28",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "TTA",
+          "first": "2026-05-08",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "VSC",
+          "first": "2026-05-06",
+          "execution": "UNVERIFIED"
+        }
+      ],
       "sellAndTicket": []
     },
     {
@@ -152,6 +276,68 @@
       "sells": 668,
       "focusChanged": 0,
       "sellOnly": 667,
+      "firstIntentForExistingPosition": [
+        {
+          "symbol": "ACB",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BAF",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BSR",
+          "first": "2026-05-25",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "CEO",
+          "first": "2026-05-08",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "DPR",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "MML",
+          "first": "2026-09-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "NAB",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "ORS",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "PAN",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "POW",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "TTA",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "VSC",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        }
+      ],
       "sellAndTicket": [
         {
           "symbol": "POW",
@@ -169,6 +355,68 @@
       "sells": 668,
       "focusChanged": 7,
       "sellOnly": 667,
+      "firstIntentForExistingPosition": [
+        {
+          "symbol": "ACB",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BAF",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BSR",
+          "first": "2026-05-25",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "CEO",
+          "first": "2026-05-08",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "DPR",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "MML",
+          "first": "2026-09-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "NAB",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "ORS",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "PAN",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "POW",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "TTA",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "VSC",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        }
+      ],
       "sellAndTicket": [
         {
           "symbol": "POW",
