@@ -68,6 +68,8 @@ export function holdEvidence(companies, membership, feeds, day, missing = {}, ap
       valueCeiling: limited?null:reference * denominator,
       basis: hist ? (useP25?'P25 ':'trung vị ')+hist.years+' năm' : 'trung vị '+val.peerN[metric]+' mã cùng ngành',
       roe: fund.roe, roa: fund.roa, day,
+      balance:{bank:policy.id==='bank',debtEquity:evidence.inputs.debtEquity??null,
+        npl:evidence.inputs.npl??null,llr:evidence.inputs.llr??null},
     };
   }
   return result;

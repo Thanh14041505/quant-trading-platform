@@ -94,6 +94,7 @@ export interface SectorFlow {
   coverage: number; members: number; baseSymbols: string[]; accumulation: number; leaders: string[]; rank: number | null; inflow: boolean; note: string;
 }
 export interface RecommendReport {
+  longBasket?:ReturnType<typeof import('../overview/long-basket').longBasket>;
   horizonRecords?:HorizonRecord[];
   horizonRun?:import('../decision/horizons').HorizonRun;
   decisionRun?:import('../decision/record').DecisionRun;
@@ -355,6 +356,7 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
 }
 
 export interface HoldEvidence {
+  balance?:{bank:boolean;debtEquity:number|null;npl:number|null;llr:number|null};
   income?:Income;
   receivedAt?:number;
   qualityFailures?:string[];
