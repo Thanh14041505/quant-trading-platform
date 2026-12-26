@@ -9,9 +9,10 @@ export interface Signal{source:string;verdict:Verdict;headline:string;note?:stri
 export interface ProfileInput{
   horizons:number[];sectorLead:boolean;actionable:boolean;stance:string;
   fit?:{strategy:string;n:number}|null; // undefined: chưa chạy backtest
-  flow?:{foreign:number|null;prop:number|null;covered?:{foreign:number;prop:number}};records:readonly (DecisionRecord|HorizonRecord)[];
+  flow?:{foreign:number|null;prop:number|null;covered?:{foreign:number;prop:number}};records:readonly HorizonRecord[];
 }
 
+type CandidateProfile=Omit<ProfileInput,'records'>&{records:readonly (DecisionRecord|HorizonRecord)[]};
 type Side={net:number|null;covered:number};
 // Lấy đúng số ròng mà workspace dùng: chỉ có giá trị khi đủ toàn bộ phiên.
 export const flowOf=(w:{foreign:Side;proprietary:Side})=>({foreign:w.foreign.net,prop:w.proprietary.net,
@@ -30,13 +31,13 @@ function participants(flow:ProfileInput['flow']):Signal{
   const verdict=foreign>0&&prop>0?'support':foreign<0&&prop<0?'against':'neutral';
   return {source,verdict,headline:`5 phiên: ngoại ${bil(foreign)}, tự doanh ${bil(prop)}`};
 }
-function research(records:ProfileInput['records'],horizon:HorizonRecord['horizon'],source:string):Signal{
+function research(records:CandidateProfile['records'],horizon:HorizonRecord['horizon'],source:string):Signal{
   const r=records.find((x):x is HorizonRecord=>x.horizon===horizon);
   if(!r||r.status==='UNKNOWN')return {source,verdict:'missing',headline:'Chưa có dữ liệu'};
   return {source,verdict:r.status==='IN_RANGE'?'support':'neutral',headline:r.reason};
 }
 
-export function buildSignals(x:ProfileInput):Signal[]{
+export function buildSignals(x:CandidateProfile):Signal[]{
   const decision=x.records.find((record):record is DecisionRecord=>record.horizon==='TPLUS');
   return [
     {source:'Giá',verdict:'support',headline:`Mạnh hơn VNINDEX ở khung ${x.horizons.join(', ')} phiên`},
