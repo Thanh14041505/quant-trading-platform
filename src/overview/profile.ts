@@ -42,7 +42,6 @@ export function buildSignals(x:ProfileInput):Signal[]{
     participants(x.flow),
     research(x.records,'HOLD_VALUE','Cơ bản và định giá'),
     research(x.records,'INCOME','Cổ tức'),
-    {source:'Thị trường',verdict:x.stance==='Mở mua có chọn lọc'?'support':x.stance==='Hạn chế mua mới'?'against':x.stance==='Chưa đủ dữ liệu'?'missing':'neutral',headline:x.stance},
     {source:'Backtest',verdict:x.fit===undefined?'missing':x.fit?'support':'neutral',
       headline:x.fit===undefined?'Chưa chạy backtest theo thị trường':x.fit?`Từng có lãi với ${x.fit.strategy} trong trạng thái này (${x.fit.n} lệnh, mẫu nhỏ)`:'Chưa đủ bằng chứng trong trạng thái này'},
     {source:'Scanner',verdict:x.actionable?'support':'neutral',headline:x.actionable?'Có thể hành động':'Chưa có điểm mua',plan:x.plan},
