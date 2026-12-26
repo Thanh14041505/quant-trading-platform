@@ -1,3 +1,4 @@
+import {legacyPreview} from '../portfolio/lot-ledger';
 import {PositionGuide} from './PositionGuide';
 import {HoldingsToday} from './HoldingsToday';
 import { useMemo, useState } from 'react';
@@ -19,6 +20,11 @@ export function Portfolio({ market, feeds, demo, apply, settings }) {
     [floor, limit] = useState(7),
     [rate, participate] = useState('2');
   const book = useMemo(() => ledger(text, market.asOf), [text, market.asOf]);
+  const preview = useMemo(() => {
+    if (book.error || !text.trim()) return null;
+    try { return legacyPreview(text, demo ? 'demo' : 'live', market.asOf); }
+    catch { return null; }
+  }, [text, demo, market.asOf, book]);
   const held = useMemo(
     () =>
       book.stocks
@@ -73,6 +79,12 @@ export function Portfolio({ market, feeds, demo, apply, settings }) {
         }}
         placeholder={'2025-01-02,FPT,MUA,100,105000,15750\n2025-06-02,FPT,CT,100,1000,5000'}
       />
+      {preview && <details>
+        <summary>Đối soát {preview.lots.length} lần mua · {preview.pending.length} dòng chưa rõ lô</summary>
+        <p>Chỉ xem chứng từ mua ban đầu. Chưa trừ các lần bán chưa gán lô. Sổ gốc vẫn tính số dư theo mã.</p>
+        <ul>{preview.lots.map(l => <li key={l.id}>{l.id} · {l.day} · {l.symbol} · {l.qty} CP × {l.price}đ · phí {l.fee}đ</li>)}</ul>
+        {preview.pending.map(e => <p className="warning" key={e.id}>{e.day} · {e.symbol} · {e.kind} {e.qty} CP cần đối soát</p>)}
+      </details>}
       <div className="session-inputs">
         <button type="button" className="button subtle" disabled={!!book.error} onClick={save}>
           Lưu sổ trên máy
