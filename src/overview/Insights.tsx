@@ -12,7 +12,7 @@ import type {Feed} from '../model';
 import type {TradingMembership} from '../workspace/sector-context';
 import {signed,tint} from './IndexChart';
 import type {overviewMarket} from './market';
-import {displayHistory} from '../institutional/display';
+import {displayHistory,type DisplayWindow} from '../institutional/display';
 import {participantCalendar} from '../institutional/participant-history';
 import type {ScanSummary} from './signals';
 
@@ -25,7 +25,7 @@ export interface Props extends FilterProps {
   market:ReturnType<typeof overviewMarket>;
   feeds:Record<string,Feed>;
   membership:TradingMembership;
-  participants:ParticipantHistoryRow[];scanSymbols?:string[];displayDay?:string;
+  participants:ParticipantHistoryRow[];scanSymbols?:string[];display?:DisplayWindow;
   ready:Set<string>;
   onOpen:(symbol:string)=>void;
   flow:ScanSummary['flow'];
@@ -38,8 +38,9 @@ function Ranks({rows,format}:{rows:{symbol:string;value:number}[];format:(n:numb
   </div>)}</div>;
 }
 
-function Participants({participants,market,demo,scanSymbols,displayDay,feeds}:Props){
-  const [period,setPeriod]=useState<ParticipantPeriod>(1);
+function Participants({participants,market,demo,scanSymbols,display,feeds}:Props){
+  const [local,setLocal]=useState<ParticipantPeriod>(5);
+  const {period,setPeriod,day:displayDay}=display??{period:local,setPeriod:setLocal,day:""};
   const history=useMemo(()=>demo||!participants.length?null:displayHistory({rows:participants,symbols:scanSymbols??market.quotes.map(q=>q.symbol),calendar:participantCalendar(feeds.VNINDEX),asOf:displayDay}),
     [demo,participants,market,scanSymbols,displayDay,feeds]);
   return <section className="ov-card ov-wide">

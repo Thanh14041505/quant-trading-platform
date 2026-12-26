@@ -530,6 +530,7 @@ test('overview combines local Hold and partial participant records with a closed
   await page.getByRole('button',{name:/KL thấp ≤/}).click();
   await expect(page.locator('button.ov-row strong')).toHaveText('TCB');
   await page.locator('.ov-actors').scrollIntoViewIfNeeded();
+  await page.getByRole('group',{name:'Kỳ giao dịch ròng'}).getByText('1 phiên',{exact:true}).click();
   await expect(page.locator('.ov-metrics')).toContainText('12.50×');
   await expect(page.locator('.ov-actors')).toContainText('Phần có số +2 tỷ');
   await expect(page.locator('.ov-actors')).toContainText('Phần có số -1 tỷ');

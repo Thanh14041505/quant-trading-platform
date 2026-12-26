@@ -215,7 +215,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
       {today&&<DailyPlan {...frame} {...{settings,onOpen,stale}}/>}
       {today&&impact&&<ScreenBoundary><Ideas feeds={feeds} key={String(demo)} {...{settings,scope,report,market,ready,onOpen,demo,working}} liquidity={impact}/></ScreenBoundary>}
     </div>
-    {studies&&total>0&&!working&&<ScreenBoundary><Insights scanSymbols={scope} displayDay={daily.participants.display?.day} filter={liquidity} onFilter={onFilter} {...{apiKey,active,market,feeds,demo,membership,participants,ready,onOpen}} flow={data.flow}/></ScreenBoundary>}
+    {studies&&total>0&&!working&&<ScreenBoundary><Insights scanSymbols={scope} display={daily.participants.display} filter={liquidity} onFilter={onFilter} {...{apiKey,active,market,feeds,demo,membership,participants,ready,onOpen}} flow={data.flow}/></ScreenBoundary>}
     {excluded.length>0&&<details className="ov-missing"><summary>{excluded.length} mã ngoài thống kê · Thiếu dữ liệu hoặc lệch phiên</summary><p>{excluded.join(' · ')}</p></details>}
   </div>;
 }
