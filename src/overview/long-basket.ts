@@ -1,9 +1,10 @@
+import type {Income} from '../recommend/income';
 import type {HorizonRecord} from '../decision/horizons';
 import type {HoldEvidence} from '../recommend/engine';
 
 const finite=(value:number|null|undefined):value is number=>value!=null&&Number.isFinite(value);
 
-export function longBasket(records:readonly HorizonRecord[],financials:Readonly<Record<string,HoldEvidence>>,day:string){
+export function longBasket(records:readonly HorizonRecord[],financials:Readonly<Record<string,HoldEvidence>>,incomes:Readonly<Record<string,Income>>,day:string){
   const candidates=records.filter(row=>row.horizon==='INCOME'&&row.evidence.session===day&&
     (row.status==='WATCH'||row.status==='IN_RANGE'));
   const ranks=candidates.flatMap(row=>{
@@ -11,7 +12,7 @@ export function longBasket(records:readonly HorizonRecord[],financials:Readonly<
     const yieldPct=row.evidence.yieldPct;
     if(!fund||fund.day!==day||!fund.quality||!row.evidence.incomeRegular||!finite(yieldPct)||
       yieldPct<4||yieldPct>=10||!finite(fund.roe)||!finite(fund.ratio)||fund.ratio<=0||fund.ratio>1||
-      !fund.balance||fund.income?.warning)return [];
+      !fund.balance||!incomes[row.symbol]||incomes[row.symbol].warning)return [];
     const {bank,debtEquity,npl,llr}=fund.balance;
     // Ngân hàng đánh giá chất lượng tín dụng theo cùng ngưỡng của hồ sơ ngành.
     // Doanh nghiệp khác cần số nợ vay để xếp, cùng các điều kiện chất lượng đã tính.

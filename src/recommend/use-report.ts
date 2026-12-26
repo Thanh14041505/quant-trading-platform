@@ -67,7 +67,7 @@ export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings
       try{if(horizons&&picks)horizonRecords=horizons.horizonResearch({analyses,scope:scanScope,feeds,day:report.asOf,clock:signals.clock,
         mode,technical:picks.technicalAll,combined:picks.combined,nearValue:picks.nearValue,bases:picks.bases,financials,incomes,incomeObservedAt});}
       catch(e){console.error('Không thể dựng hồ sơ kỳ hạn',e);}
-      return {...report,horizonRecords,longBasket:report.provisional?undefined:longBasket(horizonRecords??[],financials,report.asOf)};
+      return {...report,horizonRecords,longBasket:report.provisional?undefined:longBasket(horizonRecords??[],financials,incomes,report.asOf)};
     }
     catch(e){console.error(e);return null;}
   },[scanning,analyses,feeds,settings,industryMap,mode,financials,signals,scanScope,incomes,incomeObservedAt,horizons]);
