@@ -140,7 +140,7 @@ export function Highlights(props:Props){
       <button key={key} aria-pressed={tab===key} onClick={()=>setTab(key)}>{tabs[key][0]}</button>)}</div>
     {tab==='impact'?<Impact key={props.market.asOf} {...props}/>:<>
       <p>{tabs[tab][3]}</p>
-      {(tab==='dry'||tab==='volume')&&ftseNotice(props.market.asOf)&&<p className="warning">{ftseNotice(props.market.asOf)}</p>
+      {(tab==='dry'||tab==='volume')&&ftseNotice(props.market.asOf)&&<p className="warning">{ftseNotice(props.market.asOf)}</p>}
       {tab==='dry'?<Contractions {...props}/>:<Leaders {...props} tab={tab}/>}
     </>}
   </section>;
