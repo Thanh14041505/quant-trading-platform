@@ -115,9 +115,11 @@ test('Chạy cuối ngày thêm mã đang giữ vào đúng phiên, giữ nguyê
  });
  await page.goto('/#overview');
  const control=page.getByRole('region',{name:'Chuẩn bị phiên đầu tư'});
- await control.getByRole('button',{name:'Chạy cuối ngày',exact:true}).click();
+ await control.getByRole('button',{name:'Chốt phiên',exact:true}).click();
  await expect(control).toContainText('Đã tải giá 6/6 mã');
- await expect(control).toContainText(/Dữ liệu bổ sung chưa đủ|Đã chạy các nguồn|Nguồn tổ chức chưa sẵn sàng/,{timeout:35000});
+ await expect(control).toContainText(/Đã cập nhật backtest theo trạng thái/,{timeout:35000});
+ await expect(control.getByLabel('Độ mới theo nguồn')).toContainText('Giá');
+ await expect(control.getByRole('button',{name:'Tải phần thiếu · Giá'})).toBeDisabled();
  expect(loaded.sort()).toEqual([...codes,'VNINDEX','ACB'].sort());
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('tplus.settings')!).watchlist)).not.toContain('ACB');
  expect(errors).toEqual([]);

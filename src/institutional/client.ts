@@ -283,7 +283,7 @@ export function useParticipantHistory(mode:'live'|'demo',apiKey:string,marketFee
   const [engineRows,setEngineRows]=useState(data.rows);
   if(!loading&&engineRows!==data.rows)setEngineRows(data.rows);
   const stop=useCallback(()=>controller.current?.abort(),[]);
-  const load=useCallback(async(symbols:readonly string[],through?:string)=>{
+  const load=useCallback(async(symbols:readonly string[],through?:string,options?:{refreshMissing?:boolean})=>{
     if(mode!=='live'||!ready||controller.current||retryAt!==undefined&&retryAt>Date.now())return;
     const codes=[...new Set(symbols.map(code=>code.trim().toUpperCase()).filter(Boolean))];
     if(!codes.length||codes.some(code=>!CODE.test(code)||code==='VNINDEX'||code==='VN30')){
@@ -313,7 +313,7 @@ export function useParticipantHistory(mode:'live'|'demo',apiKey:string,marketFee
       anchor??=participantCalendar(calendar).at(-1);
       const outcome=await syncParticipantCodes(codes,{
         signal:c.signal,request:symbol=>fetchParticipant(symbol,anchor,apiKey,c.signal),
-        cached:symbol=>codes.length>1&&participantRecentlyChecked(current.coverage[symbol],anchor),
+        cached:symbol=>!options?.refreshMissing&&codes.length>1&&participantRecentlyChecked(current.coverage[symbol],anchor),
         onPacket:async packet=>{
           packets.push(packet);
           for(const side of ['f','p'] as const){

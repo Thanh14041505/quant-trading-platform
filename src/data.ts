@@ -32,7 +32,7 @@ export async function saveFeeds(feeds:Record<string,Feed>,options:Parameters<typ
  try{localStorage.setItem('tplus.snapshot',JSON.stringify({version:3,savedAt:meta.savedAt,count:meta.symbols.length}));}catch{/* IndexedDB commit is authoritative, pointer is optional. */}
  return meta;
 }
-export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:AbortSignal,onProgress:(done:number,total:number,series:Record<string,Feed>,errors:Record<string,string>)=>void, previous?:{feeds:Record<string,Feed>;errors:Record<string,string>},onLegacy?:()=>void) {
+export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:AbortSignal,onProgress:(done:number,total:number,series:Record<string,Feed>,errors:Record<string,string>)=>void, previous?:{feeds:Record<string,Feed>;errors:Record<string,string>;refresh?:ReadonlySet<string>},onLegacy?:()=>void) {
  const readFeed=createMarketReader(bars,signal,onLegacy);
  let legacyLocal=false;
  // Discard expired / different-history caches before a new scan. They must not retain old full universes indefinitely.
@@ -47,7 +47,7 @@ export async function fetchFeeds(symbols:string[],bars:number,key:string,signal:
  // Three symbols + VNINDEX fit a single bounded request. Sequential batches keep pressure predictable.
  for(let i=0;i<uniq.length;i+=4) {
   signal.throwIfAborted();
-  const batch=uniq.slice(i,i+4),missing=batch.filter(s=>{const hit=memory.get(`${s}:${bars}`);if(hit&&!needsVndirectBasis(s,hit)&&!needsCloseRefresh(hit,Date.now())&&Date.now()-hit.fetchedAt<TTL){series[s]={...hit,cached:true};return false;}return true;});
+  const batch=uniq.slice(i,i+4),missing=batch.filter(s=>{const hit=memory.get(`${s}:${bars}`);if(hit&&!previous?.refresh?.has(s)&&!needsVndirectBasis(s,hit)&&!needsCloseRefresh(hit,Date.now())&&Date.now()-hit.fetchedAt<TTL){series[s]={...hit,cached:true};return false;}return true;});
   let blocked:unknown;
   if(missing.length){
     try{

@@ -5,7 +5,7 @@ import {today} from '../hold/catalog.mjs';
 import {readRecord,writeRecord} from '../hold/storage.mjs';
 import type {Feed} from '../model';
 
-export type DailyResearch=Pick<ReturnType<typeof useReport>,'companies'|'setCompanies'|'hydrated'|'scope'|'horizonStatus'>;
+export type DailyResearch=Pick<ReturnType<typeof useReport>,'companies'|'packets'|'setCompanies'|'hydrated'|'scope'|'horizonStatus'>;
 type Kind='fundamental'|'dividends';
 type Job={kind:Kind;state:'running'|'partial'|'done'|'error'|'paused';done:number;total:number;detail:string;retryAt?:number};
 type Pack={rows?:unknown[];asOf?:string;stamp?:number;quote?:{date?:string}};

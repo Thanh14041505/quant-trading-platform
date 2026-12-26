@@ -96,5 +96,5 @@ export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings
       .catch(e=>{if(alive)setHorizonStatus('Chưa lưu: '+String(e));});
     return()=>{alive=false;};
   },[horizonRun?.id,mode]);
-  return {report:enriched,scope,industryMap,financials,missing,applied,hydrated,companies,setCompanies,horizonStatus};
+  return {report:enriched,scope,industryMap,financials,missing,applied,hydrated,companies,setCompanies,packets,horizonStatus};
 }

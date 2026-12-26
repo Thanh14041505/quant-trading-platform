@@ -1,3 +1,5 @@
+import {today} from '../hold/catalog.mjs';
+import {closeCoverage,sourceNames} from './close-coverage';
 import {lazy,useEffect,useMemo,useState} from 'react';
 import type {Feed,Settings} from '../model';
 import type {DecisionRun} from '../decision/record';
@@ -22,6 +24,7 @@ type Tab=keyof typeof tabs;
 
 export interface DailyScan {
  extend?:(codes:string[])=>void;
+ retryPrices?:(codes:readonly string[])=>void;
  busy:boolean;progress:number[];mayRetry:boolean;message:string;issues:Record<string,string>;retryAt:number;
  paused:boolean;onResume:()=>void;onPause:()=>void;run:(retry?:boolean)=>void;stop:()=>void;
 }
@@ -48,21 +51,14 @@ export function DailyControl({job,daily,report,scope,feeds,membership,day,demo,w
   return dailyCoverage(scope,feeds,day,ready,boards);
  },[coverageOpen,scope,feeds,day,ready,research.companies]);
  const matched=scope.filter(s=>membership[s]).length;
- const observed=report?.horizonRun?.parentRevision===run?.id?report?.horizonRun:undefined;
- const coverageRows=observed?.records??[];
- const fcount=coverageRows.filter(r=>r.horizon==='HOLD_VALUE'&&r.evidence.financialObservedAt!=null).length;
- const icount=coverageRows.filter(r=>r.horizon==='INCOME'&&r.evidence.yieldPct!=null).length;
- const todayActors={f:0,p:0};
- if(coverageOpen&&!demo){
-  const names=new Set(scope);
-  todayActors.f=new Set(participants.rows.filter(r=>names.has(r.symbol)&&r.date===day&&r.f!=null).map(r=>r.symbol)).size;
-  todayActors.p=new Set(participants.rows.filter(r=>names.has(r.symbol)&&r.date===day&&r.p!=null).map(r=>r.symbol)).size;
- }
+ const stamp=today();
+ const sources=useMemo(()=>closeCoverage({scope,day,stamp,feeds,companies:research.companies,
+  packets:research.packets,rows:participants.rows}),[scope,day,stamp,feeds,research.companies,research.packets,participants.rows]);
  const cooling=scan.retryAt>Date.now();
  return <section className="ov-card daily-controls" aria-label="Chuẩn bị phiên đầu tư">
   <div className="daily-title"><h2>Chuẩn bị phiên đầu tư</h2>
    <div className="daily-actions">
-    {job&&(job.running?<button className="button stop" onClick={job.stop}>Hủy chạy cuối ngày</button>:<button className="button primary" title="Tải giá, cơ bản, cổ tức và dữ liệu tổ chức" disabled={working||scan.busy||cooling||demo||participants.loading} onClick={job.start}>Chạy cuối ngày</button>)}
+    {job&&(job.running?<button className="button stop" onClick={job.stop}>Hủy chạy cuối ngày</button>:<button className="button primary" title="Tải giá, cơ bản, cổ tức và dữ liệu tổ chức" disabled={working||scan.busy||cooling||demo||participants.loading} onClick={job.start}>Chốt phiên</button>)}
     <button type="button" className="button primary" disabled={scan.busy||cooling||job?.running} onClick={()=>void scan.run()}>Chuẩn bị cuối phiên</button>
     {scan.busy&&<button type="button" className="button stop" onClick={scan.stop}>Dừng quét phiên</button>}
     {!scan.busy&&scan.mayRetry&&<button type="button" className="button subtle" disabled={cooling} onClick={()=>void scan.run(true)}>Tiếp tục mã còn thiếu</button>}
@@ -78,7 +74,26 @@ export function DailyControl({job,daily,report,scope,feeds,membership,day,demo,w
     demo?'Đang xem Demo. Chuẩn bị cuối phiên sẽ tải giá thật.':scan.message||'Quét giá một lần để lập kế hoạch từ dữ liệu đã chốt.'}
    {cooling&&' · Nguồn giới hạn đến '+ict(scan.retryAt)}
   </p>
+  {!demo&&day&&<div className="daily-tasks daily-freshness" aria-label="Độ mới theo nguồn">
+   {sources.map(({source,date,complete,total,missing})=>{
+    const actor=source==='foreign'||source==='proprietary';
+    const issue=source==='prices'?Object.keys(scan.issues).length+' lỗi tải giá':
+      job?.issues[source]??(actor?participants.issues.find(note=>note.toLowerCase().includes(source==='foreign'?'khối ngoại':'tự doanh')):undefined);
+    const disabled=working||scan.busy||job?.running||participants.loading||!missing.length||
+      (source==='prices'?cooling||!scan.retryPrices:!run||actor&&!!participants.retryAt);
+    return <section key={source} className="daily-task">
+     <h4>{sourceNames[source]}</h4>
+     <p>{complete}/{total} mã {source==='dividends'?'đã kiểm tra lịch':'đủ cùng phiên'} · {date||'Thiếu ngày dữ liệu'}</p>
+     {issue&&issue!=='0 lỗi tải giá'&&<small className="amber-text">{issue}</small>}
+     <button type="button" className="button subtle" disabled={disabled} aria-label={'Tải phần thiếu · '+sourceNames[source]}
+      onClick={()=>source==='prices'?scan.retryPrices?.(missing):job?.retry(source)}>Tải phần thiếu</button>
+    </section>;
+   })}
+  </div>}
   {job?.message&&<p role="status">{job.message} · {daily.book.status} · {research.horizonStatus} {participants.issues.join(" · ")}</p>}
+  {!!participants.issues.length&&<details><summary>Chi tiết lỗi nguồn giao dịch</summary>
+   <ul>{participants.issues.map((issue,i)=><li key={i}>{issue}</li>)}</ul>
+  </details>}
   {scan.busy&&<progress aria-label="Tiến độ tải giá" value={scan.progress[0]} max={scan.progress[1]||1}/>}
   <details onToggle={e=>setCoverageOpen(e.currentTarget.open)}><summary>Độ phủ và lỗi dữ liệu</summary>
    {coverage&&<>
@@ -86,7 +101,6 @@ export function DailyControl({job,daily,report,scope,feeds,membership,day,demo,w
     <div className="table-scroll"><table><thead><tr><th>Sàn theo hồ sơ nguồn</th><th>Yêu cầu</th><th>Đã nhận</th><th>Cùng phiên</th><th>Đã phân tích cùng phiên</th></tr></thead>
      <tbody>{coverage.boards.map(b=><tr key={b.board}><th scope="row">{b.board}</th><td>{b.requested}</td><td>{b.received}</td><td>{b.sameDay}</td><td>{b.analyzed}</td></tr>)}</tbody></table></div>
     <p>Cơ sở giá cùng phiên · {coverage.basis.map(([basis,n])=>basis+' '+n).join(' · ')||'chưa có'} · có phân ngành {matched}/{scope.length} mã.</p>
-    {!demo&&<p>Cơ bản dùng được {fcount}/{scope.length} · cổ tức có lợi suất {icount}/{scope.length} · ngoại {todayActors.f}/{scope.length} · tự doanh {todayActors.p}/{scope.length} trong phiên.</p>}
     {!!Object.keys(scan.issues).length&&<ul>{Object.entries(scan.issues).map(([symbol,note])=><li key={symbol}>{symbol} · {note}</li>)}</ul>}
    </>}
   </details>
