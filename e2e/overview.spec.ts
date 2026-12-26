@@ -879,10 +879,12 @@ base('SETUP-1 lưu tùy chọn, xem báo cáo và khôi phục khóa mặc đị
 test('Kết luận cuối ngày đọc được lý do ở 390px, mở thêm bằng bàn phím',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('/');
- await page.evaluate(()=>localStorage.setItem('tplus.settings',JSON.stringify({
-   watchlist:'FPT, SSI, VCB, TCB, VNM, HPG, GAS, VIC, MBB, BID, STB, VPB, DGC, HDB, MWG, PNJ, VHM, VRE, VCI, VIX, VND, SHS, ACB, CTG',bars:400,
- })));
- await page.reload();
+ // Fixture khởi tạo lại 8 mã khi tải trang. Đổi rổ qua giao diện để kiểm tra đúng nhóm trên 5 mã.
+ await page.getByRole('button',{name:'Chỉnh danh sách'}).click();
+ const dialog=page.getByRole('dialog');
+ await dialog.getByLabel('Danh sách mã',{exact:true}).fill('FPT, SSI, VCB, TCB, VNM, HPG, GAS, VIC, MBB, BID, STB, VPB, DGC, HDB, MWG, PNJ');
+ await dialog.getByRole('button',{name:'Lưu cài đặt'}).click();
+ await expect(page.getByRole('button',{name:'Quét 16 mã',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Thử Demo'}).click();
  const more=page.locator('.daily-group button[aria-expanded]').first();
  await expect(more).toBeVisible();
