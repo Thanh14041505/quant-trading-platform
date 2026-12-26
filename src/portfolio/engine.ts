@@ -47,6 +47,7 @@ export function lockedBar(b:Candle,previousClose:number,exchange:PortfolioSeries
  || (scenario!=='BASE'&&Math.abs(b.high-b.low)<=Math.max(.01,b.close*1e-7));
 }
 /** One cash account, deterministic signal ranking known at prior close, no margin. */
+import {transferBoard} from '../quant/hnx-transfer';
 export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:Settings,o:PortfolioOptions,onProgress?:(done:number,total:number)=>void,research?:ResearchExecution):PortfolioResult {
  validatePortfolio(o);if(!series.length||series.length>400)throw Error('Cần1–400 chuỗi giá.');if(new Set(series.map(x=>x.symbol)).size!==series.length)throw Error('Trùng mã.');
  for(const x of series)if(!x.candles.every((b,i)=>[b.time,b.open,b.high,b.low,b.close,b.volume].every(Number.isFinite)&&b.low>0&&b.high>=Math.max(b.open,b.close)&&b.low<=Math.min(b.open,b.close)&&b.volume>=0&&(i===0||day(b.time)>day(x.candles[i-1].time))))throw Error(x.symbol+': OHLCV không hợp lệ.');
@@ -64,6 +65,7 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
  let benchmarkEquity=o.capital,benchmarkShares=0;const bEntry=calendar[0].open*(1+slip);benchmarkShares=Math.floor(o.capital/(bEntry*(1+bf))/100)*100;const benchmarkCash=o.capital-benchmarkShares*bEntry*(1+bf);
  const currentEquity=()=>cash+settlements.reduce((a,x)=>a+x.value,0)+[...positions.values()].reduce((a,p)=>a+p.mark*p.shares,0);
  for(let at=0;at<calendar.length;at++){
+  const board=(item:PortfolioSeries)=>transferBoard(item.symbol,date)??item.exchange;
   const date=day(calendar[at].time),previous=at>0?day(calendar[at-1].time):null;
   for(let j=settlements.length-1;j>=0;j--)if(settlements[j].at<=at){cash+=settlements[j].value;settlements.splice(j,1);}
   const capacityUsed=new Map<string,number>();
@@ -77,7 +79,7 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
    if(hit&&!censored.has(p.symbol))p.mark=hit.b.open;
   }
   const allocationEquity=currentEquity(),allocationHoldings=[...positions.values()].map(p=>({...p}));
-  let allocationCash=cash,allocationRisk=allocationHoldings.reduce((a,p)=>a+Math.max(0,p.cost-fillPrice(p.stop,'SELL',slip,bySymbol.get(p.symbol)?.exchange)*p.shares*(1-sf)),0),allocationSlots=positions.size;
+  let allocationCash=cash,allocationRisk=allocationHoldings.reduce((a,p)=>a+Math.max(0,p.cost-fillPrice(p.stop,'SELL',slip,board(bySymbol.get(p.symbol)!))*p.shares*(1-sf)),0),allocationSlots=positions.size;
   let allocationGross=research?allocationHoldings.reduce((n,p)=>n+p.mark*p.shares,0):0;
   const allocationSectors=new Map<string,number>();for(const p of allocationHoldings){const sector=bySymbol.get(p.symbol)!.sector;allocationSectors.set(sector,(allocationSectors.get(sector)??0)+p.mark*p.shares);}
   const allocationSymbols=allocationHoldings.map(p=>p.symbol);
@@ -102,9 +104,9 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
     const desired=plan?partialQuantity(p.originalShares,p.originalShares,plan):0,target=p.entry+(plan?.partialR??0)*(p.entry-p.originalStop),partialHit=!!plan&&!openExit&&!stopHit&&desired>p.partialSold&&b.high>=target;
    if(p.exitPending||partialHit||targetHit){
     if(age<o.minSellSessions){skip('Chưa được bán theo giả định T+');}
-    else if(lockedBar(b,prev?.close??0,x.exchange,'SELL',o.scenario)){skip('Không giả định khớp bán trong phiên khóa / một giá');}
+    else if(lockedBar(b,prev?.close??0,board(x),'SELL',o.scenario)){skip('Không giả định khớp bán trong phiên khóa / một giá');}
     else {const cap=Math.floor(Math.min((prev?.volume??0),b.volume)*o.participationPct/100/100)*100,qty=Math.min(partialHit?desired-p.partialSold:targetHit&&leg?leg.quantity:p.shares,cap);if(qty<100){skip('Thanh khoản không đủ một lô bán');}else{
-     const raw=partialHit?target:openExit?b.open:touch!.price,fill=fillPrice(raw,'SELL',slip,x.exchange),cost=p.cost*qty/p.shares,proceeds=fill*qty*(1-sf),pnl=proceeds-cost;
+     const raw=partialHit?target:openExit?b.open:touch!.price,fill=fillPrice(raw,'SELL',slip,board(x)),cost=p.cost*qty/p.shares,proceeds=fill*qty*(1-sf),pnl=proceeds-cost;
      turnover+=fill*qty;
      fees+=fill*qty*sf;trades.push({symbol:p.symbol,signal:p.signal,entryDate:p.entryDate,exitDate:date,entry:p.entry,exit:fill,shares:qty,netPnl:pnl,returnPct:pnl/cost*100,reason:targetHit?leg?.label??'TP1':partialHit?'EXIT_PARTIAL_R':p.exitReason,...(plan?{positionId:p.symbol+':'+p.entryDate,partial:partialHit,exitDetail:partialHit?`Chốt ${plan.partialPct}% vị thế gốc tại ${plan.partialR}R; giữ phần còn lại.`:p.exitDetail,exitSignalDate:p.exitSignalDate}:{}),mfePct:p.mfe,maePct:Math.min(p.mae,(fill/p.entry-1)*100)});
      if(o.cashSettlementSessions===0)cash+=proceeds;else settlements.push({at:at+o.cashSettlementSessions,value:proceeds});p.shares-=qty;p.cost-=cost;if(partialHit)p.partialSold+=qty;capacityUsed.set(p.symbol,qty);if(p.shares===0)positions.delete(p.symbol);else if(!partialHit&&!targetHit)skip('Bán một phần; phần còn lại chờ phiên sau');
@@ -127,18 +129,18 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
     if(!prev||day(prev.time)!==previous){reject('Thiếu phiên liền trước');continue;}
     if(t&&(b.open<t.low||b.open>t.high)){reject('Mở cửa ngoài vùng ticket');continue;}
     if(b.open>prev.close*(1+o.gapCapPct/100)){reject('Gap vượt mức cho phép; không đuổi');continue;}
-    const fill=fillPrice(b.open,'BUY',slip,x.exchange),stop=signal!.stop??fill*(1-o.stopPct/100);if(!(stop>0&&stop<fill)){reject('Gap dưới SL / SL không hợp lệ');continue;}
+    const fill=fillPrice(b.open,'BUY',slip,board(x)),stop=signal!.stop??fill*(1-o.stopPct/100);if(!(stop>0&&stop<fill)){reject('Gap dưới SL / SL không hợp lệ');continue;}
     if(reservation&&t&&fill>t.high){reject('Giá sau bước giá và trượt giá vượt trần ticket');continue;}
     if(reservation&&fill*(1+bf)*reservation.shares>reservation.cash+1e-6){reject('Tiền giữ chỗ không đủ');continue;}
     if(t){
-     const economics=longTradeEconomics(fill,fillPrice(stop,'SELL',slip,x.exchange),fillPrice(t.tp1,'SELL',slip,x.exchange),{...s,slippage:0});
+     const economics=longTradeEconomics(fill,fillPrice(stop,'SELL',slip,board(x)),fillPrice(t.tp1,'SELL',slip,board(x)),{...s,slippage:0});
      const rr=economics?.netRR;
      if(t.limits&&!meetsLimits(economics,fill,stop,t.atr??0,t.limits)){reject('Giá khớp vi phạm giới hạn R:R, lãi ròng hoặc SL');continue;}
      if(!(rr!=null&&rr+1e-10>=t.requiredRR)){reject('R:R ròng tại giá mở không đủ');continue;}
     }
     if(allocationSymbols.some(symbol=>{const corr=correlation(x.candles,bySymbol.get(symbol)!.candles,date);return corr!=null&&corr>o.maxCorrelation;})){reject('Tương quan60 phiên vượt ngưỡng');continue;}
     const riskStop=reservation?Math.min(stop,t?.stressStop??stop):stop;
-    const eq=allocationEquity,unitCost=fill*(1+bf),unitRisk=unitCost-fillPrice(riskStop,'SELL',slip,x.exchange)*(1-sf),sectorValue=allocationSectors.get(x.sector)??0,riskRoom=Math.max(0,eq*o.maxTotalRiskPct/100-allocationRisk);
+    const eq=allocationEquity,unitCost=fill*(1+bf),unitRisk=unitCost-fillPrice(riskStop,'SELL',slip,board(x))*(1-sf),sectorValue=allocationSectors.get(x.sector)??0,riskRoom=Math.max(0,eq*o.maxTotalRiskPct/100-allocationRisk);
     const grossPct=research?.grossByDate.get(previous)??0;
     // Existing holdings can gap after the close reservation. Recheck rooms on
     // opening marks without enlarging the reservation or using any sale proceeds.
@@ -154,7 +156,7 @@ export function simulatePortfolio(series:PortfolioSeries[],benchmark:Candle[],s:
     allocationGross+=notional;
     allocationSectors.set(x.sector,sectorValue+(reservation?notional:intended*unitCost));allocationSymbols.push(x.symbol);
     // Fill constraints may use the completed session, but cannot release budget for another decision at that same open.
-    if(lockedBar(b,prev.close,x.exchange,'BUY',o.scenario)){reject('Không giả định khớp mua trong phiên khóa / một giá');continue;}
+    if(lockedBar(b,prev.close,board(x),'BUY',o.scenario)){reject('Không giả định khớp mua trong phiên khóa / một giá');continue;}
     const shares=Math.min(intended,Math.max(0,Math.floor((b.volume*o.participationPct/100-(capacityUsed.get(x.symbol)??0))/100)*100));
     if(shares<100){reject('Thiếu vốn / room rủi ro / room ngành / thanh khoản');continue;}
     if(order){order.fill=fill;order.shares=shares;order.reason=shares<(reservation?.shares??intended)?'Khớp một phần':'Đã khớp';}

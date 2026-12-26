@@ -20,3 +20,19 @@ test('Chuyển giao chỉ áp dụng đúng mã, đúng phiên',()=>{
  assert.equal(venueAt('CEO','2026-12-28',{reported:'UPCOM'}).state,'CONFLICT');
  assert.equal(venueAt('CEO','2026-12-32').state,'UNVERIFIED');
 });
+
+import {boardFor} from '../src/entry-pricing';
+import {priceLimit,tickSize} from '../src/quant/fills';
+import {defaults} from '../src/model';
+test('Sàn lưu HNX không kéo dài qua phiên chuyển giao',()=>{
+ const settings={...defaults,boardOverrides:'CEO,HNX; MML,UPCOM'};
+ const board=boardFor(settings,'CEO','2026-12-28');
+ assert.equal(board,'HOSE');
+ assert.equal(boardFor(settings,'CEO','2026-12-23'),'HNX');
+ assert.equal(boardFor(settings,'MML','2026-12-28'),'UPCOM');
+ assert.equal(boardFor({...defaults,autoBoards:{CEO:'HNX'}},'CEO','2026-12-28'),'HOSE');
+ assert.equal(boardFor(settings,'CEO'),'HNX');
+ assert.deepEqual([9990,10000,49950,50000].map(v=>tickSize(v,board)),[10,50,50,100]);
+ assert.equal(priceLimit({close:21400},20000,board),'CEILING');
+ assert.equal(priceLimit({close:18600},20000,board),'FLOOR');
+});

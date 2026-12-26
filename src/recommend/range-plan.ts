@@ -26,7 +26,7 @@ export function rangePlan({kind,stageStop,symbol,reference,price,feed,settings,b
       reason='đáy kiểm định lại sau khi vượt mốc xác nhận';
     }
   }
-  const policy=kind&&settings.planMode!=='CLASSIC'?limitsFor(kind,settings,boardFor(settings,symbol)):undefined;
+  const policy=kind&&settings.planMode!=='CLASSIC'?limitsFor(kind,settings,boardFor(settings,symbol,feed.sessionDate)):undefined;
   const weekly=kind==='HOLD'&&settings.alphaHold&&policy;
   const atrW=weekly?weeklyAtr(candles):null;
   const baseStop=anchor?stageStop??(atrW?Math.floor(anchor-Math.max(holdConfig.stopFloor*anchor,holdConfig.atrStop*atrW)):supportStop(anchor,atr)):null;

@@ -306,7 +306,7 @@ function planFor(candidate:Candidate, catalog:TargetLevel[], last:Candle, atr:nu
     structure:{levels,entryAnchor:trigger,atr,minProfitPct:s.minProfitPct,stopSource:`Dưới mốc vô hiệu ${name}, có đệm giá.`}},
   last.close,s);
   const ticket=raw&&s.planMode!=='CLASSIC'
-    ?priceTicket({...raw,gapSample},last.close,s,limitsFor(candidate.kind==='PATTERN'?'BREAKOUT':'PULLBACK',s,boardFor(s,symbol))):raw;
+    ?priceTicket({...raw,gapSample},last.close,s,limitsFor(candidate.kind==='PATTERN'?'BREAKOUT':'PULLBACK',s,boardFor(s,symbol,vnDateFromUnix(last.time)))):raw;
   return {ticket,stop:ticket?.sl??stop,hasObservedTarget:!!ticket?.tp1Zone};
 }
 
@@ -368,7 +368,7 @@ export function structureConfluence(a:Analysis,s:Settings,options:StructureConfl
   if(divergences.confirmed.some(read=>read.kind.startsWith('bear'))&&((a.cmf??0)<0||a.technical?.bands?.D?.maLoss)){
     blockers.push({id:'veto',detail:'Phân kỳ âm xác nhận xung đột với mua mới khi CMF âm hoặc mất MA9.'});
   }
-  const gap=s.alphaGap?gapRisk(daily,boardFor(s,a.row.symbol),clock):null;
+  const gap=s.alphaGap?gapRisk(daily,boardFor(s,a.row.symbol,asOf),clock):null;
   const rows:StructureConfluenceRow[]=[];
   let catalog:TargetLevel[]|undefined;
   let indicators:ReturnType<typeof prepareFrame>|undefined;

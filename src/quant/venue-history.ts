@@ -1,7 +1,7 @@
-import {transferSource,transferred} from './hnx-transfer';
+import {firstHose,transferSource,transferred} from './hnx-transfer';
 import type {Exchange} from './fills';
 
-export const firstHose='2026-12-28';
+
 // Quyết định chuyển sàn không chứng minh từng mã đã khớp hay hết hạn chế.
 export function venueAt(instrumentId:string,day:string,options:{
  reported?:Exchange;holiday?:boolean;exDate?:boolean;suspended?:boolean

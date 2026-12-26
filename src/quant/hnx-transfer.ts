@@ -10,3 +10,10 @@ PVB PVC PVG PVI PVS QHD QST QTC RCL S55 S99 SAF SCG SCI SD5 SD9 SDC SDG SDN SDU 
 SVN SZB TA9 TD6 TDT TET TFC THB THD THS THT TIG TJC TKU TMB TMC TMX TNG TOT TPP TSB TTC TTH TTL TTT TV3 TV4 TVC TVD TXM UNI V12 V21 VBC VC1 VC2 VC3 VC6 VC7 VC9 VCC VCM VCS VDL VE1 VE3
 VE4 VFS VGP VGS VHE VHL VIF VIG VIT VLA VMC VMS VNC VNF VNR VNT VSA VSM VTC VTH VTJ VTV VTZ WCS WSS X20
 `.trim().split(/\s+/));
+
+export const firstHose='2026-12-28';
+// Không dùng đồng hồ hôm nay để suy ra sàn của một nến lịch sử.
+export function transferBoard(symbol:string,day?:string){
+ if(!day||day<'2026-12-22'||!transferred.has(symbol))return undefined;
+ return day>=firstHose?'HOSE':'HNX';
+}

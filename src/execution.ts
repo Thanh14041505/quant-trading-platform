@@ -256,7 +256,7 @@ export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dat
   ...[smc.swingHigh].flatMap(v=>{if(v==null)return [];const h=pivots.filter(p=>p.kind==='H'&&Math.abs(p.price/v-1)<.001).at(-1);return [{value:v,label:'SMC major high',kind:'SWING' as const,frame:'D' as const,reactionAtr:h?reaction(h):undefined,barrier:recentRejection(candles,v,atr)||supplyRejections(candles,v,atr)>=2,major:h?swingIsActive(candles,v,h.confirmedI,atr):true}];})
  ];
  for(const scale of ['SHORT','MEDIUM'] as const){const r=rangeAt(candles,undefined,scale);if(r&&r.high>price&&swingIsActive(candles,r.high,r.knownAt,atr))targetCatalog.push({value:r.high,label:`Biên trên range ${scale} · ${r.highTouches} swing test`,kind:'RANGE',frame:'D',major:true});}
- const enhanced=s.planMode!=='CLASSIC',board=boardFor(s,ctx.symbol);
+ const enhanced=s.planMode!=='CLASSIC',board=boardFor(s,ctx.symbol,vnDateFromUnix(last.time));
  // Only completed daily bars can promote a checkpoint to a supply barrier.
  const cc=closedDaily(candles,clock);
  if(enhanced){
