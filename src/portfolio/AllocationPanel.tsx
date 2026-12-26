@@ -1,3 +1,4 @@
+import {reviewLot} from './lot-review';
 import {useState} from 'react';
 import {allocateDecisionRun,type AccountSnapshot} from './allocation';
 import type {DecisionRun} from '../decision/record';
@@ -15,7 +16,11 @@ export function AllocationPanel({run,feeds,settings}:{run?:DecisionRun;feeds:Rec
  <details><summary>Trường của lô và khoản chờ</summary><p>lots: id, symbol, sector, shares, entry, mark, originalStop, stop, boughtOn (YYYY-MM-DD), confirmedSellable. reservations: id, symbol, sector, notional (chưa phí), cash (gồm phí), risk. pendingCash: id, amount, availableOn (ngày phiên hoặc null). boards và sectors: map mã → sàn HOSE/HNX/UPCOM & ngành. Giá và tiền đều VNĐ.</p></details>
  <button className="button primary" disabled={!run||run.snapshot.mode!=='live'||!input.trim()} onClick={calculate}>Tính room vốn</button><p role="status">{error}</p>
  {revision&&<><p>Revision {revision.parentRevision} · NAV {fmt(revision.nav,0)}đ · Tiền chờ {fmt(revision.pendingCash,0)}đ · Còn khả dụng {fmt(revision.availableCash,0)}đ · Gross {fmt(revision.gross,0)}đ.</p>
- <div className="table-scroll"><table><thead><tr><th>Mã</th><th>Vị thế / bán được</th><th>Giá vốn / SL</th><th>Ngày bán theo D1</th><th>Đọc vị thế</th></tr></thead><tbody>{revision.holds.map(l=><tr key={l.id}><td>{l.symbol}</td><td>{l.shares} / {l.sellable}</td><td>{l.entry} / {l.originalStop} → {l.stop}</td><td>{l.earliestSellOn??'Chưa có lịch'}</td><td>{l.sellable>0?l.review?.reason??'Chưa có phân tích':'Chưa xác nhận cổ phiếu được bán. Theo dõi SL và thời điểm hàng về.'}</td></tr>)}</tbody></table></div>
+ <div className="table-scroll"><table><thead><tr><th>Mã</th><th>Vị thế / bán được</th><th>Giá vốn / SL</th><th>Ngày bán theo D1</th><th>Đọc vị thế</th></tr></thead><tbody>{revision.holds.map(l=>{
+  const f=feeds[l.symbol];
+  const view=reviewLot(l,revision.asOf,!f||f.sessionDate!==revision.asOf||!((f.candles.at(-1)?.volume??0)>0));
+  return <tr key={l.id}><td>{l.symbol}<small>{l.id}</small></td><td>{l.shares} / {view.qty??'Chưa xác minh'}</td><td>{l.entry} / {l.originalStop} → {l.stop}</td><td>{l.earliestSellOn??'Chưa có lịch'}</td><td>{view.intent==='STOP'&&<strong>Giá đánh dấu chạm SL. </strong>}{view.qty?'Đủ điều kiện theo lịch D1, cần kiểm tra sàn và khả năng khớp.':'Chưa xác nhận quyền bán.'}
+  {l.review&&<details><summary>Tham khảo T+</summary>{l.review.reason}</details>}</td></tr>})}</tbody></table></div>
  <div className="table-scroll"><table><thead><tr><th>Mã</th><th>Ticket / cấp vốn (cp)</th><th>Giữ chỗ</th><th>Lý do</th></tr></thead><tbody>{revision.rows.filter(r=>r.finalStatus==='READY'||r.finalStatus==='PROBE').map(r=><tr key={r.decisionId}><td>{r.symbol}</td><td>{r.requestedShares} / {r.allocatedShares}</td><td>{fmt(r.cashReserved,0)}đ</td><td>{r.reason}</td></tr>)}</tbody></table></div>
  <p>{revision.warning}</p></>}
  </section>;

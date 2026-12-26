@@ -16,3 +16,12 @@ test('Mỗi lần mua có ID riêng, bán chia lô và không tự FIFO',()=>{
  assert.equal(preview.cash,-560011);
  assert.equal(preview.balance.get('FPT'),60);
 });
+
+import {reviewLot} from '../src/portfolio/lot-review';
+test('Chạm SL không mở quyền bán trước T+3, thiếu lịch không công bố số lượng',()=>{
+ const lot={mark:9000,stop:9500,shares:300,sellable:200,earliestSellOn:'2026-12-24'};
+ assert.deepEqual(reviewLot(lot,'2026-12-21'),{intent:'STOP',qty:0});
+ assert.deepEqual(reviewLot(lot,'2026-12-24'),{intent:'STOP',qty:200});
+ assert.equal(reviewLot({...lot,earliestSellOn:null},'2026-12-24').qty,null);
+ assert.equal(reviewLot(lot,'2026-12-24',true).qty,null);
+});
