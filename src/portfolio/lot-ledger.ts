@@ -47,7 +47,7 @@ export function lotPreview(events:LotEvent[],mode:Mode){
 // ID dòng chỉ ổn định trong bản xem trước này. Không ghi đè sổ v1.
 export function legacyPreview(text:string,mode:Mode,asOf:string){
  const book=ledger(text,asOf);
- if(book.error)throw Error(book.error);
+ if('error' in book)throw Error(book.error);
  const events=text.split(/\r?\n/).flatMap((line,i):LotEvent[]=>{
   if(!line.trim())return [];
   const [day,symbol,kind,q,p,f='0']=line.toUpperCase().split(',').map(x=>x.trim());
