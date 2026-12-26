@@ -1,3 +1,4 @@
+import {BackupPanel} from './BackupPanel';
 import {useMemo,useState} from 'react';
 import type {Feed} from '../model';
 import type {DecisionRun} from '../decision/record';
@@ -15,6 +16,7 @@ export function JournalPanel({saved,feeds,status}:{saved:DecisionRun[];feeds:Rec
   <p>Đối chứng là trung vị rổ cùng phiên có GTGD bình quân 20 phiên từ 5 tỷ đồng, dùng giá hồi dựng. Thiếu dữ liệu thì bỏ trống.</p>
   <label>Sau <select value={h} onChange={e=>setH(Number(e.target.value))}>{HORIZONS.map(x=><option key={x} value={x}>{x} phiên</option>)}</select></label>
   <p>{status} · Đọc từ các revision T+ đã lưu. Sổ v1 được giữ riêng.</p>
+  <button onClick={()=>window.dispatchEvent(new Event("finlens.retry-book"))}>Đọc và thử lưu lại</button><BackupPanel feeds={feeds}/>
   {!rows.length?<p>Chưa có tín hiệu nào được lưu.</p>:<div style={{overflowX:'auto'}}><table>
    <thead><tr><th>Nhóm</th><th>Setup</th><th>Đã lưu</th><th>Đã chấm</th><th>Giá TB</th><th>Hơn VNINDEX TB</th><th>Tỷ lệ hơn VNINDEX</th><th>Hơn trung vị (mẫu)</th><th>Qua 28/12/2026</th></tr></thead>
    <tbody>{rows.map(r=><tr key={r.group+r.setup}><td>{GROUP_NAMES[r.group]}</td><td>{r.setup}</td><td>{r.total}</td><td>{r.scored}</td>
