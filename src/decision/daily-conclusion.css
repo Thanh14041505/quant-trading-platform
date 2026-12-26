@@ -4,5 +4,19 @@
 .daily-conclusion h3{margin-top:24px;border-top:1px solid rgba(148,163,184,.25);padding-top:16px}
 .daily-conclusion table{width:100%}
 .daily-conclusion th,.daily-conclusion td{text-align:left;padding:8px 12px}
-.daily-conclusion ul{list-style:none;padding-left:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:4px 16px}
+.daily-conclusion ul{list-style:none;padding-left:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:4px 16px}
 .daily-conclusion .warning{font-size:.9rem}
+/* Giữ một bộ dữ liệu cho hai cỡ màn hình, kể cả lý do và điểm dừng lỗ. */
+.daily-group td small{display:block;overflow-wrap:anywhere}
+@media(max-width:640px){
+ .daily-conclusion{padding:12px}
+ .daily-group table,.daily-group tbody,.daily-group tr{display:block;width:100%;min-width:0}
+ .daily-group thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .daily-group tr{margin-bottom:12px;border:1px solid #334155;border-radius:10px;overflow:hidden}
+ .daily-group tr td{display:grid;grid-template-columns:85px minmax(0,1fr);gap:8px;position:static;
+   width:auto;min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;
+   padding:6px 10px;line-height:1.5;border:0;text-align:left}
+ .daily-group td::before{content:attr(data-label);font-size:12px;color:#a9b9ce}
+ .daily-group td:first-child{background:#19273a}
+ .daily-group button.ov-link{text-align:left}
+}
