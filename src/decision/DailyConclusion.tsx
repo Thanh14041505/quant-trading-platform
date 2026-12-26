@@ -12,9 +12,9 @@ import {strongerThanMarket} from './market-unlock';
 import type {ParticipantHistoryRow} from '../institutional/participant-history';
 import {JournalPanel} from '../journal/JournalPanel';
 import {dailyView,type DailyRow} from './daily-view';
-import {dailyConclusion} from './daily-conclusion';
 
-type Props={run?:import("./record").DecisionRun;participants:readonly ParticipantHistoryRow[];report?:RecommendReport|null;analyses:Analysis[];finals?:Analysis[];focus:ReturnType<typeof buildFocusReport>;feeds:Record<string,Feed>;settings:Settings;demo:boolean;asOf:string;onOpen:(symbol:string)=>void};
+
+type Props={book:{status:string;saved:import("./record").DecisionRun[]};run?:import("./record").DecisionRun;participants:readonly ParticipantHistoryRow[];report?:RecommendReport|null;analyses:Analysis[];finals?:Analysis[];focus:ReturnType<typeof buildFocusReport>;feeds:Record<string,Feed>;settings:Settings;demo:boolean;asOf:string;onOpen:(symbol:string)=>void};
 
 function List({title,rows,empty,onOpen}:{title:string;rows:DailyRow[];empty:string;onOpen:(s:string)=>void}){
  return <><h4>{title} · {rows.length}</h4>{!rows.length?<p>{empty}</p>:<div style={{overflowX:'auto'}}><table>
@@ -25,7 +25,7 @@ function List({title,rows,empty,onOpen}:{title:string;rows:DailyRow[];empty:stri
 }
 
 /** Một chỗ đọc cuối ngày: thị trường → việc với mã đang giữ → mua / chờ mua. */
-export default function DailyConclusion({run,participants,report,analyses,finals,focus,feeds,settings,demo,asOf,onOpen}:Props){
+export default function DailyConclusion({book,run,participants,report,analyses,finals,focus,feeds,settings,demo,asOf,onOpen}:Props){
  const storage='tplus-ledger-v1-'+(demo?'demo':'live'); // cùng khoá với Sổ giao dịch
  const held=useMemo(()=>{
   let text='';try{text=localStorage.getItem(storage)??'';}catch{/* trình duyệt chặn lưu trữ: coi như chưa có sổ */}
@@ -35,8 +35,6 @@ export default function DailyConclusion({run,participants,report,analyses,finals
  },[storage,asOf,demo,feeds]);
  const snapshot=run?.snapshot;
  const c=useMemo(()=>run&&run.snapshot.asOf===asOf?dailyView(run):null,[run,asOf]);
- // Sổ tín hiệu cần TOÀN BỘ danh sách, không chỉ 5 mã đang hiển thị.
- const all=useMemo(()=>finals&&dailyConclusion(analyses,finals,focus.reads,focus.minValue,Infinity,focus.regime==='STRONG_BEAR'),[analyses,finals,focus]);
  // Nhãn cho bảng dòng tiền: mã đang nằm ở danh sách nào.
  const marks=useMemo(()=>{
   const m=new Map<string,string[]>(),add=(s:string,label:string)=>m.set(s,[...(m.get(s)??[]),label]);
@@ -61,6 +59,6 @@ export default function DailyConclusion({run,participants,report,analyses,finals
   </>}
   {!demo&&<FlowSection snapshot={snapshot} benchmark={feeds.VNINDEX} report={report} participants={participants} asOf={asOf} marks={marks} onOpen={onOpen}/>}
   <HoldSection key={report?.horizonRun?.id} parent={c?run?.id:undefined} report={report} demo={demo} onOpen={onOpen}/>
-  {!demo&&<JournalPanel all={all} feeds={feeds} session={asOf}/>}
+  {!demo&&<JournalPanel {...book} feeds={feeds}/>}
  </details>;
 }
