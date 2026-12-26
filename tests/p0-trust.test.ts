@@ -21,3 +21,14 @@ test('thẻ mã đọc cùng số với workspace, thiếu thì ghi số phiên'
   assert.equal(run(5).verdict,'support');
   assert.equal(run(3).note,'5/5 · 3/5');
 });
+
+test('đổi kỳ và ngày ở workspace vẫn hiện đúng số trên thẻ, kể cả giá trị 0',()=>{
+  const calendar=['2026-12-21','2026-12-22','2026-12-23','2026-12-24','2026-12-25'];
+  const rows=calendar.map((date,i)=>({symbol:'FPT',date,f:i===0?0:1e9,p:i===0?2e9:null}));
+  const workspace=displayHistory({calendar,rows,symbols:['FPT'],asOf:calendar[0]});
+  const flow=flowOf(workspace.bySymbol.FPT.windows[1],1);
+  const signal=buildSignals({horizons:[5],sectorLead:false,actionable:false,stance:'',records:[],flow})[2];
+  assert.equal(signal.note,'1/1 · 1/1');
+  assert.equal(signal.headline,'1 phiên: ngoại 0 tỷ, tự doanh +2 tỷ');
+  assert.equal(signal.verdict,'neutral');
+});

@@ -11,8 +11,8 @@ import {buildSignals,flowOf} from './profile';
 import {displayHistory} from '../institutional/display';
 import {useRegime} from './regime-store';
 import {STRATEGIES} from './regime-lab';
-import {vnDateFromUnix} from '../quant/dates';
-import type {ParticipantHistoryRow} from '../institutional/participant-history';
+import {participantCalendar} from '../institutional/participant-history';
+import type {ParticipantHistoryClient} from '../institutional/client';
 import type {RecommendReport} from '../recommend/engine';
 import './horizons.css';
 
@@ -21,9 +21,9 @@ const tone=(v:number|null)=>!v?'':v>0?'hz-up':'hz-down';
 const TREND={up:'Tăng',down:'Giảm',side:'Đi ngang'};
 const NAME:Record<Horizon,string>={1:'Phiên này',5:'5 phiên',20:'20 phiên',60:'60 phiên'};
 
-interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null;participants:readonly ParticipantHistoryRow[];analyses:Analysis[];final:boolean}
+interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null;participants:ParticipantHistoryClient;demo:boolean;analyses:Analysis[];final:boolean}
 
-export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report,participants,analyses,final}:Props){
+export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report,participants,demo,analyses,final}:Props){
   const [h,setH]=useState<Horizon>(5);
   // Ngành tính trên toàn rổ; mã dẫn dắt phải đạt sàn thanh khoản người dùng chọn.
   const views=useMemo(()=>HORIZONS.map(x=>{
@@ -33,12 +33,12 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   }),[index,quotes,floor]);
   const stance=marketStance(index,breadth50);
   const picks=useMemo(()=>connectDots(views,actionable).slice(0,10),[views,actionable]);
-  // Cùng phép tính với bảng dòng tiền tổ chức và workspace Ngoại & tự doanh.
-  const flows=useMemo(()=>{
-    const calendar=index.map(c=>vnDateFromUnix(c.time));
-    const history=displayHistory({calendar,rows:participants,symbols:picks.map(p=>p.symbol),asOf:calendar.at(-1)??''});
-    return new Map(Object.values(history.bySymbol).map(s=>[s.symbol,flowOf(s.windows[5])]));
-  },[index,participants,picks]);
+  // Dùng cùng lịch đóng cửa, rổ đã tải và mốc đang chọn ở Ngoại & tự doanh.
+  const {benchmark,rows,display:{day,period},ready,loading,retryAt,issues,load}=participants;
+  const history=useMemo(()=>displayHistory({
+    calendar:participantCalendar(benchmark),rows,symbols:picks.map(p=>p.symbol),asOf:day,
+  }),[benchmark,rows,picks,day]);
+  const [requested,setRequested]=useState<string|null>(null);
   const regime=useRegime();
   const fitOf=(symbol:string)=>{
     if(regime?.quotes!==quotes)return undefined;
@@ -76,9 +76,21 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
       {sectorNames.length>8&&<p><button onClick={()=>setAllSectors(!allSectors)}>{allSectors?'Thu gọn':`Xem cả ${sectorNames.length} ngành`}</button></p>}</div>
     <h3>Nên xem trước</h3>
     <p>Mới vào so với phiên trước: {changes.added.join(', ')||'không có'}. Rớt khỏi danh sách: {changes.removed.join(', ')||'không có'}.</p>
-    <ul className="hz-cards">{picks.map(p=><StockCard key={p.symbol} symbol={p.symbol} industry={p.industry} onOpen={onOpen}
-      blocker={p.actionable?undefined:blockerOf(analyses.find(a=>a.row.symbol===p.symbol),final)}
-      signals={buildSignals({...p,stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}/>)}</ul>
+    {!demo&&picks.length>0&&history.asOf&&<small>Giao dịch tổ chức · {period} phiên đến {history.asOf}</small>}
+    <ul className="hz-cards">{picks.map(p=>{
+      const window=history.bySymbol[p.symbol]?.windows[period];
+      const flow=window&&history.asOf?flowOf(window,period):undefined;
+      const canLoad=!demo&&!!history.asOf&&(flow?.foreign==null||flow?.prop==null);
+      return <StockCard key={p.symbol} symbol={p.symbol} industry={p.industry} onOpen={onOpen}
+        blocker={p.actionable?undefined:blockerOf(analyses.find(a=>a.row.symbol===p.symbol),final)}
+        signals={buildSignals({...p,stance:stance.label,flow,fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}
+        flowLoad={canLoad?{
+          disabled:!ready||loading||retryAt!==undefined,
+          label:loading&&requested===p.symbol?'Đang tra giao dịch…':'Tải giao dịch còn thiếu',
+          status:requested===p.symbol&&!loading?(issues.join(' · ')||'Nguồn vẫn thiếu dữ liệu cho kỳ này.'):undefined,
+          run:()=>{setRequested(p.symbol);void load([p.symbol],history.asOf!);},
+        }:undefined}/>;
+    })}</ul>
     <p><button onClick={()=>setReplayed({quotes,result:replayPicks(index,quotes)})}>Kiểm chứng danh sách trong quá khứ</button></p>
     {replay&&<p>{replay.average===null?'Chưa đủ lịch sử để kiểm chứng.':`${replay.periods} đợt, mỗi đợt giữ 5 phiên: trung bình ${pct(replay.average)} so với VNINDEX, thắng chỉ số ${replay.wins}/${replay.periods} đợt. Chưa trừ phí, không lọc thanh khoản, không gồm điểm Scanner, chỉ trên các mã đang có trong rổ.`}</p>}
     <Baskets report={report} onOpen={onOpen} leading={picks.map(p=>p.symbol)}/>
