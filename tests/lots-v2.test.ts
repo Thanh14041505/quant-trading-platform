@@ -25,3 +25,12 @@ test('Chạm SL không mở quyền bán trước T+3, thiếu lịch không cô
  assert.equal(reviewLot({...lot,earliestSellOn:null},'2026-12-24').qty,null);
  assert.equal(reviewLot(lot,'2026-12-24',true).qty,null);
 });
+
+import {confirmedSizing} from '../src/portfolio/sizing-confirmation';
+test('Có số mặc định chưa có nghĩa người dùng đã xác nhận',()=>{
+ const s={capital:1e8,risk:1};
+ assert.equal(confirmedSizing(s,null),false);
+ assert.equal(confirmedSizing(s,JSON.stringify(s)),true);
+ assert.equal(confirmedSizing({...s,risk:2},JSON.stringify(s)),false);
+ assert.equal(confirmedSizing(s,'{'),false);
+});
