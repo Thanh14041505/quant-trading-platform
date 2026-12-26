@@ -50,3 +50,12 @@ test('Một quan sát đầu cho mỗi cấu hình, không ghi demo hay sai phi�
  }
  assert.equal(observations([{...run,records:[]}]).length,0);
 });
+
+test('Đối chứng chỉ lấy mã đủ thanh khoản của cùng rổ và ngày',()=>{
+ const e={id:'x',symbol:'FPT',session:vnDateFromUnix(bars.at(-10)!.time),observedAt:now,group:'buy' as const,setup:'A',why:'t',close:1,scope:['FPT','ABC']};
+ const liquid=(step:number)=>({...feeds.FPT,candles:feed(demo.FPT,step).candles.map(b=>({...b,volume:1e8}))});
+ const [s]=scoreJournal([e],{...feeds,FPT:liquid(1),ABC:liquid(0),XYZ:liquid(8)},5);
+ assert.ok(Math.abs(s.vsPeers!-s.avg!/2)<1e-8);
+ assert.equal(s.peerSamples,1);
+ assert.equal(scoreJournal([e],{...feeds,FPT:liquid(1)},5)[0].vsPeers,null);
+});
