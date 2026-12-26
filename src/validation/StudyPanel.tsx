@@ -1,3 +1,4 @@
+import {ScannerRegime} from './ScannerRegime';
 import {SetupEvidencePanel} from './SetupEvidencePanel';
 import {SetupStudy} from './SetupStudy';
 import {WalkPanel} from './WalkPanel';
@@ -71,6 +72,7 @@ export function StudyResults({report:r,accountOnly=false}:{report:StudyReport,ac
     <Adaptive rows={tickets} horizon={horizon} sectors={r.sectors} pool={(r.tickets??[]).filter(x=>x.horizon===horizon)}/>
   </details>
   <RegimePanel report={r} segment={segment} horizon={horizon}/>
+  <ScannerRegime report={r} horizon={horizon}/>
   {r.phases?<PhaseResults data={r.phases} segment={segment} horizon={horizon}/>:
    <p>Chọn bước lấy mẫu 1 và chạy lại để xem chuyển pha Wyckoff và VSA.</p>}
   <p>Chọn tên nhóm để xem chi tiết. Dấu — chỉ dữ liệu chưa đủ. Kéo ngang để xem hết các cột. Các lượt cùng mã và cửa sổ chồng lấn có thể phụ thuộc nhau.</p>
