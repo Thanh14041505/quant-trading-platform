@@ -1,7 +1,9 @@
 import {useMemo,useState} from 'react';
 import type {Candle} from '../quant/types';
 import type {Quote} from './market';
-import {HORIZONS,horizonView,marketStance,connectDots,type Horizon} from './horizons';
+import {HORIZONS,horizonView,marketStance,connectDots,pickChanges,replayPicks,type Horizon} from './horizons';
+import Baskets from './Baskets';
+import type {RecommendReport} from '../recommend/engine';
 import './horizons.css';
 
 const pct=(v:number|null)=>v===null?'—':`${v>0?'+':''}${v.toFixed(1)}%`;
@@ -9,9 +11,9 @@ const tone=(v:number|null)=>!v?'':v>0?'hz-up':'hz-down';
 const TREND={up:'Tăng',down:'Giảm',side:'Đi ngang'};
 const NAME:Record<Horizon,string>={1:'Phiên này',5:'5 phiên',20:'20 phiên',60:'60 phiên'};
 
-interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void}
+interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null}
 
-export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen}:Props){
+export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report}:Props){
   const [h,setH]=useState<Horizon>(5);
   // Ngành tính trên toàn rổ; mã dẫn dắt phải đạt sàn thanh khoản người dùng chọn.
   const views=useMemo(()=>HORIZONS.map(x=>{
@@ -22,6 +24,11 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   const stance=marketStance(index,breadth50);
   const picks=useMemo(()=>connectDots(views,actionable).slice(0,10),[views,actionable]);
   const view=views.find(v=>v.h===h)!;
+  const changes=useMemo(()=>pickChanges(index,quotes),[index,quotes]);
+  // Phát lại tốn CPU nên chỉ chạy khi người dùng bấm.
+  const [replayed,setReplayed]=useState<{quotes:Quote[];result:ReturnType<typeof replayPicks>}|null>(null);
+  const replay=replayed?.quotes===quotes?replayed.result:null;
+  const sectorNames=views[2].sectors.map(s=>s.name);
   return <section className="ov-card hz" aria-label="Toàn cảnh đa khung">
     <h2>{stance.label}</h2>
     <p>{stance.note} Ngắn hạn: {stance.trends.short?TREND[stance.trends.short]:'—'}, trung hạn: {stance.trends.medium?TREND[stance.trends.medium]:'—'}, dài hạn: {stance.trends.long?TREND[stance.trends.long]:'—'}. Mã trên MA50: {stance.breadth===null?'—':`${stance.breadth.toFixed(0)}%`}.</p>
@@ -37,12 +44,19 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
         <table><thead><tr><th>Mã</th><th>Giá</th><th>So chỉ số</th><th>GTGD</th></tr></thead>
         <tbody>{view.leaders.slice(0,6).map(l=><tr key={l.symbol}><td><button onClick={()=>onOpen(l.symbol)}>{l.symbol}</button></td><td className={tone(l.change)}>{pct(l.change)}</td><td>{pct(l.excess)}</td><td>{l.valueRatio.toFixed(1)}×</td></tr>)}</tbody></table></div>
     </div>
+    <div className="hz-scroll"><h3>Ngành qua các khung</h3>
+      <table><thead><tr><th>Ngành</th>{views.map(v=><th key={v.h}>{NAME[v.h]}</th>)}</tr></thead>
+      <tbody>{sectorNames.map(n=><tr key={n}><td>{n}</td>{views.map(v=>{const s=v.sectors.find(x=>x.name===n);return <td key={v.h} className={tone(s?.change??null)}>{pct(s?.change??null)}</td>;})}</tr>)}</tbody></table></div>
     <h3>Nên xem trước</h3>
+    <p>Mới vào so với phiên trước: {changes.added.join(', ')||'không có'}. Rớt khỏi danh sách: {changes.removed.join(', ')||'không có'}.</p>
     <ul className="hz-picks">{picks.map(p=><li key={p.symbol}>
       <button onClick={()=>onOpen(p.symbol)}>{p.symbol}</button>
       <span>Dẫn dắt khung {p.horizons.join(', ')} phiên{p.sectorLead?'; ngành đang hút tiền':''}</span>
       <b>{p.actionable?'Scanner: có thể hành động':'Theo dõi, chưa có điểm mua'}</b>
     </li>)}</ul>
+    <p><button onClick={()=>setReplayed({quotes,result:replayPicks(index,quotes)})}>Kiểm chứng danh sách trong quá khứ</button></p>
+    {replay&&<p>{replay.average===null?'Chưa đủ lịch sử để kiểm chứng.':`${replay.periods} đợt, mỗi đợt giữ 5 phiên: trung bình ${pct(replay.average)} so với VNINDEX, thắng chỉ số ${replay.wins}/${replay.periods} đợt. Chưa trừ phí, không lọc thanh khoản, không gồm điểm Scanner, chỉ trên các mã đang có trong rổ.`}</p>}
+    <Baskets report={report} onOpen={onOpen} leading={picks.map(p=>p.symbol)}/>
     <small>Tính trên rổ đang quét, không phải toàn thị trường. Tỷ trọng tiền là ước tính giá × khối lượng, không phải dòng tiền ròng.</small>
   </section>;
 }

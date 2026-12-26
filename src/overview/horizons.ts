@@ -82,3 +82,32 @@ export function connectDots(views:HorizonView[],actionable:string[]){
   return [...found.values()].map(r=>({...r,score:score(r)}))
     .sort((a,b)=>b.score-a.score||a.symbol.localeCompare(b.symbol));
 }
+
+// Cắt bỏ k phiên cuối để tính lại "đúng như lúc đó", không nhìn trước tương lai.
+function asOfBack(index:Candle[],quotes:Quote[],k:number){
+  return {index:index.slice(0,index.length-k),quotes:quotes.map(q=>({...q,sessions:q.sessions.slice(0,q.sessions.length-k)}))};
+}
+function topSymbols(index:Candle[],quotes:Quote[]){
+  return connectDots(([5,20,60] as const).map(h=>horizonView(index,quotes,h)),[]).slice(0,10).map(r=>r.symbol);
+}
+// Mã mới vào và mã rớt so với phiên trước. Không dùng điểm Scanner vì không dựng lại được quá khứ.
+export function pickChanges(index:Candle[],quotes:Quote[]){
+  const prior=asOfBack(index,quotes,1);
+  const now=topSymbols(index,quotes),before=topSymbols(prior.index,prior.quotes);
+  if(!before.length)return {added:[],removed:[]};
+  return {added:now.filter(s=>!before.includes(s)),removed:before.filter(s=>!now.includes(s))};
+}
+// Phát lại danh sách ở các mốc cách nhau `hold` phiên (không chồng lấn), đo lãi vượt VNINDEX sau đó.
+export function replayPicks(index:Candle[],quotes:Quote[],hold=5,maxPeriods=20){
+  const excess:number[]=[];
+  for(let k=hold;k<=hold*maxPeriods;k+=hold){
+    const past=asOfBack(index,quotes,k),symbols=topSymbols(past.index,past.quotes);
+    if(!symbols.length)continue;
+    const market=(index.at(-k+hold-1)!.close/past.index.at(-1)!.close-1)*100;
+    const returns=symbols.map(s=>{const full=quotes.find(q=>q.symbol===s)!.sessions,i=full.length-1-k;
+      return (full[i+hold].close/full[i].close-1)*100;});
+    excess.push(sum(returns)/returns.length-market);
+  }
+  return {periods:excess.length,average:excess.length?sum(excess)/excess.length:null,
+    wins:excess.filter(x=>x>0).length};
+}
