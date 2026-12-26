@@ -24,6 +24,7 @@ type Tab=keyof typeof tabs;
 
 export interface DailyScan {
  extend?:(codes:string[])=>void;
+ retryPrices?:(codes:readonly string[])=>void;
  busy:boolean;progress:number[];mayRetry:boolean;message:string;issues:Record<string,string>;retryAt:number;
  paused:boolean;onResume:()=>void;onPause:()=>void;run:(retry?:boolean)=>void;stop:()=>void;
 }
@@ -79,13 +80,13 @@ export function DailyControl({job,daily,report,scope,feeds,membership,day,demo,w
     const issue=source==='prices'?Object.keys(scan.issues).length+' lỗi tải giá':
       job?.issues[source]??(actor?participants.issues.find(note=>note.toLowerCase().includes(source==='foreign'?'khối ngoại':'tự doanh')):undefined);
     const disabled=working||scan.busy||job?.running||participants.loading||!missing.length||
-      (source==='prices'?cooling:!run||actor&&!!participants.retryAt);
+      (source==='prices'?cooling||!scan.retryPrices:!run||actor&&!!participants.retryAt);
     return <section key={source} className="daily-task">
      <h4>{sourceNames[source]}</h4>
      <p>{complete}/{total} mã {source==='dividends'?'đã kiểm tra lịch':'đủ cùng phiên'} · {date||'Thiếu ngày dữ liệu'}</p>
      {issue&&issue!=='0 lỗi tải giá'&&<small className="amber-text">{issue}</small>}
      <button type="button" className="button subtle" disabled={disabled} aria-label={'Tải phần thiếu · '+sourceNames[source]}
-      onClick={()=>source==='prices'?scan.run(scan.mayRetry):job?.retry(source)}>Tải phần thiếu</button>
+      onClick={()=>source==='prices'?scan.retryPrices?.(missing):job?.retry(source)}>Tải phần thiếu</button>
     </section>;
    })}
   </div>}
