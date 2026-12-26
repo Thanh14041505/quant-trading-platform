@@ -28,7 +28,9 @@ export function goalRows(run:DecisionRun,h:HorizonRun|undefined,goal:Goal,previo
   const ticket=r?.finalTicket,zone=ticketEntry(ticket??null);
   const valid=zone&&Number.isFinite(zone.low)&&zone.low>0&&zone.high>=zone.low&&Number.isFinite(zone.high);
   const prior=old.get(symbol);
-  return {symbol,r,picks,setup,status:r?.finalStatus??best?.status??'UNKNOWN',
+  const alternatives=[...new Map((r?.candidates??[]).filter(c=>c.id!==r?.selectedId).map(c=>[c.id,c])).values()];
+  const risks=[...new Set((r?.gates??[]).filter(g=>g.scope==='FINAL'&&g.severity==='BLOCKER'&&g.result==='FAIL'&&g.reason!==r?.reason).map(g=>g.reason))].slice(0,2);
+  return {symbol,r,picks,setup,alternatives,risks,status:r?.finalStatus??best?.status??'UNKNOWN',
    before:r&&prior?.policyVersion===r.policyVersion?prior?.finalStatus:undefined,
    price:r?.price??best?.evidence.price,zone:valid?[zone.low,zone.high]:best?.zone,sl:ticket?.sl??best?.stop,
    target:ticket?.tp1,rr:ticket?.netRRNow,reason:r?.reason??best?.reason??'Thiếu hồ sơ đúng phiên'};

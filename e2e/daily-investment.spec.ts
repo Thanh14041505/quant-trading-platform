@@ -103,3 +103,22 @@ test('daily optional sources stop on auth failure and retry dividends without re
  await expect(plan.locator('code')).toHaveText(id!);
  expect(errors).toEqual([]);
 });
+
+test('Chạy cuối ngày thêm mã đang giữ vào đúng phiên, giữ nguyên danh sách đã lưu',async({page})=>{
+ const errors=await prepare(page);
+ await page.addInitScript(()=>localStorage.setItem('tplus-ledger-v1-live','2026-12-01,ACB,MUA,100,22000'));
+ const loaded:string[]=[];
+ await page.route('**/api/market?*',route=>{
+  const request=new URL(route.request().url()).searchParams.get('symbols')!.split(',');
+  loaded.push(...request);
+  return route.fulfill({json:pricePacket(request)});
+ });
+ await page.goto('/#overview');
+ const control=page.getByRole('region',{name:'Chuẩn bị phiên đầu tư'});
+ await control.getByRole('button',{name:'Chạy cuối ngày',exact:true}).click();
+ await expect(control).toContainText('Đã tải giá 6/6 mã');
+ await expect(control).toContainText(/Dữ liệu bổ sung chưa đủ|Đã chạy các nguồn|Nguồn tổ chức chưa sẵn sàng/,{timeout:35000});
+ expect(loaded.sort()).toEqual([...codes,'VNINDEX','ACB'].sort());
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('tplus.settings')!).watchlist)).not.toContain('ACB');
+ expect(errors).toEqual([]);
+});

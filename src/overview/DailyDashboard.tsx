@@ -21,6 +21,7 @@ const tabs={tplus:'Cơ hội T+',research:'Gom · Hold · Cổ tức',account:'D
 type Tab=keyof typeof tabs;
 
 export interface DailyScan {
+ extend?:(codes:string[])=>void;
  busy:boolean;progress:number[];mayRetry:boolean;message:string;issues:Record<string,string>;retryAt:number;
  paused:boolean;onResume:()=>void;onPause:()=>void;run:(retry?:boolean)=>void;stop:()=>void;
 }

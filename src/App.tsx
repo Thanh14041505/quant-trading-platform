@@ -145,7 +145,9 @@ export function App(){
  };
  const abort=useRef<AbortController|null>(null),feedsTouched=useRef(false),sourceGeneration=useRef(0);
  useEffect(()=>{let alive=true;restoreSavedSnapshot().then(saved=>{if(!alive||feedsTouched.current)return;if(saved){setFeeds(saved.feeds);setMode('live');setErrors(saved.meta.errors||{});setSnapshotMeta(saved.meta);setSnapshotStatus('Đã khôi phục dữ liệu đã lưu, chưa gọi lại nguồn giá.');}else setSnapshotStatus('Chưa có snapshot đã lưu.');}).catch(e=>{if(alive&&!feedsTouched.current)setSnapshotStatus('Không khôi phục được: '+String(e.message));});return()=>{alive=false;};},[]);
- const symbols=useMemo(()=>parseWatchlist(settings.watchlist),[settings.watchlist]);
+ const [extraScope,setExtraScope]=useState<{list:string;codes:string[]}>();
+ const symbols=useMemo(()=>extraScope?.list===settings.watchlist?extraScope.codes:parseWatchlist(settings.watchlist),[settings.watchlist,extraScope]);
+ useEffect(()=>{setExtraScope(undefined);},[settings.watchlist]);
  const participants=useParticipantHistory(mode,key,mode==='live'?feeds.VNINDEX:undefined);
  const analysis=useAnalysis({feeds,settings,symbols,mode},screen==='scanner'?selected:null);
  useEffect(()=>{writeUi('screen',screen);},[screen]);
@@ -297,7 +299,7 @@ export function App(){
  </>}
   <WorkspaceSlot name="overview" active={overview}>
    <Overview focus={focus} finals={decisionRun?scannerRows:undefined} settings={settings} report={research.report} apiKey={key} active={overview} analyses={analyses} execution={signals?.tplusExecution}
-    daily={{run:decisionRun,book:decisionBook,research,participants,scan:{busy,progress,mayRetry,message,retryAt,issues:{...errors,...analysisErrors},
+    daily={{run:decisionRun,book:decisionBook,research,participants,scan:{extend:codes=>setExtraScope({list:settings.watchlist,codes}),busy,progress,mayRetry,message,retryAt,issues:{...errors,...analysisErrors},
       paused:analysis.paused,onResume:analysis.resume,onPause:analysis.pause,run,stop:()=>abort.current?.abort()}}}
     relative={scanStrength} feeds={feeds} scope={scanScope} membership={sectorContext.membership} demo={mode==='demo'}
     ready={availableCharts} working={scanWorking} onOpen={openOverviewChart} onSettings={()=>setOpenSettings(true)}/>
