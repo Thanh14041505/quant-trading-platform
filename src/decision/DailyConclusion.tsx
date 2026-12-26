@@ -43,7 +43,7 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
   {c&&snapshot&&<SessionAudit snapshot={snapshot} feeds={feeds} settings={settings} report={report}/>}
   <UnlockSection analyses={analyses} feeds={feeds} minValue={focus.minValue} onOpen={onOpen}/>
   {held.error?<p className="warning">Sổ giao dịch lỗi: {held.error}</p>:
-   held.rows.length?<HoldingsToday held={held.rows} storage={storage} feeds={feeds} settings={settings}/>:
+   held.rows.length?<HoldingsToday participants={participants} held={held.rows} storage={storage} feeds={feeds} settings={settings}/>:
    <p>Chưa có vị thế trong Sổ giao dịch.</p>}
   {!c?<p>Chưa có quyết định cuối: đợi quét xong toàn bộ.</p>:<>
   <h3>Cơ hội T+ <Tag>{asOf}</Tag></h3>
