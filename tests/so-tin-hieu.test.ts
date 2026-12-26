@@ -26,3 +26,27 @@ test('chấm so với VNINDEX và bỏ qua mẫu chưa đủ phiên',()=>{
  assert.deepEqual([s.total,s.scored],[2,1]);
  assert.ok(s.avg!>0&&Math.abs(s.avg!-s.excess!)<1e-9);
 });
+
+test('Chấm theo lịch VNINDEX, không dời đích khi thiếu phiên cổ phiếu',()=>{
+ const e={id:'x',symbol:'FPT',session:vnDateFromUnix(bars.at(-10)!.time),observedAt:now,group:'buy' as const,setup:'A',why:'t',close:1};
+ const gap=(offset:number)=>({...feeds,FPT:{...feeds.FPT,candles:bars.filter(b=>b!==bars.at(offset))}});
+ assert.equal(scoreJournal([e],gap(-5),5)[0].scored,0);
+ assert.equal(scoreJournal([e],gap(-8),5)[0].avg,scoreJournal([e],feeds,5)[0].avg);
+});
+
+import {observations} from '../src/journal/observations';
+import {scanSnapshot} from '../src/decision/snapshot';
+import {buildDecisionRun} from '../src/decision/record';
+import {defaults} from '../src/model';
+test('Một quan sát đầu cho mỗi cấu hình, không ghi demo hay sai phiên',()=>{
+ const snapshot=scanSnapshot(feeds,['FPT'],defaults,'live',now);
+ const run=buildDecisionRun(snapshot,[],new Map(),defaults,new Map());
+ Object.assign(run.records[0],{finalStatus:'WAIT',group:'PRICE',price:20000});
+ const next={...run,observedAt:now+1,snapshot:{...snapshot,observedAt:now+1}};
+ assert.equal(observations([next,run]).length,1);
+ assert.equal(observations([next,run])[0].observedAt,now);
+ for(const patch of [{mode:'demo' as const},{runId:'khác'},{cutoffICT:null}]){
+  assert.equal(observations([{...run,snapshot:{...snapshot,...patch}}]).length,0);
+ }
+ assert.equal(observations([{...run,records:[]}]).length,0);
+});

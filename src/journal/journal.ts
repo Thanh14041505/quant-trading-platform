@@ -1,7 +1,7 @@
 import type {Feed} from '../model';
 import type {Conclusion} from '../decision/daily-conclusion';
 import {closedDaily} from '../money-flow/pack';
-import {sessionIndex} from '../quant/dates';
+import {sessionIndex,vnDateFromUnix} from '../quant/dates';
 
 /**
  * Sổ theo dõi tín hiệu: lưu cả mã MUA, CHỜ và BỊ KHOÁ để sau vài phiên biết cổng nào đang chặn đúng hay chặn nhầm.
@@ -9,10 +9,10 @@ import {sessionIndex} from '../quant/dates';
  * Kết quả là biến động giá đóng so với VNINDEX, KHÔNG phải lãi lỗ lệnh (không xét khớp, SL, phí).
  */
 export const JOURNAL='tplus-signal-journal-v1';
-export const HORIZONS=[3,5,10] as const;
+export const HORIZONS=[3,5,10,15] as const;
 export const GROUP_NAMES={buy:'Có thể mua',pending:'Canh phiên sau',locked:'Bị khoá'} as const;
 export type Group=keyof typeof GROUP_NAMES;
-export type Entry={id:string;symbol:string;session:string;observedAt:number;group:Group;setup:string;why:string;close:number};
+export type Entry={scope?:readonly string[];id:string;symbol:string;session:string;observedAt:number;group:Group;setup:string;why:string;close:number};
 
 const bars=(f?:Feed)=>f?closedDaily(f.candles,f.fetchedAt):[];
 
@@ -38,11 +38,11 @@ export function scoreJournal(entries:readonly Entry[],feeds:Record<string,Feed>,
   groups.set(key,g);g.total++;
   const b=cache.get(e.symbol)??bars(feeds[e.symbol]);cache.set(e.symbol,b);
   const i=sessionIndex(b,e.session),j=sessionIndex(index,e.session);
-  const exit=i>=0?b[i+horizon]:undefined;
-  if(!exit||j<0)continue;
-  // Mốc so sánh là VNINDEX cùng đúng ngày thoát của mã.
-  const indexExit=index.find(x=>x.time===exit.time);
+  if(i<0||j<0||!Number.isInteger(horizon)||horizon<1)continue;
+  const indexExit=index[j+horizon];
   if(!indexExit)continue;
+  const exit=b[sessionIndex(b,vnDateFromUnix(indexExit.time))];
+  if(!exit||![exit.close,b[i].close,indexExit.close,index[j].close].every(x=>Number.isFinite(x)&&x>0))continue;
   // Lấy giá vào từ cùng chuỗi giá hiện tại để điều chỉnh cổ tức không làm lệch tỷ suất.
   const move=(exit.close/b[i].close-1)*100;
   g.moves.push(move);g.excess.push(move-(indexExit.close/index[j].close-1)*100);
