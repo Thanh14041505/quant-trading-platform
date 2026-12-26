@@ -31,6 +31,7 @@ test('decision revision remains identical across Scanner, recommendation and Des
  const scannerBuy=await scanner.getByRole('button',{name:/^\d+ Có thể mua$/}).innerText();
  const scannerProbe=await scanner.getByRole('button',{name:/^\d+ Thăm dò$/}).innerText();
  await page.getByRole('button',{name:'Khuyến nghị tổng hợp'}).click();
+ await page.getByText('Nghiên cứu và nhật ký quyết định',{exact:true}).click();
  const heading=page.locator('[data-workspace="recommend"]:visible').getByRole('heading',{name:/Quyết định cuối T\+ ·/});
  await expect(heading).toBeVisible();
  const panel=heading.locator('xpath=ancestor::section[1]');

@@ -18,3 +18,20 @@
 .hz-picks em{color:var(--mint);font-style:normal}
 /* Lý do dài chỉ hiện 2 dòng; rê chuột để xem đủ. */
 .hz-reason{flex-basis:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.85rem;color:var(--muted)}
+.ov-card.hz{padding:20px;background:linear-gradient(120deg,#122437,#0e1928 55%);border-color:#2c4458;font-size:14px;line-height:1.55}
+.hz>h2{font-size:22px;letter-spacing:-.4px}
+.hz>h3,.hz .hz-scroll h3{margin:16px 0 10px;font-size:16px}
+.hz .hz-tabs button{padding:14px 16px;background:#0b1724;border:1px solid #283f57;gap:5px;border-radius:12px;font-size:14px}
+.hz .hz-tabs button[aria-pressed=true]{border-color:#50cfbd;background:#123337;box-shadow:none}
+.hz-tabs progress{width:100%;height:7px;accent-color:#5eddc0;margin-top:6px}
+.hz .hz-grid .hz-scroll{padding:0 14px 12px;background:#0b1522;border:1px solid #23394d;border-radius:12px;min-width:0}
+.hz .hz-scroll :is(td,th){padding:9px 10px;font-size:13px;line-height:1.45}
+.hz .hz-scroll tbody tr:hover,.hz .hz-picks li:hover{background:#193046}
+.hz .hz-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hz .hz-picks li{border-radius:9px;border:1px solid #263e55;background:#101e2e;padding:10px;font-size:13px}
+.hz .hz-picks li>button,.hz .hz-scroll td button,.hz .ql-table td button{color:#78dbff;font-weight:650;background:#102a3b}
+.hz .ql-line{justify-content:space-between;margin:14px 0}
+.hz .ql-table td{padding:10px 12px;font-size:13px}
+.hz .ql-table .ql-text{text-align:left;white-space:normal;max-width:480px}
+.hz .ql-tools button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.hz .ql-tools button{padding:8px 12px}

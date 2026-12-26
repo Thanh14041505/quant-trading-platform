@@ -1,3 +1,4 @@
+import {Tag} from '../decision/Compact';
 import {useMemo,useState} from 'react';
 import type {Candle} from '../quant/types';
 import type {Quote} from './market';
@@ -28,14 +29,16 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   // Phát lại tốn CPU nên chỉ chạy khi người dùng bấm.
   const [replayed,setReplayed]=useState<{quotes:Quote[];result:ReturnType<typeof replayPicks>}|null>(null);
   const replay=replayed?.quotes===quotes?replayed.result:null;
+  const [term,search]=useState('');
   const [allSectors,setAllSectors]=useState(false);
-  const sectorNames=views[2].sectors.map(s=>s.name);
+  const sectorNames=views[2].sectors.map(s=>s.name).filter(n=>n.toLowerCase().includes(term.toLowerCase().trim()));
   return <section className="ov-card hz" aria-label="Toàn cảnh đa khung">
     <h2>{stance.label}</h2>
     <p>{stance.note} Ngắn hạn: {stance.trends.short?TREND[stance.trends.short]:'—'}, trung hạn: {stance.trends.medium?TREND[stance.trends.medium]:'—'}, dài hạn: {stance.trends.long?TREND[stance.trends.long]:'—'}. Mã trên MA50: {stance.breadth===null?'—':`${stance.breadth.toFixed(0)}%`}.</p>
     <div className="hz-tabs">{views.map(v=><button key={v.h} aria-pressed={h===v.h} onClick={()=>setH(v.h)}>
       <span>{NAME[v.h]}</span><b className={tone(v.indexChange)}>{pct(v.indexChange)}</b>
       <small>{v.breadth===null?'Thiếu dữ liệu':`${v.breadth.toFixed(0)}% mã tăng (${v.covered} mã)`}</small>
+      {v.breadth!==null&&<progress max={100} value={v.breadth}/>}
     </button>)}</div>
     <div className="hz-grid">
       <div className="hz-scroll"><h3>Ngành dẫn dắt và dòng tiền</h3>
@@ -45,16 +48,16 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
         <table><thead><tr><th>Mã</th><th>Giá</th><th>So chỉ số</th><th>GTGD</th></tr></thead>
         <tbody>{view.leaders.slice(0,6).map(l=><tr key={l.symbol}><td><button onClick={()=>onOpen(l.symbol)}>{l.symbol}</button></td><td className={tone(l.change)}>{pct(l.change)}</td><td>{pct(l.excess)}</td><td>{l.valueRatio.toFixed(1)}×</td></tr>)}</tbody></table></div>
     </div>
-    <div className="hz-scroll"><h3>Ngành qua các khung</h3>
+    <div className="hz-scroll"><div className="ql-line"><h3>Ngành qua các khung</h3><input type="search" placeholder="Tìm ngành" aria-label="Tìm ngành" value={term} onChange={e=>search(e.target.value)}/></div>
       <table><thead><tr><th>Ngành</th>{views.map(v=><th key={v.h}>{NAME[v.h]}</th>)}</tr></thead>
-      <tbody>{sectorNames.slice(0,allSectors?undefined:8).map(n=><tr key={n}><td>{n}</td>{views.map(v=>{const s=v.sectors.find(x=>x.name===n);return <td key={v.h} className={tone(s?.change??null)}>{pct(s?.change??null)}</td>;})}</tr>)}</tbody></table>
+      <tbody>{sectorNames.slice(0,allSectors?undefined:8).map(n=><tr key={n}><td>{n}</td>{views.map(v=>{const s=v.sectors.find(x=>x.name===n);return <td key={v.h} style={{background:s?.change?'rgb('+(s.change>0?'42 207 170':'246 89 121')+' / '+Math.min(.36,.05+Math.abs(s.change)/65)+')':undefined}} className={tone(s?.change??null)}>{pct(s?.change??null)}</td>;})}</tr>)}</tbody></table>
       {sectorNames.length>8&&<p><button onClick={()=>setAllSectors(!allSectors)}>{allSectors?'Thu gọn':`Xem cả ${sectorNames.length} ngành`}</button></p>}</div>
     <h3>Nên xem trước</h3>
     <p>Mới vào so với phiên trước: {changes.added.join(', ')||'không có'}. Rớt khỏi danh sách: {changes.removed.join(', ')||'không có'}.</p>
     <ul className="hz-picks">{picks.map(p=><li key={p.symbol}>
       <button onClick={()=>onOpen(p.symbol)}>{p.symbol}</button>
       <span>Dẫn dắt khung {p.horizons.join(', ')} phiên{p.sectorLead?'; ngành đang hút tiền':''}</span>
-      <b>{p.actionable?'Scanner: có thể hành động':'Theo dõi, chưa có điểm mua'}</b>
+      <b><Tag tone={p.actionable?'mint':'sky'}>{p.actionable?'Có thể hành động':'Chờ điểm mua'}</Tag></b>
     </li>)}</ul>
     <p><button onClick={()=>setReplayed({quotes,result:replayPicks(index,quotes)})}>Kiểm chứng danh sách trong quá khứ</button></p>
     {replay&&<p>{replay.average===null?'Chưa đủ lịch sử để kiểm chứng.':`${replay.periods} đợt, mỗi đợt giữ 5 phiên: trung bình ${pct(replay.average)} so với VNINDEX, thắng chỉ số ${replay.wins}/${replay.periods} đợt. Chưa trừ phí, không lọc thanh khoản, không gồm điểm Scanner, chỉ trên các mã đang có trong rổ.`}</p>}

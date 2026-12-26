@@ -104,7 +104,7 @@ export function ForwardBook({book,feeds}:{book:ReturnType<typeof useForwardBook>
   const {records,error}=book;
   const [open,setOpen]=useState(false),[h,setH]=useState(5);
   const rows=useMemo(()=>open?records.map(ticket=>({ticket,result:scoreForward(ticket,feeds,h)})):[],[records,feeds,open,h]);
-  return <section className="panel">
+  return <section className="panel ql-analysis ql-forward">
     {error&&<p role="alert">{error}</p>}
     <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>Sổ forward · {records.length} tín hiệu thật · Hiệu chỉnh và ba rào cản</summary>
       <p>Giữ lần phát đầu tiên của mỗi mã trong ngày tại trình duyệt này. Cần giá điều chỉnh và VNINDEX đã chốt cùng ngày.

@@ -26,8 +26,9 @@ test('policy portfolio runs on request, can stop and restart, and exports missin
  page.on('worker',w=>workers.push(w.url()));
  await page.goto('/#recommend');
  await page.getByRole('button',{name:'Quét 1 mã',exact:true}).click();
+ await page.getByText('Nghiên cứu và nhật ký quyết định',{exact:true}).click();
  await expect(page.getByRole('heading',{name:/Quyết định cuối T\+ ·/})).toBeVisible();
- const panel=page.locator('details').filter({has:page.getByText('Kiểm định chính sách T+ · không phát vé',{exact:true})})
+ const panel=page.locator('.rc-research details').filter({has:page.getByText('Kiểm định chính sách T+ · không phát vé',{exact:true})})
   .filter({has:page.getByRole('button',{name:'Chạy đối chứng',exact:true})});
  // The summary is visible when its own details is closed.
  await page.getByText('Kiểm định chính sách T+ · không phát vé',{exact:true}).click();

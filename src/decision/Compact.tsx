@@ -1,5 +1,4 @@
 import {useState,type ReactNode} from 'react';
-import './compact.css';
 
 export function Tag({children,tone='sky'}:{children:ReactNode;tone?:string}){
  return <span className={'ql-tag '+tone}>{children}</span>;
@@ -33,4 +32,11 @@ export function Compact<T>({groups,name,identify,children,size=5,initial,unique}
 }
 export function Note({text}:{text:string}){
  return text.length<76?<>{text}</>:<details className="ql-note"><summary>{text.slice(0,70)}…</summary>{text}</details>;
+}
+
+export function Pager({count,page,onPage,size=8}:{count:number;page:number;onPage:(p:number)=>void;size?:number}){
+ if(count<=size)return null;
+ return <div className="ql-page"><span aria-live="polite">{page*size+1}–{Math.min(count,(page+1)*size)} / {count}</span>
+  <button type="button" disabled={!page} onClick={()=>onPage(page-1)}>‹ Trước</button>
+  <button type="button" disabled={(page+1)*size>=count} onClick={()=>onPage(page+1)}>Sau ›</button></div>;
 }

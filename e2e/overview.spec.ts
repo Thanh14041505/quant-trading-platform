@@ -530,12 +530,30 @@ test('overview combines local Hold and partial participant records with a closed
   await page.getByRole('button',{name:/KL thấp ≤/}).click();
   await expect(page.locator('button.ov-row strong')).toHaveText('TCB');
   await page.locator('.ov-actors').scrollIntoViewIfNeeded();
+  await page.getByRole('group',{name:'Kỳ giao dịch ròng'}).getByText('1 phiên',{exact:true}).click();
   await expect(page.locator('.ov-metrics')).toContainText('12.50×');
   await expect(page.locator('.ov-actors')).toContainText('Phần có số +2 tỷ');
   await expect(page.locator('.ov-actors')).toContainText('Phần có số -1 tỷ');
   await page.getByRole('group',{name:'Kỳ giao dịch ròng'}).getByText('5 phiên').click();
   await expect(page.locator('.ov-actors')).toContainText('0 mã đủ 5 phiên');
   await expect(page.locator('.ov-actors .ov-ranks strong')).toHaveCount(0);
+  const overview=page.locator('.daily-conclusion');
+  const matrix=overview.getByRole('region',{name:'giao dịch tổ chức'});
+  await overview.getByRole('button',{name:'1 phiên',exact:true}).click();
+  await expect(overview).toContainText('1/8 mã đủ hai bên');
+  await matrix.getByRole('button',{name:/Ngoại mua · tự doanh bán/}).click();
+  await expect(matrix.locator('tbody tr')).toHaveCount(1);
+  await expect(matrix.locator('tbody tr')).toContainText('VCB');
+  await expect(matrix.locator('tbody td').nth(1)).toContainText('+2');
+  await expect(matrix.locator('tbody td').nth(2)).toContainText('-1');
+  await page.getByRole('button',{name:'Ngoại & tự doanh',exact:true}).click();
+  const controls=page.getByRole('group',{name:'Cửa sổ giao dịch'});
+  await expect(controls.getByText('1 phiên',{exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.participant-dashboard [data-group="FOREIGN_BUY_PROPRIETARY_SELL"] strong').first()).toContainText('1');
+  await controls.getByText('5 phiên',{exact:true}).click();
+  await page.getByRole('button',{name:'Tổng quan',exact:true}).click();
+  await expect(overview.getByRole('button',{name:'5 phiên',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(overview).toContainText('0/8 mã đủ hai bên');
   await noOverflow(page);
 });
 
@@ -876,8 +894,7 @@ base('SETUP-1 lưu tùy chọn, xem báo cáo và khôi phục khóa mặc đị
   await noOverflow(page);
 });
 
-test('Kết luận cuối ngày đọc được lý do ở 390px, mở thêm bằng bàn phím',async({page})=>{
- await page.setViewportSize({width:390,height:844});
+test('Desktop · đọc lý do và chuyển trang cơ hội T+ bằng bàn phím',async({page})=>{
  await page.goto('/');
  // Fixture khởi tạo lại 8 mã khi tải trang. Đổi rổ qua giao diện để kiểm tra đúng nhóm trên 5 mã.
  await page.getByRole('button',{name:'Chỉnh danh sách'}).click();
@@ -886,17 +903,22 @@ test('Kết luận cuối ngày đọc được lý do ở 390px, mở thêm b�
  await dialog.getByRole('button',{name:'Lưu cài đặt'}).click();
  await expect(page.getByRole('button',{name:'Quét 16 mã',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Thử Demo'}).click();
- const more=page.locator('.daily-group button[aria-expanded]').first();
- await expect(more).toBeVisible();
- const group=more.locator('..');
- await expect(group.locator('tbody tr')).toHaveCount(5);
- await more.focus();
- await page.keyboard.press('Enter');
- await expect(group.locator('tbody tr').nth(5)).toBeVisible();
- const box=await group.locator('[data-label="Lý do"]').first().boundingBox();
- expect(box&&box.x+box.width).toBeLessThanOrEqual(390);
- await more.press('Enter');
- await expect(group.locator('tbody tr')).toHaveCount(5);
+ const group=page.getByRole('region',{name:'cơ hội T+',exact:true});
+ const rows=group.locator('tbody tr');
+ await expect(rows).toHaveCount(5);
+ const top=rows.first().getByRole('button').first();
+ const first=await top.innerText();
+ await group.getByRole('button',{name:'Sau ›'}).press('Enter');
+ await expect(group.locator('.ql-page')).toContainText('6–10');
+ await expect(top).not.toHaveText(first);
+ const reason=rows.first().locator('td').last();
+ await expect(reason).toBeVisible();
+ await expect(reason).not.toBeEmpty();
+ const box=await reason.boundingBox();
+ expect(box&&box.x+box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+ await group.getByRole('button',{name:'‹ Trước'}).press('Enter');
+ await expect(top).toHaveText(first);
+ await expect(rows).toHaveCount(5);
  await noOverflow(page);
 });
 
