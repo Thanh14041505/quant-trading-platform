@@ -18,8 +18,8 @@ export function JournalPanel({saved,feeds,status}:{saved:DecisionRun[];feeds:Rec
   <p>{status} · Đọc từ các revision T+ đã lưu. Sổ v1 được giữ riêng.</p>
   <button onClick={()=>window.dispatchEvent(new Event("finlens.retry-book"))}>Đọc và thử lưu lại</button><BackupPanel feeds={feeds}/>
   {!rows.length?<p>Chưa có tín hiệu nào được lưu.</p>:<div style={{overflowX:'auto'}}><table>
-   <thead><tr><th>Nhóm</th><th>Setup</th><th>Đã lưu</th><th>Đã chấm</th><th>Giá TB</th><th>Hơn VNINDEX TB</th><th>Tỷ lệ hơn VNINDEX</th><th>Hơn trung vị (mẫu)</th><th>Qua 28/12/2026</th></tr></thead>
-   <tbody>{rows.map(r=><tr key={r.group+r.setup}><td>{GROUP_NAMES[r.group]}</td><td>{r.setup}</td><td>{r.total}</td><td>{r.scored}</td>
+   <thead><tr><th>Nhóm</th><th>Setup</th><th>Đã lưu</th><th>Đã chấm</th><th>Chờ đủ phiên</th><th>Thiếu dữ liệu</th><th>Giá TB</th><th>Hơn VNINDEX TB</th><th>Tỷ lệ hơn VNINDEX</th><th>Hơn trung vị (mẫu)</th><th>Qua 28/12/2026</th></tr></thead>
+   <tbody>{rows.map(r=><tr key={r.group+r.setup}><td>{GROUP_NAMES[r.group]}</td><td>{r.setup}</td><td>{r.total}</td><td>{r.scored}</td><td>{r.pending}</td><td>{r.missing}</td>
     <td>{pct(r.avg)}</td><td>{pct(r.excess)}</td><td>{r.beat==null?'—':r.beat.toFixed(0)+'%'}</td><td>{pct(r.vsPeers)} ({r.peerSamples})</td><td>{r.crossed}</td></tr>)}</tbody></table></div>}
  </details>;
 }
