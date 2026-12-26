@@ -1,3 +1,5 @@
+import {Browse,Track} from './Browse';
+import {Tag} from '../decision/Compact';
 import {HorizonPanel} from '../decision/HorizonPanel';
 import {PolicyExperimentPanel} from '../decision/PolicyExperimentPanel';
 import {DecisionRunPanel} from '../decision/DecisionRunPanel';
@@ -45,6 +47,7 @@ import {buildWyckoffWatch} from './wyckoff-watch';
 import './recommend.css';
 import './recommend-ui.css';
 import './sector-wave.css';
+import './workspace.css';
 
 type Tab = 'plan' | 'divergence' | 'wyckoff' | 'leaders' | 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
 const TABS: { id: Tab; label: string }[] = [
@@ -76,7 +79,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
   const [open, setOpen] = useState(false);
   const showChart = () => onOpen?.(p.symbol,p.structureSelected ? p.structure : undefined);
   const entry = p.rangeEntry;
-  return <div className="rc-card">
+  return <div className="rc-card" data-state={entry?.state}>
     {entry && <p className={'rc-entry-status' + (entry.state === 'IN_RANGE' ? ' in-range' : '')}>{p.label}</p>}
     <div className="rc-card-top" onClick={() => setOpen(o => !o)}>
       <div className="rc-sym">
@@ -87,19 +90,21 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
       <div className="rc-score">
         <InfoKind of="score"/>
         <div className={'rc-score-num ' + confClass(p.confidence)}>{p.score}<em>/100</em></div>
+        <Track value={p.score}/>
         <span className={'rc-conf ' + confClass(p.confidence)}>Mức đạt tiêu chí · {p.confidence}</span>
       </div>
     </div>
-    <small>Ngành {p.sector?.grade??'C'} · {p.sector?.name} · {p.sector?.changePp==null?'chưa đủ dữ liệu ngành':'Δ '+p.sector.changePp.toFixed(2)+' đpt'}</small>
-    {p.stage2&&<p>Stage 2 · {p.stage2.state} · {p.stage2.reasons.join(' ')}</p>}
-    {p.tranches&&<details><summary>Giải ngân theo tuần · 40 / 30 / 30</summary>
-     <p>{p.tranches[0].invalidation}. Cần đối chiếu đã mua T1 trong sổ thực tế trước khi xét T2 hoặc T3.</p>
-     {p.tranches.map(t=><p key={t.id}>{t.id} · {t.pct}% · {t.trigger} {t.zone?.map(v=>priceFmt(v)).join(' – ')} · {t.ready?'đủ điều kiện kỹ thuật':'chờ'}</p>)}
-    </details>}
-    {p.flowReal&&<small>Proxy giá–khối lượng: {p.flowReal.state} · Ngoại 10 phiên {p.flowReal.actorFacts?.[1].foreign.net!=null?fmt(p.flowReal.actorFacts[1].foreign.net!/1e9,2)+' tỷ đ':'chưa đủ dữ liệu'} ({p.flowReal.actorFacts?.[1].foreign.covered??0}/10) · Tự doanh {p.flowReal.actorFacts?.[1].proprietary.net!=null?fmt(p.flowReal.actorFacts[1].proprietary.net!/1e9,2)+' tỷ đ':'chưa đủ dữ liệu'} ({p.flowReal.actorFacts?.[1].proprietary.covered??0}/10){p.flowReal.warning?' · GTGD có tỷ trọng thỏa thuận cao':''}{p.flowReal.actorFacts?.[1].foreign.reason||p.flowReal.actorFacts?.[1].proprietary.reason?' · độ phủ / thời điểm nguồn chưa đầy đủ':''}</small>}
-    <SymbolSectorWave context={sectorContext} symbol={p.symbol} asOf={asOf} detail={open}/>
+    <div className="qr-industry"><Tag>{p.sector?.name||'Chưa rõ ngành'}</Tag>
+      {p.sector?.grade&&<b>Nhóm {p.sector.grade}</b>}
+      {p.sector?.changePp!=null&&<span className={p.sector.changePp<0?'neg':'pos'}>Δ {fmt(p.sector.changePp,2)} đpt</span>}
+    </div>
     <div className="rc-meta">
       <span><InfoKind of="price"/>Giá <b>{priceFmt(p.price)}</b></span>
+      {entry&&<>
+        <span><InfoKind of="levels"/>Vùng quan sát <b>{entry.reference?zoneText(entry.reference):'—'}</b></span>
+        <span className="qr-risk">Vô hiệu <b>{p.stop!=null?priceFmt(p.stop):'—'}</b></span>
+        <span>Cản gần <b>{entry.resistance?priceFmt(entry.resistance.price):'—'}</b></span>
+      </>}
       {!entry && <span><InfoKind of="levels"/>{p.category === 'hold' ? 'Vùng kỹ thuật' : 'Vùng theo ticket'} <b>{zoneText(p.buyZone)}</b></span>}
       {p.valueCeiling != null && <span><InfoKind of="valuation"/>Trần định giá <b>{priceFmt(p.valueCeiling)}</b></span>}
       {!entry && <span><InfoKind of="levels"/>{p.category === 'hold' ? 'Mốc xem lại' : 'Stop'} <b>{p.stop != null ? priceFmt(p.stop) : '—'}</b></span>}
@@ -108,17 +113,29 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
       {!entry && p.rr != null && <span><InfoKind of="economics"/>R:R ròng tại giá phiên <b>{fmt(p.rr, 2)}×</b></span>}
       <span className="rc-tf"><InfoKind of="horizon"/>{p.timeframe}</span>
     </div>
+    {!entry && p.label && <p className="rc-thesis"><InfoKind of="indicator"/><b>{p.label}</b></p>}
+    {p.incomePlan&&<p className="rc-thesis">{p.incomePlan.detail}</p>}
+    <MarkHeld symbol={p.symbol}/>
+    <button className="qr-expand" aria-expanded={open} onClick={()=>setOpen(!open)}>
+      {open?'Thu gọn':'Xem luận điểm, dòng tiền và rủi ro'} <span>{open?'−':'+'}</span>
+    </button>
+    {open && <div className="rc-detail">
     {!entry&&p.category==='tplus'&&p.entryRR!=null&&p.buyZone&&<div className="rc-entry-details">
       <p className="rc-at-entry"><InfoKind of="levels"/>Tại giá vào tối đa <b>{priceFmt(p.buyZone[1])}</b> · <InfoKind of="economics"/>R:R ròng tới TP1 <b>{fmt(p.entryRR,2)}×</b></p>
       {p.stopBasis&&<p><InfoKind of="levels"/>SL · {p.stopBasis}</p>}
     </div>}
     {entry && <RangeEntryDetails read={entry} stop={p.stop} projectedTarget={p.projectedTarget}/>}
-    {!entry && p.label && <p className="rc-thesis"><InfoKind of="indicator"/><b>{p.label}</b></p>}
-    {p.incomePlan&&<p className="rc-thesis">{p.incomePlan.detail}</p>}
-    <MarkHeld symbol={p.symbol}/>
+    <small>Ngành {p.sector?.grade??'C'} · {p.sector?.name} · {p.sector?.changePp==null?'chưa đủ dữ liệu ngành':'Δ '+p.sector.changePp.toFixed(2)+' đpt'}</small>
+    {p.stage2&&<p>Stage 2 · {p.stage2.state} · {p.stage2.reasons.join(' ')}</p>}
+    {p.tranches&&<details><summary>Giải ngân theo tuần · 40 / 30 / 30</summary>
+     <p>{p.tranches[0].invalidation}. Cần đối chiếu đã mua T1 trong sổ thực tế trước khi xét T2 hoặc T3.</p>
+     {p.tranches.map(t=><p key={t.id}>{t.id} · {t.pct}% · {t.trigger} {t.zone?.map(v=>priceFmt(v)).join(' – ')} · {t.ready?'đủ điều kiện kỹ thuật':'chờ'}</p>)}
+    </details>}
+    {p.flowReal&&<small>Proxy giá–khối lượng: {p.flowReal.state} · Ngoại 10 phiên {p.flowReal.actorFacts?.[1].foreign.net!=null?fmt(p.flowReal.actorFacts[1].foreign.net!/1e9,2)+' tỷ đ':'chưa đủ dữ liệu'} ({p.flowReal.actorFacts?.[1].foreign.covered??0}/10) · Tự doanh {p.flowReal.actorFacts?.[1].proprietary.net!=null?fmt(p.flowReal.actorFacts[1].proprietary.net!/1e9,2)+' tỷ đ':'chưa đủ dữ liệu'} ({p.flowReal.actorFacts?.[1].proprietary.covered??0}/10){p.flowReal.warning?' · GTGD có tỷ trọng thỏa thuận cao':''}{p.flowReal.actorFacts?.[1].foreign.reason||p.flowReal.actorFacts?.[1].proprietary.reason?' · độ phủ / thời điểm nguồn chưa đầy đủ':''}</small>}
+    <SymbolSectorWave context={sectorContext} symbol={p.symbol} asOf={asOf} detail={open}/>
     {p.thesis && <p className="rc-thesis"><InfoKind of="evidence"/>{p.thesis}</p>}
     {volumeRead&&<div className="rc-effort"><InfoKind of="indicator"/><EffortReadout read={volumeRead} brief/></div>}
-    {open && <div className="rc-detail">
+
       <ScoreBars p={p} />
       {p.structure && <StructureEvidence row={p.structure} details/>}
       <div className="rc-lists">
@@ -132,7 +149,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
 
 function PickList({ picks, empty, onOpen, sectorContext, asOf, volumeReads }: { picks: Pick[]; volumeReads:ReadonlyMap<string,PvRead|undefined>; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
   if (!picks.length) return <p className="rc-empty">{empty}</p>;
-  return <div className="rc-list">{picks.map(p => <PickCard key={p.symbol} p={p} volumeRead={volumeReads.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>;
+  return <Browse rows={picks} label="mã hoặc ngành" identify={p=>p.symbol+" "+(p.sector?.name??"")}>{items=><div className="rc-list">{items.map(p => <PickCard key={p.symbol} p={p} volumeRead={volumeReads.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>}</Browse>;
 }
 
 function RoomList(props:Parameters<typeof PickList>[0]){
@@ -141,7 +158,7 @@ function RoomList(props:Parameters<typeof PickList>[0]){
   return <>
     <h3>Đủ biên tại giá phiên · {enough.length} mã</h3>
     <PickList {...props} picks={enough} empty={watch.length?'Chưa đủ biên tại giá phiên. Xem giá cần chờ bên dưới.':props.empty}/>
-    {!!watch.length&&<details><summary>Chờ về vùng hoặc chưa đủ biên · {watch.length} mã</summary>
+    {!!watch.length&&<details open={!enough.length}><summary>Chờ về vùng hoặc chưa đủ biên · {watch.length} mã</summary>
       <PickList {...props} picks={watch}/>
     </details>}
   </>;
@@ -253,7 +270,7 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
     reversal:report.reversal.length,
     strategy:report.byStrategy.length,
   } : {};
-  const tabs=<div className="rc-tabs">{TABS.map(t=><button key={t.id} aria-pressed={tab===t.id} className={tab===t.id?'active':''} onClick={()=>setTab(t.id)}>{t.label}
+  const tabs=<div className="rc-tabs qr-nav" role="group" aria-label="Chuyên mục khuyến nghị">{TABS.map((t,index)=><button key={t.id} aria-pressed={tab===t.id} className={tab===t.id?'active':''} onClick={e=>{const host=e.currentTarget.closest("[data-workspace]");setTab(t.id);if(host&&host.getBoundingClientRect().top<0)requestAnimationFrame(()=>host.querySelector(".qr-nav")?.scrollIntoView({block:"start"}));}}><i aria-hidden="true">{String(index+1).padStart(2,"0")}</i>{t.label}
     {tabCounts[t.id]!=null&&<span>{tabCounts[t.id]}</span>}
     {t.id==='tplus'&&!!report?.fast?.rows.length&&<small> · {report.fast.rows.length} mã có mẫu</small>}
   </button>)}</div>;
@@ -263,8 +280,8 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
     <p>Chi tiết bổ sung về sóng ngành và tỷ trọng giao dịch 5 phiên. Kết luận ngành dùng RS20 và CMF20 ở trên khi có đủ dữ liệu.</p>
     <SectorWaveBoard context={sectorContext} onOpen={onOpen}/>
     <a className="button ghost" href="#money-flow">Xem độ bền dòng tiền từng mã</a>
-    {!!report?.rotationLeaders?.length&&<section className="panel"><h3>Ngành tăng thị phần giao dịch và sức mạnh tương đối</h3>
-      {report.rotationLeaders.map(r=><p key={r.id}>{r.name} · {r.grade} · Δ {r.changePp?.toFixed(2)} đpt · {r.symbols.join(', ')||'thiếu RS'}</p>)}
+    {!!report?.rotationLeaders?.length&&<section className="panel qr-share"><h3>Ngành tăng thị phần giao dịch và sức mạnh tương đối</h3>
+      {report.rotationLeaders.map(r=><p key={r.id}><b>{r.name}</b><Tag tone="mint">{r.grade}</Tag><Track value={r.changePp} max={Math.max(...(report.rotationLeaders??[]).map(x=>Math.abs(x.changePp??0)))}/><strong>{r.changePp==null?'—':fmt(r.changePp,2)+' đpt'}</strong><span>{r.symbols.length?r.symbols.map(code=><button key={code} className="rc-chip" onClick={()=>onOpen?.(code)}>{code}</button>):'Thiếu RS'}</span></p>)}
     </section>}
     {rotation && <SectorRotationView report={rotation} analyses={analyses} mode={mode} participants={participants} calendar={calendar} onOpen={onOpen} sectorContext={sectorContext}/>}
   </>;
@@ -327,18 +344,6 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
       {report.fast.rows.filter(r=>!['BLOCK','LATE','THIN'].includes(r.state)).slice(0,4).map(r=><button key={r.symbol} className="rc-chip" onClick={()=>onOpen?.(r.symbol)}>
         {r.symbol} · {r.setup.name} · {r.state==='BUY'?'Canh mua':'Theo dõi'}</button>)}
     </section>}
-    <details className="panel" onToggle={e=>openMatrix(e.currentTarget.open)}>
-     <summary>Ma trận xu hướng ngày, tuần và tháng</summary>
-     {matrixOpen&&<Suspense fallback={<p>Đang mở ma trận…</p>}><TrendMatrix analyses={analyses} report={report}/></Suspense>}
-    </details>
-    {/* Gom phần nghiên cứu vào một khối để bảng cơ hội nằm cao hơn. Ẩn ở tab khác khi không có nội dung. */}
-    {(tab==='plan'||mode==='live')&&<details className="panel rc-research">
-     <summary>Nghiên cứu và nhật ký quyết định</summary>
-    {mode==='live'&&<ForwardBook book={book} feeds={feeds}/>}
-    {tab==='plan' && <DecisionRunPanel run={report.decisionRun} onOpen={onOpen} onResearch={onBacktest}/>}
-    {tab==='plan'&&<HorizonPanel run={report.horizonRun} mode={mode} onOpen={onOpen} status={research.horizonStatus}/>}
-    {tab==='plan'&&report.decisionRun&&<PolicyExperimentPanel revision={report.decisionRun.id} input={{feeds,scope:auditInput.scope,settings,clock:report.decisionRun.observedAt,membership:industryMap,participants:participants.rows,mode}}/>}
-    </details>}
     {tab==='plan' && <OpportunityBoard active={active} analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
       attention={attention} participantHistory={flowHistory}
       sectorContext={sectorContext}
@@ -351,7 +356,7 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
     {tab === 'sector' && <details className="panel sector-rotation-context" open>
       <summary>Kết luận Market Map · RS20 và CMF20 trong rổ quét</summary>
       {report.sectorFlow.length
-      ? <div className="rc-sectors">{report.sectorFlow.map(sec => <div className={'rc-sector' + (sec.inflow ? ' in' : '')} key={sec.name}>
+      ? <Browse label="ngành hoặc mã dẫn dắt" rows={report.sectorFlow} identify={sec=>[sec.name,...sec.leaders,...sec.baseSymbols].join(" ")}>{items=><div className="rc-sectors">{items.map(sec => <div className={'rc-sector' + (sec.inflow ? ' in' : '')} key={sec.name}>
         <div className="rc-sector-head"><b>{sec.name}</b>{sec.rank && <span className="rc-rank">#{sec.rank}</span>}</div>
         <div className="rc-sector-metrics">
           <span>RS <b className={(sec.rs ?? 0) >= 0 ? 'pos' : 'neg'}>{sec.rs != null ? fmt(sec.rs, 1) : '—'}</b></span>
@@ -359,17 +364,20 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
           <span>CMF ngành <b className={(sec.flow ?? 0) >= 0 ? 'pos' : 'neg'}>{sec.flow != null ? fmt(sec.flow, 2) : '—'}</b></span>
           <span>Độ rộng {'>'}MA20 <b>{sec.breadth != null ? fmt(sec.breadth, 0) + '%' : '—'}</b></span>
         </div>
+        <Track value={sec.breadth}/>
+        <div className="qr-phase"><Tag tone={sec.inflow?'mint':sec.rotationState==='WEAKENING'?'gold':'sky'}>{sec.rotationState||'Thiếu dữ liệu'}</Tag> {sec.note}</div>
+        <details><summary>Thị phần và giao dịch tổ chức</summary>
         {spread[sec.name] && <div className="rc-sector-metrics"><span>GTGD khớp lệnh <b>{fmt(spread[sec.name].share,1)}% mẫu</b> · Δ5 {fmt(spread[sec.name].delta,1)} điểm %</span>
         <span>Mã CMF dương <b>{spread[sec.name].prev} → {spread[sec.name].pos}/{spread[sec.name].n}</b></span>
         <span>Hai mã lớn nhất <b>{fmt(spread[sec.name].concentration,1)}% GTGD ngành</b> · {spread[sec.name].leaders.map(leader=><button key={leader.symbol} className="rc-chip" onClick={()=>onOpen?.(leader.symbol)}>{leader.symbol} {fmt(leader.share,1)}%</button>)}</span><small>So từng phiên {spread[sec.name].old} → {spread[sec.name].day} · {spread[sec.name].totalN} mã toàn mẫu</small></div>}
         {!spread[sec.name] && <small>Thiếu mẫu cùng phiên có GTGD khớp lệnh để so 5 phiên.</small>}
         {flowHistory?.sectors.filter(sector=>sector.name===sec.name).map(sector=>
           <ParticipantSummary key={sector.id} read={sector.windows[5]} period={5} day={flowHistory.asOf}/>)}
+        </details>
         <div className="rc-sector-leaders">RS và CMF dương: {sec.leaders.length === 0 && '—'}{sec.leaders.map(l => <button key={l} className="rc-chip" onClick={() => onOpen?.(l)}>{l}</button>)}</div>
         <div className="rc-sector-leaders">Nền nén có CMF dương: {sec.baseSymbols.length === 0 && '—'}{sec.baseSymbols.map(l => <button key={l} className="rc-chip" onClick={() => onOpen?.(l)}>{l}</button>)}</div>
         <small>{sec.members} mã đủ dữ liệu · {fmt(sec.coverage,0)}% ngành trong danh sách quét</small>
-        <small className="rc-sector-note">{sec.rotationState ?? ''} · {sec.note}</small>
-      </div>)}</div>
+      </div>)}</div>}</Browse>
       : <p className="rc-empty">Chưa có ngành đủ độ phủ. Cần phân ngành và tối thiểu 3 mã với lịch giá chung, bao phủ ít nhất 70% mẫu ngành.</p>}
     </details>}
 
@@ -428,6 +436,18 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
         <PickList picks={g.picks} onOpen={onOpen} empty="—" {...pickContext}/>
       </div>)}</div>
       : <p className="rc-empty">Chưa có mã nào được gán chiến thuật (cần có kết quả ở các nhóm trên).</p>)}
+    <details className="panel" onToggle={e=>openMatrix(e.currentTarget.open)}>
+     <summary>Ma trận xu hướng ngày, tuần và tháng</summary>
+     {matrixOpen&&<Suspense fallback={<p>Đang mở ma trận…</p>}><TrendMatrix analyses={analyses} report={report}/></Suspense>}
+    </details>
+    {/* Gom phần nghiên cứu vào một khối để bảng cơ hội nằm cao hơn. Ẩn ở tab khác khi không có nội dung. */}
+    {(tab==='plan'||mode==='live')&&<details className="panel rc-research">
+     <summary>Nghiên cứu và nhật ký quyết định</summary>
+    {mode==='live'&&<ForwardBook book={book} feeds={feeds}/>}
+    {tab==='plan' && <DecisionRunPanel run={report.decisionRun} onOpen={onOpen} onResearch={onBacktest}/>}
+    {tab==='plan'&&<HorizonPanel run={report.horizonRun} mode={mode} onOpen={onOpen} status={research.horizonStatus}/>}
+    {tab==='plan'&&report.decisionRun&&<PolicyExperimentPanel revision={report.decisionRun.id} input={{feeds,scope:auditInput.scope,settings,clock:report.decisionRun.observedAt,membership:industryMap,participants:participants.rows,mode}}/>}
+    </details>}
     <details className="panel session-plan-journal"><summary>Nhật ký, vị thế đang giữ và hậu kiểm</summary>
       <SessionReview report={report} feeds={feeds} settings={settings} mode={mode} hydrated={hydrated===scope&&!syncing} onOpen={onOpen}/>
     </details>

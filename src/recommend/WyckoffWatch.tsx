@@ -1,3 +1,4 @@
+import {usePage,Track} from './Browse';
 import {useState} from 'react';
 import {fmt,price} from '../model';
 import {vnDateFromUnix} from '../quant/dates';
@@ -31,7 +32,7 @@ function PhaseRows({row,onOpen}: {row:WyckoffWatchRow;onOpen?:OpenSetup}) {
       <small><time dateTime={row.day}>{formatDay(row.day)}</time>{quote!=null&&<> · {price(quote)}</>}</small>
     </th>
     <td>
-      <b title={read.phase ? WYCKOFF_PHASE_LABELS[read.phase] : undefined}>Pha {read.phase} · {wyckoffBiasLabel(read.bias)}</b>
+      <b className="qr-bias" data-bias={read.bias} title={read.phase ? WYCKOFF_PHASE_LABELS[read.phase] : undefined}>Pha {read.phase} · {wyckoffBiasLabel(read.bias)}</b>
       <small>{STATUS_LABELS[read.status]}{phaseDay&&<> · từ <time dateTime={phaseDay}>{formatDay(phaseDay)}</time></>}</small>
       <div>{read.summary}</div>
       {events.length>0&&<details>
@@ -46,7 +47,8 @@ function PhaseRows({row,onOpen}: {row:WyckoffWatchRow;onOpen?:OpenSetup}) {
     <td>
       <div>{read.next}</div>
       {read.range&&<small>Biên {price(read.range.low)}–{price(read.range.high)}</small>}
-      {read.invalidation&&<small>Mốc xem lại {read.invalidation.direction==='BELOW'?'đóng dưới':'đóng trên'} {price(read.invalidation.price)}</small>}
+      {read.range&&quote!=null&&read.range.high>read.range.low&&<div className="qr-range">Giá {quote<read.range.low?'dưới biên':quote>read.range.high?'trên biên':'trong biên'}<Track value={Math.max(0,quote-read.range.low)} max={read.range.high-read.range.low}/></div>}
+      {read.invalidation&&<small className="qr-alert">Mốc xem lại {read.invalidation.direction==='BELOW'?'đóng dưới':'đóng trên'} {price(read.invalidation.price)}</small>}
     </td>
     <td>
       <b className={state==='READY'||state==='PROBE'?'positive':state==='RISK'?'negative':undefined}>{WYCKOFF_PLAN_LABELS[state]}</b>
@@ -75,6 +77,7 @@ export function WyckoffWatch({rows,scanned,onOpen}: {
   const filtered=rows.filter(row=>matchesWyckoffView(row,view) &&
     (phase==='all'||row.read.phase===phase) && (!symbolQuery||row.symbol.includes(symbolQuery)));
   const displayed=view==='watch'&&!expand ? filtered.slice(0,WYCKOFF_FOCUS_LIMIT) : filtered;
+  const {items,pager}=usePage(displayed,view+phase+symbolQuery+expand);
   return <section className="panel rc-wyckoff-watch" aria-labelledby="rc-wyckoff-title">
     <h2 id="rc-wyckoff-title">Theo dõi nền Wyckoff D1</h2>
     <p>Ưu tiên nền gom pha C đang test hoặc pha D đã có dấu hiệu vượt biên. Dùng nến đã chốt để đọc cấu trúc, rồi đối chiếu ticket T+ và R:R ròng trước khi xét vùng vào. Giá tính theo nghìn VNĐ.</p>
@@ -97,11 +100,12 @@ export function WyckoffWatch({rows,scanned,onOpen}: {
     {displayed.length ? <div className="table-scroll">
       <table>
         <thead><tr><th scope="col">Mã · giá phiên</th><th scope="col">Pha · bằng chứng</th><th scope="col">Điều kiện tiếp theo</th><th scope="col">Đối chiếu kế hoạch</th></tr></thead>
-        <tbody>{displayed.map(row=><PhaseRows key={row.symbol} row={row} onOpen={onOpen}/>)}</tbody>
+        <tbody>{items.map(row=><PhaseRows key={row.symbol} row={row} onOpen={onOpen}/>)}</tbody>
       </table>
     </div> : <p className="rc-empty">{view==='watch'&&!symbolQuery&&phase==='all'
       ? 'Chưa có mã nào đạt tiêu chí nền gom pha C hoặc D. Mở Mọi pha để xem các nền còn đang hình thành.'
       : 'Chưa có mã nào khớp bộ lọc.'}</p>}
+    {pager}
     {view==='watch'&&filtered.length>WYCKOFF_FOCUS_LIMIT&&<button type="button" className="button ghost" aria-expanded={expand}
       onClick={()=>setExpand(!expand)}>{expand?'Thu gọn danh sách':'Xem toàn bộ mã pha C/D'}</button>}
   </section>;

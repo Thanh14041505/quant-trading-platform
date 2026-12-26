@@ -1,3 +1,4 @@
+import {usePage,Track} from './Browse';
 import {useId, useMemo, useState} from 'react';
 import type {Analysis} from '../model';
 import {DECISIONS} from '../execution';
@@ -96,7 +97,9 @@ export function SectorRotationView({report, analyses, participants, calendar, mo
   const [period,setPeriod] = useState<ParticipantPeriod>(5);
   const detail = useId();
   const rows = useMemo(() => [...report.sectors].sort((a,b) => measure(b,ranking)-measure(a,ranking) || b.count-a.count || a.name.localeCompare(b.name,'vi')), [report.sectors,ranking]);
-  const row = rows.find(sector => sector.id===selected) ?? rows.find(sector => sector.count>=3) ?? rows[0];
+  const {items,pager}=usePage(rows,ranking);
+  const maxChange=Math.max(0,...rows.map(s=>Math.abs(s.share.changePp??0)));
+  const row = items.find(sector => sector.id===selected) ?? items.find(sector => sector.count>=3) ?? items[0];
   const stockBySymbol = useMemo(() => new Map(analyses.map(a => [a.row.symbol,a])), [analyses]);
   const history = useMemo(() => participantHistory({rows:participants.rows,symbols:row?.members??[],calendar,asOf:report.asOf}),
     [participants.rows,row,calendar,report.asOf]);
@@ -139,10 +142,10 @@ export function SectorRotationView({report, analyses, participants, calendar, mo
             <th scope="col">CMF20 dương</th>
             <th scope="col">Bỏ hai mã lớn</th>
           </tr></thead>
-          <tbody>{rows.map(sector => <tr key={sector.id} className={sector.id===row?.id ? 'selected' : ''}>
+          <tbody>{items.map(sector => <tr key={sector.id} className={sector.id===row?.id ? 'selected' : ''}>
             <th scope="row"><button type="button" className="sector-rotation-pick" aria-pressed={sector.id===row?.id} aria-controls={detail} onClick={() => setSelected(sector.id)}>{sector.name}</button>
               <small>{sector.count}/{sector.scopeCount} mã{sector.count<3 && ' · mẫu ít mã'}</small></th>
-            <td><b className={tone(sector.share.changePp)}>{delta(sector.share.changePp,' điểm %')}</b><small>{percent(sector.share.previous)} → {percent(sector.share.current)}</small></td>
+            <td><b className={tone(sector.share.changePp)}>{delta(sector.share.changePp,' điểm %')}</b><Track value={sector.share.changePp} max={maxChange} signed/><small>{percent(sector.share.previous)} → {percent(sector.share.current)}</small></td>
             <td><b className={tone(sector.avgValue.changePct)}>{delta(sector.avgValue.changePct,'%')}</b><small>{billions(sector.avgValue.previous)} → {billions(sector.avgValue.current)} tỷ/phiên</small></td>
             <td><b>{sector.persistence.above}/{sector.persistence.observed}</b><small>{sector.persistence.observed<5 ? 'Phiên so được' : 'So mốc 5 phiên trước'}</small></td>
             <td><b>{sector.breadth.previous.positive}/{sector.breadth.previous.count} → {sector.breadth.current.positive}/{sector.breadth.current.count}</b></td>
@@ -152,6 +155,7 @@ export function SectorRotationView({report, analyses, participants, calendar, mo
         </table>
       </div>
 
+      {pager}
       {row && <section id={detail} className="sector-rotation-detail" aria-label={`Chi tiết dòng tiền ${row.name}`}>
         <div className="sector-rotation-detail-head">
           <h3>{row.name}</h3>

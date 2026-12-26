@@ -71,7 +71,7 @@ export function StructureCase({row,onOpen,sectorContext}: {row:StructureConfluen
   return <article className="session-plan-card">
     <header className="session-plan-card-head">
       {onOpen ? <button type="button" className="rc-ticker" onClick={()=>onOpen(row.symbol,row)}>{row.symbol}</button> : <b>{row.symbol}</b>}
-      <b className={row.status==='READY'?'positive':''}>{STATES[row.status]}</b>
+      <b data-bias={row.status} className={row.status==='READY'?'positive':''}>{STATES[row.status]}</b>
     </header>
     <SymbolSectorWave context={sectorContext} symbol={row.symbol} asOf={row.asOf}/>
     <p>{row.reason}</p>

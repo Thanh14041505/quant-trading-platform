@@ -1,3 +1,4 @@
+import {usePage} from './Browse';
 import { useMemo, useState } from 'react';
 import { fmt, type Feed, type Settings } from '../model';
 import { flowLabels } from '../effort-result';
@@ -196,8 +197,7 @@ export function FastPanel({
 }) {
   const [query, setQuery] = useState(''),
     [kind, setKind] = useState(''),
-    [group, setGroup] = useState('all'),
-    [limit, setLimit] = useState(12);
+    [group, setGroup] = useState('all');
   const [expanded, expand] = useState(''),
     [replay, setReplay] = useState('');
   const key = query.trim().toUpperCase();
@@ -211,6 +211,7 @@ export function FastPanel({
         (group === 'late' && r.state === 'LATE') ||
         (group === 'thin' && ['THIN', 'BLOCK'].includes(r.state)))
   );
+  const {items,pager}=usePage(list,[key,kind,group].join("/"));
   const showHistory = (symbol: string) => {
     setReplay(symbol);
     setQuery(symbol);
@@ -285,7 +286,7 @@ export function FastPanel({
           <div>
             {report.movers.slice(0, 10).map((m) => (
               <button className="rc-chip" key={m.symbol} onClick={() => showHistory(m.symbol)}>
-                {m.symbol} · 1P {signed(m.change)} · 5P {signed(m.five)}
+                <b>{m.symbol}</b> <span className={m.change<0?"neg":"pos"}>1P {signed(m.change)}</span> <span className={(m.five??0)<0?"neg":"pos"}>5P {signed(m.five)}</span>
               </button>
             ))}
           </div>
@@ -310,7 +311,7 @@ export function FastPanel({
             <span>Vô hiệu</span>
             <span>Chi tiết</span>
           </div>
-          {list.slice(0, limit).map((r) => (
+          {items.map((r) => (
             <article key={r.symbol} className={'fast-row ' + r.state}>
               <div className="fast-grid">
                 <button className="rc-ticker" onClick={() => onOpen?.(r.symbol)}>
@@ -358,11 +359,7 @@ export function FastPanel({
               {expanded === r.symbol && <RowDetail r={r} settings={settings} />}
             </article>
           ))}
-          {list.length > limit && (
-            <button className="button subtle" onClick={() => setLimit(limit + 24)}>
-              Xem thêm
-            </button>
-          )}
+          {pager}
         </>
       ) : (
         <p>

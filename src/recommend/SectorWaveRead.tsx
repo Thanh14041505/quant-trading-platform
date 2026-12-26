@@ -1,3 +1,4 @@
+import {usePage,Track} from './Browse';
 import {useId,useMemo,useState} from 'react';
 import type {SectorContext} from '../workspace/sector-context';
 import type {SectorWaveReport,SectorWaveRow} from '../workspace/sector-wave';
@@ -76,7 +77,8 @@ export function SectorWaveBoard({context,onOpen}: {context:SectorContext; onOpen
   const id=useId();
   const report=context.wave;
   const rows=useMemo(()=>orderRows(report,filter,sort),[report,filter,sort]);
-  const selected=rows.find(row=>row.id===active)??rows[0];
+  const {items,pager}=usePage(rows,filter+sort);
+  const selected=items.find(row=>row.id===active)??items[0];
   const counts=Object.values(context.capBySymbol);
   return <section className="panel sw-board" aria-labelledby={`${id}-title`}>
     <header className="sw-board-head">
@@ -100,18 +102,18 @@ export function SectorWaveBoard({context,onOpen}: {context:SectorContext; onOpen
     {rows.length===0 ? <p>{filter==='caps' ? 'Chưa có nhóm vốn hóa trong mẫu. Kiểm tra dữ liệu vốn hóa theo phiên.' : 'Chưa có dữ liệu ngành để đọc độ lan tỏa.'}</p> : <>
       <div className="table-scroll sw-table"><table>
         <thead><tr><th scope="col">Ngành / nhóm</th><th scope="col">Giai đoạn</th><th scope="col">Mã tăng · vượt rổ</th><th scope="col">Chênh lệch so rổ</th><th scope="col">GTGD khớp 5 phiên</th><th scope="col">GTGD bỏ mã lớn nhất</th></tr></thead>
-        <tbody>{rows.map(row=><tr key={row.id} className={`${row.parentId?'sw-subgroup ':''}${row.id===selected?.id?'selected':''}`}>
+        <tbody>{items.map(row=><tr key={row.id} className={`${row.parentId?'sw-subgroup ':''}${row.id===selected?.id?'selected':''}`}>
           <th scope="row"><button type="button" className="sw-pick" aria-pressed={row.id===selected?.id} aria-controls={`${id}-detail`}
             onClick={()=>setActive(row.id)}>{row.name}</button><small>{row.price.covered}/{row.symbols.length} mã đủ giá</small>
             {row.capCoverage && <small>{row.capCoverage.covered}/{row.capCoverage.total} mã toàn ngành có vốn hóa</small>}</th>
           <td><PhaseLabel phase={row.phase} reason={row.reason}/></td>
-          <td>{row.price.covered ? <>{row.price.advancing}/{row.price.covered} tăng<small>{row.price.beating==null ? 'Chưa đủ mẫu rổ' : `${row.price.beating}/${row.price.covered} vượt rổ`}</small></> : '—'}</td>
+          <td>{row.price.covered ? <>{row.price.advancing}/{row.price.covered} tăng<Track value={row.price.advancing} max={row.price.covered}/><small>{row.price.beating==null ? 'Chưa đủ mẫu rổ' : `${row.price.beating}/${row.price.covered} vượt rổ`}</small></> : '—'}</td>
           <td>{delta(row.price.relativeReturnPp,' điểm %')}<small>Đà {delta(row.price.accelerationPp,' điểm %')}</small></td>
           <td>{delta(row.turnover.changePct,'%')}<small>{row.turnover.covered}/{row.symbols.length} mã đủ GTGD</small>
             {row.turnover.covered>0 && <small>{row.turnover.advancingAndExpanding} mã tăng giá và GTGD</small>}</td>
           <td>{delta(row.turnover.exLeaderChangePct,'%')}{row.turnover.leaderSymbol&&<small>Bỏ {row.turnover.leaderSymbol}</small>}</td>
         </tr>)}</tbody>
-      </table></div>
+      </table></div>{pager}
       {selected && <div id={`${id}-detail`} className="sw-board-detail" aria-label={`Chi tiết sóng ${selected.name}`}>
         <div><h3>{selected.name}</h3><PhaseLabel phase={selected.phase}/></div>
         <p>{selected.reason}</p>
