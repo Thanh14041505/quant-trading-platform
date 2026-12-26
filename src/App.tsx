@@ -67,7 +67,7 @@ import { BASE_VIEWS, VIEWS, isBaseView, matchesView } from './views';
 import { DECISIONS } from './execution';
 import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PanelsTopLeft, Activity, ArrowDownToLine, ArrowLeft, ArrowRight, BarChart3, Boxes, Check, ChevronRight, CircleHelp, Database, FlaskConical, LayoutDashboard, ListFilter, Play, Search, Settings2, ShieldCheck, Sparkles, Square, X } from 'lucide-react';
-import { defaults, demoFeeds, fmt, parseWatchlist, price, SETUPS } from './model';
+import { defaults, fmt, parseWatchlist, price, SETUPS } from './model';
 import type { Analysis, Feed, Settings } from './model';
 import { FULL_WATCHLIST } from './quant/config';
 import {Spark} from './Spark';
