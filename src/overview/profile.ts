@@ -1,5 +1,6 @@
 // Hồ sơ mã: gom kết quả ĐÃ TÍNH SẴN của các workspace về một mẫu tín hiệu chung.
 // Không tính lại, không đổi cổng mua. Thiếu dữ liệu là 'missing', không coi là xấu.
+import {billions} from '../institutional/display';
 import type {HorizonRecord} from '../decision/horizons';
 
 export type Verdict='support'|'against'|'neutral'|'missing';
@@ -7,26 +8,26 @@ export interface Signal{source:string;verdict:Verdict;headline:string;note?:stri
 export interface ProfileInput{
   horizons:number[];sectorLead:boolean;actionable:boolean;stance:string;
   fit?:{strategy:string;n:number}|null; // undefined: chưa chạy backtest
-  flow?:{foreign:number|null;prop:number|null;covered?:{foreign:number;prop:number}};records:readonly HorizonRecord[];
+  flow?:{foreign:number|null;prop:number|null;period?:number;covered?:{foreign:number;prop:number}};records:readonly HorizonRecord[];
 }
 
 type Side={net:number|null;covered:number};
 // Lấy đúng số ròng mà workspace dùng: chỉ có giá trị khi đủ toàn bộ phiên.
-export const flowOf=(w:{foreign:Side;proprietary:Side})=>({foreign:w.foreign.net,prop:w.proprietary.net,
+export const flowOf=(w:{foreign:Side;proprietary:Side},period=5)=>({foreign:w.foreign.net,prop:w.proprietary.net,period,
   covered:{foreign:w.foreign.covered,prop:w.proprietary.covered}});
 
-const bil=(v:number)=>`${v>0?'+':''}${(v/1e9).toFixed(1)} tỷ`;
+const bil=(v:number)=>billions(v)+' tỷ';
 
 function participants(flow:ProfileInput['flow']):Signal{
   const source='Ngoại và tự doanh';
-  const {foreign=null,prop=null}=flow??{};
+  const {foreign=null,prop=null,period=5}=flow??{};
   if(foreign===null||prop===null){
     const c=flow?.covered;
-    return {source,verdict:'missing',headline:c?`Chưa đủ 5 phiên: ngoại ${c.foreign}/5, tự doanh ${c.prop}/5`:'Chưa tải dữ liệu',
-      note:c?`${c.foreign}/5 · ${c.prop}/5`:undefined};
+    return {source,verdict:'missing',headline:c?`Kỳ ${period} phiên: ngoại ${foreign===null?`thiếu (${c.foreign}/${period})`:bil(foreign)}, tự doanh ${prop===null?`thiếu (${c.prop}/${period})`:bil(prop)}`:'Chưa tải dữ liệu',
+      note:c?`${c.foreign}/${period} · ${c.prop}/${period}`:undefined};
   }
   const verdict=foreign>0&&prop>0?'support':foreign<0&&prop<0?'against':'neutral';
-  return {source,verdict,headline:`5 phiên: ngoại ${bil(foreign)}, tự doanh ${bil(prop)}`};
+  return {source,verdict,note:`${period}/${period} · ${period}/${period}`,headline:`${period} phiên: ngoại ${bil(foreign)}, tự doanh ${bil(prop)}`};
 }
 function research(records:readonly HorizonRecord[],horizon:HorizonRecord['horizon'],source:string):Signal{
   const r=records.find(x=>x.horizon===horizon);
