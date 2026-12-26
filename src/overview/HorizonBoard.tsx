@@ -1,7 +1,3 @@
-import {shortlistReplay} from './shortlist-replay';
-import {ShortlistReplay} from './ShortlistReplay';
-import type {DecisionRun} from '../decision/record';
-import type {TransactionCosts} from '../trading-costs';
 import {Tag} from '../decision/Compact';
 import {useMemo,useState} from 'react';
 import type {Candle} from '../quant/types';
@@ -25,9 +21,9 @@ const tone=(v:number|null)=>!v?'':v>0?'hz-up':'hz-down';
 const TREND={up:'Tăng',down:'Giảm',side:'Đi ngang'};
 const NAME:Record<Horizon,string>={1:'Phiên này',5:'5 phiên',20:'20 phiên',60:'60 phiên'};
 
-interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null;participants:readonly ParticipantHistoryRow[];analyses:Analysis[];final:boolean;history:readonly DecisionRun[];costs:TransactionCosts;demo:boolean}
+interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null;participants:readonly ParticipantHistoryRow[];analyses:Analysis[];final:boolean}
 
-export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report,participants,analyses,final,history,costs,demo}:Props){
+export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report,participants,analyses,final}:Props){
   const [h,setH]=useState<Horizon>(5);
   // Ngành tính trên toàn rổ; mã dẫn dắt phải đạt sàn thanh khoản người dùng chọn.
   const views=useMemo(()=>HORIZONS.map(x=>{
@@ -52,9 +48,6 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   const records=report?.horizonRun?.records??report?.horizonRecords??[];
   const view=views.find(v=>v.h===h)!;
   const changes=useMemo(()=>pickChanges(index,quotes),[index,quotes]);
-  // Phát lại tốn CPU nên chỉ chạy khi người dùng bấm.
-  const [replayed,setReplayed]=useState<{quotes:Quote[];floor:number|null;costs:TransactionCosts;history:readonly DecisionRun[];result:ReturnType<typeof shortlistReplay>}|null>(null);
-  const replay=replayed?.quotes===quotes&&replayed.floor===floor&&replayed.costs===costs&&replayed.history===history?replayed.result:null;
   const [term,search]=useState('');
   const [allSectors,setAllSectors]=useState(false);
   const sectorNames=views[2].sectors.map(s=>s.name).filter(n=>n.toLowerCase().includes(term.toLowerCase().trim()));
@@ -83,8 +76,6 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     <ul className="hz-cards">{picks.map(p=><StockCard key={p.symbol} symbol={p.symbol} industry={p.industry} onOpen={onOpen}
       blocker={p.actionable?undefined:blockerOf(analyses.find(a=>a.row.symbol===p.symbol),final)}
       signals={buildSignals({...p,stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}/>)}</ul>
-    <p><button onClick={()=>setReplayed({quotes,floor,costs,history,result:shortlistReplay(index,quotes,{floor,costs,history,demo})})}>Kiểm chứng danh sách trong quá khứ</button></p>
-    {replay&&<ShortlistReplay result={replay}/>}
     <Baskets report={report} onOpen={onOpen} leading={picks.map(p=>p.symbol)}/>
     <small>Tính trên rổ đang quét, không phải toàn thị trường. Tỷ trọng tiền là ước tính giá × khối lượng, không phải dòng tiền ròng.</small>
   </section>;
