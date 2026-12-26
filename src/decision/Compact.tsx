@@ -1,5 +1,4 @@
 import {useState,type ReactNode} from 'react';
-import './compact.css';
 
 export function Tag({children,tone='sky'}:{children:ReactNode;tone?:string}){
  return <span className={'ql-tag '+tone}>{children}</span>;
