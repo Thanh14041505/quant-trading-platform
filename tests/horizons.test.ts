@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {horizonView,marketStance,connectDots,trendOf,pickChanges,replayPicks} from '../src/overview/horizons';
+import {horizonView,marketStance,connectDots,trendOf,pickChanges} from '../src/overview/horizons';
 
 const bars=(n:number,step:number)=>Array.from({length:n},(_,i)=>{const close=100+i*step;return {time:(i+1)*86400,open:close,high:close,low:close,close,volume:1000};});
 const quote=(symbol:string,step:number)=>({symbol,industry:'Thép',sessions:bars(80,step)}) as any;
@@ -17,10 +17,7 @@ test('thiếu lịch sử thì không kết luận',()=>{
   assert.equal(trendOf(bars(10,1),20),null);
   assert.equal(marketStance(bars(10,1),{above:1,covered:2}).label,'Chưa đủ dữ liệu');
 });
-test('phát lại không nhìn trước và so với phiên trước',()=>{
+test('so danh sách với phiên trước',()=>{
   const quotes=[quote('AAA',1),quote('BBB',.5),quote('CCC',-.2)];
-  const result=replayPicks(bars(80,.1),quotes,5,3);
-  assert.equal(result.periods,3);
-  assert.equal(result.wins,3);
   assert.deepEqual(pickChanges(bars(80,.1),quotes),{added:[],removed:[]});
 });

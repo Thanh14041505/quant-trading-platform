@@ -98,17 +98,3 @@ export function pickChanges(index:Candle[],quotes:Quote[]){
   if(!before.length)return {added:[],removed:[]};
   return {added:now.filter(s=>!before.includes(s)),removed:before.filter(s=>!now.includes(s))};
 }
-// Phát lại danh sách ở các mốc cách nhau `hold` phiên (không chồng lấn), đo lãi vượt VNINDEX sau đó.
-export function replayPicks(index:Candle[],quotes:Quote[],hold=5,maxPeriods=20){
-  const excess:number[]=[];
-  for(let k=hold;k<=hold*maxPeriods;k+=hold){
-    const past=asOfBack(index,quotes,k),symbols=topSymbols(past.index,past.quotes);
-    if(!symbols.length)continue;
-    const market=(index.at(-k+hold-1)!.close/past.index.at(-1)!.close-1)*100;
-    const returns=symbols.map(s=>{const full=quotes.find(q=>q.symbol===s)!.sessions,i=full.length-1-k;
-      return (full[i+hold].close/full[i].close-1)*100;});
-    excess.push(sum(returns)/returns.length-market);
-  }
-  return {periods:excess.length,average:excess.length?sum(excess)/excess.length:null,
-    wins:excess.filter(x=>x>0).length};
-}

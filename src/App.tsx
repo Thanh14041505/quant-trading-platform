@@ -302,7 +302,7 @@ export function App(){
     daily={{run:decisionRun,book:decisionBook,research,participants,scan:{extend:codes=>setExtraScope({list:settings.watchlist,codes}),busy,progress,mayRetry,message,retryAt,issues:{...errors,...analysisErrors},
       paused:analysis.paused,onResume:analysis.resume,onPause:analysis.pause,run,stop:()=>abort.current?.abort()}}}
     relative={scanStrength} feeds={feeds} scope={scanScope} membership={sectorContext.membership} demo={mode==='demo'}
-    ready={availableCharts} working={scanWorking} onOpen={openOverviewChart} onSettings={()=>setOpenSettings(true)}/>
+    scanHistory={ledger.runs} ready={availableCharts} working={scanWorking} onOpen={openOverviewChart} onSettings={()=>setOpenSettings(true)}/>
   </WorkspaceSlot>
   <WorkspaceSlot name="institutional" active={screen==='institutional'}><Institutional mode={mode} participants={participants} scope={symbols} feeds={mode==='live'?feeds:{}} analyses={mode==='live'?analyses:[]} industries={sectorContext.membership} onOpen={select}/></WorkspaceSlot>
   <WorkspaceSlot name="desk"  active={screen==='desk'}><Desk decisionRun={decisionRun} decisionBook={decisionBook} working={ledgerBusy} analyses={ledgerRows} feeds={feeds} settings={settings} mode={mode} runs={ledger.runs} ledgerStatus={ledger.status} onRestore={ledger.restore} apiKey={key} onOpen={select}/></WorkspaceSlot>

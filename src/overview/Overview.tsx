@@ -19,6 +19,7 @@ import type {OpenSetup} from '../recommend/StructureSetups';
 import type {RecommendReport} from '../recommend/engine';
 import {ScanStrip} from './ScanStrip';
 // Tải lười để không làm nặng gói khởi động.
+const ShortlistReplay=lazy(()=>import('./ShortlistReplay'));
 const HorizonBoard=lazy(()=>import('./HorizonBoard'));
 const RegimeLab=lazy(()=>import('./RegimeLab'));
 const DailyConclusion=lazy(()=>import('../decision/DailyConclusion'));
@@ -35,6 +36,7 @@ interface Props extends ScanInput {
   apiKey:string;
   active:boolean;
   daily:DailyState;
+  scanHistory?:readonly import('../desk/engine').LedgerRun[];
   relative:ScanRelativeReport;
   feeds:Record<string,Feed>;
   scope:string[];
@@ -111,7 +113,7 @@ function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,rese
   </section>;
 }
 
-export function Overview({settings,report,apiKey,active,analyses,execution,daily,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus,finals}:Props) {
+export function Overview({settings,report,apiKey,active,analyses,execution,daily,scanHistory,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus,finals}:Props) {
   const [section,switchTo]=useState('all');
   const today=section==='today'||section==='all',charts=section==='market'||section==='all',studies=section==='research'||section==='all';
   const [liquidity,onFilter]=useState({enabled:true,billions:'5'});
@@ -163,6 +165,9 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
     {section==='research'&&<section className="ov-card"><h2>Đối chiếu quyết định</h2><p>{daily.book.status} · {daily.book.saved.length} phiên bản</p><a href="#scanner-list">Phễu Scanner</a> · <a href="#strategy-lab">Strategy Lab</a> · <a href="#desk">Nhật ký quyết định</a></section>}
     {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
     {studies&&!working&&<ScreenBoundary><Suspense fallback={null}><RegimeLab index={benchmark} quotes={quotes} breadth50={market.breadth50} onOpen={onOpen}/></Suspense></ScreenBoundary>}
+    {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}>
+      <ShortlistReplay index={benchmark} quotes={quotes} options={{floor:minimum(liquidity),history:daily.book.saved,scanHistory,costs:settings,demo}}/>
+    </Suspense></ScreenBoundary>}
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion book={daily.book} run={daily.run} {...{report,analyses,participants:daily.participants.rows,display:daily.participants.display,scope,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
     <div className="ov-meta">
       <span><CalendarDays size={15}/> Phiên chốt <b>{formatVnSession(last.time)}</b></span>

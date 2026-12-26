@@ -2,7 +2,7 @@ import {Tag} from '../decision/Compact';
 import {useMemo,useState} from 'react';
 import type {Candle} from '../quant/types';
 import type {Quote} from './market';
-import {HORIZONS,horizonView,marketStance,connectDots,MIN_SECTOR_SHARE,pickChanges,replayPicks,type Horizon} from './horizons';
+import {HORIZONS,horizonView,marketStance,connectDots,MIN_SECTOR_SHARE,pickChanges,type Horizon} from './horizons';
 import Baskets from './Baskets';
 import StockCard from './StockCard';
 import {blockerOf} from './blocker';
@@ -61,9 +61,6 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   const records=report?.horizonRun?.records??report?.horizonRecords??[];
   const view=views.find(v=>v.h===h)!;
   const changes=useMemo(()=>pickChanges(index,quotes),[index,quotes]);
-  // Phát lại tốn CPU nên chỉ chạy khi người dùng bấm.
-  const [replayed,setReplayed]=useState<{quotes:Quote[];result:ReturnType<typeof replayPicks>}|null>(null);
-  const replay=replayed?.quotes===quotes?replayed.result:null;
   const [term,search]=useState('');
   const [allSectors,setAllSectors]=useState(false);
   const sectorNames=views[2].sectors.map(s=>s.name).filter(n=>n.toLowerCase().includes(term.toLowerCase().trim()));
@@ -94,8 +91,6 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
       flowLoad={loadFor(p.symbol)}
       blocker={p.actionable?undefined:blockerOf(analyses.find(a=>a.row.symbol===p.symbol),final)}
       signals={buildSignals({...p,stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)})}/>)}</ul>
-    <p><button onClick={()=>setReplayed({quotes,result:replayPicks(index,quotes)})}>Kiểm chứng danh sách trong quá khứ</button></p>
-    {replay&&<p>{replay.average===null?'Chưa đủ lịch sử để kiểm chứng.':`${replay.periods} đợt, mỗi đợt giữ 5 phiên: trung bình ${pct(replay.average)} so với VNINDEX, thắng chỉ số ${replay.wins}/${replay.periods} đợt. Chưa trừ phí, không lọc thanh khoản, không gồm điểm Scanner, chỉ trên các mã đang có trong rổ.`}</p>}
     <Baskets report={report} onOpen={onOpen} leading={picks.map(p=>p.symbol)}/>
     <small>Tính trên rổ đang quét, không phải toàn thị trường. Tỷ trọng tiền là ước tính giá × khối lượng, không phải dòng tiền ròng.</small>
   </section>;
