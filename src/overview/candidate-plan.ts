@@ -20,7 +20,8 @@ export function scannerPlan(row:DecisionRecord):CandidatePlan{
 
 export function pickPlan(pick:Pick):CandidatePlan{
   return {zone:pick.rangeEntry?pick.rangeEntry.entry:pick.buyZone,
-    confirmation:pick.label||'Chờ xác nhận lại cấu trúc và điều kiện ở phiên kế tiếp.',
+    confirmation:[pick.label,pick.structure?.trigger].filter(Boolean).join(' · ')||
+      'Chờ xác nhận lại cấu trúc và điều kiện ở phiên kế tiếp.',
     stop:pick.stop,research:true};
 }
 

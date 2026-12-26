@@ -1,5 +1,6 @@
 import {CandidateConditions} from '../overview/CandidateConditions';
-import {pickPlan} from '../overview/candidate-plan';
+import {pickPlan,scannerPlan} from '../overview/candidate-plan';
+import type {DecisionRecord} from '../decision/record';
 import {Browse,Track} from './Browse';
 import {Tag} from '../decision/Compact';
 import {HorizonPanel} from '../decision/HorizonPanel';
@@ -77,7 +78,7 @@ function ScoreBars({ p }: { p: Pick }) {
   ))}</div>;
 }
 
-function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; volumeRead?:PvRead; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
+function PickCard({ p, onOpen, sectorContext, asOf, volumeRead, decision }: { p: Pick; decision?:DecisionRecord; volumeRead?:PvRead; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
   const [open, setOpen] = useState(false);
   const showChart = () => onOpen?.(p.symbol,p.structureSelected ? p.structure : undefined);
   const entry = p.rangeEntry;
@@ -115,7 +116,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
       {!entry && p.rr != null && <span><InfoKind of="economics"/>R:R ròng tại giá phiên <b>{fmt(p.rr, 2)}×</b></span>}
       <span className="rc-tf"><InfoKind of="horizon"/>{p.timeframe}</span>
     </div>
-    <CandidateConditions plan={pickPlan(p)}/>
+    <CandidateConditions plan={p.category==='tplus'&&decision?scannerPlan(decision):pickPlan(p)}/>
     {p.incomePlan&&<p className="rc-thesis">{p.incomePlan.detail}</p>}
     <MarkHeld symbol={p.symbol}/>
     <button className="qr-expand" aria-expanded={open} onClick={()=>setOpen(!open)}>
@@ -149,9 +150,9 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead }: { p: Pick; vol
   </div>;
 }
 
-function PickList({ picks, empty, onOpen, sectorContext, asOf, volumeReads }: { picks: Pick[]; volumeReads:ReadonlyMap<string,PvRead|undefined>; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
+function PickList({ picks, empty, onOpen, sectorContext, asOf, volumeReads, decisions }: { picks: Pick[]; decisions:ReadonlyMap<string,DecisionRecord>; volumeReads:ReadonlyMap<string,PvRead|undefined>; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
   if (!picks.length) return <p className="rc-empty">{empty}</p>;
-  return <Browse rows={picks} label="mã hoặc ngành" identify={p=>p.symbol+" "+(p.sector?.name??"")}>{items=><div className="rc-list">{items.map(p => <PickCard key={p.symbol} p={p} volumeRead={volumeReads.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>}</Browse>;
+  return <Browse rows={picks} label="mã hoặc ngành" identify={p=>p.symbol+" "+(p.sector?.name??"")}>{items=><div className="rc-list">{items.map(p => <PickCard key={p.symbol} p={p} decision={decisions.get(p.symbol)} volumeRead={volumeReads.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>}</Browse>;
 }
 
 function RoomList(props:Parameters<typeof PickList>[0]){
@@ -314,7 +315,7 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
   const pendingStructure = structureRows.filter(row=>row.status!=='READY');
   const scannerWatch = report.watch.filter(p=>!p.structureSelected);
   const volumeReads=new Map(analyses.map(a=>[a.row.symbol,a.priceVolume?.session===report.asOf?a.priceVolume:undefined]));
-  const pickContext={sectorContext,asOf:report.asOf,volumeReads};
+  const pickContext={sectorContext,asOf:report.asOf,volumeReads,decisions:new Map(report.decisionRun?.records.map(row=>[row.symbol,row]))};
   return <Positions value={holdings}><section className="rc-screen">
     {/* ---- Tóm tắt: Hôm nay nên làm gì ---- */}
     <div className={'rc-summary' + (s.strongBear ? ' bear' : '')}>
