@@ -1,3 +1,4 @@
+import {ftseNotice} from '../overview/events';
 import {TechnicalEvidence} from '../structure/TechnicalEvidence';
 import {useState} from 'react';
 import {price,fmt} from '../model';
@@ -40,6 +41,7 @@ export function StructureEvidence({row,details=false}: {row:StructureConfluenceR
     : formation.status==='CONFIRMED' ? 'Kiểm thử biên đã xác nhận' : 'Đã giữ biên · chờ xác nhận';
   return <div className="session-plan-evidence">
     <p><b>{formation.name}</b> · {phase}{!retest && <> · {formation.knownAt}</>}</p>
+    {ftseNotice(retest?.breakoutAt??formation.triggerAt)&&<p className="warning">{ftseNotice(retest?.breakoutAt??formation.triggerAt)}</p>}
     {retest && <p>Phá mốc <b>{price(formation.trigger)}</b> ngày {retest.breakoutAt} · sau {retest.ageBars}/{RETEST_BARS} phiên
       {formation.rvol!=null && <> · RVOL phiên phá mốc {fmt(formation.rvol,2)}×</>}
       {retest.firstRetestAt && <> · kiểm thử đạt điều kiện lần đầu {retest.firstRetestAt}</>}

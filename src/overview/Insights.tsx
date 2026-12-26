@@ -1,3 +1,4 @@
+import {ftseNotice} from '../overview/events';
 import {useMemo,useState} from 'react';
 import {ArrowUpRight,ChartColumn,Landmark} from 'lucide-react';
 import {actorCoverage,actorNet} from '../institutional/ParticipantSummary';
@@ -70,6 +71,7 @@ export default function Insights(props:Props){
     <section className="ov-card">
       <div className="ov-head"><h2><ChartColumn size={18}/> Áp lực dòng tiền</h2>
         <a href="#money-flow">Money Flow <ArrowUpRight size={14}/></a></div>
+      {ftseNotice(market.asOf)&&<p className="warning">{ftseNotice(market.asOf)}</p>}
       <FlowPressure symbols={market.quotes.map(q=>q.symbol)} feeds={props.feeds} benchmark={market.benchmark} ready={props.ready} onOpen={props.onOpen}/>
     </section>
     <Hold {...props}/>
