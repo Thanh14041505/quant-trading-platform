@@ -28,6 +28,7 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   // Phát lại tốn CPU nên chỉ chạy khi người dùng bấm.
   const [replayed,setReplayed]=useState<{quotes:Quote[];result:ReturnType<typeof replayPicks>}|null>(null);
   const replay=replayed?.quotes===quotes?replayed.result:null;
+  const [allSectors,setAllSectors]=useState(false);
   const sectorNames=views[2].sectors.map(s=>s.name);
   return <section className="ov-card hz" aria-label="Toàn cảnh đa khung">
     <h2>{stance.label}</h2>
@@ -46,7 +47,8 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     </div>
     <div className="hz-scroll"><h3>Ngành qua các khung</h3>
       <table><thead><tr><th>Ngành</th>{views.map(v=><th key={v.h}>{NAME[v.h]}</th>)}</tr></thead>
-      <tbody>{sectorNames.map(n=><tr key={n}><td>{n}</td>{views.map(v=>{const s=v.sectors.find(x=>x.name===n);return <td key={v.h} className={tone(s?.change??null)}>{pct(s?.change??null)}</td>;})}</tr>)}</tbody></table></div>
+      <tbody>{sectorNames.slice(0,allSectors?undefined:8).map(n=><tr key={n}><td>{n}</td>{views.map(v=>{const s=v.sectors.find(x=>x.name===n);return <td key={v.h} className={tone(s?.change??null)}>{pct(s?.change??null)}</td>;})}</tr>)}</tbody></table>
+      {sectorNames.length>8&&<p><button onClick={()=>setAllSectors(!allSectors)}>{allSectors?'Thu gọn':`Xem cả ${sectorNames.length} ngành`}</button></p>}</div>
     <h3>Nên xem trước</h3>
     <p>Mới vào so với phiên trước: {changes.added.join(', ')||'không có'}. Rớt khỏi danh sách: {changes.removed.join(', ')||'không có'}.</p>
     <ul className="hz-picks">{picks.map(p=><li key={p.symbol}>

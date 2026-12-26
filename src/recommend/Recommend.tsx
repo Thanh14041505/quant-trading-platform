@@ -43,6 +43,7 @@ import {RangeEntryDetails} from './RangeEntryDetails';
 import {WyckoffWatch} from './WyckoffWatch';
 import {buildWyckoffWatch} from './wyckoff-watch';
 import './recommend.css';
+import './recommend-ui.css';
 import './sector-wave.css';
 
 type Tab = 'plan' | 'divergence' | 'wyckoff' | 'leaders' | 'sector' | 'tplus' | 'hold' | 'accumulate' | 'reversal' | 'strategy';
@@ -330,10 +331,14 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
      <summary>Ma trận xu hướng ngày, tuần và tháng</summary>
      {matrixOpen&&<Suspense fallback={<p>Đang mở ma trận…</p>}><TrendMatrix analyses={analyses} report={report}/></Suspense>}
     </details>
+    {/* Gom phần nghiên cứu vào một khối để bảng cơ hội nằm cao hơn. Ẩn ở tab khác khi không có nội dung. */}
+    {(tab==='plan'||mode==='live')&&<details className="panel rc-research">
+     <summary>Nghiên cứu và nhật ký quyết định</summary>
     {mode==='live'&&<ForwardBook book={book} feeds={feeds}/>}
     {tab==='plan' && <DecisionRunPanel run={report.decisionRun} onOpen={onOpen} onResearch={onBacktest}/>}
     {tab==='plan'&&<HorizonPanel run={report.horizonRun} mode={mode} onOpen={onOpen} status={research.horizonStatus}/>}
     {tab==='plan'&&report.decisionRun&&<PolicyExperimentPanel revision={report.decisionRun.id} input={{feeds,scope:auditInput.scope,settings,clock:report.decisionRun.observedAt,membership:industryMap,participants:participants.rows,mode}}/>}
+    </details>}
     {tab==='plan' && <OpportunityBoard active={active} analyses={analyses} feeds={feeds} settings={settings} scope={auditInput.scope} report={report} relative={scanStrength} mode={mode}
       attention={attention} participantHistory={flowHistory}
       sectorContext={sectorContext}

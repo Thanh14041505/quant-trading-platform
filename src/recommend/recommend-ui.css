@@ -1,0 +1,17 @@
+/* Lớp giao diện mới cho Khuyến nghị. Tách riêng để dễ hoàn tác. */
+.rc-screen{gap:20px;font-variant-numeric:tabular-nums}
+.rc-summary{padding:24px}
+.rc-headline{font-size:24px;line-height:1.35;max-width:70ch}
+.rc-summary-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.rc-summary-grid span{font-size:13px;text-transform:none;letter-spacing:0;color:#9fb4c6}
+.rc-summary-grid p{font-size:14px}
+.rc-disclaimer{font-size:12px;max-width:90ch}
+/* Thanh tab bám trên khi cuộn */
+.rc-tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#09111c;padding:10px 0;border-bottom:1px solid #243547}
+.rc-screen .goal-content{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.rc-screen .goal-scroll,.rc-screen .goal-content aside{max-height:min(65vh,640px)}
+.rc-screen .goal-scroll tbody tr:nth-child(even){background:#101b29}
+.rc-screen .goal-scroll tbody tr:hover{background:#172940}
+.rc-screen summary{cursor:pointer;font-weight:600;padding:4px 0}
+.rc-screen :focus-visible{outline:2px solid #79e3ff;outline-offset:2px}
+.rc-research[open]>summary{margin-bottom:12px}

@@ -22,7 +22,9 @@ export function FlowSection({feeds,report,participants,asOf,marks,onOpen,snapsho
   if(!snapshot?.cutoffICT||snapshot.asOf!==asOf||benchmark?.sessionDate!==asOf)return null;
   const calendar=benchmark.candles.map(c=>vnDateFromUnix(c.time));
   return topBuyers(participants,{calendar,scope:snapshot.scope,asOf,
-   clock:Math.min(snapshot.observedAt,Date.parse(snapshot.cutoffICT))},marks,period);
+   // Đây là bảng hiển thị: dùng mọi dữ liệu đã tải, giống workspace Ngoại & tự doanh.
+   // Không chặn ở mốc 16h vì dữ liệu tải sau đó sẽ bị loại hết. Quyết định phiên vẫn khóa riêng.
+   clock:Date.now()},marks,period);
  },[period,participants,asOf,marks,snapshot,benchmark]);
  const flows=report?.sectorFlow??[];
  const labels:Record<string,string>={LEADING:'Dẫn dắt',IMPROVING:'Cải thiện',WEAKENING:'Suy yếu',LAGGING:'Tụt hậu'};
@@ -54,7 +56,7 @@ export function FlowSection({feeds,report,participants,asOf,marks,onOpen,snapsho
   <div className="ql-line"><h4>Khối ngoại và tự doanh</h4>
    {[5,10,20].map(n=><button key={n} aria-pressed={period===n} onClick={()=>change(n as 5|10|20)}>{n} phiên</button>)}</div>
   {!data?.valid?<p>Chưa đủ lịch VNINDEX hoặc thiếu phiên quét đồng bộ.</p>:<>
-   <p>{data.dates[0]} – {asOf} · Chốt 16h ICT · Đơn vị tỷ đồng <Tag>{data.all.length-data.partial.length-data.missing.length}/{data.all.length} mã đủ hai bên</Tag></p>
+   <p>{data.dates[0]} – {asOf} · Theo dữ liệu đã tải · Đơn vị tỷ đồng <Tag>{data.all.length-data.partial.length-data.missing.length}/{data.all.length} mã đủ hai bên</Tag></p>
    <label><input type="checkbox" checked={related} onChange={e=>setRelated(e.target.checked)}/> Chỉ mã trong danh sách theo dõi của phiên</label>
    <Compact key={period+String(related)} groups={groups} name="giao dịch tổ chức" identify={b=>b.symbol+' '+b.marks.join(' ')}>
     {page=><table><thead><tr><th>Mã</th><th>Ngoại</th><th>Tự doanh</th><th>Tổng ròng</th><th>Khớp / % thỏa thuận</th><th>Nhóm</th></tr></thead>

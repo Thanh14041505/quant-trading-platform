@@ -16,3 +16,5 @@
 .hz-picks b{margin-left:auto;font-weight:500}
 .hz-empty{color:var(--muted)}
 .hz-picks em{color:var(--mint);font-style:normal}
+/* Lý do dài chỉ hiện 2 dòng; rê chuột để xem đủ. */
+.hz-reason{flex-basis:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.85rem;color:var(--muted)}
