@@ -33,7 +33,10 @@ export const presets = {
   HOLD:     {rr:2, minNet:10, maxLoss:15, maxAtr:0},
 } as const;
 
-export function boardFor(s:Settings, symbol?:string):Exchange {
+import {transferBoard} from './quant/hnx-transfer';
+export function boardFor(s:Settings, symbol?:string,session?:string):Exchange {
+  const effective=symbol&&transferBoard(symbol,session);
+  if(effective)return effective;
   const fallback=s.defaultExchange??'HOSE';
   if (!symbol) return fallback;
   const detected=s.autoBoards?.[symbol];

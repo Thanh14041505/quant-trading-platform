@@ -185,9 +185,9 @@ export function fastBudget(
   close: number,
   s: Settings,
   weak: boolean,
-  symbol?: string
+  symbol?: string, session?:string
 ) {
-  const policy=limitsFor('FAST',s,boardFor(s,symbol));
+  const policy=limitsFor('FAST',s,boardFor(s,symbol,session));
   const baseStop=supportStop(support,atr);
   const stop=s.planMode==='CLASSIC'?baseStop:bufferedStop(baseStop,atr,close,policy,weak);
   const { buyFactor, sellFactor } = tradingCosts(s);
@@ -323,9 +323,9 @@ export function fastAt(feed: Feed, index: Candle[], regime: string, s: Settings,
     pivot > a.support &&
     price >= pivot + atr * 0.25;
   const support = held ? pivot : a.support;
-  const plan = fastBudget(support, resistance, atr, price, s, weak, symbol);
+  const plan = fastBudget(support, resistance, atr, price, s, weak, symbol, day(b.time));
   if(plan&&s.alphaGap&&s.planMode!=='CLASSIC'){
-    const board=boardFor(s,symbol);
+    const board=boardFor(s,symbol,day(b.time));
     const gap=gapRisk(c,board,feed.fetchedAt);
     if(gap){
       const e=estimate(plan.cap,Math.min(plan.stop,plan.cap*(1-gap.p95)),plan.tp,s,board);
