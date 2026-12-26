@@ -12,7 +12,8 @@ import type {Feed} from '../model';
 import type {TradingMembership} from '../workspace/sector-context';
 import {signed,tint} from './IndexChart';
 import type {overviewMarket} from './market';
-import {cachedParticipants} from './evidence';
+import {displayHistory} from '../institutional/display';
+import {participantCalendar} from '../institutional/participant-history';
 import type {ScanSummary} from './signals';
 
 import type {FilterProps} from './LiquidityFilter';
@@ -24,7 +25,7 @@ export interface Props extends FilterProps {
   market:ReturnType<typeof overviewMarket>;
   feeds:Record<string,Feed>;
   membership:TradingMembership;
-  participants:ParticipantHistoryRow[];
+  participants:ParticipantHistoryRow[];scanSymbols?:string[];displayDay?:string;
   ready:Set<string>;
   onOpen:(symbol:string)=>void;
   flow:ScanSummary['flow'];
@@ -37,13 +38,13 @@ function Ranks({rows,format}:{rows:{symbol:string;value:number}[];format:(n:numb
   </div>)}</div>;
 }
 
-function Participants({participants,market,demo}:Props){
+function Participants({participants,market,demo,scanSymbols,displayDay,feeds}:Props){
   const [period,setPeriod]=useState<ParticipantPeriod>(1);
-  const history=useMemo(()=>demo?null:cachedParticipants(participants,market.quotes.map(q=>q.symbol),market.benchmark,market.asOf),
-    [demo,participants,market]);
+  const history=useMemo(()=>demo||!participants.length?null:displayHistory({rows:participants,symbols:scanSymbols??market.quotes.map(q=>q.symbol),calendar:participantCalendar(feeds.VNINDEX),asOf:displayDay}),
+    [demo,participants,market,scanSymbols,displayDay,feeds]);
   return <section className="ov-card ov-wide">
     <div className="ov-head">
-      <h2><Landmark size={18}/> Giao dịch ròng</h2>
+      <h2><Landmark size={18}/> Giao dịch ròng {history?.asOf}</h2>
       {history&&<Periods label="Kỳ giao dịch ròng" period={period} change={setPeriod}/>}
       <a href="#institutional">Ngoại &amp; Tự doanh <ArrowUpRight size={14}/></a>
     </div>

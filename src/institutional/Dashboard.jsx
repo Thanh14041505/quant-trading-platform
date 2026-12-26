@@ -1,9 +1,10 @@
+import {displayHistory,billions} from './display';
 import React,{useEffect,useMemo,useState} from 'react';
 import {readRecord} from '../hold/storage.mjs';
 import {tradingIndustryMembership as industryMembership} from '../workspace/industries';
 import {closedDaily} from '../money-flow/pack';
 import {hypotheses,hypothesisStudy} from './study.mjs';
-import {PARTICIPANT_PERIODS,participantCalendar,participantHistory} from './participant-history';
+import {PARTICIPANT_PERIODS,participantCalendar} from './participant-history';
 import {PARTICIPANT_GROUP_LABELS,ParticipantMatrix} from './ParticipantMatrix';
 import './dashboard.css';
 
@@ -23,7 +24,7 @@ function delta(value) {
  if(value!==0&&Math.abs(value)<.001)return `${value>0?'+':'−'}<0,001`;
  return SIGNED.format(value);
 }
-const billions=v=>Number.isFinite(v)?delta(v/1e9):'—';
+
 const pct=v=>Number.isFinite(v)?delta(v*100)+'%':'—';
 const tone=v=>v>0?'positive':v<0?'negative':undefined;
 const prettyDate=day=>day?.split('-').reverse().join('/')??'—';
@@ -181,7 +182,9 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
   return()=>{active=false;};
  },[industries]);
  const [query,setQuery]=useState(''),[typed,setTyped]=useState([]),[scopeChoice,setScopeChoice]=useState('scan');
- const [period,setPeriod]=useState(5),[day,setDay]=useState(''),[group,setGroup]=useState(''),[picked,setPicked]=useState(''),[page,setPage]=useState(0),[inputError,setInputError]=useState('');
+ const [fallback,setFallback]=useState(5),[fallbackDay,setFallbackDay]=useState('');
+ const {period,setPeriod,day,setDay}=participants.display??{period:fallback,setPeriod:setFallback,day:fallbackDay,setDay:setFallbackDay};
+ const [group,setGroup]=useState(''),[picked,setPicked]=useState(''),[page,setPage]=useState(0),[inputError,setInputError]=useState('');
  const scan=useMemo(()=>symbolsOf(scope??analyses.map(a=>a.row.symbol)),[scope,analyses]);
  const saved=useMemo(()=>symbolsOf([...rows.map(row=>row.symbol),...Object.keys(coverage)]),[rows,coverage]);
  const cohort=scopeChoice==='scan'&&!scan.length?'saved':scopeChoice;
@@ -189,7 +192,7 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
  const calendar=useMemo(()=>participantCalendar(benchmark??feeds?.VNINDEX),[benchmark,feeds]);
  const latestClosed=calendar.at(-1);
  const asOf=day&&calendar.includes(day)?day:latestClosed;
- const history=useMemo(()=>participantHistory({rows,symbols,calendar,asOf,industries:industries??catalog}),[rows,symbols,calendar,asOf,industries,catalog]);
+ const history=useMemo(()=>displayHistory({rows,symbols,calendar,asOf,industries:industries??catalog}),[rows,symbols,calendar,asOf,industries,catalog]);
  const window=history.windows[period],scopeRead=history.scope.windows[period];
  const filtered=Object.values(history.bySymbol).filter(subject=>!group||subject.windows[period].group===group);
  const pageLimit=Math.max(0,Math.ceil(filtered.length/PER_PAGE)-1),currentPage=Math.min(page,pageLimit);
@@ -249,7 +252,7 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
    <div className="participant-actors">
     {ACTORS.map(([key,,label])=>{
      const actor=scopeRead[key],complete=Object.values(history.bySymbol).filter(subject=>subject.windows[period][key].net!=null).length;
-     return <article key={key} className="participant-actor"><h3>{label}</h3>
+     return <article key={key} className="participant-actor"><h3>{label}</h3><progress aria-label={label+" · độ phủ"} value={actor.covered} max={actor.expected||1}/>
       <div><NetValue actor={actor} aggregate/><small>Tỷ đồng · {complete}/{history.scope.symbols.length} mã đủ kỳ</small></div>
       <Publisher stats={actor} calendar={calendar} asOf={asOf} overall/>
       {actor.change!=null&&<small>So kỳ liền trước {billions(actor.change)} tỷ · {actor.matchedMembers} mã đủ cả hai kỳ</small>}

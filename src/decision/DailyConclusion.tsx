@@ -16,10 +16,10 @@ import {JournalPanel} from '../journal/JournalPanel';
 import {dailyView,noTicketSummary,type DailyRow} from './daily-view';
 
 
-type Props={book:{status:string;saved:import("./record").DecisionRun[]};run?:import("./record").DecisionRun;participants:readonly ParticipantHistoryRow[];report?:RecommendReport|null;analyses:Analysis[];finals?:Analysis[];focus:ReturnType<typeof buildFocusReport>;feeds:Record<string,Feed>;settings:Settings;demo:boolean;asOf:string;onOpen:(symbol:string)=>void};
+type Props={display?:import('../institutional/display').DisplayWindow;scope?:string[];book:{status:string;saved:import("./record").DecisionRun[]};run?:import("./record").DecisionRun;participants:readonly ParticipantHistoryRow[];report?:RecommendReport|null;analyses:Analysis[];finals?:Analysis[];focus:ReturnType<typeof buildFocusReport>;feeds:Record<string,Feed>;settings:Settings;demo:boolean;asOf:string;onOpen:(symbol:string)=>void};
 
 /** Một chỗ đọc cuối ngày: thị trường → việc với mã đang giữ → mua / chờ mua. */
-export default function DailyConclusion({book,run,participants,report,analyses,finals,focus,feeds,settings,demo,asOf,onOpen}:Props){
+export default function DailyConclusion({display,scope,book,run,participants,report,analyses,finals,focus,feeds,settings,demo,asOf,onOpen}:Props){
  const storage='tplus-ledger-v1-'+(demo?'demo':'live'); // cùng khoá với Sổ giao dịch
  const held=useMemo(()=>{
   let text='';try{text=localStorage.getItem(storage)??'';}catch{return {error:'Không đọc được bộ nhớ. Chưa xác minh vị thế.',rows:[]};}
@@ -59,7 +59,7 @@ export default function DailyConclusion({book,run,participants,report,analyses,f
   </Compact>
   <small>Phiên {asOf} · revision {run?.id}</small>
   </>}
-  {!demo&&<FlowSection feeds={feeds} snapshot={snapshot} benchmark={feeds.VNINDEX} report={report} participants={participants} asOf={asOf} marks={marks} onOpen={onOpen}/>}
+  {!demo&&<FlowSection display={display} scope={scope} feeds={feeds} snapshot={snapshot} benchmark={feeds.VNINDEX} report={report} participants={participants} asOf={asOf} marks={marks} onOpen={onOpen}/>}
   <HoldSection key={report?.horizonRun?.id} parent={c?run?.id:undefined} report={report} demo={demo} onOpen={onOpen}/>
   {!demo&&<JournalPanel {...book} feeds={feeds}/>}
  </details>;

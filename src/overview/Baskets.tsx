@@ -1,3 +1,4 @@
+import {Compact,Note,Tag} from '../decision/Compact';
 import type {RecommendReport} from '../recommend/engine';
 
 // Ba rổ đọc thẳng từ báo cáo Khuyến nghị: không tính lại, không nới điều kiện.
@@ -15,11 +16,12 @@ export default function Baskets({report,leading,onOpen}:{report:RecommendReport|
     ['Dài hạn và cổ tức',unique(long.map(r=>({symbol:r.symbol,reason:`${r.status==='IN_RANGE'?'Trong vùng':'Theo dõi'}: ${r.reason}`})))],
   ];
   return <><h3>Ứng viên theo mục tiêu (báo cáo {report.asOf}{report.provisional?', tạm tính':''})</h3>
-    <div className="hz-grid">{baskets.map(([name,items])=><div key={name}><h3>{name} <small>{Math.min(6,items.length)}/{items.length} mã</small></h3>
-      {items.length?<ul className="hz-picks">{items.slice(0,6).map(i=><li key={i.symbol}>
-        <button onClick={()=>onOpen(i.symbol)}>{i.symbol}</button>
-        {leading.includes(i.symbol)&&<em>đang dẫn dắt</em>}<span className="hz-reason" title={i.reason}>{i.reason}</span></li>)}</ul>
-        :<p className="hz-empty">Không có mã đạt, hoặc nguồn dữ liệu chưa chạy.</p>}
-    </div>)}</div>
+    <Compact name="ứng viên theo mục tiêu" identify={x=>x.symbol+' '+x.reason}
+     groups={baskets.map(([label,items],i)=>({label,tone:['sky','mint','lilac'][i],items:items.map(x=>({...x,label}))}))}>
+     {page=><table><thead><tr><th>Mã</th><th>Mục tiêu</th><th className="ql-text">Lý do theo dõi</th></tr></thead>
+     <tbody>{page.map(x=><tr key={x.label+x.symbol}><td><button onClick={()=>onOpen(x.symbol)}>{x.symbol}</button>
+     {leading.includes(x.symbol)&&<Tag tone="mint">Dẫn dắt</Tag>}</td>
+     <td>{x.label}</td><td className="ql-text"><Note text={x.reason}/></td></tr>)}</tbody></table>}
+    </Compact>
     <small className="hz-empty">Ứng viên chưa phải lệnh mua: mở mã để xem điểm vào và điểm cắt lỗ.</small></>;
 }

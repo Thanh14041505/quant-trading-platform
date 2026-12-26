@@ -39,3 +39,41 @@
 .daily-conclusion>summary{color:#eff7ff}
 .daily-conclusion>p:first-of-type{background:linear-gradient(100deg,#163044,#111e30);border-left:3px solid #66d4ff;padding:13px 16px;border-radius:6px;color:#dcefff;font-size:15px}
 .daily-conclusion>details>summary{padding:10px 0;color:#b8d3eb;font-size:14px;font-weight:600}
+
+/* Phân tích dùng chung cho Tổng quan, Khuyến nghị và Bàn giao dịch. */
+.ql-flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.ql-flows article,.daily-board .daily-plan-summary>*{padding:14px 16px;border:1px solid #2a4055;border-radius:12px;background:linear-gradient(115deg,#14273a,#0d1724)}
+.ql-flows article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+.ql-flows small{color:#adc4da;font-size:12px;grid-column:1/-1}
+.daily-conclusion .ql-flows progress{grid-column:1/-1;width:100%;margin:0}
+.daily-board .daily-plan-summary{display:grid;grid-template-columns:auto auto 1fr;gap:8px}
+.daily-board .daily-plan-summary>*{font-variant-numeric:tabular-nums;font-size:13px;color:#9fcaf7}
+.daily-board .daily-plan-summary>b{color:#60e4bf}
+.panel.ql-analysis,.rc-screen>.panel.rc-research{padding:18px;background:#0e1825;line-height:1.55;border:1px solid #263c52;border-radius:13px;min-width:0;margin:12px 0;font-size:14px}
+.ql-analysis .panel-title{padding:0;margin-bottom:8px}
+.ql-analysis h3,.ql-analysis .panel-title h3{font-size:17px;letter-spacing:-.25px;margin:0 0 6px}
+.ql-analysis p,.ql-analysis small{color:#aec2d6;font-size:13px;line-height:1.6}
+.ql-analysis .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.ql-analysis .tabs button,.ql-analysis :is(select,input:not([type=checkbox])),.hz .ql-line input{padding:8px 11px;background:#101e30;border:1px solid #30465e;border-radius:8px;color:#c3d9ef;width:auto;max-width:100%;font-size:13px}
+.ql-analysis .tabs button[aria-pressed=true],.ql-analysis .tabs button:hover{color:#6de5ce;border-color:#388b85;background:#123635}
+.ql-analysis .tabs button span{border:0;color:#86d4fc;font-weight:650}
+.ql-analysis label{display:inline-flex;align-items:center;gap:10px;margin:10px 12px 10px 0}
+.ql-analysis .buy-audit-result{border-bottom:1px solid #25384c;padding:6px 10px}
+.ql-analysis .buy-audit-result[open],.ql-analysis .buy-audit-result:hover{background:#132439;border-radius:9px}
+.ql-analysis summary{cursor:pointer;color:#c1d9f3}
+.ql-analysis .buy-audit-result>summary b{display:inline-block;min-width:48px;font-size:15px;color:#85d9fc}
+.ql-analysis .buy-audit-result>summary .ql-tag{margin-right:9px}
+.ql-analysis .buy-audit-result>summary small{float:right;font-size:12px}
+.ql-analysis table :is(th,td){padding:10px 12px;font-size:13px;white-space:normal;line-height:1.5}
+.ql-analysis .ql-funnel,.ql-forward details details{padding:12px 16px;margin:10px 0;background:#121f30;border:1px solid #293e54;border-radius:11px}
+.ql-funnel td:not(:first-child),.ql-funnel th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.ql-funnel progress{width:65%;height:9px;margin-right:10px;accent-color:#ffb760}
+.ql-funnel td:last-child progress{accent-color:#72c4ff}
+.ql-forward .table-scroll{margin:12px 0}
+.ql-forward>details>summary,.rc-research>summary{color:#7adecb;font-size:15px}
+.rc-screen .pattern-board .pattern-row{padding:16px;border-radius:12px;background:linear-gradient(105deg,#112438,#0e1825);margin-block:12px;border:1px solid #293d54}
+.rc-screen .pattern-board .pattern-row header{border-left:3px solid #68c9e9;padding-left:10px}
+.rc-screen .pattern-board .pattern-event{background:#0c1725;padding:12px;border-radius:8px;margin-bottom:6px}
+.rc-screen .pattern-board .pattern-outlook{font-size:14px;line-height:1.6}
+.rc-screen>.panel:has(>.ql-analysis){padding:14px}
+.ql-tools .mint{--ink:#57e4bd}.ql-tools .gold{--ink:#f8c270}.ql-tools .red{--ink:#ff899a}.ql-tools .sky{--ink:#74cfff}

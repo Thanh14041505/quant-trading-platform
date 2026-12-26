@@ -161,7 +161,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
     </div>
     {section==='research'&&<section className="ov-card"><h2>Đối chiếu quyết định</h2><p>{daily.book.status} · {daily.book.saved.length} phiên bản</p><a href="#scanner-list">Phễu Scanner</a> · <a href="#strategy-lab">Strategy Lab</a> · <a href="#desk">Nhật ký quyết định</a></section>}
     {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report}/></Suspense></ScreenBoundary>}
-    {today&&!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion book={daily.book} run={daily.run} {...{report,analyses,participants:daily.participants.rows,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
+    {today&&!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion book={daily.book} run={daily.run} {...{report,analyses,participants:daily.participants.rows,display:daily.participants.display,scope,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
     <div className="ov-meta">
       <span><CalendarDays size={15}/> Phiên chốt <b>{formatVnSession(last.time)}</b></span>
       <span>{demo?'DEMO':feeds.VNINDEX.source} · {total}/{requested} mã khớp phiên</span>
@@ -215,7 +215,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
       {today&&<DailyPlan {...frame} {...{settings,onOpen,stale}}/>}
       {today&&impact&&<ScreenBoundary><Ideas feeds={feeds} key={String(demo)} {...{settings,scope,report,market,ready,onOpen,demo,working}} liquidity={impact}/></ScreenBoundary>}
     </div>
-    {studies&&total>0&&!working&&<ScreenBoundary><Insights filter={liquidity} onFilter={onFilter} {...{apiKey,active,market,feeds,demo,membership,participants,ready,onOpen}} flow={data.flow}/></ScreenBoundary>}
+    {studies&&total>0&&!working&&<ScreenBoundary><Insights scanSymbols={scope} displayDay={daily.participants.display?.day} filter={liquidity} onFilter={onFilter} {...{apiKey,active,market,feeds,demo,membership,participants,ready,onOpen}} flow={data.flow}/></ScreenBoundary>}
     {excluded.length>0&&<details className="ov-missing"><summary>{excluded.length} mã ngoài thống kê · Thiếu dữ liệu hoặc lệch phiên</summary><p>{excluded.join(' · ')}</p></details>}
   </div>;
 }

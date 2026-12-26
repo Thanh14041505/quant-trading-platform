@@ -536,6 +536,23 @@ test('overview combines local Hold and partial participant records with a closed
   await page.getByRole('group',{name:'Kỳ giao dịch ròng'}).getByText('5 phiên').click();
   await expect(page.locator('.ov-actors')).toContainText('0 mã đủ 5 phiên');
   await expect(page.locator('.ov-actors .ov-ranks strong')).toHaveCount(0);
+  const overview=page.locator('.daily-conclusion');
+  const matrix=overview.getByRole('region',{name:'giao dịch tổ chức'});
+  await overview.getByRole('button',{name:'1 phiên',exact:true}).click();
+  await expect(overview).toContainText('1/8 mã đủ hai bên');
+  await matrix.getByRole('button',{name:/Ngoại mua · tự doanh bán/}).click();
+  await expect(matrix.locator('tbody tr')).toHaveCount(1);
+  await expect(matrix.locator('tbody tr')).toContainText('VCB');
+  await expect(matrix.locator('tbody td').nth(1)).toContainText('+2');
+  await expect(matrix.locator('tbody td').nth(2)).toContainText('-1');
+  await page.getByRole('button',{name:'Ngoại & tự doanh',exact:true}).click();
+  const controls=page.getByRole('group',{name:'Cửa sổ giao dịch'});
+  await expect(controls.getByText('1 phiên',{exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.participant-dashboard [data-group="FOREIGN_BUY_PROPRIETARY_SELL"] strong').first()).toContainText('1');
+  await controls.getByText('5 phiên',{exact:true}).click();
+  await page.getByRole('button',{name:'Tổng quan',exact:true}).click();
+  await expect(overview.getByRole('button',{name:'5 phiên',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(overview).toContainText('0/8 mã đủ hai bên');
   await noOverflow(page);
 });
 

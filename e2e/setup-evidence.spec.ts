@@ -16,6 +16,7 @@ test('recommendation and stock detail preserve the exact setup context in Strate
  await page.getByRole('button',{name:'Thử Demo'}).click();
  await expect(page.locator('.ov-storage summary')).toContainText('8/8');
  await page.getByRole('button',{name:'Khuyến nghị tổng hợp',exact:true}).click();
+ await page.getByText('Nghiên cứu và nhật ký quyết định',{exact:true}).click();
  const panel=page.getByRole('heading',{name:/Quyết định cuối T\+ ·/}).locator('xpath=ancestor::section[1]');
  const row=panel.locator('details.buy-audit-result').filter({has:page.locator('a[href*="setup="]')}).first();
  await expect(row).toBeVisible();

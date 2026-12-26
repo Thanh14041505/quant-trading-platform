@@ -1,3 +1,4 @@
+import {Pager} from '../decision/Compact';
 import {TechnicalEvidence} from '../structure/TechnicalEvidence';
 import {structureView} from '../structure/technical-context';
 import {useEffect,useState} from 'react';
@@ -77,8 +78,10 @@ function usePatternRows(analyses:Analysis[],report:RecommendReport){
 }
 
 export function PatternBoard({analyses,report,onOpen}:{analyses:Analysis[];report:RecommendReport;onOpen?:OpenSetup}){
-  const [limit,setLimit]=useState(8);
+  const [filter,choose]=useState(''),[requested,go]=useState(0);
   const {rows,done}=usePatternRows(analyses,report);
+  const visible=rows.filter(r=>!filter||(r.events[0].lost?'lost':r.events[0].sign)===filter);
+  const page=Math.max(0,Math.min(requested,Math.ceil(visible.length/4)-1));
   const latest=rows.filter(r=>!r.events[0].lost);
   const up=latest.filter(r=>r.events[0].sign==='tăng').length;
   return <section className="session-plan-group pattern-board" aria-label="Khuyến nghị theo mẫu hình">
@@ -98,7 +101,9 @@ export function PatternBoard({analyses,report,onOpen}:{analyses:Analysis[];repor
     </details>
     {!report.provisional&&done<analyses.length&&<p role="status">Đang đối chiếu mẫu hình · {done}/{analyses.length}</p>}
     {!rows.length&&done===analyses.length&&!report.provisional&&<p>Chưa có mẫu hình đủ điều kiện xác nhận gần đây.</p>}
-    {rows.slice(0,limit).map(({symbol,h,e,advice,events,view})=><article className="pattern-row" key={symbol}>
+    <div className="ql-tools">{[['','Tất cả','sky'],['tăng','Tăng','mint'],['giảm','Giảm','red'],['lost','Mất mốc','gold']].map(([id,label,tone])=><button key={id} aria-pressed={filter===id} className={tone} onClick={()=>{choose(id);go(0);}}>{label}</button>)}</div>
+    {!visible.length&&!!rows.length&&<p>Không có mẫu hình trong nhóm.</p>}
+    {visible.slice(page*4,page*4+4).map(({symbol,h,e,advice,events,view})=><article className="pattern-row" key={symbol}>
       <header><button className="rc-ticker" onClick={()=>onOpen?.(symbol)}>{symbol}</button>
         <b>{price(h.price)}</b><small>{pos(e.mid,63)} · {pos(e.long,252)}</small></header>
       <div>{events.map(s=><SignalLine s={s} key={s.frame}/>)}</div>
@@ -111,6 +116,6 @@ export function PatternBoard({analyses,report,onOpen}:{analyses:Analysis[];repor
         <EffortReadout value={e} brief/>
       </div>
     </article>)}
-    {rows.length>limit&&<button className="button ghost" onClick={()=>setLimit(n=>n+12)}>Xem thêm · còn {rows.length-limit} mã</button>}
+    <Pager count={visible.length} page={page} onPage={go} size={4}/>
   </section>;
 }
