@@ -37,11 +37,12 @@ export function developmentPick(rows:RuleProfile[],min:number) {
     .sort((a,b)=>b.trainMean!-a.trainMean!||b.trainTrades-a.trainTrades||a.id.localeCompare(b.id)||a.frame.localeCompare(b.frame))[0]??null;
 }
 export interface SymbolProfile {
+  diagnostics?:ReturnType<typeof import('./trial-diagnostics').trialDiagnostics>;
   key:string;symbol:string;cut:string;source:string;benchmarkSource:string;first:string;bmFirst:string;
   stamp:string;bmStamp:string;updated:number;sourceAt:number;min:number;rows:RuleProfile[];pick:{id:SmartId;frame:SmartFrame}|null;
 }
 export function studySymbol(symbol:string,feed:Feed,benchmark:Feed,s:Settings,mode:string,cut:string,old?:SymbolProfile,
-  progress?:(done:number,total:number)=>void):SymbolProfile {
+  progress?:(done:number,total:number)=>void,onTrain?:(curve:import('../backtest').EquityPoint[])=>void):SymbolProfile {
   const f=prefix(feed,cut),bm=prefix(benchmark,cut);
   if(!f||!bm)throw Error('Thiếu giá đúng ngày chốt nghiên cứu của mã hoặc VNINDEX.');
   if([f,bm].some(v=>/demo/i.test(v.source)!==(mode==='demo')))throw Error('Nguồn giá khác chế độ thực/demo.');
@@ -51,7 +52,7 @@ export function studySymbol(symbol:string,feed:Feed,benchmark:Feed,s:Settings,mo
   for(const frame of ['D','W'] as const){
     const done=rows.length;
     runStrategySymbol(symbol,f,bm,s,{...options,sampleMode:'SPLIT',frame,ids:profileIds(frame)},
-      n=>progress?.(done+n,profileTrials),r=>rows.push(summarizeRule(r,options.minTestTrades)));
+      n=>progress?.(done+n,profileTrials),r=>rows.push(summarizeRule(r,options.minTestTrades)),undefined,onTrain);
   }
   const winner=developmentPick(rows,options.minTestTrades);
   return {key,symbol,cut,source:f.source,benchmarkSource:bm.source,first:day(f.candles[0].time),bmFirst:day(bm.candles[0].time),

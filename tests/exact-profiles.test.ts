@@ -32,3 +32,14 @@ test('profile needs an exact fresh trigger and unchanged historical feeds',()=>{
   assert.ok(!profileMatch({...analysis(f.sessionDate),feed:revised},profile,bm,p.key).alert);
   assert.ok(!profileMatch(analysis(f.sessionDate),{...profile,rows:[{...base,evidenceCode:undefined,evidence:'MẪU NHỎ'}]},bm,p.key).alert);
 });
+
+test('Đo đường vốn train không thay lựa chọn hoặc sửa kết quả test',()=>{
+ const trim=(f:Feed)=>({...f,candles:f.candles.slice(-240)});
+ const f=trim(stock),bm=trim(bench),ends:number[]=[];
+ const base=studySymbol('ACB',f,bm,defaults,'live',cut);
+ const audit=studySymbol('ACB',f,bm,defaults,'live',cut,undefined,undefined,c=>ends.push(c.at(-1)!.time));
+ assert.equal(ends.length,profileTrials);
+ assert.deepEqual(audit.rows,base.rows);
+ assert.deepEqual(audit.pick,base.pick);
+ assert.ok(ends.every(t=>t<f.candles.at(-1)!.time));
+});
