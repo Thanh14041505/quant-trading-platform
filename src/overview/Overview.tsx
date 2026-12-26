@@ -128,7 +128,11 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
   const last=benchmark.at(-1);
   const sector=sectors.some(s=>s.name===filter)?filter:'';
   const {rows:participants}=daily.participants;
-  const job=useCloseJob(daily,working,settings,scope,feeds,membership,apiKey);
+  const job=useCloseJob(daily,working,settings,scope,feeds,membership,apiKey,async signal=>{
+    const [{regimeReport},{saveRegime}]=await Promise.all([import('./regime-lab'),import('./regime-store')]);
+    signal.throwIfAborted();
+    saveRegime({quotes,report:regimeReport(benchmark,quotes)});
+  });
   const frame={job,daily,report,scope,feeds,membership,day:last?market.asOf:'',demo,working,ready,apiKey};
   const stale=!demo&&(!last||isStaleSession(last.time)||!!report?.provisional);
   if (!last||benchmark.length<2) return <><DailyControl {...frame}/><section className="ov-start">
