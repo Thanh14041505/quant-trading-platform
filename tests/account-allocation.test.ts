@@ -66,3 +66,20 @@ test('execution primitives remain conservative at tick boundaries, same candle S
  assert.deepEqual(firstTouch(bar,9500,12000),{barrier:'SL',price:9200});
  assert.equal(lockedSide({...bar,volume:0},10000,'HOSE','SELL'),true);
 });
+
+import {modelLimits,drawdownAlert} from '../src/portfolio/desktop-risk';
+test('Trần tiền độc lập số dư, ngưỡng 7% chỉ cảnh báo',()=>{
+ const a={...account(),...modelLimits,settledCash:500e6};
+ const x=allocateDecisionRun(fixture(),a,feeds,settings);
+ assert.equal(x.ceiling,200e6);assert.equal(x.drawdown,null);
+ assert.equal(drawdownAlert(186e6,200e6)?.alert,true);
+ assert.equal(drawdownAlert(187e6,200e6)?.alert,false);
+ assert.throws(()=>allocateDecisionRun(fixture(),{...a,maxInvestedVnd:-1},feeds,settings));
+});
+test('Kịch bản tính cả giữ chỗ, chặn mã thứ 4 cùng ngành mà không sửa gốc',()=>{
+ const a=account();a.grossPct=100;
+ for(let i=0;i<3;i++)a.sectors['R'+i]='tech';
+ for(let i=0;i<3;i++)a.reservations.push({id:'R'+i,symbol:'R'+i,sector:'tech',cash:1e6,notional:1e6,risk:10});
+ assert.ok(allocateDecisionRun(fixture(),a,feeds,settings).rows[0].allocatedShares>0);
+ assert.match(allocateDecisionRun(fixture(),a,feeds,settings,true).rows[0].reason,/3 mã/);
+});

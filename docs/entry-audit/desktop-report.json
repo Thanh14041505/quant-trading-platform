@@ -1,0 +1,438 @@
+{
+  "observations": {
+    "vsa": {
+      "DISTRIBUTION": 45,
+      "DRY_VOLUME": 137,
+      "NONE": 1198,
+      "NO_DEMAND": 24,
+      "SPRING": 7,
+      "VOL_SURGE": 53
+    },
+    "structure": {
+      "BOX": 24,
+      "CHANNEL": 78,
+      "DOUBLE": 30,
+      "FLAG": 7,
+      "NO_ID": 1282,
+      "TRIPLE": 25,
+      "VCP": 2,
+      "WEDGE": 16
+    },
+    "strategy": {
+      "BB_BREAK": 11,
+      "BB_WATCH": 2,
+      "BREAKOUT": 76,
+      "DG_RETEST": 314,
+      "DONCHIAN_RS": 3,
+      "ICHI_RETEST": 288,
+      "MACD_TREND": 2,
+      "MA_BB": 105,
+      "MA_FAST": 13,
+      "MA_FLOW": 1,
+      "MA_RETEST": 35,
+      "MA_SLOW": 2,
+      "NR7_BREAK": 1,
+      "PULLBACK": 106,
+      "RELIEF": 35,
+      "TREND_CONTINUATION": 27,
+      "VSA_TEST": 1,
+      "—": 442
+    }
+  },
+  "id": "63a5f1e29ae91566",
+  "days": 122,
+  "scope": [
+    "ACB",
+    "BAF",
+    "BSR",
+    "CEO",
+    "DPR",
+    "MML",
+    "NAB",
+    "ORS",
+    "PAN",
+    "POW",
+    "TTA",
+    "VSC"
+  ],
+  "range": {
+    "from": "2026-05-04",
+    "to": "2026-10-23",
+    "capital": 200000000,
+    "economics": "ADJUSTED_RECONSTRUCTED"
+  },
+  "rows": 1464,
+  "source": {
+    "path": "docs/entry-audit/provider-sample.json",
+    "sha256": "ebd782b66d6fabfec9487f291593158f4c3559d351be0082a37c8780061d3970"
+  },
+  "code": "709aaeba609bfecaa4858288ca046de0d9818734",
+  "cutoff": "16:15",
+  "execution": "Thiếu xác minh cơ sở giá VNINDEX hoặc giá/sàn/ngành của rổ.",
+  "exclusions": {
+    "ACB": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "BAF": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "BSR": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "CEO": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "DPR": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "MML": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "NAB": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "ORS": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "PAN": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "POW": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "TTA": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND",
+    "VSC": "Thiếu OHLCV điều chỉnh D1 và đơn vị VND"
+  },
+  "variants": [
+    {
+      "name": "CURRENT",
+      "ready": 1,
+      "probe": 0,
+      "zeroTicketDays": 121
+    },
+    {
+      "name": "A_BASELINE",
+      "ready": 1,
+      "probe": 0,
+      "zeroTicketDays": 121
+    },
+    {
+      "name": "B_SIZE_ONLY",
+      "ready": 1,
+      "probe": 0,
+      "zeroTicketDays": 121
+    },
+    {
+      "name": "C_LEADER_ONLY",
+      "ready": 1,
+      "probe": 0,
+      "zeroTicketDays": 121
+    },
+    {
+      "name": "D_BOTH",
+      "ready": 1,
+      "probe": 0,
+      "zeroTicketDays": 121
+    },
+    {
+      "name": "FREEZE_DIAGNOSTIC",
+      "ready": 1,
+      "probe": 0,
+      "zeroTicketDays": 121
+    }
+  ],
+  "issued": [
+    {
+      "date": "2026-06-26",
+      "symbol": "POW",
+      "setup": "DONCHIAN_RS",
+      "status": "READY"
+    }
+  ],
+  "intent": [
+    {
+      "variant": "A0",
+      "count": 1464,
+      "sells": 441,
+      "focusChanged": 0,
+      "sellOnly": 441,
+      "firstIntentForExistingPosition": [
+        {
+          "symbol": "ACB",
+          "first": "2026-05-05",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BAF",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BSR",
+          "first": "2026-06-26",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "CEO",
+          "first": "2026-05-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "DPR",
+          "first": "2026-06-24",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "MML",
+          "first": "2026-09-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "NAB",
+          "first": "2026-09-03",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "ORS",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "PAN",
+          "first": "2026-06-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "POW",
+          "first": "2026-08-28",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "TTA",
+          "first": "2026-05-08",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "VSC",
+          "first": "2026-05-06",
+          "execution": "UNVERIFIED"
+        }
+      ],
+      "sellAndTicket": []
+    },
+    {
+      "variant": "A1",
+      "count": 1464,
+      "sells": 441,
+      "focusChanged": 7,
+      "sellOnly": 441,
+      "firstIntentForExistingPosition": [
+        {
+          "symbol": "ACB",
+          "first": "2026-05-05",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BAF",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BSR",
+          "first": "2026-06-26",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "CEO",
+          "first": "2026-05-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "DPR",
+          "first": "2026-06-24",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "MML",
+          "first": "2026-09-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "NAB",
+          "first": "2026-09-03",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "ORS",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "PAN",
+          "first": "2026-06-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "POW",
+          "first": "2026-08-28",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "TTA",
+          "first": "2026-05-08",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "VSC",
+          "first": "2026-05-06",
+          "execution": "UNVERIFIED"
+        }
+      ],
+      "sellAndTicket": []
+    },
+    {
+      "variant": "A2",
+      "count": 1464,
+      "sells": 668,
+      "focusChanged": 0,
+      "sellOnly": 667,
+      "firstIntentForExistingPosition": [
+        {
+          "symbol": "ACB",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BAF",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BSR",
+          "first": "2026-05-25",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "CEO",
+          "first": "2026-05-08",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "DPR",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "MML",
+          "first": "2026-09-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "NAB",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "ORS",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "PAN",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "POW",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "TTA",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "VSC",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        }
+      ],
+      "sellAndTicket": [
+        {
+          "symbol": "POW",
+          "day": "2026-07-14",
+          "status": "BUY_NOW",
+          "focus": "BLOCKED",
+          "maLoss": true,
+          "bearVeto": false
+        }
+      ]
+    },
+    {
+      "variant": "A3",
+      "count": 1464,
+      "sells": 668,
+      "focusChanged": 7,
+      "sellOnly": 667,
+      "firstIntentForExistingPosition": [
+        {
+          "symbol": "ACB",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BAF",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "BSR",
+          "first": "2026-05-25",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "CEO",
+          "first": "2026-05-08",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "DPR",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "MML",
+          "first": "2026-09-29",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "NAB",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "ORS",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "PAN",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "POW",
+          "first": "2026-05-20",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "TTA",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        },
+        {
+          "symbol": "VSC",
+          "first": "2026-05-04",
+          "execution": "UNVERIFIED"
+        }
+      ],
+      "sellAndTicket": [
+        {
+          "symbol": "POW",
+          "day": "2026-07-14",
+          "status": "BUY_NOW",
+          "focus": "BLOCKED",
+          "maLoss": true,
+          "bearVeto": false
+        }
+      ]
+    }
+  ],
+  "matrix": [
+    656,
+    367,
+    140,
+    301
+  ]
+}
