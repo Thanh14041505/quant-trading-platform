@@ -28,11 +28,12 @@ export interface DailyState {
  run?:DecisionRun;book:{status:string;saved:DecisionRun[]};scan:DailyScan;research:DailyResearch;participants:ParticipantHistoryClient;
 }
 interface Frame {
+ job?:ReturnType<typeof import('./use-close-job').useCloseJob>;
  daily:DailyState;report:RecommendReport|null;scope:string[];feeds:Record<string,Feed>;membership:TradingMembership;
  day:string;demo:boolean;working:boolean;ready:ReadonlySet<string>;apiKey:string;
 }
 const liveBoards=new Set(['HOSE','HNX','UPCOM']);
-export function DailyControl({daily,report,scope,feeds,membership,day,demo,working,ready,apiKey}:Frame){
+export function DailyControl({job,daily,report,scope,feeds,membership,day,demo,working,ready,apiKey}:Frame){
  const {scan,participants,research,run}=daily;
  const [opened,setOpened]=useState(false);
  const [coverageOpen,setCoverageOpen]=useState(false);
@@ -60,7 +61,8 @@ export function DailyControl({daily,report,scope,feeds,membership,day,demo,worki
  return <section className="ov-card daily-controls" aria-label="Chuẩn bị phiên đầu tư">
   <div className="daily-title"><h2>Chuẩn bị phiên đầu tư</h2>
    <div className="daily-actions">
-    <button type="button" className="button primary" disabled={scan.busy||cooling} onClick={()=>void scan.run()}>Chuẩn bị cuối phiên</button>
+    {job&&(job.running?<button className="button stop" onClick={job.stop}>Hủy chạy cuối ngày</button>:<button className="button primary" title="Tải giá, cơ bản, cổ tức và dữ liệu tổ chức" disabled={working||scan.busy||cooling||demo||participants.loading} onClick={job.start}>Chạy cuối ngày</button>)}
+    <button type="button" className="button primary" disabled={scan.busy||cooling||job?.running} onClick={()=>void scan.run()}>Chuẩn bị cuối phiên</button>
     {scan.busy&&<button type="button" className="button stop" onClick={scan.stop}>Dừng quét phiên</button>}
     {!scan.busy&&scan.mayRetry&&<button type="button" className="button subtle" disabled={cooling} onClick={()=>void scan.run(true)}>Tiếp tục mã còn thiếu</button>}
     {!scan.busy&&working&&<button type="button" className="button subtle" onClick={scan.onPause}>Tạm dừng phân tích</button>}
@@ -75,6 +77,7 @@ export function DailyControl({daily,report,scope,feeds,membership,day,demo,worki
     demo?'Đang xem Demo. Chuẩn bị cuối phiên sẽ tải giá thật.':scan.message||'Quét giá một lần để lập kế hoạch từ dữ liệu đã chốt.'}
    {cooling&&' · Nguồn giới hạn đến '+ict(scan.retryAt)}
   </p>
+  {job?.message&&<p role="status">{job.message} · {daily.book.status} · {research.horizonStatus} {participants.issues.join(" · ")}</p>}
   {scan.busy&&<progress aria-label="Tiến độ tải giá" value={scan.progress[0]} max={scan.progress[1]||1}/>}
   <details onToggle={e=>setCoverageOpen(e.currentTarget.open)}><summary>Độ phủ và lỗi dữ liệu</summary>
    {coverage&&<>

@@ -1,3 +1,4 @@
+import {useCloseJob} from './use-close-job';
 import {lazy,Suspense,useMemo,useRef,useState} from 'react';
 import {ArrowUpRight,CalendarDays,ChartNoAxesCombined,ChevronRight,Layers3,Radio,Search,Settings2} from 'lucide-react';
 import type {Feed} from '../model';
@@ -109,6 +110,8 @@ function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,rese
 }
 
 export function Overview({settings,report,apiKey,active,analyses,execution,daily,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus,finals}:Props) {
+  const [section,switchTo]=useState('all');
+  const today=section==='today'||section==='all',charts=section==='market'||section==='all',studies=section==='research'||section==='all';
   const [liquidity,onFilter]=useState({enabled:true,billions:'5'});
   const watchRef=useRef<HTMLDivElement>(null);
   const [filter,setFilter]=useState(()=>readUi('overviewSector','',(v):v is string=>typeof v==='string'));
@@ -123,7 +126,8 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
   const last=benchmark.at(-1);
   const sector=sectors.some(s=>s.name===filter)?filter:'';
   const {rows:participants}=daily.participants;
-  const frame={daily,report,scope,feeds,membership,day:last?market.asOf:'',demo,working,ready,apiKey};
+  const job=useCloseJob(daily,working,settings,scope,feeds,membership,apiKey);
+  const frame={job,daily,report,scope,feeds,membership,day:last?market.asOf:'',demo,working,ready,apiKey};
   const stale=!demo&&(!last||isStaleSession(last.time)||!!report?.provisional);
   if (!last||benchmark.length<2) return <><DailyControl {...frame}/><section className="ov-start">
     <div className="ov-illustration" aria-hidden="true">
@@ -151,7 +155,11 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
       e.target instanceof Element&&e.target.closest('a[href^="#"]'))window.scrollTo(0,0);
   }}>
     <DailyControl {...frame}/>
-    {!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion book={daily.book} run={daily.run} {...{report,analyses,participants:daily.participants.rows,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
+    <div className="tabs daily-tabs" role="group" aria-label="Góc nhìn cuối phiên">
+      {Object.entries({today:'Hôm nay làm gì',market:'Thị trường',research:'Nghiên cứu',all:'Xem toàn bộ'}).map(([k,label])=><button key={k} aria-pressed={section===k} onClick={()=>switchTo(k)}>{label}</button>)}
+    </div>
+    {section==='research'&&<section className="ov-card"><h2>Đối chiếu quyết định</h2><p>{daily.book.status} · {daily.book.saved.length} phiên bản</p><a href="#scanner-list">Phễu Scanner</a> · <a href="#strategy-lab">Strategy Lab</a> · <a href="#desk">Nhật ký quyết định</a></section>}
+    {today&&!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion book={daily.book} run={daily.run} {...{report,analyses,participants:daily.participants.rows,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
     <div className="ov-meta">
       <span><CalendarDays size={15}/> Phiên chốt <b>{formatVnSession(last.time)}</b></span>
       <span>{demo?'DEMO':feeds.VNINDEX.source} · {total}/{requested} mã khớp phiên</span>
@@ -160,6 +168,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
       <a href="#scanner-summary">Tới Scanner <ArrowUpRight size={15}/></a>
     </div>
     <div className="ov-grid">
+      {charts&&<>
       <IndexChart key={last.time} bars={benchmark}/>
       <section className="ov-card ov-pulse">
         <div className="ov-head"><h2><Radio size={18}/> Nhịp thị trường</h2><a href="#scanner-health">Chi tiết <ArrowUpRight size={14}/></a></div>
@@ -200,10 +209,11 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
         </button>)}
         </div>
       </section>
-      <DailyPlan {...frame} {...{settings,onOpen,stale}}/>
-      {impact&&<ScreenBoundary><Ideas feeds={feeds} key={String(demo)} {...{settings,scope,report,market,ready,onOpen,demo,working}} liquidity={impact}/></ScreenBoundary>}
+      </>}
+      {today&&<DailyPlan {...frame} {...{settings,onOpen,stale}}/>}
+      {today&&impact&&<ScreenBoundary><Ideas feeds={feeds} key={String(demo)} {...{settings,scope,report,market,ready,onOpen,demo,working}} liquidity={impact}/></ScreenBoundary>}
     </div>
-    {total>0&&!working&&<ScreenBoundary><Insights filter={liquidity} onFilter={onFilter} {...{apiKey,active,market,feeds,demo,membership,participants,ready,onOpen}} flow={data.flow}/></ScreenBoundary>}
+    {studies&&total>0&&!working&&<ScreenBoundary><Insights filter={liquidity} onFilter={onFilter} {...{apiKey,active,market,feeds,demo,membership,participants,ready,onOpen}} flow={data.flow}/></ScreenBoundary>}
     {excluded.length>0&&<details className="ov-missing"><summary>{excluded.length} mã ngoài thống kê · Thiếu dữ liệu hoặc lệch phiên</summary><p>{excluded.join(' · ')}</p></details>}
   </div>;
 }

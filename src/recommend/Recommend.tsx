@@ -2,6 +2,7 @@ import {HorizonPanel} from '../decision/HorizonPanel';
 import {PolicyExperimentPanel} from '../decision/PolicyExperimentPanel';
 import {DecisionRunPanel} from '../decision/DecisionRunPanel';
 import {lazy,Suspense} from 'react';
+const GoalBoard=lazy(()=>import('./GoalBoard'));
 const TrendMatrix=lazy(()=>import('./TrendMatrix'));
 import {metricValue} from '../hold/engine.mjs';
 import {InfoKind} from './InfoKind';
@@ -187,9 +188,10 @@ function HoldComparison({report, companies, financials, applied, missing}: {
   </details>;
 }
 
-export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen, onBacktest, onRelativeScanner,
+export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey = '', onOpen, onBacktest, onRelativeScanner,
   research, active = true, scanning = false, auditInput, auditAvailable, scanStrength, peerGroups, participants, sectorContext }: {
   analyses: Analysis[]; feeds: Record<string, Feed>; settings: Settings; mode: 'live' | 'demo';
+  history?:import('../decision/record').DecisionRun[];
   research:ReturnType<typeof useReport>;
   apiKey?: string; onOpen?: OpenSetup; active?: boolean; scanning?: boolean;
   auditInput: BuyAuditInput; auditAvailable: boolean;
@@ -328,6 +330,7 @@ export function Recommend({ analyses, feeds, settings, mode, apiKey = '', onOpen
       {report.fast.rows.filter(r=>!['BLOCK','LATE','THIN'].includes(r.state)).slice(0,4).map(r=><button key={r.symbol} className="rc-chip" onClick={()=>onOpen?.(r.symbol)}>
         {r.symbol} · {r.setup.name} · {r.state==='BUY'?'Canh mua':'Theo dõi'}</button>)}
     </section>}
+    {active&&tab==='plan'&&report.decisionRun&&<Suspense fallback={<p>Đang mở mục tiêu…</p>}><GoalBoard key={report.decisionRun.id} run={report.decisionRun} report={report} history={history} industry={industryMap} benchmark={feeds.VNINDEX} onOpen={onOpen}/></Suspense>}
     {tab==='plan' && <DecisionRunPanel run={report.decisionRun} onOpen={onOpen} onResearch={onBacktest}/>}
     {tab==='plan'&&<HorizonPanel run={report.horizonRun} mode={mode} onOpen={onOpen} status={research.horizonStatus}/>}
     {tab==='plan'&&report.decisionRun&&<PolicyExperimentPanel revision={report.decisionRun.id} input={{feeds,scope:auditInput.scope,settings,clock:report.decisionRun.observedAt,membership:industryMap,participants:participants.rows,mode}}/>}

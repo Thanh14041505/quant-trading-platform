@@ -1,0 +1,11 @@
+.goals .goal-tools{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.goals button[aria-pressed=true]{background:#5ee4c3;color:#102737}
+.goals .goal-tools :is(select,input){width:auto;max-width:240px;padding:8px}
+.goal-content{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px}
+.goal-scroll,.goal-content aside{overflow:auto;max-height:410px}
+.goal-content aside{background:#122032;padding:14px;border-radius:10px;overflow-wrap:anywhere}
+.goal-content article+article{border-top:1px solid #425770;margin-top:14px}
+.goal-scroll table{width:100%;min-width:590px}
+.goal-scroll th{position:sticky;top:0;background:#19273a}
+.goal-scroll td,.goal-scroll th{padding:10px;text-align:left}
+.goal-scroll input{width:auto;accent-color:#5ee4c3}
