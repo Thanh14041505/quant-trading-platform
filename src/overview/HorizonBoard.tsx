@@ -1,0 +1,48 @@
+import {useMemo,useState} from 'react';
+import type {Candle} from '../quant/types';
+import type {Quote} from './market';
+import {HORIZONS,horizonView,marketStance,connectDots,type Horizon} from './horizons';
+import './horizons.css';
+
+const pct=(v:number|null)=>v===null?'—':`${v>0?'+':''}${v.toFixed(1)}%`;
+const tone=(v:number|null)=>!v?'':v>0?'hz-up':'hz-down';
+const TREND={up:'Tăng',down:'Giảm',side:'Đi ngang'};
+const NAME:Record<Horizon,string>={1:'Phiên này',5:'5 phiên',20:'20 phiên',60:'60 phiên'};
+
+interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void}
+
+export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen}:Props){
+  const [h,setH]=useState<Horizon>(5);
+  // Ngành tính trên toàn rổ; mã dẫn dắt phải đạt sàn thanh khoản người dùng chọn.
+  const views=useMemo(()=>HORIZONS.map(x=>{
+    const view=horizonView(index,quotes,x);
+    const liquid=new Set(quotes.filter(q=>floor===null||(q.avgValue20??0)>=floor).map(q=>q.symbol));
+    return {...view,leaders:view.leaders.filter(l=>liquid.has(l.symbol))};
+  }),[index,quotes,floor]);
+  const stance=marketStance(index,breadth50);
+  const picks=useMemo(()=>connectDots(views,actionable).slice(0,10),[views,actionable]);
+  const view=views.find(v=>v.h===h)!;
+  return <section className="ov-card hz" aria-label="Toàn cảnh đa khung">
+    <h2>{stance.label}</h2>
+    <p>{stance.note} Ngắn hạn: {stance.trends.short?TREND[stance.trends.short]:'—'}, trung hạn: {stance.trends.medium?TREND[stance.trends.medium]:'—'}, dài hạn: {stance.trends.long?TREND[stance.trends.long]:'—'}. Mã trên MA50: {stance.breadth===null?'—':`${stance.breadth.toFixed(0)}%`}.</p>
+    <div className="hz-tabs">{views.map(v=><button key={v.h} aria-pressed={h===v.h} onClick={()=>setH(v.h)}>
+      <span>{NAME[v.h]}</span><b className={tone(v.indexChange)}>{pct(v.indexChange)}</b>
+      <small>{v.breadth===null?'Thiếu dữ liệu':`${v.breadth.toFixed(0)}% mã tăng (${v.covered} mã)`}</small>
+    </button>)}</div>
+    <div className="hz-grid">
+      <div className="hz-scroll"><h3>Ngành dẫn dắt và dòng tiền</h3>
+        <table><thead><tr><th>Ngành</th><th>Giá</th><th>Tỷ trọng tiền</th><th>Thay đổi</th></tr></thead>
+        <tbody>{view.sectors.slice(0,6).map(s=><tr key={s.name}><td>{s.name}</td><td className={tone(s.change)}>{pct(s.change)}</td><td>{s.share.toFixed(1)}%</td><td className={tone(s.shareDelta)}>{s.shareDelta>0?'+':''}{s.shareDelta.toFixed(1)} điểm</td></tr>)}</tbody></table></div>
+      <div className="hz-scroll"><h3>Mã mạnh hơn VNINDEX, tiền không giảm</h3>
+        <table><thead><tr><th>Mã</th><th>Giá</th><th>So chỉ số</th><th>GTGD</th></tr></thead>
+        <tbody>{view.leaders.slice(0,6).map(l=><tr key={l.symbol}><td><button onClick={()=>onOpen(l.symbol)}>{l.symbol}</button></td><td className={tone(l.change)}>{pct(l.change)}</td><td>{pct(l.excess)}</td><td>{l.valueRatio.toFixed(1)}×</td></tr>)}</tbody></table></div>
+    </div>
+    <h3>Nên xem trước</h3>
+    <ul className="hz-picks">{picks.map(p=><li key={p.symbol}>
+      <button onClick={()=>onOpen(p.symbol)}>{p.symbol}</button>
+      <span>Dẫn dắt khung {p.horizons.join(', ')} phiên{p.sectorLead?'; ngành đang hút tiền':''}</span>
+      <b>{p.actionable?'Scanner: có thể hành động':'Theo dõi, chưa có điểm mua'}</b>
+    </li>)}</ul>
+    <small>Tính trên rổ đang quét, không phải toàn thị trường. Tỷ trọng tiền là ước tính giá × khối lượng, không phải dòng tiền ròng.</small>
+  </section>;
+}

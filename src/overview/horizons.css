@@ -1,0 +1,16 @@
+.hz h2,.hz h3{margin:0 0 6px}
+.hz p,.hz>small{color:var(--muted)}
+.hz button{background:none;border:1px solid var(--line);border-radius:6px;color:inherit;cursor:pointer;padding:4px 8px}
+.hz-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:16px}
+.hz-tabs button{display:grid;text-align:left;gap:2px}
+.hz-tabs b{font-size:1.4rem}
+.hz-tabs button[aria-pressed=true]{border-color:var(--ice);box-shadow:inset 0 -3px var(--ice)}
+.hz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.hz-scroll{overflow-x:auto}
+.hz table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hz td,.hz th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+.hz td:first-child,.hz th:first-child{text-align:left}
+.hz-up{color:var(--up)}.hz-down{color:var(--down)}
+.hz-picks{list-style:none;padding:0}
+.hz-picks li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.hz-picks b{margin-left:auto;font-weight:500}
