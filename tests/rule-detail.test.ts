@@ -31,3 +31,12 @@ test('không gom các mã thiếu ngành thành một ngành giả',()=>{
     addTrades(d,trades(symbol,10,r).map((t:any)=>({...t,industry:null})),'BEAR',0);
   assert.deepEqual(finishDetail(d,'BEAR').fits.map(f=>f.symbol),['AAA']);
 });
+
+test('chi tiết giữ tối đa 5 mã nhiều lệnh, tách từng trạng thái dù khác phiên hiện tại',()=>{
+  const d=emptyDetail();
+  for(let i=1;i<=7;i++)addTrades(d,trades('M'+i,i,-i),'BULL',0);
+  const report=finishDetail(d,'BULL');
+  assert.deepEqual(report.stats.MA_FAST.BEAR!.samples.map(s=>s.symbol),['M7','M6','M5','M4','M3']);
+  assert.equal(report.stats.MA_FAST.BULL,undefined);
+  assert.equal(report.fits.length,0);
+});

@@ -1531,6 +1531,7 @@ export function App() {
           )}
           <WorkspaceSlot name="overview" active={overview}>
             <Overview
+              onFamilyBacktest={(id, symbol) => exactBacktest(id, 'D', [symbol])}
               focus={focus}
               finals={decisionRun ? scannerRows : undefined}
               settings={settings}
