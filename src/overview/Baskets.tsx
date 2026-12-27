@@ -31,6 +31,11 @@ export default function Baskets({report,leading,onOpen}:{report:RecommendReport|
      groups={baskets.map(([label,items],i)=>({label,tone:['sky','mint','lilac'][i],items:items.map(x=>({...x,label}))}))}>
      {page=><ul className="hz-cards hz-baskets">{page.map(x=>{
        const signals:Signal[]=[{source:x.label,verdict:x.inRange?'support':'neutral',headline:x.reason,plan:x.plan}];
+       if(x.label==='Lướt T+'){
+         const dates=report.dividendNotices?.[x.symbol];
+         if(!dates||dates.length)signals.push({source:'Lịch quyền',verdict:dates?'against':'missing',
+           headline:dates?'Cổ tức trong 5 ngày làm việc tới · GDKHQ '+dates.join(', '):'Thiếu lịch quyền cùng phiên'});
+       }
        if(leading.includes(x.symbol))signals.push({source:'Dẫn dắt',verdict:'support',headline:'Có trong Nên xem trước'});
        return <StockCard key={x.label+x.symbol} symbol={x.symbol} industry={x.industry} signals={signals} onOpen={onOpen}/>;
      })}</ul>}

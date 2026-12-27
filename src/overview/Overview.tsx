@@ -20,6 +20,7 @@ import type {RecommendReport} from '../recommend/engine';
 import {ScanStrip} from './ScanStrip';
 // Tải lười để không làm nặng gói khởi động.
 const ShortlistReplay=lazy(()=>import('./ShortlistReplay'));
+const PositionAlerts=lazy(()=>import('./PositionAlerts'));
 const HorizonBoard=lazy(()=>import('./HorizonBoard'));
 const RegimeLab=lazy(()=>import('./RegimeLab'));
 const DailyConclusion=lazy(()=>import('../decision/DailyConclusion'));
@@ -163,6 +164,9 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
       e.target instanceof Element&&e.target.closest('a[href^="#"]'))window.scrollTo(0,0);
   }}>
     <DailyControl {...frame}/>
+    {today&&!working&&<ScreenBoundary><Suspense fallback={null}>
+      <PositionAlerts {...{demo,feeds,settings,participants,report,membership}} asOf={market.asOf}/>
+    </Suspense></ScreenBoundary>}
     <div className="tabs daily-tabs" role="group" aria-label="Góc nhìn cuối phiên">
       {Object.entries({today:'Hôm nay làm gì',market:'Thị trường',research:'Nghiên cứu',all:'Xem toàn bộ'}).map(([k,label])=><button key={k} aria-pressed={section===k} onClick={()=>switchTo(k)}>{label}</button>)}
     </div>

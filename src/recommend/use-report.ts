@@ -76,8 +76,8 @@ export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings
     [analyses,feeds,scanScope,settings,report,industryMap,fast,mode]);
   const combined=useMemo(()=>{
     if(!report||!source||mode!=='live'||scope!==hydrated||report.provisional)return report;
-    return {...report,cashScreen:source.cashScreen(scope.split(','),feeds,companies,packets,industryMap,financialClock,settings)};
-  },[report,source,mode,scope,hydrated,feeds,companies,packets,industryMap,settings,financialClock]);
+    return {...report,dividendNotices:source.dividendNotices(packets,scanScope,report.asOf,financialClock),cashScreen:source.cashScreen(scope.split(','),feeds,companies,packets,industryMap,financialClock,settings)};
+  },[report,source,mode,scope,scanScope,hydrated,feeds,companies,packets,industryMap,settings,financialClock]);
   const enriched=useMemo(()=>{
     if(!combined)return combined;
     const bySymbol=new Map(decisionRun?.records.map(r=>[r.symbol,r])??[]);

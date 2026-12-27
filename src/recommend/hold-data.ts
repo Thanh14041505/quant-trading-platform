@@ -1,6 +1,6 @@
 export {cashScreen} from './cash-structure';
 import {incomeCoverage} from '../hold/income-coverage.mjs';
-import {dividendRead,usableQuote} from '../hold/dividends.mjs';
+import {dividendEvents,dividendRead,usableQuote} from '../hold/dividends.mjs';
 import {isIsoDay} from '../hold/catalog.mjs';
 import {vnDateFromUnix} from '../quant/dates';
 import type {Income} from './income';
@@ -34,4 +34,24 @@ export function researchIncomes(scope:string,packets:Record<string,unknown>,comp
   if(income){incomes[symbol]=income;if(typeof packet?.stamp==='number')incomeObservedAt[symbol]=packet.stamp;}
  }
  return {incomes,incomeObservedAt};
+}
+
+// Sau phiên quét, năm ngày làm việc là cửa sổ ước tính. Kiểm tra lịch nghỉ từ Sở trước khi dùng.
+export function dividendNotices(packets:Record<string,unknown>,symbols:readonly string[],day:string,clock:number){
+  const last=new Date(day+'T00:00:00Z');
+  if(!Number.isFinite(last.valueOf()))return {};
+  for(let left=5;left>0;){
+    last.setUTCDate(last.getUTCDate()+1);
+    if(last.getUTCDay()!==0&&last.getUTCDay()!==6)left--;
+  }
+  const through=last.toISOString().slice(0,10);
+  const notices:Record<string,string[]>={};
+  for(const symbol of symbols){
+    const packet=packets[symbol];
+    if(!validPacket(packet,day,clock))continue;
+    const {events,incomplete}=dividendEvents(packet.rows,symbol,day);
+    const dates=[...new Set(events.filter(event=>event.date>day&&event.date<=through).map(event=>event.date))].sort();
+    if(dates.length||!incomplete)notices[symbol]=dates;
+  }
+  return notices;
 }

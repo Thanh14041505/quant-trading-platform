@@ -17,3 +17,10 @@ export function holdingWarnings(bars:Candle[],index:Candle[],flow?:{foreign:numb
   if(flow&&flow.foreign!==null&&flow.prop!==null&&flow.foreign<0&&flow.prop<0)out.push('Ngoại và tự doanh cùng bán ròng 5 phiên');
   return out;
 }
+
+export function holdingContext(sector:{name:string;flow:number|null;momentum:number|null}|undefined,dates:readonly string[]|undefined){
+  return [
+    sector?.flow!=null&&sector.momentum!=null&&sector.flow<0&&sector.momentum<0?`Ngành ${sector.name} đang suy yếu, CMF và đà RS âm`:null,
+    dates?.length?`Cổ tức trong 5 ngày làm việc tới (ước tính) · Ngày GDKHQ ${dates.join(', ')}`:null,
+  ].filter((text):text is string=>text!==null);
+}
