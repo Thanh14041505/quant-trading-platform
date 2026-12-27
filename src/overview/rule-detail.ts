@@ -24,6 +24,14 @@ export function addTrades(d:Detail,trades:readonly Trade[],current:Regime|null,c
 export interface RuleStat{n:number;win:number;avgR:number;recentR:number|null;solid:boolean}
 export interface SymbolFit{symbol:string;key:string;n:number;win:number;avgR:number;score:number;solid:boolean}
 
+// Tách bằng chứng của mã khỏi thống kê của cả chiến thuật.
+export const provenFit=(f:SymbolFit)=>f.solid && f.n>=5 && f.avgR>0 && f.score>0;
+export function compareFits(a:SymbolFit,b:SymbolFit){
+  return Number(provenFit(b))-Number(provenFit(a)) ||
+    Number(b.avgR>0)-Number(a.avgR>0) || b.score-a.score ||
+    a.symbol.localeCompare(b.symbol) || a.key.localeCompare(b.key);
+}
+
 export function finishDetail(d:Detail,current:Regime|null){
   const stats:Record<string,Partial<Record<Regime,RuleStat>>>={};
   for(const [id,s] of d.rules){
@@ -40,9 +48,9 @@ export function finishDetail(d:Detail,current:Regime|null){
   const fits:SymbolFit[]=d.own.filter(o=>o.n>=5).map(o=>{
     const base=sectors.get(o.industry+'|'+o.key)!;
     return {symbol:o.symbol,key:o.key,n:o.n,win:o.wins/o.n*100,avgR:o.r/o.n,
-      score:(o.r+SHRINK*base.r/base.n)/(o.n+SHRINK),
+      score:!o.industry?o.r/o.n:(o.r+SHRINK*base.r/base.n)/(o.n+SHRINK),
       solid:!!(current&&stats[o.key]?.[current]?.solid)};
-  }).filter(f=>f.score>0).sort((a,b)=>Number(b.solid)-Number(a.solid)||b.score-a.score);
+  }).filter(f=>f.score>0).sort(compareFits);
   return {stats,fits,regimes:Object.keys(REGIMES) as Regime[]};
 }
 export type DetailReport=ReturnType<typeof finishDetail>;

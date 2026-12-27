@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {FAMILIES} from './families';
 import {REGIMES,ENOUGH,type Regime} from './regime-lab';
-import type {DetailReport} from './rule-detail';
+import {provenFit,type SymbolFit,type DetailReport} from './rule-detail';
 import {SMART_PRESETS} from '../smart-filters';
 
 const r=(v:number)=>`${v>0?'+':''}${v.toFixed(2)}R`;
@@ -27,18 +27,29 @@ export function RuleTable({detail,now}:{detail:DetailReport;now:Regime|null}){
   </>;
 }
 
+export function FitEvidence({fit:f}:{fit:SymbolFit}){
+  return <small>
+    <strong className={f.avgR>0?'hz-up':'hz-down'}>Riêng mã {r(f.avgR)}</strong>
+    {' · '}{f.n} lệnh · thắng {f.win.toFixed(0)}%<br/>
+    {f.solid?'Chiến thuật ổn định trên rổ':'Chiến thuật chưa ổn định trên rổ'}
+    {f.avgR<=0&&' · Riêng mã chưa có lãi bình quân'}
+  </small>;
+}
+
+export const fitNote='Mặc định cần ít nhất 5 lệnh trên mã, R bình quân riêng và điểm sau điều chỉnh đều dương. Chiến thuật cần 30 lệnh trên rổ, R dương toàn kỳ và 30% thời gian cuối. Điểm bên phải co về ngành nếu có. Đây là thống kê trong mẫu.';
+
 export function SymbolFits({detail,onOpen}:{detail:DetailReport;onOpen:(s:string)=>void}){
   const [key,setKey]=useState(''),[query,setQuery]=useState(''),[all,setAll]=useState(false);
   const q=query.trim().toUpperCase();
-  const rows=detail.fits.filter(f=>(!key||f.key===key)&&(!q||f.symbol.includes(q))&&(all||f.solid));
+  const rows=detail.fits.filter(f=>(!key||f.key===key)&&(!q||f.symbol.includes(q))&&(all||provenFit(f)));
   return <>
     <p><label>Chiến thuật <select value={key} onChange={e=>setKey(e.target.value)}><option value="">Tất cả họ và rule</option>
       {FAMILIES.map(f=><optgroup key={f.key} label={f.name}><option value={f.key}>Cả họ</option>{f.ids.map(id=><option key={id} value={id}>{ruleName(id)}</option>)}</optgroup>)}</select></label>{' '}
       <input aria-label="Tìm mã" placeholder="Tìm mã" value={query} onChange={e=>setQuery(e.target.value)}/>{' '}
-      <label><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> Hiện cả chiến thuật chưa ổn định</label></p>
+      <label><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> Mở rộng cả mã chưa có lãi hoặc chiến thuật chưa ổn định</label></p>
     {rows.length?<ul className="hz-picks hz-fits">{rows.slice(0,40).map(f=><li key={f.symbol+f.key}>
-      <button onClick={()=>onOpen(f.symbol)}>{f.symbol}</button><span>{ruleName(f.key)}<br/><small>{f.n} lệnh, thắng {f.win.toFixed(0)}%, của riêng mã {r(f.avgR)}{f.solid?'':' · chưa ổn định'}</small></span><b>{r(f.score)}</b></li>)}</ul>
-      :<p>Không có mã đủ 5 lệnh khớp bộ lọc. Đó cũng là một kết luận: chưa nên mua theo cách này.</p>}
-    <p><small>{rows.length} kết quả, hiện tối đa 40. Số bên phải đã kéo về trung bình ngành. Vài lệnh mỗi mã là mẫu rất nhỏ, chỉ dùng để chọn mã xem tiếp.</small></p>
+      <button onClick={()=>onOpen(f.symbol)}>{f.symbol}</button><span>{ruleName(f.key)}<br/><FitEvidence fit={f}/></span><b>{r(f.score)}</b></li>)}</ul>
+      :<p>Chưa có mã khớp bộ lọc.</p>}
+    <p><small>{rows.length} kết quả, hiện tối đa 40. {fitNote}</small></p>
   </>;
 }
