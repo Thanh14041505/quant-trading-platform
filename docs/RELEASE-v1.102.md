@@ -12,9 +12,9 @@ Chọn **Khối lượng**, **GTGD khớp** hoặc **RVOL20** để thay đổi 
 - RVOL20 giữ nhóm tối đa 24 mã. Mẫu số là trung bình khối lượng 20 phiên liền trước, không tính phiên chốt.
 - Đổi **1, 5, 20 phiên** để xem biến động giá trên cùng bố cục. Xanh biểu thị tăng, đỏ biểu thị giảm, vàng là đứng giá và xám là thiếu lịch sử đồng bộ. Màu đậm nhạt dựa trên độ lớn biến động chia căn bậc hai số phiên. Phần trăm ghi trong ô là lợi suất cả kỳ. Bộ lọc ngành ở Bảng giá chỉ tác động lên bảng đó.
 
-Ảnh Demo với 26 mã · [Điện thoại](preview-v1.102/heat390.webp)
+Ảnh Demo với 26 mã · [Điện thoại](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.102/heat390.webp?raw=true)
 
-![Bản đồ nhiệt theo ngành trên máy tính](preview-v1.102/heat1440.webp)
+![Bản đồ nhiệt theo ngành trên máy tính](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.102/heat1440.webp?raw=true)
 
 ## Vì sao có ROE nhưng thiếu P/E và P/B?
 
@@ -31,7 +31,7 @@ Khi phần **Nền tảng doanh nghiệp** gần vào màn hình, ứng dụng �
 
 Ngày 14/12/2026, kiểm tra riêng FPT, HPG, MBB, VCB và SSI. Cả năm mã có giá đến ngày 14/12 và hệ số đến ngày 11/12. Phát lại phản hồi này trong Chromium cho kết quả **8,73× P/E** và **1,39× P/B** ở chế độ Gần nhất. Cả hai trở về 0/5 mã ở chế độ Đúng phiên. Phiên kiểm tra này không có bản lưu ROE. Kết quả chỉ đại diện cho năm mã lúc kiểm tra.
 
-![Nền tảng doanh nghiệp với năm mã từ VNDirect](preview-v1.102/real-hold.webp)
+![Nền tảng doanh nghiệp với năm mã từ VNDirect](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.102/real-hold.webp?raw=true)
 
 ## Cổ phiếu nổi bật
 
@@ -45,7 +45,7 @@ Các tab dùng phiên đã đóng theo lịch VNINDEX, giới hạn 10 mã mỗi
 | Top giá | Xem song song mã tăng và giảm kèm khối lượng triệu cổ phiếu. |
 | Bùng nổ / KL thấp | So sánh hai đầu RVOL20 theo ngưỡng ≥ 2× và 0 < RVOL20 ≤ 0,7×. Thanh dài thể hiện tỷ lệ lớn, độc lập với chiều giá. |
 
-![Chuỗi tăng giảm trong rổ Demo](preview-v1.102/pair1440.webp)
+![Chuỗi tăng giảm trong rổ Demo](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.102/pair1440.webp?raw=true)
 
 ### Tác động VN-Index
 

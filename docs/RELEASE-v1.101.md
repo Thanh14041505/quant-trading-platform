@@ -1,6 +1,6 @@
 # T+ Lab v1.101.0 · Tổng quan thị trường
 
-[Ảnh máy tính](preview-v1.101/desktop.webp) · [Ảnh điện thoại](preview-v1.101/mobile.webp)
+[Ảnh máy tính](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.101/desktop.webp?raw=true) · [Ảnh điện thoại](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.101/mobile.webp?raw=true)
 
 Ảnh chụp bằng **Thử Demo** trên Chromium với 8 mã. Khối lượng của bộ demo thay đổi rất ít nên các tỷ lệ cùng làm tròn về 1,00×. Ví dụ kiểm chứng bên dưới dùng dữ liệu lịch sử riêng.
 

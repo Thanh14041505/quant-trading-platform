@@ -26,7 +26,7 @@ Nằm trong **Kế hoạch phiên tới**, thay cho **Ít tin và cầu mới**.
 - Ngắn hạn cần ticket hợp lệ. Trung hạn đối chiếu MA20 tuần. Dài hạn cần xu hướng tháng, chất lượng doanh nghiệp, định giá và vùng giá Hold. Cảnh báo bán chỉ dành cho vị thế đang có. Mức vô hiệu theo hình học mẫu hình được tách khỏi SL của ticket.
 - Các quy tắc trên là giả thuyết sàng lọc, chưa được kiểm định lợi nhuận ngoài mẫu. % kể từ xác nhận chưa tính chi phí hay khả năng khớp lệnh. Công thức điểm, điều kiện cấp ticket và SL/TP hiện có được giữ nguyên.
 
-![Khuyến nghị theo mẫu hình trên dữ liệu 11/12/2026](preview-v1.98/patterns.png)
+![Khuyến nghị theo mẫu hình trên dữ liệu 11/12/2026](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.98/patterns.png?raw=true)
 
 ## Cổ tức và tích sản
 
@@ -38,7 +38,7 @@ Chọn **Fundamental & Hold → Cổ tức → Quét cổ tức** hoặc dùng d
 - Đều ba năm nghĩa là có quyền tiền mặt trong từng năm của ba năm dương lịch đã kết thúc. Khoản đặc biệt hoặc giá giảm mạnh có thể đẩy tỷ suất quá khứ lên cao. Cần kiểm tra thêm dòng tiền và khả năng duy trì cổ tức.
 - **Đạt chất lượng và định giá ngành** cần có tiền mặt, dữ liệu cùng phiên, điều kiện ngành và chu kỳ của Hold, bội số và giá trong trần tham chiếu. Không tự coi P/E thấp hoặc tỷ suất cao là tín hiệu mua.
 
-![Lịch cổ tức và bộ lọc](preview-v1.98/dividends.png)
+![Lịch cổ tức và bộ lọc](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.98/dividends.png?raw=true)
 
 ### Đo thử ngày 13/12/2026
 

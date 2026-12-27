@@ -18,7 +18,7 @@ Trước đây Node chạy với `--watch`. Khi nạp cấu hình, Vite tạo r�
 
 Mở **T+ Scanner → Giá & volume**. Trong **Chủ đạo & hợp lưu**, mỗi mã có tóm tắt và liên kết mở đúng mã ở bảng này. Chọn **Bối cảnh phiên, dấu hiệu bất thường và ngưỡng lọc** để kết hợp hướng giá, thanh khoản, diễn giải, nhóm bằng chứng và ngưỡng sự kiện.
 
-![Giá và khối lượng đa phiên](preview-v1.99/volume.png)
+![Giá và khối lượng đa phiên](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.99/volume.png?raw=true)
 
 - Mặc định mỗi mã có một dòng cho phiên chốt gần nhất, bao gồm cả phiên yên ắng. Đổi sang 3, 5, 10 hoặc 20 phiên để tra lịch sử. Chỉ lọc theo hợp lưu hiện tại ở chế độ một phiên. Mã chỉ số, dữ liệu chưa xác minh, phiên không giao dịch và phiên có dưới 20 nến tham chiếu bị loại.
 - Các cửa sổ 1, 5, 10, 20 phiên cùng kết thúc tại ngày trên dòng. **Khối lượng tương đối** là bình quân trong cửa sổ chia bình quân 20 phiên ngay trước nó. **Kết quả** là biến động từ giá đóng ngay trước cửa sổ. **HS** là độ lớn dịch chuyển ròng chia tổng độ lớn các bước giá đóng cửa. Cột 1 phiên hiển thị vị trí đóng trong biên nến.
@@ -31,7 +31,7 @@ Mở **T+ Scanner → Giá & volume**. Trong **Chủ đạo & hợp lưu**, mỗ
 
 Trong **Hộp · Kênh · Mẫu hình**, dùng **Thẻ tín hiệu** hiện có để kết hợp mẫu với phân kỳ, Bollinger Bands (BB), MA, mây Ichimoku, nỗ lực và vùng giá. Đổi khung ngày, tuần hoặc tháng để kiểm tra chỉ báo trên đúng khung. Vị thế 63/252 và khối lượng luôn tính bằng phiên ngày, đến ngày đầu tiên biết nến khung lớn đã chốt.
 
-![Tín hiệu và chỉ báo lúc xác nhận](preview-v1.99/patterns.png)
+![Tín hiệu và chỉ báo lúc xác nhận](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.99/patterns.png?raw=true)
 
 - Trong **Khuyến nghị tổng hợp → Kế hoạch phiên tới**, mở **Khi xác nhận** để đọc những gì đã biết lúc xuất hiện mẫu. Với tín hiệu cũ còn giữ mốc, mở **Hiện tại** để kiểm tra thay đổi. % từ tín hiệu vẫn đo từ giá đóng cửa tại phiên đầu tiên có thể biết xác nhận, giữ nguyên dấu cả với mẫu giảm.
 - **Phân kỳ** dùng bộ kiểm tra chất lượng hiện có của RSI, MACD, MFI và CMF. Hai điểm xoay phải thuộc chính mẫu và cùng phía đáy hoặc đỉnh thích hợp. Mỗi điểm cần 3 nến bên phải để xác nhận. Phân kỳ mới có tuổi tối đa 3 nến sau xác nhận. Từ nến thứ 4 đến 20 chỉ dùng làm bối cảnh nếu chưa mất hiệu lực. Phân kỳ ngược chiều còn hiệu lực cảnh báo xung đột.
