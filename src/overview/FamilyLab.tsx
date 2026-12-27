@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {vnDateFromUnix} from '../quant/dates';
 import type {Candle} from '../quant/types';
 import type {Settings} from '../model';
@@ -10,14 +10,17 @@ import {SMART_PRESETS} from '../smart-filters';
 import {RuleTable,SymbolFits} from './FamilyDetail';
 import TodayPicks from './TodayPicks';
 import {runFamilies} from './families-run';
-import {dataStamp,loadRun,saveRun,type SavedRun} from './family-store';
+import {currentRun,dataStamp,loadRun,saveRun,type SavedRun} from './family-store';
 
 type Report=ReturnType<typeof familyReport>;
 const r=(v:number)=>`${v>0?'+':''}${v.toFixed(2)}R`;
 
-export default function FamilyLab({index,quotes,settings,breadth50,onOpen}:{onOpen:(s:string)=>void;index:Candle[];quotes:Quote[];settings:Settings;breadth50:{above:number;covered:number}}){
+export default function FamilyLab({demo,index,quotes,settings,breadth50,onOpen}:{demo:boolean;onOpen:(s:string)=>void;index:Candle[];quotes:Quote[];settings:Settings;breadth50:{above:number;covered:number}}){
   const cancel=useRef<(()=>void)|null>(null);
-  const [saved,setSaved]=useState<SavedRun|null>(loadRun);
+  const [lastRun,setSaved]=useState<SavedRun|null>(loadRun);
+  // Giữ nguyên dấu đầu vào lúc khởi chạy kể cả khi đổi rổ giữa chừng.
+  const stamp=useMemo(()=>dataStamp(index,quotes,settings,demo),[index,quotes,settings,demo]);
+  const saved=currentRun(lastRun,stamp);
   const [state,setState]=useState<{progress?:string;error?:string;unsaved?:boolean}>({});
   const [tab,setTab]=useState<'all'|'rules'|'symbols'|'today'>('all');
   const stop=()=>{cancel.current?.();cancel.current=null;};
@@ -28,12 +31,12 @@ export default function FamilyLab({index,quotes,settings,breadth50,onOpen}:{onOp
     cancel.current=runFamilies({index,quotes,settings},{
       progress:(done,total)=>setState({progress:`Đã chạy ${done}/${total} mã`}),
       done:out=>{
-        const next:SavedRun={stamp:dataStamp(index,quotes),asOf:vnDateFromUnix(index.at(-1)!.time),...out};
+        const next:SavedRun={stamp,asOf:vnDateFromUnix(index.at(-1)!.time),...out};
         setSaved(next);setState({unsaved:!saveRun(next)});cancel.current=null;},
       error:()=>{setState({error:'Không chạy được. Thử tải lại trang.'});cancel.current=null;},
     });
   };
-  const report=saved?.report,now=report?.current,stale=!!saved&&saved.stamp!==dataStamp(index,quotes);
+  const report=saved?.report,now=report?.current;
   const stance=marketStance(index,breadth50).label;
   const column=(row:Report['matrix'][number])=>row.cells.find(c=>c.regime===now)?.stat?.avgR??-99;
   const best=report?.qualified.slice().sort((a,b)=>b.avg!-a.avg!)[0];
@@ -43,8 +46,9 @@ export default function FamilyLab({index,quotes,settings,breadth50,onOpen}:{onOp
       {state.progress&&<><button onClick={()=>{stop();setState({});}}>Dừng</button> <span role="status">{state.progress}</span></>}</p>
     {state.error&&<p role="alert">{state.error}</p>}
     {state.unsaved&&<p role="alert">Không lưu được vào trình duyệt, tải lại trang sẽ mất kết quả.</p>}
+    {lastRun&&!saved&&<p role="status">Bản lưu phiên {lastRun.asOf} khác dữ liệu, cấu hình hoặc phiên bản hiện tại. Chạy lại để xem tín hiệu.</p>}
     {report&&<>
-      <p className="hz-empty">Kết quả của phiên {saved!.asOf}.{stale?' Dữ liệu hiện tại đã khác, nên chạy lại.':''}</p>
+      <p className="hz-empty">Kết quả của phiên {saved!.asOf}.</p>
       <p>{now?<>Hiện tại: <b>{REGIMES[now]}</b>. {regimeAdvice(stance,best?{name:`${FAMILIES.find(f=>f.key===best.strategy)!.name}, ngoài mẫu`,avgR:best.avg!}:null)}</>:'Chưa đủ phiên để gắn nhãn thị trường.'} {saved?.failed.length?`${saved.failed.length} mã lỗi, không tính.`:''}</p>
       <div className="hz-switch">{([['all','Bảng chung'],['rules','Chi tiết từng rule'],['symbols','Mã phù hợp hiện tại'],['today','Có tín hiệu phiên cuối']] as const).map(([id,label])=><button key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>
       {tab==='rules'&&saved&&<RuleTable detail={saved.detail} now={now??null}/>}

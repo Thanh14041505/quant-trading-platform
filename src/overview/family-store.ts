@@ -3,20 +3,29 @@ import type {Candle} from '../quant/types';
 import type {Quote} from './market';
 import type {familyReport} from './regime-lab';
 import type {DetailReport} from './rule-detail';
-import {vnDateFromUnix} from '../quant/dates';
+import {fingerprint} from '../decision/snapshot';
+import type {Settings} from '../model';
+import {FAMILIES} from './families';
 
 const KEY='quantlens.family-lab.v1';
 export interface TodaySignal{symbol:string;key:string}
 export interface SavedRun{stamp:string;asOf:string;report:ReturnType<typeof familyReport>;detail:DetailReport;today:TodaySignal[];failed:string[]}
-// Dấu vân tay dữ liệu: khác là kết quả đã cũ (phiên mới, đổi rổ, đổi demo/thật).
-export function dataStamp(index:Candle[],quotes:Quote[]){
-  const last=index.at(-1);
-  return last?`${vnDateFromUnix(last.time)}|${last.close}|${index.length}|${quotes.length}`:'';
+// Tăng phiên bản khi đổi cách mô phỏng hoặc cấu trúc báo cáo.
+// Băm từng chuỗi nến riêng để tránh tạo một chuỗi JSON khổng lồ cho cả rổ.
+export const METHOD = 2;
+export function dataStamp(index:Candle[], quotes:Quote[], settings:Settings, demo:boolean) {
+  return fingerprint([
+    METHOD, FAMILIES.map(f => [f.key, f.ids]), demo, settings, fingerprint(index),
+    quotes.map(q => [q.symbol, q.industry, fingerprint(q.sessions)]),
+  ]);
+}
+export function currentRun(saved:SavedRun|null, stamp:string) {
+  return saved?.stamp === stamp ? saved : null;
 }
 export function loadRun():SavedRun|null{
   try{
     const v=JSON.parse(localStorage.getItem(KEY)??'null');
-    return v?.report?.matrix&&v.detail?.fits&&Array.isArray(v.today)?v:null;
+    return Array.isArray(v?.report?.matrix)&&Array.isArray(v.detail?.fits)&&Array.isArray(v.today)&&Array.isArray(v.failed)?v:null;
   }catch{return null;}
 }
 export function saveRun(run:SavedRun):boolean{
