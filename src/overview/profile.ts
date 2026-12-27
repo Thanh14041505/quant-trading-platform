@@ -60,12 +60,16 @@ export function workspaceSignals(input:{
   asOf:string;
   sector?:import('../recommend/engine').SectorFlow;
   analysis?:import('../model').Analysis;
+  structure?:import('../recommend/structure-confluence').StructureConfluenceRow;
   decision?:DecisionRecord;
   decisionAsOf?:string|null;
 }):Signal[]{
   const {asOf,sector,analysis,decision,decisionAsOf}=input;
   const current=analysis?.feed.sessionDate===asOf&&!analysis.priceBasis?.provisional&&!analysis.priceBasis?.needsRefresh;
   const levels=current?analysis.technical:undefined;
+  const structure=input.structure;
+  const formation=structure?.asOf===asOf&&structure.formation.kind!=='PATTERN'?structure.formation:undefined;
+  const hasStructure=!!(formation||levels?.nearestSupport||levels?.nearestResistance);
   const held=decisionAsOf===asOf?decision?.heldContext:null;
   const signed=(value:number|null,label:string)=>value==null?label+' thiếu':label+' '+value.toFixed(2);
   const formatLevel=(value:number|undefined|null)=>value==null?'Thiếu':value.toLocaleString('vi-VN')+' đ';
@@ -74,10 +78,13 @@ export function workspaceSignals(input:{
       verdict:sector?.flow==null?'missing':sector.inflow?'support':sector.flow<0?'against':'neutral',
       headline:sector?.note||'Chưa có dòng tiền ngành cùng phiên',
       detail:sector?[sector.name,signed(sector.flow,'CMF ngành'),signed(sector.rs,'RS ngành'),signed(sector.momentum,'Đà RS')]:[]},
-    {source:'Hộp / Kênh',href:'#structure',asOf:levels?asOf:undefined,
-      verdict:levels&&(levels.nearestSupport||levels.nearestResistance)?'neutral':'missing',
-      headline:levels?'Hỗ trợ và kháng cự đã nhận diện':'Chưa có cấu trúc cùng phiên',
-      detail:levels?['Hỗ trợ '+formatLevel(levels.nearestSupport?.value),'Kháng cự '+formatLevel(levels.nearestResistance?.value)]:[]},
+    {source:'Hộp / Kênh',href:'#structure',asOf:hasStructure?asOf:undefined,
+      verdict:hasStructure?'neutral':'missing',
+      headline:formation?.name??(hasStructure?'Các mốc kỹ thuật gần giá':'Chưa có cấu trúc cùng phiên'),
+      detail:[
+        ...(formation?['Ghi nhận '+formation.knownAt,'Mốc xác nhận '+formatLevel(formation.trigger)]:[]),
+        ...(levels?['Hỗ trợ '+formatLevel(levels.nearestSupport?.value),'Kháng cự '+formatLevel(levels.nearestResistance?.value)]:[]),
+      ]},
     {source:'Bàn giao dịch',href:'#desk',asOf:held?asOf:undefined,
       verdict:held?'neutral':'missing',headline:held?held.action:'Chưa có nhận định vị thế cùng phiên',detail:held?[held.reason]:[]},
   ];

@@ -99,7 +99,8 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
       signals={[
         ...buildSignals({...p,stance:stance.label,flow:flows.get(p.symbol),fit:fitOf(p.symbol),records:records.filter(r=>r.symbol===p.symbol)}),
         ...workspaceSignals({asOf,sector:p.industry?flowBySector.get(p.industry):undefined,
-          analysis:analysisBySymbol.get(p.symbol),decision:decisionBySymbol.get(p.symbol),decisionAsOf:report?.decisionRun?.snapshot.asOf}),
+          analysis:analysisBySymbol.get(p.symbol),structure:report?.tplusExecution.get(p.symbol)?.structure,
+          decision:decisionBySymbol.get(p.symbol),decisionAsOf:report?.decisionRun?.snapshot.asOf}),
       ]}/>)}</ul>
     <Baskets report={report} onOpen={onOpen} leading={picks.map(p=>p.symbol)}/>
     <small>Tính trên rổ đang quét, không phải toàn thị trường. Tỷ trọng tiền là ước tính giá × khối lượng, không phải dòng tiền ròng.</small>
