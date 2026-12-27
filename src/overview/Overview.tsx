@@ -23,6 +23,7 @@ const SessionDigest=lazy(()=>import('./SessionDigest'));
 const ShortlistReplay=lazy(()=>import('./ShortlistReplay'));
 const PositionAlerts=lazy(()=>import('./PositionAlerts'));
 const HorizonBoard=lazy(()=>import('./HorizonBoard'));
+const FamilyLab=lazy(()=>import('./FamilyLab'));
 const RegimeLab=lazy(()=>import('./RegimeLab'));
 const DailyConclusion=lazy(()=>import('../decision/DailyConclusion'));
 
@@ -195,7 +196,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
     </Suspense></ScreenBoundary>}
     {section==='research'&&<section className="ov-card"><h2>Đối chiếu quyết định</h2><p>{daily.book.status} · {daily.book.saved.length} phiên bản</p><a href="#scanner-list">Phễu Scanner</a> · <a href="#strategy-lab">Strategy Lab</a> · <a href="#desk">Nhật ký quyết định</a></section>}
     {charts&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
-    {studies&&!working&&<ScreenBoundary><Suspense fallback={null}><RegimeLab index={benchmark} quotes={quotes} breadth50={market.breadth50} onOpen={onOpen}/></Suspense></ScreenBoundary>}
+    {studies&&!working&&<ScreenBoundary><Suspense fallback={null}><RegimeLab index={benchmark} quotes={quotes} breadth50={market.breadth50} onOpen={onOpen}/><FamilyLab index={benchmark} quotes={quotes} settings={settings} breadth50={market.breadth50}/></Suspense></ScreenBoundary>}
     {(charts||studies)&&!working&&<ScreenBoundary><Suspense fallback={null}>
       <ShortlistReplay index={benchmark} quotes={quotes} options={{floor:minimum(liquidity),history:daily.book.saved,scanHistory,costs:settings,demo}}/>
     </Suspense></ScreenBoundary>}

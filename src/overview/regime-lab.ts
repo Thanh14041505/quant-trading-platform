@@ -73,13 +73,14 @@ function exitTrade(candles:Candle[],entryAt:number,stop:number){
   return null;
 }
 
-function simulateSymbol(q:Quote,regimes:(Regime|null)[]){
+export function simulateSignals(q:Quote,regimes:(Regime|null)[],keys:string[],fires:(i:number,key:string)=>boolean){
   const candles=q.sessions,offset=regimes.length-candles.length,trades:Trade[]=[];
   let pending=0;
-  for(const strategy of Object.keys(STRATEGIES) as Strategy[]){
+  for(const key of keys){
+    const strategy=key as Strategy;
     for(let i=50;i+1<candles.length;i++){
       const regime=regimes[offset+i];
-      if(!regime||!signal(candles,i,strategy))continue;
+      if(!regime||!fires(i,key))continue;
       const day=i+1,bar=candles[day],entry=bar.open;
       // Giữ lọc mở sát trần và bỏ phiên đứng giá không có khối lượng giao dịch.
       if(!(entry>0)||entry>=candles[i].close*1.065||lockedSide(bar,candles[i].close,undefined,'BUY'))continue;
@@ -101,6 +102,7 @@ function simulateSymbol(q:Quote,regimes:(Regime|null)[]){
   }
   return {trades,pending};
 }
+const simulateSymbol=(q:Quote,regimes:(Regime|null)[])=>simulateSignals(q,regimes,Object.keys(STRATEGIES),(i,key)=>signal(q.sessions,i,key as Strategy));
 export const simulate=(quote:Quote,regimes:(Regime|null)[])=>simulateSymbol(quote,regimes).trades;
 
 export interface Stat{n:number;win:number;avgR:number;recentR:number|null;drawdown:number;interval:[number,number]|null}
@@ -151,4 +153,17 @@ export function regimeAdvice(stance:string,best:{name:string;avgR:number}|null):
   if(stance==='Hạn chế mua mới'||stance==='Chưa đủ dữ liệu')
     return `${stance==='Chưa đủ dữ liệu'?'Chưa đủ dữ liệu thị trường':'Thị trường đang hạn chế mua mới'}, nên đứng ngoài.${edge?` Chỉ để tham khảo, quá khứ nhỉnh nhất: ${edge}.`:''}`;
   return edge?`Đáng cân nhắc nhất: ${edge}.`:'Không chiến thuật nào đủ bằng chứng có lãi, nên đứng ngoài.';
+}
+
+// Bảng cho các họ chiến thuật: cùng cách tính và cùng tiêu chí gợi ý với ba chiến thuật gốc.
+export function familyReport(index:Candle[],symbols:number,regimes:(Regime|null)[],trades:Trade[],keys:string[]){
+  const first=regimes.findIndex(Boolean),cut=first+Math.floor((index.length-first)*.7),current=regimes.at(-1)??null;
+  const matrix=keys.map(strategy=>({strategy,cells:(Object.keys(REGIMES) as Regime[]).map(regime=>({regime,
+    stat:stat(trades.filter(t=>t.strategy===strategy&&t.regime===regime),cut,symbols)}))}));
+  const tested=current?walkForward(trades,current,first,index.length,ENOUGH,keys as Strategy[]).byStrategy:[];
+  const qualified=tested.filter(row=>{
+    const full=matrix.find(m=>m.strategy===row.strategy)?.cells.find(c=>c.regime===current)?.stat;
+    return row.n>=ENOUGH&&row.interval&&row.interval[0]>0&&full&&full.avgR>0&&(full.recentR??0)>0;
+  });
+  return {current,matrix,qualified};
 }

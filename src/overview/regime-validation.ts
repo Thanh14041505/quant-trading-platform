@@ -42,7 +42,7 @@ export function sleeveDrawdown(trades:readonly Trade[],symbols:number){
 }
 
 type Selection={from:number;strategy:Strategy};
-export function walkForward(trades:readonly Trade[],regime:Regime,first:number,sessions:number,minTrades:number){
+export function walkForward(trades:readonly Trade[],regime:Regime,first:number,sessions:number,minTrades:number,keys:readonly Strategy[]=['breakout','pullback','reversal']){
   const tested:Trade[]=[],selected:Selection[]=[];
   // Mỗi đoạn 20 phiên chọn lại từ các lệnh đã thoát trước đoạn đó.
   // Không dùng lệnh còn mở hoặc tín hiệu phát trước ranh giới để chấm đoạn kiểm định.
@@ -60,7 +60,7 @@ export function walkForward(trades:readonly Trade[],regime:Regime,first:number,s
     selected.push({from,strategy:best.strategy});
     tested.push(...trades.filter(t=>t.regime===regime&&t.strategy===best.strategy&&t.signal>=from&&t.signal<from+20));
   }
-  const byStrategy=(['breakout','pullback','reversal'] as const).map(strategy=>{
+  const byStrategy=keys.map(strategy=>{
     const rows=tested.filter(trade=>trade.strategy===strategy);
     return {strategy,n:rows.length,avg:rows.length?mean(rows.map(trade=>trade.r)):null,interval:sessionInterval(rows)};
   });

@@ -16,7 +16,7 @@ export default function RegimeLab({index,quotes,breadth50,onOpen}:{breadth50:{ab
     <h2>Chiến thuật nào hợp thị trường hiện tại</h2>
     <p><button onClick={()=>saveRegime({quotes,report:regimeReport(index,quotes)})}>Chạy backtest theo trạng thái thị trường</button></p>
     {report&&(!now?<p>Cần hơn 205 phiên VNINDEX để gắn nhãn trạng thái.</p>:<>
-      <p>Hiện tại: <b>{REGIMES[now]}</b>. {regimeAdvice(marketStance(index,breadth50).label,best?{name:STRATEGIES[best.strategy],avgR:best.avg!}:null)} Đã xét {report.sessions} phiên.</p>
+      <p>Hiện tại: <b>{REGIMES[now]}</b>. {regimeAdvice(marketStance(index,breadth50).label,best?{name:`${STRATEGIES[best.strategy]}, ngoài mẫu`,avgR:best.avg!}:null)} Đã xét {report.sessions} phiên.</p>
       <div className="hz-scroll"><table><thead><tr><th>Chiến thuật</th>{Object.entries(REGIMES).map(([k,v])=><th key={k}>{v}{k===now?' (nay)':''}</th>)}</tr></thead>
       <tbody>{report.matrix.map(row=><tr key={row.strategy}><td>{STRATEGIES[row.strategy]}</td>{row.cells.map(({regime,stat:s})=><td key={regime}>
         {!s?'—':<><b className={s.n<ENOUGH?'':s.avgR>0?'hz-up':'hz-down'}>{r(s.avgR)}</b><br/><small>{s.n} lệnh, thắng {s.win.toFixed(0)}%<br/>{s.n<ENOUGH?'Ít mẫu · ':''}Gần đây {s.recentR===null?'Thiếu':r(s.recentR)}<br/>Sụt vốn {s.drawdown.toFixed(1)}%<br/>KTC {s.interval?s.interval.map(r).join(' đến '):'thiếu mẫu'}</small></>}
