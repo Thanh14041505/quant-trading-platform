@@ -1,9 +1,9 @@
-import {SizingHint} from '../overview/SizingHint';
 import {Compact,Tag,Note} from './Compact';
 import {SessionAudit} from './SessionAudit';
 import {useMemo} from 'react';
 import './daily-conclusion.css';
 import {price,type Analysis,type Feed,type Settings} from '../model';
+import {SizingHint} from '../overview/SizingHint';
 import type {buildFocusReport} from '../focus';
 import {ledger} from '../research/portfolio.mjs';
 import {HoldingsToday} from '../research/HoldingsToday';
