@@ -10,7 +10,7 @@ import {sessionIndex,vnDateFromUnix} from '../quant/dates';
  * Kết quả là biến động giá đóng so với VNINDEX, KHÔNG phải lãi lỗ lệnh (không xét khớp, SL, phí).
  */
 export const JOURNAL='tplus-signal-journal-v1';
-export const HORIZONS=[3,5,10,15] as const;
+export const HORIZONS=[3,5,10,15,20] as const;
 export const GROUP_NAMES={buy:'Có thể mua',pending:'Canh phiên sau',locked:'Bị khoá'} as const;
 export type Group=keyof typeof GROUP_NAMES;
 export type Entry={scope?:readonly string[];id:string;symbol:string;session:string;observedAt:number;group:Group;setup:string;why:string;close:number};
@@ -29,10 +29,10 @@ export function captureEntries(c:Conclusion,feeds:Record<string,Feed>,session:st
  }));
 }
 
-export type Score={vsPeers:number|null;peerSamples:number;crossed:number;group:Group;setup:string;total:number;scored:number;avg:number|null;excess:number|null;beat:number|null};
+export type Score={vsPeers:number|null;peerSamples:number;crossed:number;group:Group;setup:string;total:number;scored:number;pending:number;missing:number;avg:number|null;excess:number|null;beat:number|null};
 export function scoreJournal(entries:readonly Entry[],feeds:Record<string,Feed>,horizon:number):Score[]{
  const index=bars(feeds.VNINDEX),cache=new Map<string,ReturnType<typeof bars>>();
- const groups=new Map<string,{group:Group;setup:string;total:number;peers:number[];crossed:number;moves:number[];excess:number[]}>();
+ const groups=new Map<string,{group:Group;setup:string;total:number;pending:number;missing:number;peers:number[];crossed:number;moves:number[];excess:number[]}>();
  const medians=new Map<string,number|null>();
  // Khóa rổ ở ngày ghi nhận. Không thay mã mất dữ liệu bằng mã còn lại.
  function peerMedian(e:Entry,j:number,end:string){
@@ -60,15 +60,16 @@ export function scoreJournal(entries:readonly Entry[],feeds:Record<string,Feed>,
  }
  for(const e of entries){
   const key=e.group+'|'+e.setup;
-  const g=groups.get(key)??{group:e.group,setup:e.setup,total:0,peers:[],crossed:0,moves:[],excess:[]};
+  const g=groups.get(key)??{group:e.group,setup:e.setup,total:0,pending:0,missing:0,peers:[],crossed:0,moves:[],excess:[]};
   groups.set(key,g);g.total++;
   const b=cache.get(e.symbol)??bars(feeds[e.symbol]);cache.set(e.symbol,b);
   const i=sessionIndex(b,e.session),j=sessionIndex(index,e.session);
-  if(i<0||j<0||!Number.isInteger(horizon)||horizon<1)continue;
+  if(i<0||j<0||!Number.isInteger(horizon)||horizon<1||
+   [feeds[e.symbol],feeds.VNINDEX].some(feed=>/demo/i.test(feed?.source??''))){g.missing++;continue;}
   const indexExit=index[j+horizon];
-  if(!indexExit)continue;
+  if(!indexExit){g.pending++;continue;}
   const exit=b[sessionIndex(b,vnDateFromUnix(indexExit.time))];
-  if(!exit||![exit.close,b[i].close,indexExit.close,index[j].close].every(x=>Number.isFinite(x)&&x>0))continue;
+  if(!exit||![exit.close,b[i].close,indexExit.close,index[j].close].every(x=>Number.isFinite(x)&&x>0)){g.missing++;continue;}
   // Lấy giá vào từ cùng chuỗi giá hiện tại để điều chỉnh cổ tức không làm lệch tỷ suất.
   const move=(exit.close/b[i].close-1)*100;
   const end=vnDateFromUnix(indexExit.time),median=peerMedian(e,j,end);
@@ -77,7 +78,7 @@ export function scoreJournal(entries:readonly Entry[],feeds:Record<string,Feed>,
   g.moves.push(move);g.excess.push(move-(indexExit.close/index[j].close-1)*100);
  }
  const mean=(v:number[])=>v.length?v.reduce((a,x)=>a+x,0)/v.length:null;
- return [...groups.values()].map(g=>({group:g.group,setup:g.setup,total:g.total,scored:g.moves.length,
+ return [...groups.values()].map(g=>({group:g.group,setup:g.setup,total:g.total,scored:g.moves.length,pending:g.pending,missing:g.missing,
   vsPeers:mean(g.peers),peerSamples:g.peers.length,crossed:g.crossed,avg:mean(g.moves),excess:mean(g.excess),beat:g.excess.length?100*g.excess.filter(x=>x>0).length/g.excess.length:null}))
   .sort((a,b)=>a.group.localeCompare(b.group)||b.total-a.total||a.setup.localeCompare(b.setup));
 }
