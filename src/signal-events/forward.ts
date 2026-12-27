@@ -1,3 +1,4 @@
+import {freezeFilters,type FilterFacts} from './filter-study';
 import {pricePath} from './path';
 import {advanceTrail,nextLeg} from '../position-policy';
 import {estimate,meetsLimits,type Limits} from '../entry-pricing';
@@ -16,6 +17,7 @@ import {liquidity20} from '../liquidity';
 import type {Candle} from '../quant/types';
 
 export interface ForwardSignal {
+  filters?:FilterFacts;
   resistance?:number|null;zoneHigh?:number;vector?:number[]; id:string; symbol:string; session:string; observedAt:number; knownAt:number;
   source:'SCANNER'|'STRUCTURE'; status:'READY'|'PROBE'; score:number; regime:string;
   playbook:string; vsa:string; close:number; low:number; high:number; stop:number; target:number;
@@ -57,6 +59,8 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
     const matchedAt=liquidity20(f,f.candles,now).valueBasis==='MATCHED'?f.activity!.fetchedAt:0;
     return [{id:session+'/'+p.symbol,symbol:p.symbol,session,observedAt:now,knownAt:Math.max(f.fetchedAt,bm.fetchedAt,matchedAt),
       vector:f.candles.length>=61&&f.candles.slice(-61).every((b,i)=>day(b.time)===day(bm.candles.at(i-61)?.time??0))?features(f.candles):undefined,
+      filters:freezeFilters({foreign:p.flowReal?.actorFacts?.find(fact=>fact.n===10)?.foreign,
+        rvol:a.rvol,sector:report.sectorFlow?.find(sector=>sector.name===p.sector?.name)}),
       provider:f.source,source:x.source,status:x.status==='READY'?'READY':'PROBE',
       playbook:x.source==='STRUCTURE'?p.strategy:a.primaryId??p.strategy,score:p.score,
       ...(decision?{decision}:{}),

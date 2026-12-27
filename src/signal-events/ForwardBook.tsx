@@ -1,6 +1,7 @@
 import {ExitHorizons} from './ExitHorizons';
 import {PathPanel} from './PathPanel';
 import {Adaptive} from '../research/Adaptive.jsx';
+import {FilterStudy} from './FilterStudy';
 import {useEffect,useMemo,useState} from 'react';
 import type {Analysis,Feed,Settings} from '../model';
 import type {RecommendReport} from '../recommend/engine';
@@ -114,6 +115,7 @@ export function ForwardBook({book,feeds}:{book:ReturnType<typeof useForwardBook>
         {HORIZONS.map(n=><option value={n} key={n}>{n} phiên</option>)}</select></label>
       {open&&<RankStudy pairs={book.pairs} score={t=>scoreForward(t,feeds,h)}/>}
       <TicketResults rows={rows} asOf={book.asOf}/>
+      {open&&<FilterStudy records={records} feeds={feeds} horizon={h}/>}
       {open&&<Scenarios records={records} feeds={feeds} h={h}/>}
       <Adaptive rows={rows} horizon={h}/>
       {open&&<ExitHorizons records={records} feeds={feeds}/>}
