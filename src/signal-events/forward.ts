@@ -60,7 +60,7 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
     return [{id:session+'/'+p.symbol,symbol:p.symbol,session,observedAt:now,knownAt:Math.max(f.fetchedAt,bm.fetchedAt,matchedAt),
       vector:f.candles.length>=61&&f.candles.slice(-61).every((b,i)=>day(b.time)===day(bm.candles.at(i-61)?.time??0))?features(f.candles):undefined,
       filters:freezeFilters({foreign:p.flowReal?.actorFacts?.find(fact=>fact.n===10)?.foreign,
-        rvol:a.rvol,sector:report.sectorFlow.find(sector=>sector.name===p.sector?.name)}),
+        rvol:a.rvol,sector:report.sectorFlow?.find(sector=>sector.name===p.sector?.name)}),
       provider:f.source,source:x.source,status:x.status==='READY'?'READY':'PROBE',
       playbook:x.source==='STRUCTURE'?p.strategy:a.primaryId??p.strategy,score:p.score,
       ...(decision?{decision}:{}),
