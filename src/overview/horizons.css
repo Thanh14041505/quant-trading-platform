@@ -55,3 +55,10 @@
 .hz-tall{max-height:65vh;overflow:auto}
 .hz-tall thead th{position:sticky;top:0;background:#0f1a27}
 .hz-fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}
+
+.hz .family-matrix td button{width:100%;padding:8px;text-align:left;font-variant-numeric:tabular-nums}
+.hz :is(.family-matrix,.family-explorer) button[aria-pressed=true]{background:#143934;border-color:var(--up);color:var(--up)}
+.family-explorer{background:#0c1825;border:1px solid #29435d;border-radius:12px;padding:14px;min-width:0}
+.family-explorer h3{margin:8px 0}
+.family-close{float:right}
+.family-explorer .hz-fits li{flex-wrap:wrap}
