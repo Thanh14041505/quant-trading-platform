@@ -50,3 +50,19 @@ jobs:
           path: release/
           if-no-files-found: error
           retention-days: 30
+
+  research-artifact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash scripts/package-research-artifact.sh
+      - name: Lưu báo cáo kiểm toán và ảnh lịch sử
+        uses: actions/upload-artifact@v4
+        with:
+          name: quantlens-research-${{ github.sha }}
+          path: release-research/
+          if-no-files-found: error
+          retention-days: 90

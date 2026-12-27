@@ -11,3 +11,15 @@ release/
 
 # Bản vá cục bộ ở thư mục gốc
 /*.patch
+
+# Báo cáo sinh lại từ các script audit, đã có bản lịch sử trong artifact.
+/release-research/
+/docs/entry-v143/audit.json
+/docs/exits/audit.json
+/docs/factor-ic-report.json
+/docs/resistance/audit.json
+/docs/signal-events/actual-audit.json
+/docs/strategy-lab/real-fixture-audit.json
+/docs/strength/actual-audit.json
+/docs/targets/actual-audit.json
+/docs/wyckoff-dryup/actual-audit.json

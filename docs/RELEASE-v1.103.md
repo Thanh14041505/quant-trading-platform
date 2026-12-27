@@ -17,7 +17,7 @@ Công thức và ngưỡng dưới đây là giả thuyết sàng lọc. Chưa k
 
 Ảnh chụp ở chế độ Demo với 26 mã, 800 nến. Ví dụ này chưa có mã T+ đủ điều kiện. Trong Market Health, người xem đang tham khảo pha Phục hồi trong khi kết quả đo vẫn là Chưa rõ pha.
 
-[Tổng quan](preview-v1.103/overview.jpg) · [Tâm lý](preview-v1.103/sentiment.jpg) · [Market Health](preview-v1.103/health.jpg) · [Amihud trên điện thoại](preview-v1.103/amihud-mobile.jpg)
+[Tổng quan](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.103/overview.jpg?raw=true) · [Tâm lý](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.103/sentiment.jpg?raw=true) · [Market Health](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.103/health.jpg?raw=true) · [Amihud trên điện thoại](https://github.com/Thanh14041505/quant-trading-platform/blob/cada4aa3d6c9bd53617601503dc372ccc7f61325/docs/preview-v1.103/amihud-mobile.jpg?raw=true)
 
 ## 1. Tâm lý 0–100
 

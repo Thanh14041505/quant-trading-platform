@@ -39,6 +39,10 @@ Vite tự cập nhật giao diện. Nếu sửa mã máy chủ hay `.env.local`,
 
 **Tải tiếp lịch sử Hold** trong **Fundamental & Hold → Tải lịch sử P/E, P/B cả danh sách**. Dùng cùng trình duyệt và địa chỉ để ứng dụng nhận lại các mã đã tải đủ cùng kỳ. Bấm **Đồng bộ cơ bản** trước nếu danh sách có mã mới chưa có dữ liệu doanh nghiệp.
 
+## Báo cáo kiểm toán và ảnh lịch sử
+
+GitHub Actions lưu gói `quantlens-research-<commit>` gồm báo cáo nghiên cứu đã sinh và ảnh minh họa các bản cũ. Có thể tạo lại gói bằng `bash scripts/package-research-artifact.sh` trong bản sao Git có lịch sử đầy đủ. Tệp `scripts/research-artifact-files.txt` liệt kê nội dung. Dữ liệu đầu vào của kiểm thử vẫn nằm trong repo để CI chạy được từ bản sao sạch.
+
 ## Đọc một phiên
 
 Chọn **Tổng quan → Chuẩn bị cuối phiên** để tải giá và xem **Kế hoạch đầu tư phiên**. Mở cơ hội T+, hồ sơ gom/Hold/cổ tức, cấp vốn theo ảnh tài khoản và Forward gắn cùng revision. Các nguồn cơ bản, cổ tức và giao dịch chỉ tải khi bạn yêu cầu. [Hướng dẫn luồng cuối phiên v1.135](docs/RELEASE-v1.135.md)
