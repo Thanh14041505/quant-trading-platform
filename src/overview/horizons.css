@@ -55,3 +55,23 @@
 .hz-tall{max-height:65vh;overflow:auto}
 .hz-tall thead th{position:sticky;top:0;background:#0f1a27}
 .hz-fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}
+
+.hz .family-matrix td button{width:100%;padding:8px;text-align:left;font-variant-numeric:tabular-nums}
+.hz :is(.family-matrix,.family-explorer) button[aria-pressed=true]{background:#143934;border-color:var(--up);color:var(--up)}
+.family-explorer{background:#0c1825;border:1px solid #29435d;border-radius:12px;padding:14px;min-width:0}
+.family-explorer h3{margin:8px 0}
+.family-close{float:right}
+.family-explorer .hz-fits li{flex-wrap:wrap}
+.family-baseline>summary{cursor:pointer;padding:12px 16px;color:var(--muted)}
+.family-lab .family-run{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.family-lab .family-run button:first-child{padding:9px 14px;background:var(--mint);color:#082327;font-weight:700}
+.family-lab button:disabled{opacity:.55;cursor:not-allowed}
+.family-run progress{accent-color:var(--mint);height:8px;max-width:100%}
+.family-lab .family-matrix td{vertical-align:middle}
+.family-lab .family-matrix td button{min-width:122px}
+.family-lab .family-matrix td button:hover{border-color:var(--ice)}
+.family-lab .family-matrix td button small{color:var(--muted);font-weight:400}
+.family-lab .family-matrix td button b{font-size:15px}
+.family-lab .family-matrix td:first-child{min-width:160px}
+.family-lab details>summary{cursor:pointer;padding-block:8px}
+.family-lab .hz-fits{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}

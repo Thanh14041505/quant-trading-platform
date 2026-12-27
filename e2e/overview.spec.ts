@@ -1000,3 +1000,23 @@ test('QuantLens giới hạn bảng Tổng quan, tìm mã và đổi nhóm khôn
  await expect(page.locator('.ov-storage summary')).toContainText('8/8');
  await noOverflow(page);
 });
+
+test('từ ô Family Lab mở đúng mã trong Backtest Lab và ẩn kết quả khi đổi rổ',async({page})=>{
+  await demo(page,false);
+  await page.getByRole('button',{name:'Nghiên cứu',exact:true}).click();
+  const lab=page.getByRole('region',{name:'Họ chiến thuật theo trạng thái thị trường'});
+  await lab.getByRole('button',{name:/Chạy 56 rule/}).click();
+  await expect(lab).toContainText('8/8 mã đã xử lý',{timeout:45000});
+  await lab.getByRole('button',{name:'Rổ đã lưu từng phiên'}).click();
+  await expect(lab.locator('.family-matrix')).toHaveCount(0);
+  await lab.getByRole('button',{name:'Rổ hiện tại'}).click();
+  await lab.locator('.family-matrix td button').first().click();
+  const panel=lab.getByRole('region',{name:'Bằng chứng theo họ'});
+  await expect(panel).toBeVisible();
+  await noOverflow(page);
+  const launch=panel.getByRole('button',{name:/Backtest /}).first();
+  const ticker=(await launch.innerText()).split(' ')[1];
+  await launch.click();
+  await expect(page).toHaveURL(/#backtest\?tab=single/);
+  await expect(page.locator('.unified-lab').getByLabel('Mã cổ phiếu')).toHaveValue(ticker);
+});

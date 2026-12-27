@@ -1,6 +1,6 @@
 // Lưu lượt chạy gần nhất trong trình duyệt để mở lại app không phải chạy lại cả chục phút.
 import type {Candle} from '../quant/types';
-import type {Quote} from './market';
+import type {FamilyQuote as Quote} from './family-history';
 import type {familyReport} from './regime-lab';
 import type {DetailReport} from './rule-detail';
 import {fingerprint} from '../decision/snapshot';
@@ -12,11 +12,11 @@ export interface TodaySignal{symbol:string;key:string}
 export interface SavedRun{stamp:string;asOf:string;report:ReturnType<typeof familyReport>;detail:DetailReport;today:TodaySignal[];failed:string[]}
 // Tăng phiên bản khi đổi cách mô phỏng hoặc cấu trúc báo cáo.
 // Băm từng chuỗi nến riêng để tránh tạo một chuỗi JSON khổng lồ cho cả rổ.
-export const METHOD = 2;
+export const METHOD = 5;
 export function dataStamp(index:Candle[], quotes:Quote[], settings:Settings, demo:boolean) {
   return fingerprint([
     METHOD, FAMILIES.map(f => [f.key, f.ids]), demo, settings, fingerprint(index),
-    quotes.map(q => [q.symbol, q.industry, fingerprint(q.sessions)]),
+    quotes.map(q => [q.symbol, q.industry,q.start,q.active, fingerprint(q.sessions)]),
   ]);
 }
 export function currentRun(saved:SavedRun|null, stamp:string) {
