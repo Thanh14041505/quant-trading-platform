@@ -1,6 +1,7 @@
 // Backtest ba chiến thuật đơn giản theo 5 trạng thái thị trường.
 // Đây là quy tắc NGHIÊN CỨU, không phải setup của Scanner. Ngưỡng là đề xuất ban đầu, chưa tối ưu.
 import type {Candle} from '../quant/types';
+import type {FamilyQuote} from './family-history';
 import type {Quote} from './market';
 import {lockedSide} from '../quant/fills';
 import {sessionInterval,sleeveDrawdown,walkForward} from './regime-validation';
@@ -20,19 +21,19 @@ const mean=(v:number[])=>v.reduce((a,b)=>a+b,0)/v.length;
 const sma=(c:Candle[],i:number,n:number)=>{let s=0;for(let j=i-n+1;j<=i;j++)s+=c[j].close;return s/n;};
 
 // Nhãn từng phiên chỉ dùng dữ liệu đến phiên đó. Trạng thái mới phải giữ 3 phiên mới đổi.
-export function regimeSeries(index:Candle[],quotes:Quote[]):(Regime|null)[]{
+export function regimeSeries(index:Candle[],quotes:FamilyQuote[]):(Regime|null)[]{
   const above=Array<number>(index.length).fill(0),count=Array<number>(index.length).fill(0);
   for(const q of quotes){
-    const c=q.sessions,offset=index.length-c.length; // sessions khớp với đuôi lịch VNINDEX
+    const c=q.sessions,offset=q.start??(index.length-c.length); // sessions khớp với đuôi lịch VNINDEX
     let s=0;
     for(let i=0;i<c.length;i++){
       s+=c[i].close;if(i>=50)s-=c[i-50].close;
-      if(i>=49){count[offset+i]++;if(c[i].close>s/50)above[offset+i]++;}
+      if(i>=49&&(q.active?.[i]??true)){count[offset+i]++;if(c[i].close>s/50)above[offset+i]++;}
     }
   }
   let current:Regime|null=null,pending:Regime|null=null,streak=0;
   return index.map((bar,i)=>{
-    if(i<204||!count[i])return null;
+    if(i<204||!count[i]){pending=null;current=null;streak=0;return null;}
     const b=above[i]/count[i]*100,m50=sma(index,i,50),m200=sma(index,i,200),slope=m50-sma(index,i-5,50),x=bar.close;
     const raw:Regime=x<m50&&x<m200&&slope<0&&b<20?'STRONG_BEAR':x>m50&&x>m200&&slope>0&&b>65?'STRONG_BULL'
       :x<m50&&b<35?'BEAR':x>m50&&b>=50?'BULL':'NEUTRAL';
@@ -73,14 +74,14 @@ function exitTrade(candles:Candle[],entryAt:number,stop:number){
   return null;
 }
 
-export function simulateSignals(q:Quote,regimes:(Regime|null)[],keys:string[],fires:(i:number,key:string)=>boolean){
-  const candles=q.sessions,offset=regimes.length-candles.length,trades:Trade[]=[];
+export function simulateSignals(q:FamilyQuote,regimes:(Regime|null)[],keys:string[],fires:(i:number,key:string)=>boolean){
+  const candles=q.sessions,offset=q.start??(regimes.length-candles.length),trades:Trade[]=[];
   let pending=0;
   for(const key of keys){
     const strategy=key as Strategy;
     for(let i=50;i+1<candles.length;i++){
       const regime=regimes[offset+i];
-      if(!regime||!fires(i,key))continue;
+      if(!regime||q.active?.[i]===false||!fires(i,key))continue;
       const day=i+1,bar=candles[day],entry=bar.open;
       // Giữ lọc mở sát trần và bỏ phiên đứng giá không có khối lượng giao dịch.
       if(!(entry>0)||entry>=candles[i].close*1.065||lockedSide(bar,candles[i].close,undefined,'BUY'))continue;
@@ -160,10 +161,19 @@ export function familyReport(index:Candle[],symbols:number,regimes:(Regime|null)
   const first=regimes.findIndex(Boolean),cut=first+Math.floor((index.length-first)*.7),current=regimes.at(-1)??null;
   const matrix=keys.map(strategy=>({strategy,cells:(Object.keys(REGIMES) as Regime[]).map(regime=>({regime,
     stat:stat(trades.filter(t=>t.strategy===strategy&&t.regime===regime),cut,symbols)}))}));
-  const tested=current?walkForward(trades,current,first,index.length,ENOUGH,keys as Strategy[]).byStrategy:[];
+  // Chỉ công bố kiểm định của họ thực sự được chọn từ các lệnh đã đóng trước mỗi đoạn.
+  const validation=(Object.keys(REGIMES) as Regime[]).map(regime=>{
+    const {tested,byStrategy}=walkForward(trades,regime,first,index.length,ENOUGH,keys as Strategy[]);
+    return {regime,sessions:regimes.filter(r=>r===regime).length,byStrategy:byStrategy.map(row=>{
+      const rows=tested.filter(t=>t.strategy===row.strategy);
+      return {...row,days:new Set(rows.map(t=>t.entry)).size,
+        drawdown:rows.length?sleeveDrawdown(rows,symbols):null};
+    })};
+  });
+  const tested=validation.find(v=>v.regime===current)?.byStrategy??[];
   const qualified=tested.filter(row=>{
     const full=matrix.find(m=>m.strategy===row.strategy)?.cells.find(c=>c.regime===current)?.stat;
     return row.n>=ENOUGH&&row.interval&&row.interval[0]>0&&full&&full.avgR>0&&(full.recentR??0)>0;
   });
-  return {current,matrix,qualified};
+  return {current,matrix,qualified,validation};
 }
