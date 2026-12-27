@@ -13,3 +13,21 @@ test('gộp theo rule, mã ít lệnh co về ngành',()=>{
   const b=out.fits.find(f=>f.symbol==='BBB')!;
   assert.ok(b.score<b.avgR&&b.score>.2);
 });
+
+import {todayPicks} from '../src/overview/today-picks';
+test('ngành dương không biến mã lỗ cả 5 lệnh thành ứng viên mặc định',()=>{
+  const d=emptyDetail();
+  addTrades(d,trades('AAA',60,.5),'BEAR',0);
+  addTrades(d,trades('BBB',5,-.3),'BEAR',0);
+  const {fits}=finishDetail(d,'BEAR');
+  const today=[{symbol:'BBB',key:'MA_FAST'}];
+  const b=todayPicks(fits,today,true)[0].best;
+  assert.ok(b.solid&&b.score>0&&b.avgR<0&&b.win===0);
+  assert.deepEqual(todayPicks(fits,today,false),[]);
+});
+test('không gom các mã thiếu ngành thành một ngành giả',()=>{
+  const d=emptyDetail();
+  for(const [symbol,r] of [['AAA',1],['BBB',-.3]] as const)
+    addTrades(d,trades(symbol,10,r).map((t:any)=>({...t,industry:null})),'BEAR',0);
+  assert.deepEqual(finishDetail(d,'BEAR').fits.map(f=>f.symbol),['AAA']);
+});
