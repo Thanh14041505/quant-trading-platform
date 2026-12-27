@@ -40,10 +40,15 @@ export default function GoalBoard({run,report,history,industry,benchmark,feeds,o
  <select aria-label="Ngành mục tiêu" value={sector} onChange={e=>{setSector(e.target.value);reset();}}><option value="">Mọi ngành</option>{options.map(n=><option key={n}>{n}</option>)}</select>
  {goal==='T+'&&<select aria-label="Nhóm chiến thuật" value={group} onChange={e=>{selectGroup(e.target.value);reset();}}><option value="">Mọi chiến thuật</option>
  {[...new Set(rows.map(x=>x.setup?.group).filter(Boolean))].map(n=><option key={n}>{n}</option>)}</select>}
- <button className="button ghost" onClick={()=>compare([])}>Bỏ so sánh · {checked.length}/3</button></div>
+ <button className="button ghost" onClick={()=>compare([])}>Bỏ so sánh · {checked.length}/4</button></div>
+ {checked.length>=2&&selected.length>=2&&<div className="table-scroll"><table aria-label="So sánh mã đã chọn">
+  <thead><tr><th>Tiêu chí cùng phiên</th>{selected.map(x=><th key={x.symbol} scope="col">{x.symbol}</th>)}</tr></thead>
+  <tbody>{comparisonRows(goal,selected).map(row=><tr key={row.label}><th scope="row">{row.label}</th>
+   {row.values.map((value,i)=><td key={selected[i].symbol}>{value}</td>)}</tr>)}</tbody>
+ </table></div>}
  <div className="goal-content"><div style={{minWidth:0}}><div className="goal-scroll"><table><thead><tr><th>So</th><th>Mã</th><th>Trạng thái</th><th>Giá</th><th>Vùng</th><th>SL</th><th>TP1</th></tr></thead>
  <tbody>{batch.map(x=><tr key={x.symbol} className={detail.includes(x)?"ql-selected":""}><td><input type="checkbox" aria-label={'So sánh '+x.symbol} checked={checked.includes(x.symbol)}
- disabled={checked.length>=3&&!checked.includes(x.symbol)} onChange={e=>compare(e.target.checked?[...checked,x.symbol]:checked.filter(s=>s!==x.symbol))}/></td>
+ disabled={checked.length>=4&&!checked.includes(x.symbol)} onChange={e=>compare(e.target.checked?[...checked,x.symbol]:checked.filter(s=>s!==x.symbol))}/></td>
  <td><button className="ov-link" onClick={()=>{show(x.symbol);compare([]);}}>{x.symbol}</button></td><td><Tag tone={tone(x.status)}>{names[x.status]}{x.status==='WAIT'&&(x.r?.group==='PRICE'?' giá':' xác nhận')}</Tag></td>
  <td>{money(x.price)}</td><td>{x.zone?x.zone.map(money).join(' – '):'—'}</td><td>{money(x.sl)}</td><td>{money(x.target)}</td></tr>)}</tbody></table>
  {!visible.length&&<p>Không có mã phù hợp bộ lọc.</p>}</div>
@@ -71,6 +76,20 @@ export default function GoalBoard({run,report,history,industry,benchmark,feeds,o
  {!detail.length&&<p>Chọn lại bộ lọc để xem chi tiết mã.</p>}
  {goal==='T+'&&!prior&&<small>Thiếu phiên liền trước có cùng rổ và cấu hình.</small>}</aside></div>
  <small>Quan sát theo mục tiêu. Chỉ phiếu T+ cuối mới được xét cấp vốn. Không cộng điểm giữa các mục tiêu.</small></section>;
+}
+
+function comparisonRows(goal:Goal,selected:ReturnType<typeof goalRows>){
+ type Row=ReturnType<typeof goalRows>[number];
+ const row=(label:string,read:(x:Row)=>string)=>({label,values:selected.map(read)});
+ const zone=(x:Row)=>x.zone?x.zone.map(money).join(' – '):'Thiếu';
+ const common=[row('Trạng thái',x=>names[x.status]??'Thiếu'),row('Giá · nghìn đ',x=>money(x.price)),
+  row('Vùng giá · nghìn đ',zone),row('Mốc vô hiệu · nghìn đ',x=>money(x.sl))];
+ const digits=(value:number|null|undefined,unit='')=>value==null?'Thiếu':value.toFixed(2)+unit;
+ if(goal==='T+')return [...common,row('R:R ròng',x=>digits(x.rr,'×')),row('Mục tiêu 1 · nghìn đ',x=>money(x.target))];
+ const evidence=(x:Row)=>x.picks.find(r=>r.horizon===(goal==='Hold'?'HOLD_VALUE':'INCOME'))?.evidence;
+ return [...common,row('Định giá so tham chiếu',x=>digits(evidence(x)?.valuationRatio,'×')),
+  row('Chất lượng ngành',x=>evidence(x)?.quality==null?'Thiếu':evidence(x)?.quality?'Đạt':'Chưa đạt'),
+  row('Lợi suất tiền mặt',x=>digits(evidence(x)?.yieldPct,'%'))];
 }
 
 function HistoryLine({feed,asOf,symbol}:{feed?:Feed;asOf?:string|null;symbol:string}){

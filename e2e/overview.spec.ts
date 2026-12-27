@@ -965,7 +965,7 @@ test('Desktop · đọc lý do và chuyển trang cơ hội T+ bằng bàn phím
  await noOverflow(page);
 });
 
-test('Desktop chuyển góc nhìn và so tối đa ba mã trong cùng mục tiêu',async({page})=>{
+test('Desktop chuyển góc nhìn và so tối đa bốn mã trong cùng mục tiêu',async({page})=>{
  await demo(page);
  const tabs=page.getByRole('group',{name:'Góc nhìn cuối phiên'});
  await tabs.getByText('Thị trường',{exact:true}).click();
@@ -976,8 +976,11 @@ test('Desktop chuyển góc nhìn và so tối đa ba mã trong cùng mục tiê
  const board=page.getByRole('region',{name:'Đối chiếu mục tiêu'});
  const inputs=board.getByRole('checkbox');
  await expect(inputs).toHaveCount(8);
- for(let i=0;i<3;i++)await inputs.nth(i).check();
- await expect(inputs.nth(3)).toBeDisabled();
+ for(let i=0;i<4;i++)await inputs.nth(i).check();
+ await expect(inputs.nth(4)).toBeDisabled();
+ const comparison=board.getByRole('table',{name:'So sánh mã đã chọn'});
+ await expect(comparison.getByRole('columnheader')).toHaveCount(5);
+ await expect(comparison.getByRole('rowheader',{name:'R:R ròng'})).toBeVisible();
  await board.getByText('Hold · 3–12 tháng').click();
  await expect(inputs.first()).not.toBeChecked();
 });
