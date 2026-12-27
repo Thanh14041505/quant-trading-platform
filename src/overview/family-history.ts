@@ -10,7 +10,7 @@ export type FamilyQuote=Pick<Quote,'symbol'|'sessions'|'industry'> & {
   active?:boolean[];
 };
 
-export function savedUniverse(index:Candle[], history:readonly DecisionRun[], feeds:Record<string,Feed>, demo:boolean){
+export function savedUniverse(index:Candle[], history:readonly {observedAt:number;snapshot:Pick<DecisionRun['snapshot'],'asOf'|'scope'|'mode'|'cutoffICT'>}[], feeds:Record<string,Feed>, demo:boolean){
   const days=index.map(b=>vnDateFromUnix(b.time));
   const positions=new Map(days.map((day,i)=>[day,i]));
   const scopes=new Map<number,Set<string>>();

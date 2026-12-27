@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import type {DecisionRun} from '../src/decision/record';
 import type {Feed} from '../src/model';
 import {savedUniverse} from '../src/overview/family-history';
 import {regimeSeries,simulateSignals,familyReport} from '../src/overview/regime-lab';
@@ -10,9 +9,9 @@ const index=Array.from({length:320},(_,i)=>({
 }));
 const date=(i:number)=>new Date(index[i].time*1000).toISOString().slice(0,10);
 const run=(i:number,symbol:string,delay=0)=>({
-  snapshot:{asOf:date(i),cutoffICT:date(i)+'T16:00:00+07:00',scope:[symbol],mode:'live'},
+  snapshot:{asOf:date(i),cutoffICT:date(i)+'T16:00:00+07:00',scope:[symbol],mode:'live' as const},
   observedAt:Date.parse(date(i)+'T16:15:00+07:00')+delay,
-}) as DecisionRun;
+});
 const feed=(end:number)=>({source:'VNDirect',candles:index.slice(50,end),fetchedAt:Date.parse(date(319)+'T17:00:00+07:00')}) as Feed;
 
 test('chọn rổ sớm nhất, bỏ bản muộn, vẫn chấm mã rời rổ và cho phép thoát sau đó',()=>{
