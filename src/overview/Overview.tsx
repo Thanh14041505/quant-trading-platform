@@ -114,7 +114,7 @@ function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,rese
 }
 
 export function Overview({settings,report,apiKey,active,analyses,execution,daily,scanHistory,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus,finals}:Props) {
-  const [section,switchTo]=useState('all');
+  const [section,switchTo]=useState('today');
   const today=section==='today'||section==='all',charts=section==='market'||section==='all',studies=section==='research'||section==='all';
   const [liquidity,onFilter]=useState({enabled:true,billions:'5'});
   const watchRef=useRef<HTMLDivElement>(null);
