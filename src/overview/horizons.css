@@ -44,10 +44,3 @@
 .hz-support{color:var(--up)}.hz-against{color:var(--down)}.hz-neutral{color:inherit}.hz-missing{color:var(--muted);border-style:dashed}
 .hz-card summary{cursor:pointer}
 .hz-block{margin:4px 0 8px;font-size:.9rem;color:var(--muted)}
-.sector-heatmap [role="group"]{display:flex;gap:7px}
-.sector-heatmap button[aria-pressed=true]{outline:1px solid #75e6d0;background-color:#143a39}
-.sector-heat-grid{display:grid;gap:4px;align-items:stretch;min-width:max-content;line-height:1.35}
-.sector-heat-grid :is(b,span,button){padding:8px 10px}
-.sector-heat-grid b:not(:first-child),.sector-heat-grid button{text-align:center;font-variant-numeric:tabular-nums}
-.sector-heat-grid button{background:#122233;border-radius:4px}
-.sector-heat-grid button:disabled{opacity:.55;cursor:default}

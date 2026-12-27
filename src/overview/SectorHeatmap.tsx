@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import './sector-heatmap.css';
 import type {Horizon,HorizonView} from './horizons';
 
 const labels:Record<Horizon,string>={1:'1 phiên',5:'5 phiên',20:'20 phiên',60:'60 phiên'};
