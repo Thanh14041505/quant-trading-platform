@@ -22,9 +22,9 @@ const tone=(v:number|null)=>!v?'':v>0?'hz-up':'hz-down';
 const TREND={up:'Tăng',down:'Giảm',side:'Đi ngang'};
 const NAME:Record<Horizon,string>={1:'Phiên này',5:'5 phiên',20:'20 phiên',60:'60 phiên'};
 
-interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null;participants:ParticipantHistoryClient;demo:boolean;analyses:Analysis[];final:boolean}
+interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:number};floor:number|null;actionable:string[];onOpen:(symbol:string)=>void;report?:RecommendReport|null;participants:ParticipantHistoryClient;demo:boolean;analyses:Analysis[];final:boolean;brief?:boolean;stale?:boolean}
 
-export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report,participants,demo,analyses,final}:Props){
+export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report,participants,demo,analyses,final,brief=false,stale=false}:Props){
   const [h,setH]=useState<Horizon>(5);
   // Ngành tính trên toàn rổ; mã dẫn dắt phải đạt sàn thanh khoản người dùng chọn.
   const views=useMemo(()=>HORIZONS.map(x=>{
@@ -70,6 +70,21 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   const [term,search]=useState('');
   const [allSectors,setAllSectors]=useState(false);
   const sectorNames=views[2].sectors.map(s=>s.name).filter(n=>n.toLowerCase().includes(term.toLowerCase().trim()));
+  if(brief){
+    const sectors=views.find(v=>v.h===5)?.sectors.filter(s=>s.share>=MIN_SECTOR_SHARE).slice(0,3)??[];
+    return <section className="ov-card hz daily-brief" aria-label="Tóm tắt cuối phiên">
+      <h2>{stance.label}</h2>
+      <p>{stance.note}{stale&&<> <strong className="amber-text">Dữ liệu cũ · cần quét lại</strong></>}</p>
+      <div className="daily-brief-grid">
+       <div><h3>Ngành dẫn dắt · 5 phiên</h3>{sectors.length?<ol>{sectors.map(sector=>
+        <li key={sector.name}><b>{sector.name}</b> <span className={tone(sector.change)}>{pct(sector.change)}</span>
+         <small> · {sector.share.toFixed(1)}% GTGD rổ</small></li>)}</ol>:<p>Chưa đủ dữ liệu ngành.</p>}</div>
+       <div><h3>Nên xem trước</h3>{picks.length?<ul>{picks.slice(0,5).map(pick=>
+        <li key={pick.symbol}><button type="button" onClick={()=>onOpen(pick.symbol)}>{pick.symbol}</button>
+         <small> · {pick.actionable?'Có quyết định để xem':'Đang theo dõi'}</small></li>)}</ul>:<p>Chưa có mã đạt bộ lọc.</p>}</div>
+      </div>
+    </section>;
+  }
   return <section className="ov-card hz" aria-label="Toàn cảnh đa khung">
     <h2>{stance.label}</h2>
     <p>{stance.note} Ngắn hạn: {stance.trends.short?TREND[stance.trends.short]:'—'}, trung hạn: {stance.trends.medium?TREND[stance.trends.medium]:'—'}, dài hạn: {stance.trends.long?TREND[stance.trends.long]:'—'}. Mã trên MA50: {stance.breadth===null?'—':`${stance.breadth.toFixed(0)}%`}.</p>

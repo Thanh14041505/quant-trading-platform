@@ -1,5 +1,5 @@
 import {useCloseJob} from './use-close-job';
-import {lazy,Suspense,useMemo,useRef,useState} from 'react';
+import {lazy,Suspense,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowUpRight,CalendarDays,ChartNoAxesCombined,ChevronRight,Layers3,Radio,Search,Settings2} from 'lucide-react';
 import type {Feed} from '../model';
 import {fmt,price} from '../model';
@@ -64,7 +64,9 @@ function Trace({quote}:{quote:Quote}){
   </svg>;
 }
 
-function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,reset}:{quotes:Quote[];sector:string;relative?:ScanRelativeReport;reset:()=>void}&FilterProps&Pick<Props,'ready'|'working'|'onOpen'>) {
+function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,reset}:{
+  quotes:Quote[];sector:string;relative?:ScanRelativeReport;reset:()=>void;onOpen:(symbol:string,anchor:HTMLButtonElement)=>void;
+}&FilterProps&Pick<Props,'ready'|'working'>) {
   const [sort,setSort]=useState(()=>readUi<Sort>('overviewSort','hot',(v):v is Sort=>typeof v==='string'&&Object.hasOwn(sorts,v)));
   const [search,setSearch]=useState('');
   const [limit,setLimit]=useState(8);
@@ -99,7 +101,7 @@ function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,rese
     <div className="ov-row ov-label"><span>Mã</span><span>Giá (nghìn)</span><span>Δ phiên</span><span>{sort==='relative'?'Vượt rổ (đpt)':volume?'RVOL20':'KL (triệu)'}</span><span>Xu hướng</span><span/></div>
     {rows.slice(0,volume?40:limit).map(q=>{
       const enabled=ready.has(q.symbol);
-      return <button key={q.symbol} className="ov-row" disabled={!enabled} onClick={()=>onOpen(q.symbol)}
+      return <button key={q.symbol} className="ov-row" disabled={!enabled} onClick={event=>onOpen(q.symbol,event.currentTarget)}
         title={enabled?'Mở biểu đồ '+q.symbol:working?'Chờ phân tích':'Chưa có phân tích'}>
         <strong>{q.symbol}</strong><span>{price(q.price)}</span>
         <b className={tint(q.change)}>{signed(q.change)}%</b>
@@ -116,10 +118,26 @@ function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,rese
 }
 
 export function Overview({settings,report,apiKey,active,analyses,execution,daily,scanHistory,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus,finals}:Props) {
-  const [section,switchTo]=useState('all');
+  const [section,switchTo]=useState('today');
   const today=section==='today'||section==='all',charts=section==='market'||section==='all',studies=section==='research'||section==='all';
   const [liquidity,onFilter]=useState({enabled:true,billions:'5'});
   const watchRef=useRef<HTMLDivElement>(null);
+  const watchReturn=useRef<{anchor:HTMLButtonElement;offset:number}|null>(null);
+  function openWatchRow(symbol:string,anchor:HTMLButtonElement){
+    watchReturn.current={anchor,offset:anchor.getBoundingClientRect().top};
+    onOpen(symbol);
+  }
+  useLayoutEffect(()=>{
+    if(!active||!watchReturn.current)return;
+    const {anchor,offset}=watchReturn.current;
+    watchReturn.current=null;
+    // Định vị theo dòng đã mở sau khi các panel phía trên đổi chiều cao.
+    const frame=requestAnimationFrame(()=>{
+      if(!anchor.isConnected)return;
+      window.scrollBy({top:anchor.getBoundingClientRect().top-offset,behavior:'instant'});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[active]);
   const [filter,setFilter]=useState(()=>readUi('overviewSector','',(v):v is string=>typeof v==='string'));
   const chooseSector=(next:string)=>{setFilter(next);writeUi('overviewSector',next);};
   const [industrySearch,setIndustrySearch]=useState('');
@@ -164,6 +182,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
     if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&
       e.target instanceof Element&&e.target.closest('a[href^="#"]'))window.scrollTo(0,0);
   }}>
+    {section==='today'&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard brief stale={stale} index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
     <DailyControl {...frame}/>
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}>
       <PositionAlerts {...{demo,feeds,settings,participants,report,membership}} asOf={market.asOf}/>
@@ -175,9 +194,9 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
       <SessionDigest run={daily.run} report={report} analyses={analyses} participants={daily.participants} onOpen={onOpen}/>
     </Suspense></ScreenBoundary>}
     {section==='research'&&<section className="ov-card"><h2>Đối chiếu quyết định</h2><p>{daily.book.status} · {daily.book.saved.length} phiên bản</p><a href="#scanner-list">Phễu Scanner</a> · <a href="#strategy-lab">Strategy Lab</a> · <a href="#desk">Nhật ký quyết định</a></section>}
-    {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
+    {charts&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
     {studies&&!working&&<ScreenBoundary><Suspense fallback={null}><RegimeLab index={benchmark} quotes={quotes} breadth50={market.breadth50} onOpen={onOpen}/></Suspense></ScreenBoundary>}
-    {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}>
+    {(charts||studies)&&!working&&<ScreenBoundary><Suspense fallback={null}>
       <ShortlistReplay index={benchmark} quotes={quotes} options={{floor:minimum(liquidity),history:daily.book.saved,scanHistory,costs:settings,demo}}/>
     </Suspense></ScreenBoundary>}
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion book={daily.book} run={daily.run} {...{report,analyses,participants:daily.participants.rows,display:daily.participants.display,scope,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
@@ -210,7 +229,7 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
       </section>
       {impact&&<ScreenBoundary><MarketRead report={report} participants={participants} apiKey={apiKey} filter={liquidity} onFilter={onFilter} {...{active,feeds,scope,market,membership,demo,ready,onOpen}} liquidity={impact}/></ScreenBoundary>}
       <ScanStrip data={data} working={working}/>
-      <div ref={watchRef} className="ov-book"><Watch filter={liquidity} onFilter={onFilter} {...{quotes,ready,working,onOpen,sector}} relative={relative.asOf===market.asOf?relative:undefined} reset={()=>chooseSector('')}/></div>
+      <div ref={watchRef} className="ov-book"><Watch filter={liquidity} onFilter={onFilter} {...{quotes,ready,working,sector}} onOpen={openWatchRow} relative={relative.asOf===market.asOf?relative:undefined} reset={()=>chooseSector('')}/></div>
       <section className="ov-card ov-sectors">
         <div className="ov-head"><h2><Layers3 size={18}/> Nhóm ngành</h2><a href="#money-flow">Dòng tiền <ArrowUpRight size={14}/></a></div>
         <p>Biến động bình quân trong rổ. Chọn ngành để lọc bảng giá.</p>

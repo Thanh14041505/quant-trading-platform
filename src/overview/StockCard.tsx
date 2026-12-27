@@ -8,7 +8,9 @@ export default function StockCard({symbol,industry,signals,blocker,onOpen,flowLo
   const n=countSignals(signals),scanner=signals.find(s=>s.source==='Scanner')!;
   return <li className="hz-card">
     <div><button onClick={()=>onOpen(symbol)}>{symbol}</button><span>{industry??'Chưa rõ ngành'}</span><b>{(scanner??signals[0])?.headline}</b></div>
-    <p>{signals.map(s=><span key={s.source} className={`hz-chip hz-${s.verdict}`}>{MARK[s.verdict]} {s.source}{s.note?` ${s.note}`:''}</span>)}</p>
+    <p>{signals.filter(s=>s.verdict==='support'||s.verdict==='against').map(s=>
+      <span key={s.source} className={`hz-chip hz-${s.verdict}`}>{MARK[s.verdict]} {s.source}{s.note?` ${s.note}`:''}</span>)}
+      {n.missing>0&&<span className="hz-chip hz-missing">Thiếu {n.missing}</span>}</p>
     {flowLoad&&<p><button type="button" aria-label={flowLoad.label+' · '+symbol} disabled={flowLoad.disabled} onClick={flowLoad.run}>{flowLoad.label}</button>
       {flowLoad.status&&<small role="status"> {flowLoad.status}</small>}</p>}
     {blocker&&<p className="hz-block">{blocker}</p>}
