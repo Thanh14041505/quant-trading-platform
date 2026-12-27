@@ -5,6 +5,7 @@ import {CloseFunnel} from './CloseFunnel';
 import {useMemo} from 'react';
 import './daily-conclusion.css';
 import {price,type Analysis,type Feed,type Settings} from '../model';
+import {SizingHint} from '../overview/SizingHint';
 import type {buildFocusReport} from '../focus';
 import type {RecommendReport} from '../recommend/engine';
 import {HoldSection} from './HoldSection';
@@ -21,6 +22,8 @@ type Props={display?:import('../institutional/display').DisplayWindow;scope?:str
 /** Một chỗ đọc cuối ngày: thị trường → việc với mã đang giữ → mua / chờ mua. */
 export default function DailyConclusion({display,scope,book,run,participants,report,analyses,finals,focus,feeds,settings,demo,asOf,onOpen}:Props){
  const snapshot=run?.snapshot;
+ const decisions=useMemo(()=>new Map(run?.records.map(record=>[record.symbol,record])),[run]);
+ const exposure=report?.marketObservation?.asOf===asOf?report.marketObservation.level:null;
  const c=useMemo(()=>run&&run.snapshot.asOf===asOf?dailyView(run):null,[run,asOf]);
  // Nhãn cho bảng dòng tiền: mã đang nằm ở danh sách nào.
  const marks=useMemo(()=>{
@@ -42,7 +45,7 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
    groups={[{label:'Có thể mua',tone:'mint',items:c.buy},{label:'Canh phiên sau',tone:'sky',items:c.pending},
     {label:'Bị khoá',tone:'red',items:c.locked},{label:'Thiếu dữ liệu',tone:'gold',items:c.data}]}>
    {page=><table><thead><tr><th>Mã</th><th>Trạng thái</th><th>Vùng mua</th><th>SL</th><th>TP1</th><th className="ql-text">Lý do</th></tr></thead>
-    <tbody>{page.map(r=><tr key={r.symbol}><td><button className="ov-link" onClick={()=>onOpen(r.symbol)}>{r.symbol}</button></td>
+    <tbody>{page.map(r=><tr key={r.symbol}><td><button className="ov-link" onClick={()=>onOpen(r.symbol)}>{r.symbol}</button><SizingHint record={decisions.get(r.symbol)} settings={settings} exposure={exposure}/></td>
     <td><Tag tone={c.buy.includes(r)?'mint':c.data.includes(r)?'gold':c.locked.includes(r)?'red':'sky'}>{r.status}</Tag>
     <small>{r.source} · {r.setup}</small>
     {!demo&&<DividendBadge dates={report?.asOf===asOf?report.dividendNotices?.[r.symbol]:undefined}/>}</td><td>{r.zone?.map(price).join(' – ')??'—'}</td>
