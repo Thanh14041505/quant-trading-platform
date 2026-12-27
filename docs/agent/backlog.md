@@ -1,0 +1,37 @@
+# Backlog và vấn đề mở
+
+Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa là đã có nền để tái dùng.
+
+| Mã | Việc | Trạng thái | Đã có | Còn thiếu | Xong khi |
+| --- | --- | --- | --- | --- | --- |
+| P0.1 | Sổ theo dõi tín hiệu thật | Một phần | `journal/journal.ts`, `observations.ts`, `JournalPanel.tsx`: đọc revision T+ đã lưu, chấm sau 3/5/10/15/20 phiên so VNINDEX và trung vị rổ | Chỉ có nguồn Scanner T+; chưa có "Nên xem trước", Family Lab, rổ mục tiêu; dòng sổ không ghi trạng thái thị trường | Có bảng kết quả theo nguồn gợi ý; chạy lại không sửa bản cũ |
+| P0.2 | Nối 56 rule vào thẻ mã | Chưa làm | `loadRun()` trong `family-store.ts` | Thẻ vẫn đọc 3 chiến thuật qua `regime-store.ts` (mất khi tải lại trang) | Thẻ và Family Lab cùng số, ghi ngày và số lệnh |
+| P1.1 | Cách thoát theo họ | Chưa làm | `exit-engine.ts`, `exit-study.ts` cho Scanner | Family Lab dùng một cách thoát | Có so sánh ngoài mẫu với cách thoát chung |
+| P1.2 | Ngoài mẫu cho 56 rule | Một phần | `walkForward`, khoảng tin cậy cho **họ** | Từng rule chưa có; "ổn định" còn trong mẫu | Dấu "ổn định" dựa trên ngoài mẫu |
+| P1.3 | Cải tiến "Nên xem trước" | Chưa làm | `shortlist-replay.ts` (so rổ, VNINDEX, thưởng Scanner, hạng Scanner) | Bật tắt từng yếu tố | Biết yếu tố nào giúp |
+| P1.4 | Màn hình "Cuối ngày" | Một phần | Tab "Hôm nay làm gì" trong `Overview.tsx` | Chưa đo có vừa một màn hình laptop | Đọc hết trong một màn hình |
+| P2.1 | Chỉ cập nhật tín hiệu phiên mới | Chưa làm | Worker chia theo mã | Đổi dữ liệu là chạy lại toàn bộ | Tín hiệu giống chạy toàn bộ |
+| P2.2 | "Gần có tín hiệu" | Chưa thấy | `blocker.ts`, các trạng thái chờ | Danh sách mã thiếu một điều kiện (chưa xác minh hết repo) | Nêu rõ còn thiếu gì |
+| P2.3 | Kế hoạch lệnh | Một phần | Ticket (vào, SL, TP, số cp), `sizing-hint.ts`, `risk-sizing.ts` | Gom một chỗ | Không gợi ý mua khi cổng đóng |
+| P2.4 | Lịch cổ tức và vùng mua | Một phần | `hold/dividends.mjs`, `DividendBoard.jsx`, `IncomeBasket.tsx` | Danh sách 10 mã chất lượng và báo khi về vùng | Ghi rõ nguồn, ngày |
+| P2.5 | Kiểm chứng rổ dài hạn | Chưa thấy | `long-basket.ts` | Kỳ 3/6/12 tháng, cổ tức, dữ liệu theo ngày công bố | Có so VNINDEX |
+
+## Vấn đề đã xác nhận bằng cách đọc code
+
+- `shortlist-replay.ts`: chỉ cần **một mã** trong rổ đủ thanh khoản không có giá khớp là bỏ cả đợt (điều kiện `some(value===null)`).
+- Backtest 3 chiến thuật chạy trên luồng chính (`RegimeLab.tsx`).
+- Phí 0,4% ở RegimeLab/Family Lab khác mặc định khoảng 0,6% của Scanner.
+- 3 định nghĩa trạng thái thị trường có thể cho kết luận khác nhau trên cùng màn hình.
+- JS tải đầu còn khoảng 4,7 KB trước trần.
+
+## Đề xuất thứ tự
+
+P0.1 trước: bằng chứng tín hiệu thật chỉ tích lũy theo thời gian, làm muộn là mất phiên.
+
+## Chưa xác minh
+
+- Playwright (`npm run test:ui`) chưa chạy khi viết tài liệu này.
+- Nguồn dữ liệu thật (VNDirect, VPS, CafeF, CRQuant) chưa gọi thử.
+- Thẻ mã thiếu dữ liệu ngoại/tự doanh: code chỉ hiện số ròng khi đủ toàn bộ phiên, nhưng chưa đối chiếu bằng dữ liệu thật.
+- Thời gian chạy Family Lab sau khi chia worker, và con số 0,9 giây của backtest 3 chiến thuật: chưa đo lại.
+- Số liệu kiểm chứng "Nên xem trước" 19 đợt và trạng thái thị trường ngày 25–26/12: lấy từ bàn giao, không tái lập được.
