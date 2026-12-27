@@ -48,3 +48,10 @@
 .daily-brief-grid>div{padding:12px 14px;border:1px solid #29435d;border-radius:10px;background:#0c1825;min-width:0}
 .daily-brief-grid :is(ul,ol){padding-inline-start:1.35rem;margin:8px 0 0}
 .daily-brief-grid li+li{margin-top:4px}
+.hz-switch{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.hz-switch button[aria-pressed=true]{border-color:var(--ice);box-shadow:inset 0 -3px var(--ice)}
+.hz select,.hz input:not([type=checkbox]){background:transparent;color:inherit;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.hz option,.hz optgroup{color:initial}
+.hz-tall{max-height:65vh;overflow:auto}
+.hz-tall thead th{position:sticky;top:0;background:#0f1a27}
+.hz-fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}
