@@ -29,7 +29,7 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
    .map(p=>({...p,verified:demo||feeds[p.symbol]?.priceBasis==='ADJUSTED_OHLC'}))};
  },[storage,asOf,demo,feeds]);
  const snapshot=run?.snapshot;
- const decisions=new Map(run?.records.map(record=>[record.symbol,record]));
+ const decisions=useMemo(()=>new Map(run?.records.map(record=>[record.symbol,record])),[run]);
  const exposure=report?.marketObservation?.asOf===asOf?report.marketObservation.level:null;
  const c=useMemo(()=>run&&run.snapshot.asOf===asOf?dailyView(run):null,[run,asOf]);
  // Nhãn cho bảng dòng tiền: mã đang nằm ở danh sách nào.
@@ -54,11 +54,11 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
   <Compact key={run?.id} name="cơ hội T+" identify={r=>r.symbol+' '+r.setup+' '+r.status+' '+r.why}
    groups={[{label:'Có thể mua',tone:'mint',items:c.buy},{label:'Canh phiên sau',tone:'sky',items:c.pending},
     {label:'Bị khoá',tone:'red',items:c.locked},{label:'Thiếu dữ liệu',tone:'gold',items:c.data}]}>
-   {page=><table><thead><tr><th>Mã</th><th>Trạng thái</th><th>Vùng mua</th><th>SL</th><th>TP1</th><th>Tỷ trọng tham khảo</th><th className="ql-text">Lý do</th></tr></thead>
-    <tbody>{page.map(r=><tr key={r.symbol}><td><button className="ov-link" onClick={()=>onOpen(r.symbol)}>{r.symbol}</button></td>
+   {page=><table><thead><tr><th>Mã</th><th>Trạng thái</th><th>Vùng mua</th><th>SL</th><th>TP1</th><th className="ql-text">Lý do</th></tr></thead>
+    <tbody>{page.map(r=><tr key={r.symbol}><td><button className="ov-link" onClick={()=>onOpen(r.symbol)}>{r.symbol}</button><SizingHint record={decisions.get(r.symbol)} settings={settings} exposure={exposure}/></td>
     <td><Tag tone={c.buy.includes(r)?'mint':c.data.includes(r)?'gold':c.locked.includes(r)?'red':'sky'}>{r.status}</Tag>
     <small>{r.source} · {r.setup}</small></td><td>{r.zone?.map(price).join(' – ')??'—'}</td>
-    <td>{price(r.stop)}</td><td>{price(r.target)}</td><td><SizingHint record={decisions.get(r.symbol)} settings={settings} exposure={exposure}/></td><td className="ql-text"><Note text={r.why}/></td></tr>)}</tbody></table>}
+    <td>{price(r.stop)}</td><td>{price(r.target)}</td><td className="ql-text"><Note text={r.why}/></td></tr>)}</tbody></table>}
   </Compact>
   <small>Phiên {asOf} · revision {run?.id}</small>
   </>}
