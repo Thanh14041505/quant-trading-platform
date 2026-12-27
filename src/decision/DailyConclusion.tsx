@@ -1,6 +1,7 @@
 import {DividendBadge} from '../overview/DividendBadge';
 import {Compact,Tag,Note} from './Compact';
 import {SessionAudit} from './SessionAudit';
+import {CloseFunnel} from './CloseFunnel';
 import {useMemo} from 'react';
 import './daily-conclusion.css';
 import {price,type Analysis,type Feed,type Settings} from '../model';
@@ -50,6 +51,7 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
   <small>Phiên {asOf} · revision {run?.id}</small>
   </>}
   {!demo&&<FlowSection display={display} scope={scope} feeds={feeds} snapshot={snapshot} benchmark={feeds.VNINDEX} report={report} participants={participants} asOf={asOf} marks={marks} onOpen={onOpen}/>}
+  {c&&run&&<CloseFunnel key={run.id} run={run} onOpen={onOpen}/>}
   <HoldSection key={report?.horizonRun?.id} parent={c?run?.id:undefined} report={report} demo={demo} onOpen={onOpen}/>
   {!demo&&<JournalPanel {...book} feeds={feeds}/>}
  </details>;
