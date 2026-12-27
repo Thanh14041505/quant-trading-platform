@@ -24,11 +24,12 @@ async function noOverflow(page:Page){
   expect(sizes[0]).toBeLessThanOrEqual(sizes[1]);
 }
 
-async function demo(page:Page) {
+async function demo(page:Page,all=true) {
   await page.goto('/');
   await page.getByRole('button',{name:'Thử Demo'}).click();
   await expect(page.locator('.ov-storage summary')).toContainText('8/8');
   await expect(page.locator('.notice.demo')).toBeVisible();
+  if(all)await page.getByRole('button',{name:'Xem toàn bộ'}).click();
 }
 
 test('fresh overview defers workers and unopened routes, settings and links still work',async({page})=>{
@@ -49,6 +50,15 @@ test('fresh overview defers workers and unopened routes, settings and links stil
   await expect(page.locator('.validation')).toBeVisible();
   await page.goto('/#overview');
   await expect(page.locator('.ov-start')).toBeVisible();
+});
+
+test('Tổng quan mở tóm tắt phiên và cho xem bảng đầy đủ theo tab',async({page})=>{
+  await demo(page,false);
+  await expect(page.getByRole('region',{name:'Tóm tắt cuối phiên'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Hôm nay làm gì'})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.ov-watch')).toHaveCount(0);
+  await page.getByRole('button',{name:'Thị trường',exact:true}).click();
+  await expect(page.locator('.ov-watch')).toBeVisible();
 });
 
 test('VNINDEX range, keyboard reading, industry filter and scanner navigation',async({page})=>{
@@ -553,6 +563,7 @@ test('overview combines local Hold and partial participant records with a closed
   await page.reload();
   await page.getByRole('button',{name:'Quét 8 mã',exact:true}).click();
   await expect(page.locator('.ov-storage summary')).toContainText('8/8');
+  await page.getByRole('button',{name:'Xem toàn bộ'}).click();
   await page.getByLabel('Xếp bảng giá').selectOption('volume');
   await page.getByRole('button',{name:/Bùng nổ ≥/}).click();
   await expect(page.locator('button.ov-row strong')).toHaveText('VCB');
@@ -594,6 +605,7 @@ test('sectors follow expanded board and the grouped treemap opens other studies'
   await dialog.getByRole('button',{name:'Lưu cài đặt'}).click();
   await page.getByRole('button',{name:'Thử Demo'}).click();
   await expect(page.locator('.ov-storage summary')).toContainText('26/26');
+  await page.getByRole('button',{name:'Xem toàn bộ'}).click();
   const heights=()=>page.locator('.ov-watch,.ov-sectors').evaluateAll(es=>es.map(e=>e.clientHeight));
   const initial=await heights();
   await page.locator('.ov-watch').getByText(/Xem thêm/).click();
@@ -660,6 +672,7 @@ test('overview requests missing dated multiples and calculates HOSE impact only 
   });
   await page.goto('/');
   await page.getByRole('button',{name:'Quét 8 mã',exact:true}).click();
+  await page.getByRole('button',{name:'Xem toàn bộ'}).click();
   await page.locator('.ov-hold').scrollIntoViewIfNeeded();
   const metrics=page.locator('.ov-metrics');
   await expect(metrics).toContainText('1.70×');
@@ -884,6 +897,7 @@ test('Co khối lượng giữ đủ mã qua nhiều phiên và hiển thị bi�
   await dialog.getByLabel('Danh sách mã',{exact:true}).fill(list.join(', '));
   await dialog.getByRole('button',{name:'Lưu cài đặt'}).click();
   await page.getByRole('button',{name:'Quét 12 mã',exact:true}).click();
+  await page.getByRole('button',{name:'Xem toàn bộ'}).click();
   await page.getByRole('button',{name:'Co khối lượng',exact:true}).click();
   const rows=page.locator('.ov-contractions button');
   await expect(rows).toHaveCount(12);
