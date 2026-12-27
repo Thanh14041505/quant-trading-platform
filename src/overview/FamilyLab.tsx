@@ -30,6 +30,7 @@ export default function FamilyLab({onBacktest,feeds,history,demo,index,quotes:cu
   // Giữ nguyên dấu đầu vào lúc khởi chạy kể cả khi đổi rổ giữa chừng.
   const stamp=useMemo(()=>dataStamp(index,quotes,settings,demo),[index,quotes,settings,demo]);
   const saved=currentRun(lastRun,stamp);
+  useEffect(()=>pick(null),[stamp]);
   const [state,setState]=useState<{progress?:string;percent?:number;error?:string;unsaved?:boolean}>({});
   const [tab,setTab]=useState<'all'|'rules'|'symbols'|'today'>('all');
   const stop=()=>{cancel.current?.();cancel.current=null;};
@@ -60,14 +61,14 @@ export default function FamilyLab({onBacktest,feeds,history,demo,index,quotes:cu
   const stance=marketStance(index,breadth50).label;
   const column=(row:Report['matrix'][number])=>row.cells.find(c=>c.regime===now)?.stat?.avgR??-99;
   const best=report?.qualified.slice().sort((a,b)=>b.avg!-a.avg!)[0];
-  return <section className="ov-card hz" aria-label="Họ chiến thuật theo trạng thái thị trường">
+  return <section className="ov-card hz family-lab" aria-label="Họ chiến thuật theo trạng thái thị trường">
     <h2>10 họ chiến thuật theo thị trường</h2>
     <div className="hz-switch">
       <button disabled={!!state.progress} aria-pressed={!pit} onClick={()=>setPit(false)}>Rổ hiện tại</button>
       <button disabled={!!state.progress} aria-pressed={pit} onClick={()=>setPit(true)}>Rổ đã lưu từng phiên</button>
     </div>
     <p>{replay?<>Có rổ cho {replay.days}/{index.length} phiên · {replay.covered}/{replay.expected} lượt mã có 50 nến liên tục. Bỏ phiên thiếu rổ, dùng giá đang lưu và không co theo ngành. {replay.days===0&&'Cần lưu quyết định cuối phiên để phát lại.'}</>:'Mẫu chỉ gồm mã còn trong rổ và khớp lịch hiện tại. Kết quả có thể thiên lệch do thiếu mã đã rời rổ.'}</p>
-    <p><button onClick={run} disabled={!!state.progress||!quotes.length}>Chạy {FAMILIES.reduce((n,f)=>n+f.ids.length,0)} rule trên {count} mã</button>{' '}
+    <p className="family-run"><button onClick={run} disabled={!!state.progress||!quotes.length}>Chạy {FAMILIES.reduce((n,f)=>n+f.ids.length,0)} rule trên {count} mã</button>{' '}
       {state.progress&&<><button onClick={()=>{stop();setState({});}}>Dừng</button> <progress aria-label="Tiến độ Family Lab" value={state.percent} max={1}/> <span role="status">{state.progress}</span></>}</p>
     {state.error&&<p role="alert">{state.error}</p>}
     {state.unsaved&&<p role="alert">Không lưu được vào trình duyệt, tải lại trang sẽ mất kết quả.</p>}
@@ -80,6 +81,7 @@ export default function FamilyLab({onBacktest,feeds,history,demo,index,quotes:cu
       {tab==='rules'&&saved&&<RuleTable detail={saved.detail} now={now??null}/>}
       {tab==='symbols'&&saved&&<SymbolFits detail={saved.detail} onOpen={onOpen}/>}
       {tab==='today'&&saved&&<TodayPicks detail={saved.detail} today={saved.today} asOf={saved.asOf} restricted={stance==='Hạn chế mua mới'} onOpen={onOpen}/>}
+      {tab==='all'&&!cell&&<p>Chọn một ô có lệnh để xem từng rule và mở Backtest Lab cho mã cụ thể.</p>}
       {tab==='all'&&cell&&saved&&<div ref={explorer} tabIndex={-1}><FamilyExplorer key={cell.family.key+cell.regime} {...cell} detail={saved.detail} onOpen={onOpen} onBacktest={onBacktest} close={()=>pick(null)}/></div>}
       {tab==='all'&&<div className="hz-scroll family-matrix"><table><thead><tr><th>Họ chiến thuật</th>{Object.entries(REGIMES).map(([k,v])=><th key={k}>{v}{k===now?' (nay)':''}</th>)}</tr></thead>
         <tbody>{[...report.matrix].sort((a,b)=>column(b)-column(a)).map(row=>{const family=FAMILIES.find(f=>f.key===row.strategy)!;return <tr key={row.strategy}>
