@@ -6,7 +6,7 @@ import {billions} from '../institutional/display';
 import type {HorizonRecord} from '../decision/horizons';
 
 export type Verdict='support'|'against'|'neutral'|'missing';
-export interface Signal{source:string;verdict:Verdict;headline:string;note?:string;plan?:CandidatePlan}
+export interface Signal{source:string;verdict:Verdict;headline:string;note?:string;plan?:CandidatePlan;detail?:readonly string[];asOf?:string;href?:string}
 export interface ProfileInput{
   horizons:number[];sectorLead:boolean;actionable:boolean;stance:string;
   fit?:{strategy:string;n:number}|null; // undefined: chưa chạy backtest
@@ -35,7 +35,7 @@ function participants(flow:ProfileInput['flow']):Signal{
 function research(records:CandidateProfile['records'],horizon:HorizonRecord['horizon'],source:string):Signal{
   const r=records.find((x):x is HorizonRecord=>x.horizon===horizon);
   if(!r||r.status==='UNKNOWN')return {source,verdict:'missing',headline:'Chưa có dữ liệu'};
-  return {source,verdict:r.status==='IN_RANGE'?'support':'neutral',headline:r.reason};
+  return {source,verdict:r.status==='IN_RANGE'?'support':'neutral',headline:r.reason,asOf:r.evidence.session??undefined,detail:[r.source]};
 }
 
 export function buildSignals(x:CandidateProfile):Signal[]{
@@ -54,3 +54,38 @@ export function buildSignals(x:CandidateProfile):Signal[]{
 // Đếm, không cộng thành một điểm: chưa có số liệu để đặt trọng số.
 export const countSignals=(s:Signal[])=>({support:s.filter(v=>v.verdict==='support').length,
   against:s.filter(v=>v.verdict==='against').length,missing:s.filter(v=>v.verdict==='missing').length});
+
+// Đọc bằng chứng đã có từ ba workspace theo đúng phiên của từng nguồn.
+export function workspaceSignals(input:{
+  asOf:string;
+  sector?:import('../recommend/engine').SectorFlow;
+  analysis?:import('../model').Analysis;
+  structure?:import('../recommend/structure-confluence').StructureConfluenceRow;
+  decision?:DecisionRecord;
+  decisionAsOf?:string|null;
+}):Signal[]{
+  const {asOf,sector,analysis,decision,decisionAsOf}=input;
+  const current=analysis?.feed.sessionDate===asOf&&!analysis.priceBasis?.provisional&&!analysis.priceBasis?.needsRefresh;
+  const levels=current?analysis.technical:undefined;
+  const structure=input.structure;
+  const formation=structure?.asOf===asOf&&structure.formation.kind!=='PATTERN'?structure.formation:undefined;
+  const hasStructure=!!(formation||levels?.nearestSupport||levels?.nearestResistance);
+  const held=decisionAsOf===asOf?decision?.heldContext:null;
+  const signed=(value:number|null,label:string)=>value==null?label+' thiếu':label+' '+value.toFixed(2);
+  const formatLevel=(value:number|undefined|null)=>value==null?'Thiếu':value.toLocaleString('vi-VN')+' đ';
+  return [
+    {source:'Money Flow',href:'#money-flow',asOf:sector?asOf:undefined,
+      verdict:sector?.flow==null?'missing':sector.inflow?'support':sector.flow<0?'against':'neutral',
+      headline:sector?.note||'Chưa có dòng tiền ngành cùng phiên',
+      detail:sector?[sector.name,signed(sector.flow,'CMF ngành'),signed(sector.rs,'RS ngành'),signed(sector.momentum,'Đà RS')]:[]},
+    {source:'Hộp / Kênh',href:'#structure',asOf:hasStructure?asOf:undefined,
+      verdict:hasStructure?'neutral':'missing',
+      headline:formation?.name??(hasStructure?'Các mốc kỹ thuật gần giá':'Chưa có cấu trúc cùng phiên'),
+      detail:[
+        ...(formation?['Ghi nhận '+formation.knownAt,'Mốc xác nhận '+formatLevel(formation.trigger)]:[]),
+        ...(levels?['Hỗ trợ '+formatLevel(levels.nearestSupport?.value),'Kháng cự '+formatLevel(levels.nearestResistance?.value)]:[]),
+      ]},
+    {source:'Bàn giao dịch',href:'#desk',asOf:held?asOf:undefined,
+      verdict:held?'neutral':'missing',headline:held?held.action:'Chưa có nhận định vị thế cùng phiên',detail:held?[held.reason]:[]},
+  ];
+}
