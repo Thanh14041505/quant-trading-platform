@@ -8,12 +8,12 @@
 .ql-tools b{color:var(--ink);margin-left:5px}
 .ql-tools button[aria-pressed=true],.ql-line button[aria-pressed=true],.ql-tools button:hover,.ql-page button:hover:not(:disabled){background:color-mix(in srgb,var(--ink,#60d8ff) 12%,#0e1824);color:var(--ink,#60d8ff);border-color:color-mix(in srgb,var(--ink,#60d8ff) 55%,transparent)}
 .ql-page button:disabled{opacity:.4;cursor:default}
-.ql-block .mint,.ql-tag.mint,.ql-meter.mint,.ql-line .mint{--ink:#57e4bd}
-.ql-block .red,.ql-tag.red,.ql-meter.red,.ql-line .red{--ink:#ff899a}
-.ql-block .gold,.ql-tag.gold,.ql-line .gold{--ink:#f8c270}
-.ql-block .sky,.ql-tag.sky,.ql-line .sky{--ink:#74cfff}
+.ql-block .mint,.ql-tag.mint,.ql-meter.mint,.ql-line .mint{--ink:var(--tag-mint)}
+.ql-block .red,.ql-tag.red,.ql-meter.red,.ql-line .red{--ink:var(--tag-red)}
+.ql-block .gold,.ql-tag.gold,.ql-line .gold{--ink:var(--tag-gold)}
+.ql-block .sky,.ql-tag.sky,.ql-line .sky{--ink:var(--tag-sky)}
 .ql-block .lilac,.ql-tag.lilac{--ink:#c4a7ff}
-.ql-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:6px;padding:4px 8px;line-height:1.4;color:var(--ink);background:color-mix(in srgb,var(--ink) 11%,transparent);white-space:nowrap}
+.ql-tag{display:inline-flex;align-items:center;gap:var(--space-xs);font-size:12px;font-weight:600;border-radius:6px;padding:4px 8px;line-height:1.4;color:var(--ink);background:color-mix(in srgb,var(--ink) 11%,transparent);white-space:nowrap}
 .ql-tag:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .ql-table{overflow:auto}
 .daily-conclusion .ql-table table{border-spacing:0;width:100%;min-width:0;table-layout:auto}
@@ -28,11 +28,11 @@
 .ql-note summary{color:#b9cfdf}
 .ql-note[open] summary{font-size:0}
 .ql-note[open] summary:after{content:'− Thu gọn';font-size:12px;color:#70dbff}
-.ql-meter{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ink);min-width:125px}
+.ql-meter{display:inline-flex;align-items:center;justify-content:space-between;gap:var(--space-sm);color:var(--ink);min-width:125px}
 .ql-meter i{width:70px;background:linear-gradient(90deg,#233347 49%,#90a5c0 49% 51%,#233347 51%);height:7px;position:relative;border-radius:4px}
 .ql-meter b{position:absolute;background:currentColor;height:100%;border-radius:3px}
 .ql-unlock{padding:16px}
-.ql-factors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.ql-factors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-sm);margin-top:12px}
 .ql-factors>div{padding:12px;background:#132133;border-radius:9px}
 .ql-factors small{display:block;margin-top:8px;color:#adc1d5;font-size:12px}
 .ql-unlock progress,.daily-conclusion progress{width:175px;height:9px;accent-color:#51deba;vertical-align:middle;margin:0 10px}
@@ -41,19 +41,19 @@
 .daily-conclusion>details>summary{padding:10px 0;color:#b8d3eb;font-size:14px;font-weight:600}
 
 /* Phân tích dùng chung cho Tổng quan, Khuyến nghị và Bàn giao dịch. */
-.ql-flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.ql-flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-md);margin:12px 0}
 .ql-flows article,.daily-board .daily-plan-summary>*{padding:14px 16px;border:1px solid #2a4055;border-radius:12px;background:linear-gradient(115deg,#14273a,#0d1724)}
-.ql-flows article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+.ql-flows article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--space-sm)}
 .ql-flows small{color:#adc4da;font-size:12px;grid-column:1/-1}
 .daily-conclusion .ql-flows progress{grid-column:1/-1;width:100%;margin:0}
-.daily-board .daily-plan-summary{display:grid;grid-template-columns:auto auto 1fr;gap:8px}
+.daily-board .daily-plan-summary{display:grid;grid-template-columns:auto auto 1fr;gap:var(--space-sm)}
 .daily-board .daily-plan-summary>*{font-variant-numeric:tabular-nums;font-size:13px;color:#9fcaf7}
 .daily-board .daily-plan-summary>b{color:#60e4bf}
 .panel.ql-analysis,.rc-screen>.panel.rc-research{padding:18px;background:#0e1825;line-height:1.55;border:1px solid #263c52;border-radius:13px;min-width:0;margin:12px 0;font-size:14px}
 .ql-analysis .panel-title{padding:0;margin-bottom:8px}
 .ql-analysis h3,.ql-analysis .panel-title h3{font-size:17px;letter-spacing:-.25px;margin:0 0 6px}
 .ql-analysis p,.ql-analysis small{color:#aec2d6;font-size:13px;line-height:1.6}
-.ql-analysis .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.ql-analysis .tabs{display:flex;gap:var(--space-xs);flex-wrap:wrap;margin:12px 0}
 .ql-analysis .tabs button,.ql-analysis :is(select,input:not([type=checkbox])),.hz .ql-line input{padding:8px 11px;background:#101e30;border:1px solid #30465e;border-radius:8px;color:#c3d9ef;width:auto;max-width:100%;font-size:13px}
 .ql-analysis .tabs button[aria-pressed=true],.ql-analysis .tabs button:hover{color:#6de5ce;border-color:#388b85;background:#123635}
 .ql-analysis .tabs button span{border:0;color:#86d4fc;font-weight:650}
@@ -76,8 +76,8 @@
 .rc-screen .pattern-board .pattern-event{background:#0c1725;padding:12px;border-radius:8px;margin-bottom:6px}
 .rc-screen .pattern-board .pattern-outlook{font-size:14px;line-height:1.6}
 .rc-screen>.panel:has(>.ql-analysis){padding:14px}
-.ql-tools .mint{--ink:#57e4bd}.ql-tools .gold{--ink:#f8c270}.ql-tools .red{--ink:#ff899a}.ql-tools .sky{--ink:#74cfff}
-.candidate-conditions{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 12px;margin:0 12px 10px;background:#0a1521;border:1px solid #263b51;border-radius:8px;font-size:.82rem}
+.ql-tools .mint{--ink:var(--tag-mint)}.ql-tools .gold{--ink:var(--tag-gold)}.ql-tools .red{--ink:var(--tag-red)}.ql-tools .sky{--ink:var(--tag-sky)}
+.candidate-conditions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-xs) 12px;padding:10px 12px;margin:0 12px 10px;background:#0a1521;border:1px solid var(--surface-border);border-radius:8px;font-size:.82rem}
 .candidate-conditions>div:last-child{grid-column:1/-1}
 .candidate-conditions dt{color:#a7bdd5}
 .candidate-conditions dd{margin:2px 0 0;color:#dcecff}

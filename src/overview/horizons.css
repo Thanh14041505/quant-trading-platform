@@ -1,11 +1,11 @@
 .hz h2,.hz h3{margin:0 0 6px}
 .hz p,.hz>small{color:var(--muted)}
 .hz button{background:none;border:1px solid var(--line);border-radius:6px;color:inherit;cursor:pointer;padding:4px 8px}
-.hz-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:16px}
+.hz-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--space-sm);margin-bottom:16px}
 .hz-tabs button{display:grid;text-align:left;gap:2px}
 .hz-tabs b{font-size:1.4rem}
 .hz-tabs button[aria-pressed=true]{border-color:var(--ice);box-shadow:inset 0 -3px var(--ice)}
-.hz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.hz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--space-lg)}
 .hz-scroll{overflow-x:auto}
 .hz table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .hz td,.hz th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
@@ -27,7 +27,7 @@
 .hz .hz-grid .hz-scroll{padding:0 14px 12px;background:#0b1522;border:1px solid #23394d;border-radius:12px;min-width:0}
 .hz .hz-scroll :is(td,th){padding:9px 10px;font-size:13px;line-height:1.45}
 .hz .hz-scroll tbody tr:hover,.hz .hz-picks li:hover{background:#193046}
-.hz .hz-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hz .hz-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-sm)}
 .hz .hz-picks li{border-radius:9px;border:1px solid #263e55;background:#101e2e;padding:10px;font-size:13px}
 .hz .hz-picks li>button,.hz .hz-scroll td button,.hz .ql-table td button{color:#78dbff;font-weight:650;background:#102a3b}
 .hz .ql-line{justify-content:space-between;margin:14px 0}

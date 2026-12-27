@@ -6,6 +6,17 @@
   --down:#ff8699;
   --muted:#a0b2c9;
   --line:#263549;
+  /* Giữ cùng giá trị giữa các workspace để đồ thị, thẻ và bộ lọc dùng chung bảng màu. */
+  --surface-border:#263b51;
+  --highlight-mint:#75e6d0;
+  --tag-mint:#57e4bd;
+  --tag-red:#ff899a;
+  --tag-gold:#f8c270;
+  --tag-sky:#74cfff;
+  --space-xs:6px;
+  --space-sm:8px;
+  --space-md:12px;
+  --space-lg:16px;
   background:#080e18;
 }
 .app {background:radial-gradient(ellipse 78% 530px at 65% 0,#11233970,transparent),#080e18}
