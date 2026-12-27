@@ -1,27 +1,24 @@
 # QuantLens: tài liệu cho AI agent
 
-> Xác minh lần cuối: 27/12/2026, theo `main` tại `deb8481` (PR #114, v1.136.0).
+> Xác minh lần cuối: 27/12/2026, theo code tại `deb8481` (PR #114, v1.136.0). `main` sau đó (`5f9ba67`) chỉ thêm tài liệu.
 
-## Luật bắt buộc
+File này là cửa vào duy nhất. Đọc hết file này, rồi chỉ mở tài liệu trong `docs/agent/` đúng với việc đang làm.
 
-- Đọc file này trước mọi việc. Chỉ mở tài liệu liên kết khi việc đang làm cần tới.
-- Đổi hành vi, kiến trúc, lệnh chạy hoặc backlog thì sửa file này (hoặc file liên kết) **trong cùng PR**.
-- Khi sửa, cập nhật ngày và commit ở dòng "Xác minh lần cuối".
-- Khi code và tài liệu khác nhau: **tin code**, rồi sửa tài liệu.
+## 0. Luật bắt buộc
 
-## Cách làm việc
+1. Đọc file này trước mọi việc.
+2. Đổi hành vi, kiến trúc, lệnh, cấu hình hoặc backlog thì sửa tài liệu **trong cùng PR**, cập nhật dòng "Xác minh lần cuối".
+3. Code và tài liệu khác nhau: **tin code**, sửa tài liệu.
+4. Trao đổi, comment, README, tài liệu viết **tiếng Việt**; giải thích **vì sao** làm vậy.
+5. Một tính năng lớn: nhiều commit được, nhưng **một PR riêng**. Theo `.github/pull_request_template.md`.
+6. Trước khi viết mới, tìm code tái dùng trong [bản đồ file](docs/agent/ban-do-file.md). Repo có nhiều thứ đã làm một phần.
+7. Không tự đổi luật mua/bán, mặc định cấu hình hay cờ `alpha*` nếu chủ dự án chưa duyệt kèm đối chứng.
 
-- Trao đổi, comment code, README, tài liệu: **tiếng Việt**.
-- Comment và tài liệu giải thích **vì sao** làm vậy, không chỉ làm gì.
-- Một tính năng lớn có thể nhiều commit nhưng đi kèm **một PR riêng**.
-- Trước khi viết mới, tìm code có sẵn để tái dùng.
-- PR theo mẫu `.github/pull_request_template.md`.
+## 1. Dự án
 
-## Dự án
+QuantLens là app web để Thanh (developer, chủ dự án) tự nghiên cứu cổ phiếu Việt Nam (HOSE, HNX, UPCOM): tìm cơ hội **cân nhắc** mua đánh T+ (T+2.5), hoặc giữ trung và dài hạn, ăn cổ tức. App không đặt lệnh, không kết nối công ty chứng khoán, không có backend lưu dữ liệu người dùng.
 
-Thanh (developer) tự dùng app để tìm cơ hội **cân nhắc** mua cổ phiếu Việt Nam: đánh T+ (T+2.5), hoặc giữ trung và dài hạn, ăn cổ tức. Sàn HOSE, HNX, UPCOM. App chỉ để nghiên cứu, không đặt lệnh.
-
-Kết quả mong muốn: cuối ngày quét một lần, app trả lời được:
+**Kết quả mong muốn:** cuối ngày quét một lần, app trả lời được:
 
 1. Thị trường ra sao ở ngắn, trung, dài hạn; có nên mở mua không.
 2. Dòng tiền ở đâu; ngành và mã nào dẫn dắt ở phiên này, 5, 20, 60 phiên.
@@ -29,57 +26,91 @@ Kết quả mong muốn: cuối ngày quét một lần, app trả lời đượ
 4. Trạng thái thị trường hiện tại hợp chiến thuật nào, mã nào.
 5. Mã đang giữ cần làm gì.
 
-Pain point:
+**Pain point:** workspace chạy rời nhau, phải tự ghép; Tổng quan và Khuyến nghị cần nhiều thông tin hơn mà vẫn dễ đọc, đẹp; chiến thuật và tín hiệu trùng nhau, cần gom nhóm và chú thích; cái gì bỏ hay tinh gọn được thì đề xuất.
 
-- Các workspace chạy rời nhau, phải tự ghép; muốn chúng bổ trợ nhau.
-- Tổng quan và Khuyến nghị cần nhiều thông tin hơn nhưng phải dễ đọc, đẹp.
-- Chiến thuật và tín hiệu trùng nhau: cần gom nhóm, chú thích.
-- Cái gì bỏ hoặc tinh gọn được thì đề xuất.
+## 2. Mô hình trong đầu
 
-## Chạy, kiểm tra, triển khai
+```
+Nguồn giá → /api/market → feeds (App giữ) → worker analyze() mỗi mã → Analysis
+                                                 │
+          VNINDEX → detectRegime ──────────────► prepareSignals (admission + Focus + cấu trúc)
+                                                 │  = quyết định cuối: READY / PROBE / WAIT / BLOCKED
+                         ┌───────────────────────┼─────────────────────────┐
+                   decisionRun               useReport → RecommendReport    Bàn giao dịch
+                (sổ revision, Scanner)     (Khuyến nghị, rổ, Forward book)
+                         └──────────────► Tổng quan (kết luận cuối ngày)
+```
 
-Node 22.9 trở lên (CI dùng Node 24). React 19 + TypeScript + Vite 7.
+Ba "đường" độc lập, đừng trộn:
+
+| Đường | Vai trò | Được cấp quyền mua? |
+| --- | --- | --- |
+| Quyết định T+ (`model` → `execution` → `focus` → `recommend/engine`) | Nguồn duy nhất của "Có thể mua / Thăm dò" | Có |
+| Nghiên cứu (Family Lab, RegimeLab, Strategy Lab, Backtest, "Nên xem trước", thẻ mã) | Bằng chứng tham khảo | **Không** |
+| Cơ bản và cổ tức (`hold/`, `recommend/fundamentals`) | Nhóm Hold và thu nhập | Không đổi cổng T+ |
+
+## 3. Vì sao hay "không có mã mua" (hiểu trước khi sửa)
+
+Với cấu hình mặc định, khi VNINDEX được chấm `BEAR` hoặc `STRONG_BEAR` thì **không có mã nào ra READY/PROBE**. Đây là thiết kế, không phải lỗi:
+
+- Focus không cấp READY khi thị trường yếu; thăm dò sớm tại hỗ trợ bị tắt ở BEAR; thăm dò ngược xu hướng cần `allowCountertrend` (mặc định tắt).
+- Đường cấu trúc (mẫu hình) cũng bị gắn cổng `policy` ở BEAR.
+
+Ngoài ra một mã phải qua nhiều tầng: ≥250 nến, GTGD20 ≥ 0,5 tỷ (quét), ≥ 3 tỷ (vào Khuyến nghị), ≥ 5 tỷ (ưu tiên mua), Focus ≥ 60 điểm, có setup, giá trong vùng, R:R sau phí, đủ 1 lô. Chi tiết: [quyết định T+](docs/agent/scanner.md).
+
+## 4. Chạy nhanh
+
+Node ≥ 22.9 (CI dùng 24). React 19, TypeScript, Vite 7. Không có ESLint/Prettier trong script.
 
 ```sh
 npm ci
-npm run dev -- --port 8081     # server/local.mjs: API + Vite middleware
-npm test                       # node:test, 1207 test, khoảng 3 phút
+npm run dev -- --port 8081     # API + Vite
+npm test                       # khoảng 3 phút
 npm run build                  # tsc --noEmit && vite build
 npm run check:size             # trần gzip tải đầu
 npm run audit:decision-parity -- --verify
-npx playwright install chromium && npm run test:ui   # cần build trước
-npm start -- --port 8081       # production local
 ```
 
-CI (`.github/workflows/quality.yml`) chạy: test, parity, build, check:size, Playwright, đóng gói.
+Lần đo ngày 27/12/2026: 1207/1207 test đạt; JS tải đầu 315.266 / 320.000 byte gzip (**còn khoảng 4,7 KB**, code mới phải `lazy()`); CSS 26.014 / 38.000. Thêm chi tiết: [vận hành](docs/agent/van-hanh.md).
 
-Triển khai Vercel: `vercel.json` (output `dist`, hàm `api/*.mjs`; `market`, `finfo`, `institutional` có `maxDuration` 30 giây).
+## 5. Đọc tài liệu nào
 
-Biến môi trường (chỉ ghi tên, không ghi giá trị): `MARKET_API_KEY`, `PORT`, `MARKET_CACHE_DIR`, `FINFO_CACHE_DIR`, `ATTENTION_NEWS_CACHE_DIR`, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+| Việc | Tài liệu |
+| --- | --- |
+| Hiểu cấu trúc, state, worker, điều hướng | [kien-truc.md](docs/agent/kien-truc.md) |
+| Nguồn giá, cache, snapshot, API, dữ liệu tổ chức và cơ bản | [du-lieu.md](docs/agent/du-lieu.md) |
+| Tín hiệu mua T+, cổng, Focus, ticket | [scanner.md](docs/agent/scanner.md) |
+| Khuyến nghị, Hold, cổ tức, rổ dài hạn | [khuyen-nghi-hold.md](docs/agent/khuyen-nghi-hold.md) |
+| Tổng quan, trạng thái thị trường, thẻ mã, Family Lab | [tong-quan.md](docs/agent/tong-quan.md) |
+| Mọi loại backtest, sổ tín hiệu, mô phỏng danh mục | [backtest.md](docs/agent/backtest.md) |
+| Từng màn hình làm gì | [workspace.md](docs/agent/workspace.md) |
+| IndexedDB, localStorage, phiên bản | [luu-tru.md](docs/agent/luu-tru.md) |
+| Settings, ngưỡng, hằng số | [cau-hinh.md](docs/agent/cau-hinh.md) |
+| Thuật ngữ T+, VSA, Wyckoff, R... | [thuat-ngu.md](docs/agent/thuat-ngu.md) |
+| Chạy, test, deploy, công thức làm việc | [van-hanh.md](docs/agent/van-hanh.md) |
+| File nào làm gì | [ban-do-file.md](docs/agent/ban-do-file.md) |
+| Việc cần làm, vấn đề đã biết | [backlog.md](docs/agent/backlog.md) |
 
-**Trần bundle:** JS tải đầu 315.266 / 320.000 byte gzip (còn khoảng 4,7 KB). Code mới nên nạp bằng `lazy()`.
+## 6. Bất biến không được phá
 
-## Tài liệu chi tiết
+1. Nghiên cứu (backtest, Family Lab, thẻ mã, "Nên xem trước") **không đổi cổng mua, không đổi logic BÁN/GIỮ**.
+2. Gợi ý mua phải tôn trọng cổng thị trường.
+3. Thiếu dữ liệu ghi là thiếu; không coi là xấu, không điền 0, không nội suy, không kéo giá phiên trước.
+4. Không nhìn trước tương lai: chỉ dùng nến đã chốt (16:00 giờ VN), pivot chỉ dùng sau nến xác nhận, tuần/tháng chỉ dùng kỳ đã đóng, tín hiệu khớp từ phiên sau.
+5. Có tính phí, thuế, trượt giá, bước giá, trần sàn và T+.
+6. Không trộn giá điều chỉnh với giá thô; không trộn giá trị khớp thật với ước lượng trong một cửa sổ; không trộn Demo với Live.
+7. Không dời SL/TP để đạt R:R.
+8. Sổ quan sát (quyết định, Forward, nhật ký Desk, sổ tín hiệu) giữ bản ghi đầu, không ghi đè.
+9. Không cộng tín hiệu thành điểm tổng khi chưa có số liệu đặt trọng số. Ngoại lệ đang có: Focus, điểm Khuyến nghị, thứ tự "Nên xem trước".
 
-- [Kiến trúc, luồng dữ liệu, lưu trữ, workspace](docs/agent/kien-truc.md): đọc khi thêm màn hình, sửa dữ liệu hoặc nối workspace.
-- [Logic lõi: cổng mua, trạng thái thị trường, backtest, T+ và phí](docs/agent/logic-loi.md): đọc trước khi đụng tín hiệu, khuyến nghị, backtest.
-- [Backlog và vấn đề mở](docs/agent/backlog.md): đọc trước khi nhận việc.
+## 7. Bẫy thường gặp
 
-## Bất biến không được phá
-
-1. Backtest, Family Lab, thẻ mã, "Nên xem trước" chỉ để nghiên cứu: **không đổi cổng mua Scanner, không đổi logic BÁN/GIỮ**.
-2. Gợi ý mua phải tôn trọng cổng thị trường. Lưu ý hiện có 3 định nghĩa trạng thái, xem [logic lõi](docs/agent/logic-loi.md#trạng-thái-thị-trường).
-3. Thiếu dữ liệu ghi là thiếu, không coi là xấu hay bằng 0.
-4. Không nhìn trước tương lai; tính trên nến đã chốt (mốc 16:00 giờ Việt Nam).
-5. Có tính phí và T+.
-6. Không cộng tín hiệu thành một điểm tổng khi chưa có số liệu đặt trọng số. Ngoại lệ đang có sẵn: thứ tự "Nên xem trước" (`connectDots`) và điểm của Khuyến nghị tổng hợp.
-7. Sổ đã lưu (quyết định, tín hiệu) chỉ thêm, không ghi đè bản cũ.
-8. Dữ liệu Demo không trộn với dữ liệu thật.
-
-## Giới hạn đã biết
-
-- Dữ liệu nằm trong trình duyệt theo từng địa chỉ; đổi máy, đổi cổng là không thấy.
-- Rổ quét là các mã hiện có, không gồm mã đã hủy niêm yết (thiên lệch sống sót).
-- Nến ngày không cho biết thứ tự trong phiên hay hàng đợi lệnh.
-- 56 rule trên hàng trăm mã dễ ra kết quả đẹp do may mắn.
-- Mốc 16:00 là quy ước, không phải lịch nghỉ lễ của sàn.
+- Có **3 định nghĩa trạng thái thị trường** khác nhau ([tong-quan.md](docs/agent/tong-quan.md#ba-định-nghĩa-trạng-thái-thị-trường)).
+- Có **2 sổ tín hiệu thật** đã tồn tại (Forward và Sổ theo dõi tín hiệu). Đừng viết sổ thứ ba.
+- Phí của RegimeLab/Family Lab (0,4%) khác phí mặc định của app (khoảng 0,6%).
+- Giá lưu bằng **VND**, UI hiện **nghìn đồng**. `minValue` trong Settings tính bằng **triệu đồng**.
+- `risk`, `maxPosition`, phí trong Settings là **phần trăm**.
+- Khóa lưu trữ tên `tplus-*` là tên cũ của app; đổi tên là mất dữ liệu người dùng.
+- Đổi cách mô phỏng Family Lab phải tăng `METHOD`; đổi luật quyết định phải xét `POLICY_VERSION`.
+- Đổi `classifyRegime` phải đổi `decision/market-unlock.ts`.
+- `api/*.mjs` chỉ re-export; logic nằm ở `server/`.

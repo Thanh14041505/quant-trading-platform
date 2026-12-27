@@ -1,74 +1,71 @@
-# Kiến trúc và workspace
+# Kiến trúc
 
-## Thư mục
+Liên quan: [dữ liệu](du-lieu.md) · [quyết định T+](scanner.md) · [lưu trữ](luu-tru.md)
+
+## Tổng thể
+
+Ứng dụng một trang chạy chủ yếu trên trình duyệt. Máy chủ chỉ làm proxy lấy dữ liệu công khai, chuẩn hóa và cache. Mọi phân tích, sổ và cấu hình ở máy người dùng.
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `src/` | Giao diện và logic chạy trên trình duyệt |
-| `api/` | Hàm serverless Vercel, mỗi file chỉ re-export handler trong `server/` |
-| `server/` | Handler lấy dữ liệu và máy chủ local (`local.mjs`) |
-| `tests/`, `e2e/` | Unit test (node:test), Playwright |
-| `scripts/` | Audit, nghiên cứu, stress, đóng gói |
-| `docs/` | Ghi chú phát hành và nghiên cứu (lịch sử, không phải mô tả hiện trạng) |
+| `src/` | UI (React) và logic tính toán |
+| `server/` | Handler lấy dữ liệu, máy chủ local `local.mjs` |
+| `api/` | Hàm serverless Vercel, mỗi file một dòng re-export từ `server/` |
+| `tests/` | node:test (`*.test.ts`, `*.test.tsx`) |
+| `e2e/` | Playwright |
+| `scripts/` | Audit, nghiên cứu (`study-*`), stress, đóng gói |
+| `docs/` | Ghi chú phát hành, nghiên cứu (lịch sử) và `docs/agent/` |
 
-## Điểm vào
+Vừa có TypeScript vừa có `.mjs`/`.jsx` (phần `hold/`, `market-map/`, `cycle/`, `research/`, `server/`). File mới nên viết TypeScript.
 
-- `src/main.tsx` → `src/App.tsx` (khoảng 2.300 dòng; giữ state chung, điều hướng theo hash).
-- Điều hướng: `screenFromHash` trong `src/workspace/ui-state.ts`. Workspace nạp bằng `lazy()`.
-- API: `/api/market`, `/api/finfo`, `/api/institutional`, `/api/attention-news`, `/api/corporate-disclosures`. Đặt `MARKET_API_KEY` thì phải gửi header `x-market-key`.
+## Điểm vào và state
 
-## Luồng dữ liệu
+`src/main.tsx` → `src/App.tsx`. App không dùng thư viện quản lý state; `App.tsx` giữ state chung và truyền xuống:
 
-```
-VNDirect (dự phòng VPS) → server/market.mjs (cache RAM + đĩa) → /api/market
-  → src/data.ts, src/market-feed.ts → feeds: Record<mã, Feed> (App)
-  → use-analysis.ts → analysis.worker.ts → model.analyze() → Analysis
-  → recommend/use-report.ts → RecommendReport (+ decisionRun, horizonRun)
-  → các workspace
-VNDirect finfo → server/finfo.mjs → hold/client.mjs → Fundamental & Hold
-CafeF, CRQuant → server/institutional.mjs → institutional/client.ts → Ngoại & tự doanh
-```
+| State | Ý nghĩa |
+| --- | --- |
+| `settings` | Cấu hình (`model.ts` → `defaults`) |
+| `feeds` | `Record<mã, Feed>`: nến + nguồn + giờ tải; luôn kèm `VNINDEX` |
+| `errors` | Mã tải lỗi |
+| `mode` | `live` hoặc `demo` |
+| `screen`, `selected` | Màn hình và mã đang mở |
+| `key` | Access key cho API, chỉ giữ trong phiên |
 
-Lượt "cuối phiên" ở Tổng quan: `overview/use-close-job.ts`, `close-job.ts`.
+## Chuỗi tính toán trong App
+
+1. `useAnalysis` → `analysis-pipeline` → `analysis-pool` (1 hoặc 2 worker) → `analysis.worker` → `model.analyze()`. Một lô đang chạy tại một thời điểm; đầu vào mới thay thế, không xếp hàng. Tính lại khi qua mốc 16:00 hoặc nửa đêm giờ VN.
+2. `useSectorContext` (ngành), `useParticipantHistory` (ngoại, tự doanh), `alpha/universe` (xếp hạng RS, ngành, tỷ trọng).
+3. Chỉ khi mọi `Analysis` khớp đúng feed và settings hiện tại (`canFinalize`) mới chạy `prepareSignals`.
+4. `buildDecisionRun` → `useDecisionLedger` (lưu revision).
+5. `useReport` → `buildRecommendations` → `RecommendReport` (dùng chung cho Khuyến nghị và Tổng quan).
+6. `useLedger` (Bàn giao dịch).
+
+Hệ quả khi sửa: thêm trường vào `Analysis`/`Settings` phải xét `analysisSettingsKey`/`settingsKey` (`desk/settings-key.ts`) để không dùng kết quả cũ.
+
+## Điều hướng
+
+Theo hash, `src/workspace/ui-state.ts` → `screenFromHash`:
+
+`#overview`, `#recommend`, `#structure`, `#institutional`, `#desk` (`#desk-watch`, `#desk-attention`), `#money-flow`, `#market-map` (`#map-stock-…`), `#hold`, `#backtest`, `#strategy-lab` (cùng màn hình Backtest), `#stock-…`, `#scanner-<tab>`.
+
+`workspace/WorkspaceSlot.tsx`: màn hình chỉ được dựng khi ghé lần đầu (hoặc `background`), sau đó ẩn chứ không hủy, để giữ bộ lọc và worker đang chạy. Khuyến nghị được dựng nền khi Live và đã quét xong, nhờ đó sổ Forward tự ghi mà không cần mở màn hình.
 
 ## Worker
 
-Việc nặng chạy trong worker: phân tích (`analysis-pool.ts`, `analysis.worker.ts`), Family Lab (`overview/families-run.ts`, tối đa 6 luồng), Backtest Lab (`lab/jobs.ts`, `matrix.worker.ts`), Market Map, Hold, Money Flow, replay, portfolio, policy. Riêng backtest 3 chiến thuật (`overview/RegimeLab.tsx`) **chạy trên luồng chính**.
+| Việc | File |
+| --- | --- |
+| Phân tích mỗi mã | `analysis.worker.ts` |
+| Family Lab (tối đa 6 luồng) | `overview/families.worker.ts`, `families-run.ts` |
+| Backtest Lab | `backtest.worker.ts`, `bulk-backtest.worker.ts`, `lab/matrix.worker.ts`, `exit-study.worker.ts` |
+| Strategy Lab | `strategy-lab/worker.ts`, `profile.worker.ts` |
+| Kiểm định | `validation/study.worker.ts`, `setup-evidence.worker.ts` |
+| Chính sách, replay, xếp hạng, danh mục | `decision/policy*.worker.ts`, `replay/worker.ts`, `ranking/worker.ts`, `portfolio/worker.ts`, `signal-events/worker.ts` |
+| Khác | `hold/*.worker.js`, `market-map/*.worker.js`, `money-flow/study.worker.ts`, `structure/scan.worker.js`, `workspace/changes.worker.ts` |
 
-## Lưu trữ trong trình duyệt
+Ngoại lệ: backtest 3 chiến thuật (`overview/RegimeLab.tsx`) chạy trên **luồng chính**.
 
-| Nơi | Khóa | Nội dung |
-| --- | --- | --- |
-| IndexedDB | `tplus-snapshots` | Giá đã quét (`tplus.snapshot` ở localStorage chỉ là con trỏ) |
-| IndexedDB | `tplus-decision-runs-v1` | Revision quyết định T+ (nguồn của Sổ theo dõi tín hiệu) |
-| IndexedDB | `tplus-horizon-runs-v1` | Revision theo kỳ hạn |
-| IndexedDB | `tplus-signal-ledger-v1` | Nhật ký của Bàn giao dịch |
-| IndexedDB | `tplus-fundamental-v1`, `tplus-backtest`, `tplus-exact-profiles`, `tplus-recommend-sessions` | Cơ bản, Backtest Lab, hồ sơ, phiên khuyến nghị |
-| localStorage | `quantlens.family-lab.v1` | Lượt Family Lab gần nhất |
-| localStorage | `tplus-ledger-v1-live` / `-demo` | Vị thế đang giữ |
-| localStorage | `tplus.settings`, `tplus.desk.*`, `tplus.ui.*` | Cài đặt, theo dõi, giao diện |
+## Hiệu năng và gói tải
 
-Bảng này không liệt kê hết khóa. Tên `tplus-*` là tên cũ: đổi sẽ làm mất dữ liệu người dùng.
-
-## Workspace
-
-| Workspace | Code chính | Vào | Ra |
-| --- | --- | --- | --- |
-| Tổng quan | `overview/`, `decision/`, `journal/` | feeds, analyses, report, dòng tiền tổ chức | Kết luận phiên, "Nên xem trước", Family Lab, sổ tín hiệu |
-| Khuyến nghị tổng hợp | `recommend/` | analyses, cơ bản, cổ tức, tổ chức | `RecommendReport`, decisionRun |
-| T+ Scanner | `App.tsx`, `workspace/`, `model.ts`, `execution.ts` | feeds, settings | `Analysis` mỗi mã |
-| Hộp / Kênh / Mẫu hình | `structure/` | feeds | Cấu trúc D/W/M |
-| Bàn giao dịch | `desk/` | analyses, giá theo dõi | Cảnh báo, kế hoạch vốn, nhật ký |
-| Ngoại và tự doanh | `institutional/` | API tổ chức | Lịch sử ròng theo phiên |
-| Money Flow | `money-flow/` | feeds | Dòng tiền ngành, mã |
-| T+ Market Map | `market-map/` | feeds, ngành | Bản đồ, luân chuyển |
-| Backtest Lab | `lab/`, `BacktestLab.tsx`, `strategy-lab/` | feeds | Bảng lệnh, metrics, ma trận |
-| Fundamental & Hold | `hold/` | API finfo, giá | Định giá, cổ tức, vùng theo dõi |
-| Cài đặt | `SettingsModal.tsx`, `model.ts` (`defaults`) | người dùng | `Settings` |
-
-## Chỗ các workspace đã nối với nhau
-
-- Thẻ mã (`overview/profile.ts`) đọc: giá, ngành, ngoại/tự doanh, cơ bản, cổ tức, backtest 3 chiến thuật, Scanner, Money Flow, Hộp/Kênh, Bàn giao dịch.
-- Ba rổ mục tiêu (`overview/Baskets.tsx`) đọc thẳng `RecommendReport`.
-- Cảnh báo mã đang giữ (`research/holding-warnings.ts`): giá, VNINDEX, tổ chức.
-- **Chưa nối:** kết quả Family Lab (56 rule) không đi vào thẻ mã.
+- `scripts/check-bundle.mjs` tính toàn bộ đồ thị import tĩnh từ `index.html`; tách chunk mà vẫn import tĩnh không giúp giảm.
+- Workspace và module nặng nạp bằng `lazy()` / `import()`.
+- Nhiều chỗ cache bằng `WeakMap` theo object feed: feed được coi là **bất biến**, cập nhật bằng cách thay object, không sửa tại chỗ.
