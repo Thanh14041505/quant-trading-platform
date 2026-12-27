@@ -19,6 +19,7 @@ import type {OpenSetup} from '../recommend/StructureSetups';
 import type {RecommendReport} from '../recommend/engine';
 import {ScanStrip} from './ScanStrip';
 // Tải lười để không làm nặng gói khởi động.
+const SessionDigest=lazy(()=>import('./SessionDigest'));
 const ShortlistReplay=lazy(()=>import('./ShortlistReplay'));
 const PositionAlerts=lazy(()=>import('./PositionAlerts'));
 const HorizonBoard=lazy(()=>import('./HorizonBoard'));
@@ -170,6 +171,9 @@ export function Overview({settings,report,apiKey,active,analyses,execution,daily
     <div className="tabs daily-tabs" role="group" aria-label="Góc nhìn cuối phiên">
       {Object.entries({today:'Hôm nay làm gì',market:'Thị trường',research:'Nghiên cứu',all:'Xem toàn bộ'}).map(([k,label])=><button key={k} aria-pressed={section===k} onClick={()=>switchTo(k)}>{label}</button>)}
     </div>
+    {today&&!demo&&!working&&<ScreenBoundary><Suspense fallback={null}>
+      <SessionDigest run={daily.run} report={report} analyses={analyses} participants={daily.participants} onOpen={onOpen}/>
+    </Suspense></ScreenBoundary>}
     {section==='research'&&<section className="ov-card"><h2>Đối chiếu quyết định</h2><p>{daily.book.status} · {daily.book.saved.length} phiên bản</p><a href="#scanner-list">Phễu Scanner</a> · <a href="#strategy-lab">Strategy Lab</a> · <a href="#desk">Nhật ký quyết định</a></section>}
     {(today||charts)&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
     {studies&&!working&&<ScreenBoundary><Suspense fallback={null}><RegimeLab index={benchmark} quotes={quotes} breadth50={market.breadth50} onOpen={onOpen}/></Suspense></ScreenBoundary>}
