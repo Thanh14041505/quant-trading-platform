@@ -2,13 +2,13 @@
 .stock-profile header{display:flex;align-items:start;justify-content:space-between;gap:18px}
 .stock-profile header h2,.stock-profile header p{margin:0 0 4px}
 .stock-profile header small,.stock-profile-evidence dt{color:#9eb8d2}
-.stock-profile header strong{display:block;font-size:1.25rem;color:#75e6d0;text-align:right}
-.stock-profile-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.stock-profile header strong{display:block;font-size:1.25rem;color:var(--highlight-mint);text-align:right}
+.stock-profile-tabs{display:flex;gap:var(--space-xs);flex-wrap:wrap;margin:12px 0}
 .stock-profile-tabs button{padding:8px 12px;background:#102034;border:1px solid #2c425c;border-radius:7px;color:#bad5ec;cursor:pointer}
 .stock-profile-tabs button[aria-pressed=true]{background:#123432;border-color:#318470;color:#89f2d9}
-.stock-profile-evidence{padding:12px 14px;background:#0c1826;border:1px solid #263b51;border-radius:9px}
+.stock-profile-evidence{padding:12px 14px;background:#0c1826;border:1px solid var(--surface-border);border-radius:9px}
 .stock-profile-evidence>strong{color:#8dddf5}
 .stock-profile-evidence p{margin:6px 0 10px}
 .stock-profile-evidence details{margin:10px 0}
-.stock-profile-evidence dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:10px 0}
+.stock-profile-evidence dl{display:grid;grid-template-columns:max-content 1fr;gap:var(--space-xs) 14px;margin:10px 0}
 .stock-profile-evidence dd{margin:0}
