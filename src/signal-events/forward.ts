@@ -69,7 +69,7 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
 
 export type Scenario='MANAGED'|'OPEN'|'RETEST'|'SPLIT'|'STRESS';
 type Barrier='SL'|'TP1'|'TIME'|'RULE';
-export interface ExitExperiment {exitAfterClose:ReadonlySet<string>}
+export interface ExitExperiment {exitAfterClose:ReadonlySet<string>;disableTakeProfit?:boolean}
 export type Outcome={state:'MISSING'|'PENDING'|'LOCKED'}
  |{state:'NO_FILL';revisited?:boolean}
  |{state:'CLOSED';barrier:Barrier;entry:number;exit:number;held:number;netPct:number;deferred:boolean;partial?:{shares:number;price:number;index:number};path?:ReturnType<typeof pricePath>;knownOn?:string;mae?:number;mfe?:number};
@@ -113,7 +113,7 @@ export function settleTicket(t:ForwardSignal,bars:Candle[],horizon:number,scenar
     const sellable=i>=t.minSellSessions&&!lockedSide(b,prior,t.exchange,'SELL');
     // A breached stop remains an exit request. An unavailable profit never does.
     const leg=split?nextLeg(shares,sold,t.target,t.target2,t.limits):{target:t.target,quantity:shares};
-    const target=sellable&&leg&&(!sold||prior>=t.target)?leg.target:null;
+    const target=!experiment?.disableTakeProfit&&sellable&&leg&&(!sold||prior>=t.target)?leg.target:null;
     let touch=deferred?null:firstTouch(b,trail.stop,target);
     if(barrier==='RULE'&&!sellable&&firstTouch(b,trail.stop,null)?.barrier==='SL')barrier='SL';
     if(leg&&touch?.barrier==='TP1'&&sold+leg.quantity<shares&&i<horizon-1){
