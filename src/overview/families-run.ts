@@ -1,7 +1,7 @@
 // Chia mã cho nhiều worker chạy song song. Trả về hàm dừng tất cả.
 import type {Candle} from '../quant/types';
 import type {Settings} from '../model';
-import type {Quote} from './market';
+import type {FamilyQuote as Quote} from './family-history';
 import {regimeSeries} from './regime-lab';
 import type {buildReport,SymbolResult} from './families-core';
 
