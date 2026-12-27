@@ -1,6 +1,6 @@
-import {CloseFunnel} from './CloseFunnel';
 import {Compact,Tag,Note} from './Compact';
 import {SessionAudit} from './SessionAudit';
+import {CloseFunnel} from './CloseFunnel';
 import {useMemo} from 'react';
 import './daily-conclusion.css';
 import {price,type Analysis,type Feed,type Settings} from '../model';
@@ -48,7 +48,6 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
    <p>Chưa có vị thế trong Sổ giao dịch.</p>}
   {!c?<p>Chưa có quyết định cuối: đợi quét xong toàn bộ.</p>:<>
   <h3>Cơ hội T+ <Tag>{asOf}</Tag></h3>
-  {run&&<CloseFunnel key={run.id} run={run} onOpen={onOpen}/>}
   {!c.buy.length&&<p>{noTicketSummary(c)}</p>}
   <Compact key={run?.id} name="cơ hội T+" identify={r=>r.symbol+' '+r.setup+' '+r.status+' '+r.why}
    groups={[{label:'Có thể mua',tone:'mint',items:c.buy},{label:'Canh phiên sau',tone:'sky',items:c.pending},
@@ -62,6 +61,7 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
   <small>Phiên {asOf} · revision {run?.id}</small>
   </>}
   {!demo&&<FlowSection display={display} scope={scope} feeds={feeds} snapshot={snapshot} benchmark={feeds.VNINDEX} report={report} participants={participants} asOf={asOf} marks={marks} onOpen={onOpen}/>}
+  {c&&run&&<CloseFunnel key={run.id} run={run} onOpen={onOpen}/>}
   <HoldSection key={report?.horizonRun?.id} parent={c?run?.id:undefined} report={report} demo={demo} onOpen={onOpen}/>
   {!demo&&<JournalPanel {...book} feeds={feeds}/>}
  </details>;
