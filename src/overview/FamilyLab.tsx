@@ -9,30 +9,29 @@ import {REGIMES,ENOUGH,regimeAdvice,type familyReport} from './regime-lab';
 import {SMART_PRESETS} from '../smart-filters';
 import {RuleTable,SymbolFits} from './FamilyDetail';
 import TodayPicks from './TodayPicks';
+import {runFamilies} from './families-run';
 import {dataStamp,loadRun,saveRun,type SavedRun} from './family-store';
 
 type Report=ReturnType<typeof familyReport>;
 const r=(v:number)=>`${v>0?'+':''}${v.toFixed(2)}R`;
 
 export default function FamilyLab({index,quotes,settings,breadth50,onOpen}:{onOpen:(s:string)=>void;index:Candle[];quotes:Quote[];settings:Settings;breadth50:{above:number;covered:number}}){
-  const worker=useRef<Worker|null>(null);
+  const cancel=useRef<(()=>void)|null>(null);
   const [saved,setSaved]=useState<SavedRun|null>(loadRun);
   const [state,setState]=useState<{progress?:string;error?:string;unsaved?:boolean}>({});
   const [tab,setTab]=useState<'all'|'rules'|'symbols'|'today'>('all');
-  const stop=()=>{worker.current?.terminate();worker.current=null;};
+  const stop=()=>{cancel.current?.();cancel.current=null;};
   useEffect(()=>stop,[]);
   const run=()=>{
     stop();
-    const w=new Worker(new URL('./families.worker.ts',import.meta.url),{type:'module'});
-    worker.current=w;setState({progress:'Đang chuẩn bị'});
-    w.onmessage=e=>{
-      if(e.data.report){
-        const next:SavedRun={stamp:dataStamp(index,quotes),asOf:vnDateFromUnix(index.at(-1)!.time),report:e.data.report,detail:e.data.detail,today:e.data.today,failed:e.data.failed};
-        setSaved(next);setState({unsaved:!saveRun(next)});stop();}
-      else setState({progress:`Đã chạy ${e.data.done}/${e.data.total} mã`});
-    };
-    w.onerror=()=>{setState({error:'Không chạy được. Thử tải lại trang.'});stop();};
-    w.postMessage({index,quotes,settings});
+    setState({progress:'Đang chuẩn bị'});
+    cancel.current=runFamilies({index,quotes,settings},{
+      progress:(done,total)=>setState({progress:`Đã chạy ${done}/${total} mã`}),
+      done:out=>{
+        const next:SavedRun={stamp:dataStamp(index,quotes),asOf:vnDateFromUnix(index.at(-1)!.time),...out};
+        setSaved(next);setState({unsaved:!saveRun(next)});cancel.current=null;},
+      error:()=>{setState({error:'Không chạy được. Thử tải lại trang.'});cancel.current=null;},
+    });
   };
   const report=saved?.report,now=report?.current,stale=!!saved&&saved.stamp!==dataStamp(index,quotes);
   const stance=marketStance(index,breadth50).label;

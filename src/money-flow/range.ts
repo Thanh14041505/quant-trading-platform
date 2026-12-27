@@ -11,9 +11,15 @@ export function rangeAt(c:Candle[],at=c.length-1,scale:Scale='MEDIUM'):TradingRa
  const recent=c.slice(Math.max(1,at-20),at),atr=mean(recent.map((b,k)=>{const prev=c[Math.max(0,at-recent.length+k-1)];return Math.max(b.high-b.low,Math.abs(b.high-prev.close),Math.abs(b.low-prev.close));}));
  const tol=Math.max(atr*.6,c[end].close*.008);
  for(let i=start;i+right<=end;i++){
-  const w=c.slice(i-right,i+right+1);
-  if(w.every((b,k)=>k===right||(k<right?b.high<=c[i].high:b.high<c[i].high)))p.push({i,price:c[i].high,kind:'H'});
-  if(w.every((b,k)=>k===right||(k<right?b.low>=c[i].low:b.low>c[i].low)))p.push({i,price:c[i].low,kind:'L'});
+  // Dò đỉnh/đáy bằng vòng lặp, dừng sớm: cùng điều kiện cũ nhưng không tạo mảng phụ mỗi nến.
+  const high=c[i].high,low=c[i].low;let top=true,bottom=true;
+  for(let j=i-right;j<=i+right&&(top||bottom);j++){
+   if(j===i)continue;const b=c[j];
+   if(top&&!(j<i?b.high<=high:b.high<high))top=false;
+   if(bottom&&!(j<i?b.low>=low:b.low>low))bottom=false;
+  }
+  if(top)p.push({i,price:high,kind:'H'});
+  if(bottom)p.push({i,price:low,kind:'L'});
  }
  const candidates:TradingRange[]=[];
  for(const first of p.filter(x=>end-x.i+1>=min).slice(-24)){
