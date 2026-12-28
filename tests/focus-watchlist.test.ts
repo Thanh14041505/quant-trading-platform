@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FULL_WATCHLIST,LEGACY_FULL_WATCHLIST,WATCHLIST_ADDED} from '../src/quant/config';
-import {SCREENSHOT_WATCHLIST,TYPED_WATCHLIST} from '../src/quant/watchlist-additions';
+import {DEFAULT_WATCHLIST,FULL_WATCHLIST,LEGACY_FULL_WATCHLIST,WATCHLIST_ADDED} from '../src/quant/config';
+import {SCREENSHOT_WATCHLIST,TYPED_WATCHLIST,REQUESTED_WATCHLIST} from '../src/quant/watchlist-additions';
 import {analyze,demoFeeds,defaults,parseWatchlist} from '../src/model';
 import type {Analysis,Feed} from '../src/model';
 import {makeLongTicket} from '../src/execution';
@@ -22,11 +22,19 @@ function scenario(symbol='FPT'):{a:Analysis;benchmark:Feed;asOf:string}{
  return {a,benchmark,asOf};
 }
 test('expanded universe is exactly the deduplicated union; every supplied code remains present',()=>{
- const union=new Set([...LEGACY_FULL_WATCHLIST,...SCREENSHOT_WATCHLIST,...TYPED_WATCHLIST]);
+ const union=new Set([...LEGACY_FULL_WATCHLIST,...SCREENSHOT_WATCHLIST,...TYPED_WATCHLIST,...REQUESTED_WATCHLIST]);
  assert.deepEqual(FULL_WATCHLIST,[...union]);assert.equal(WATCHLIST_ADDED.length,union.size-LEGACY_FULL_WATCHLIST.length);
- for(const s of [...LEGACY_FULL_WATCHLIST,...SCREENSHOT_WATCHLIST,...TYPED_WATCHLIST])assert.ok(FULL_WATCHLIST.includes(s),s);
+ for(const s of [...LEGACY_FULL_WATCHLIST,...SCREENSHOT_WATCHLIST,...TYPED_WATCHLIST,...REQUESTED_WATCHLIST])assert.ok(FULL_WATCHLIST.includes(s),s);
  assert.deepEqual(FULL_WATCHLIST.slice(0,LEGACY_FULL_WATCHLIST.length),LEGACY_FULL_WATCHLIST);assert.ok(FULL_WATCHLIST.includes('CK8'));assert.ok(FULL_WATCHLIST.includes('HIO'));assert.ok(FULL_WATCHLIST.includes('CQN'));assert.ok(!FULL_WATCHLIST.includes('CON'));
  assert.equal(parseWatchlist([...FULL_WATCHLIST,'ZZTEST','FPT'].join(',')).length,FULL_WATCHLIST.length+1);
+});
+test('bốn mã mới xuất hiện đúng một lần trong rổ mặc định và rổ rộng',()=>{
+ for(const symbol of ['L14','THD','HTN','VCP']){
+  assert.equal(parseWatchlist(defaults.watchlist).filter(s=>s===symbol).length,1);
+  assert.equal(FULL_WATCHLIST.filter(s=>s===symbol).length,1);
+ }
+ assert.equal(DEFAULT_WATCHLIST.length,24);
+ assert.equal(FULL_WATCHLIST.length,358);
 });
 test('watchlist accepts more than300 and caps at1000, with no truncation',()=>{
  assert.equal(parseWatchlist(FULL_WATCHLIST.join(',')).length,FULL_WATCHLIST.length);const many=Array.from({length:1000},(_,i)=>'Z'+i);assert.equal(parseWatchlist(many.join(',')).length,1000);assert.throws(()=>parseWatchlist([...many,'EXTRA'].join(',')));

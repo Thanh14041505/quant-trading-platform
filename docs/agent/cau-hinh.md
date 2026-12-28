@@ -6,7 +6,7 @@
 
 | Khóa | Mặc định | Giới hạn | Ghi chú |
 | --- | --- | --- | --- |
-| `watchlist` | danh sách ngắn trong `quant/config.ts` | 1–1000 mã | Rổ lớn chọn trong UI |
+| `watchlist` | 24 mã trong `quant/config.ts` | 1–1000 mã | Bổ sung rổ 358 mã từ Cài đặt |
 | `bars` | 3000 | 400/800/1000/2000/3000 | |
 | `capital` | 100.000.000 | 1e5–1e14 | VND |
 | `risk` | 1 | 0,01–10 | % vốn mỗi lệnh |
@@ -42,3 +42,5 @@
 | RegimeLab: phí / giữ tối thiểu / tối đa / đủ mẫu | 0,4% / 3 / 10 / 30 | `overview/regime-lab.ts` |
 
 `quant/config.ts` → `DEFAULT_CONFIG` còn các giá trị như `minRrSwing: 2.0`, `minTpPct: 7`; `prepareAnalysis` ghi đè phần lớn bằng Settings. Đọc đúng chỗ trước khi kết luận ngưỡng đang dùng.
+
+L14, THD, HTN và VCP nằm trong cả rổ mặc định, rổ rộng và rổ 204 mã của Backtest Lab. Với danh sách đã lưu, dùng nút **Bổ sung danh sách rộng** để thêm mã còn thiếu và giữ mã tự nhập.

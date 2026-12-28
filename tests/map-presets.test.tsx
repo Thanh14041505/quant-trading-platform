@@ -74,7 +74,7 @@ test('default demo has three naturally classified early rotation bank members an
  assert.equal(bank.members.length,9);
  assert.equal(bank.presetBreadth.counts.EARLY,3);
  assert.equal(bank.presetBreadth.counts.UNKNOWN,1);
- assert.deepEqual(result.stocks.filter(stock=>stock.industry.id===bank.id&&stock.preset.current.group==='EARLY').map(stock=>stock.symbol),['MBB','VCB','CTG']);
+ assert.deepEqual(result.stocks.filter(stock=>stock.industry?.id===bank.id&&stock.preset.current.group==='EARLY').map(stock=>stock.symbol),['MBB','VCB','CTG']);
  assert.match(result.missing.BID,/Mẫu DEMO chưa có nến ngày/);
 });
 

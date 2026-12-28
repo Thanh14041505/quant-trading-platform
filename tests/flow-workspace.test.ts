@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import {billions,displayHistory,displayRows} from '../src/institutional/display';
 import {participantHistory,PARTICIPANT_PERIODS,type ParticipantHistoryRow} from '../src/institutional/participant-history';
 
+import {FULL_WATCHLIST} from '../src/quant/config';
+import {REQUESTED_WATCHLIST} from '../src/quant/watchlist-additions';
+
 const calendar=Array.from({length:5},(_,i)=>'2026-12-'+(21+i));
-test('354 mã · dữ liệu nhận muộn, đồng thuận khác tổng dương, giữ đúng phần có số',()=>{
- const symbols=Array.from({length:354},(_,i)=>i?'X'+i:'FPT');
+test('Rổ rộng · dữ liệu nhận muộn, đồng thuận khác tổng dương, giữ đúng phần có số',()=>{
+ const symbols=FULL_WATCHLIST;
  const src={source:'late',fetchedAt:Date.parse('2026-12-26T18:00:00+07:00')};
- const rows=symbols.flatMap((symbol,i)=>calendar.map((date,j)=>({symbol,date,
+ const rows=symbols.filter(s=>!REQUESTED_WATCHLIST.includes(s)).flatMap((symbol,i)=>calendar.map((date,j)=>({symbol,date,
   f:i>=352&&!j?null:i===0?70114600000:i<18?1:-1,
   p:i===0?7626600000:i<10?1:i<25?-1:i<45?1:i<154&&!j?1:null,fSource:src,pSource:src})));
  const h=displayHistory({calendar,rows,symbols}),a=displayRows(h,5);
@@ -15,9 +18,10 @@ test('354 mã · dữ liệu nhận muộn, đồng thuận khác tổng dương
  assert.equal(h.scope.windows[5].proprietary.covered,334);
  assert.equal(a.filter(x=>x.f.net!==null).length,352);
  assert.equal(a.filter(x=>x.p.net!==null).length,45);
- assert.deepEqual(h.windows[5].groups.map(x=>x.count),[10,8,20,7,0,309]);
- assert.equal(billions(a[0].f.net),'+350,573');
- assert.equal(billions(a[0].p.net),'+38,133');
+ assert.deepEqual(h.windows[5].groups.map(x=>x.count),[10,8,20,7,0,313]);
+ const fpt=a.find(row=>row.symbol==='FPT')!;
+ assert.equal(billions(fpt.f.net),'+350,573');
+ assert.equal(billions(fpt.p.net),'+38,133');
  assert.equal(a.filter(x=>x.total!==null).length,45);
  assert.equal(a.filter(x=>x.total===0).length,28);
 });
