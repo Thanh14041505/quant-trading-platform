@@ -12,6 +12,12 @@ const Exact = lazy(() => import('../strategy-lab/StrategyLab').then((m) => ({ de
 const Basic = lazy(() => import('../BacktestLab').then((m) => ({ default: m.BacktestLab })));
 const Portfolio = lazy(() => import('../portfolio/PortfolioLab').then((m) => ({ default: m.PortfolioLab })));
 const tabs = { single: 'Một mã', matrix: 'Ma trận', portfolio: 'Danh mục', study: 'Kiểm định' };
+const descriptions:Record<string,string> = {
+  single:'Xem từng lệnh và điểm vào',
+  matrix:'So sánh mã và chiến thuật',
+  portfolio:'Mô phỏng dùng chung vốn',
+  study:'Đánh giá độ tin cậy',
+};
 function subscribe(fn: () => void) {
   window.addEventListener('hashchange', fn);
   return () => window.removeEventListener('hashchange', fn);
@@ -50,8 +56,8 @@ export default function Workspace({ launch, family, scanning, ...props }: Props)
     <div className="unified-lab">
       <nav className="lab-line lab-nav" aria-label="Chế độ backtest">
         {Object.entries(tabs).map(([id, label]) => (
-          <a key={id} href={'#backtest?tab=' + id} aria-current={tab === id ? 'page' : undefined}>
-            {label}
+          <a key={id} aria-label={label} href={'#backtest?tab=' + id} aria-current={tab === id ? 'page' : undefined}>
+            <strong>{label}</strong><small>{descriptions[id]}</small>
           </a>
         ))}
       </nav>

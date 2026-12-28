@@ -181,6 +181,7 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
   void readRecord('industry-catalog').then(value=>{if(active)setCatalog(industryMembership(value?.rows??[],'2').map);}).catch(()=>{});
   return()=>{active=false;};
  },[industries]);
+ const [filterText,setFilterText]=useState('');
  const [query,setQuery]=useState(''),[typed,setTyped]=useState([]),[scopeChoice,setScopeChoice]=useState('scan');
  const [fallback,setFallback]=useState(5),[fallbackDay,setFallbackDay]=useState('');
  const {period,setPeriod,day,setDay}=participants.display??{period:fallback,setPeriod:setFallback,day:fallbackDay,setDay:setFallbackDay};
@@ -194,7 +195,9 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
  const asOf=day&&calendar.includes(day)?day:latestClosed;
  const history=useMemo(()=>displayHistory({rows,symbols,calendar,asOf,industries:industries??catalog}),[rows,symbols,calendar,asOf,industries,catalog]);
  const window=history.windows[period],scopeRead=history.scope.windows[period];
- const filtered=Object.values(history.bySymbol).filter(subject=>!group||subject.windows[period].group===group);
+ // Chỉ lọc bảng chi tiết để giữ nguyên mẫu tính tổng và độ phủ của từng nguồn.
+ const inGroup=Object.values(history.bySymbol).filter(subject=>!group||subject.windows[period].group===group);
+ const filtered=inGroup.filter(subject=>subject.symbol.includes(filterText.trim().toUpperCase()));
  const pageLimit=Math.max(0,Math.ceil(filtered.length/PER_PAGE)-1),currentPage=Math.min(page,pageLimit);
  const pageRows=filtered.slice(currentPage*PER_PAGE,(currentPage+1)*PER_PAGE);
  const current=filtered.find(subject=>subject.symbol===picked)??pageRows[0];
@@ -205,7 +208,7 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
  const selectedLabel=cohort==='scan'?'Rổ đang quét':cohort==='typed'?'Mã vừa nhập':'Mã đã lưu';
  const showWindow=history.status==='READY';
  const hasFullWindow=window.dates.length===period;
- const resetGroup=()=>{setGroup('');setPage(0);};
+ const resetGroup=()=>{setGroup('');setFilterText('');setPage(0);};
  const chooseGroup=id=>{setGroup(id);setPage(0);};
  const loadTyped=()=>{
   const words=query.trim().toUpperCase().split(/[\s,;]+/).filter(Boolean);
@@ -265,6 +268,12 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
     <p>Vào nhóm {currentGroup.entered.join(', ')||'—'}</p><p>Ra nhóm {currentGroup.exited.join(', ')||'—'}</p>
     <p>So các mã đủ dữ liệu cả hai kỳ.</p>
    </details>}
+   <div className="ws-inline">
+    <h3>Chi tiết theo mã</h3>
+    <span role="status">{filtered.length}/{inGroup.length} mã trong nhóm</span>
+    <input type="search" aria-label="Lọc mã trong nhóm giao dịch" placeholder="Lọc mã đã tra…" value={filterText}
+      onChange={event=>{setFilterText(event.target.value);setPage(0);setPicked('');}}/>
+   </div>
    <div className="table-scroll participant-table"><table>
     <thead><tr><th scope="col">Mã</th><th scope="col">Ngoại · VNDirect (tỷ đồng)</th><th scope="col">Tự doanh (tỷ đồng)</th><th scope="col">Nhóm trong kỳ</th></tr></thead>
     <tbody>{pageRows.map(subject=>{
@@ -276,7 +285,7 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
      </tr>;
     })}</tbody>
    </table></div>
-   {!filtered.length&&<p className="participant-muted">Chưa có mã trong nhóm đang chọn.</p>}
+   {!filtered.length&&<p className="participant-muted">{filterText?'Không có mã khớp trong nhóm. Thử xóa từ khóa.':'Chưa có mã trong nhóm đang chọn.'}</p>}
    {pageLimit>0&&<nav className="participant-controls" aria-label="Trang kết quả giao dịch">
     <button type="button" className="button ghost" disabled={currentPage===0} onClick={()=>{setPicked('');setPage(currentPage-1);}}>Trang trước</button><span>{currentPage+1}/{pageLimit+1}</span>
     <button type="button" className="button ghost" disabled={currentPage===pageLimit} onClick={()=>{setPicked('');setPage(currentPage+1);}}>Trang sau</button>
@@ -298,7 +307,11 @@ function LiveInstitutional({feeds,analyses,onOpen,scope,industries,participants}
 }
 
 export function Institutional({mode,participants,feeds={},analyses=NO_ROWS,...props}) {
- if(mode==='demo')return <section className="panel participant-dashboard"><h2>Khối ngoại &amp; tự doanh</h2><p>Chuyển sang dữ liệu thật để tra giao dịch theo phiên.</p></section>;
+ if(mode==='demo')return <section className="panel participant-dashboard"><h2>Khối ngoại &amp; tự doanh</h2><p>Chuyển sang dữ liệu thật để tra giao dịch theo phiên.</p>
+   <div className="participant-actors">
+     <article className="participant-actor"><h3>Khối ngoại</h3>VNDirect · Mua và bán ròng theo phiên</article>
+     <article className="participant-actor"><h3>Tự doanh</h3>CafeF và CRQuant · So sánh cùng kỳ giao dịch</article>
+   </div><p className="ws-status">Demo không có số liệu giao dịch tổ chức.</p></section>;
  if(!participants)return <section className="panel participant-dashboard"><h2>Khối ngoại &amp; tự doanh</h2><p>Đang chuẩn bị nguồn giao dịch.</p></section>;
  return <LiveInstitutional participants={participants} feeds={feeds} analyses={analyses} {...props}/>;
 }

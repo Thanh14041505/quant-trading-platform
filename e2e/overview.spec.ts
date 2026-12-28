@@ -602,6 +602,13 @@ test('overview combines local Hold and partial participant records with a closed
   const controls=page.getByRole('group',{name:'Cửa sổ giao dịch'});
   await expect(controls.getByText('1 phiên',{exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.participant-dashboard [data-group="FOREIGN_BUY_PROPRIETARY_SELL"] strong').first()).toContainText('1');
+  const filter=page.getByLabel('Lọc mã trong nhóm giao dịch');
+  await filter.fill('vcb');
+  await expect(page.locator('.participant-table tbody tr')).toHaveCount(1);
+  await expect(page.locator('.participant-table tbody tr')).toContainText('VCB');
+  await expect(page.locator('.participant-scope')).toContainText('8 mã');
+  await filter.clear();
+  await expect(page.locator('.participant-table tbody tr')).toHaveCount(8);
   await controls.getByText('5 phiên',{exact:true}).click();
   await page.getByRole('button',{name:'Tổng quan',exact:true}).click();
   await expect(overview.getByRole('button',{name:'5 phiên',exact:true})).toHaveAttribute('aria-pressed','true');
@@ -1055,4 +1062,59 @@ scannerTest('Đảo chiều từng cột ngành và mở đủ chín tab Scanner
     await expect(page.getByRole('alert').filter({hasText:'Không mở được màn hình'})).toHaveCount(0);
     await noOverflow(page);
   }
+});
+
+test('Desktop · tìm cấu trúc, đổi công cụ Desk và xóa bộ lọc dòng tiền',async({page})=>{
+  await demo(page,false);
+  await page.goto('/#structure');
+  const query=page.getByLabel('Tìm mã trong cấu trúc');
+  await query.fill('vcb');
+  await expect(page.locator('.st-table-wrap tbody tr')).toHaveCount(1);
+  await expect(page.locator('.st-table-wrap .ticker')).toHaveText('VCB');
+  await query.fill('zzz');
+  await expect(page.locator('.structure-screen .ws-empty')).toContainText('Không có mã khớp');
+  await page.locator('.st-summary button').click();
+  await expect(query).toHaveValue('');
+  await noOverflow(page);
+
+  await page.goto('/#desk');
+  const alerts=page.locator('.desk-nav').getByRole('button',{name:'Cảnh báo',exact:true});
+  await alerts.click();
+  await expect(alerts).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.desk-help summary')).toHaveCount(2);
+  await noOverflow(page);
+
+  await page.goto('/#money-flow');
+  const flow=page.locator('.mfd-overview');
+  await flow.getByLabel('Tìm mã Money Flow').fill('VCB');
+  await expect(page.locator('#flow-ranking tbody tr')).toHaveCount(1);
+  await flow.getByRole('button',{name:'Xóa bộ lọc'}).click();
+  await expect(flow.getByLabel('Tìm mã Money Flow')).toHaveValue('');
+  await flow.getByRole('button',{name:/Bảng xếp hạng/}).click();
+  await expect(page.locator('#flow-ranking h2')).toBeInViewport();
+  await noOverflow(page);
+});
+
+test('Desktop · lối tắt Market Map, chế độ Backtest và chuyển mã Hold',async({page})=>{
+  await demo(page,false);
+  await page.goto('/#market-map');
+  await page.getByRole('tab',{name:'Ma trận ngành',exact:true}).click();
+  await page.getByRole('button',{name:/Bảng kết quả ↓/}).click();
+  await expect(page.locator('#map-results')).toBeInViewport();
+  await noOverflow(page);
+  await page.goto('/#backtest');
+  const lab=page.getByRole('navigation',{name:'Chế độ backtest'});
+  await expect(lab.locator('small')).toHaveCount(4);
+  await lab.getByRole('link',{name:'Ma trận'}).click();
+  await expect(lab.getByRole('link',{name:'Ma trận'})).toHaveAttribute('aria-current','page');
+  await noOverflow(page);
+  await page.goto('/#hold');
+  const hold=page.locator('.hl-step select');
+  await expect(hold).toHaveValue('FPT');
+  await page.getByLabel('Mã Hold tiếp theo').click();
+  await expect(hold).toHaveValue('HPG');
+  await page.getByLabel('Mã Hold trước').click();
+  await expect(hold).toHaveValue('FPT');
+  await expect(page.getByLabel('Mã Hold trước')).toBeDisabled();
+  await noOverflow(page);
 });
