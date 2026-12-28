@@ -61,7 +61,7 @@ Lưu ý: chỉ báo tính trên chuỗi `c` (kể cả nến đang chạy); nế
 - `baseBlock` = `dataBlockers` + đóng băng (`freeze` mà không `weakLeader`) + `supply`.
 - `trendBlock` = `baseBlock` + thị trường `BEAR`/`STRONG_BEAR` mà không `weakLeader` + `bearishDiv`.
 
-Điểm cần hỏi chủ dự án: `supply` bị tắt khi VSA là `DISTRIBUTION`, nên đúng trường hợp đó không có chặn "cung áp đảo". Chưa rõ chủ đích; đừng sửa khi chưa đối chứng.
+**Vì sao `supply` loại trừ VSA `DISTRIBUTION`:** quyết định ME6 (`docs/RELEASE-v1.100.md`): nhãn VSA phân phối trên một nến chỉ để cảnh báo, chưa đủ bằng chứng để chặn mua. Các cổng độc lập (cấu trúc, thị trường, thanh khoản, phân kỳ) vẫn chặn. Cùng quy ước ở `structure-confluence.ts` (có test) và `workspace/session-brief.ts`. Không "sửa" chỗ này khi chưa đối chứng.
 
 ## 3. Các playbook
 

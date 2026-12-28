@@ -1,67 +1,90 @@
-# Backtest, kiểm định, sổ tín hiệu, mô phỏng danh mục
+# Backtest, kiểm định, sổ tín hiệu
 
-Liên quan: [tổng quan](tong-quan.md) · [quyết định T+](scanner.md)
+Liên quan: [tổng quan](tong-quan.md) · [quyết định T+](scanner.md) · [phòng thí nghiệm](phong-thi-nghiem.md)
 
-Repo có nhiều bộ mô phỏng với giả định **khác nhau**. Đừng so số giữa chúng mà không kiểm giả định.
+## Các bộ mô phỏng
 
-| Bộ | File chính | Câu hỏi nó trả lời |
-| --- | --- | --- |
-| Backtest Lab | `backtest.ts`, `lab/`, `BacktestLab.tsx`, `BulkBacktest.tsx` | Một mã / nhiều mã với họ chỉ báo, khung D/W/M |
-| Strategy Lab | `strategy-lab/` | Rule SMART cụ thể, walk-forward |
-| Theo trạng thái | `overview/regime-lab.ts`, `regime-validation.ts` | 3 chiến thuật và 10 họ theo 5 trạng thái |
-| "Nên xem trước" | `overview/shortlist-replay.ts` | Danh sách ưu tiên có hơn rổ, VNINDEX không |
-| Kiểm định setup | `validation/`, `scripts/study-*` | Bằng chứng theo setup, thống kê |
-| Danh mục | `portfolio/` | Một tài khoản tiền, nhiều lệnh, T+ |
-| Chính sách T+ | `decision/policy*.ts` | Nếu đổi luật thì khác gì |
-| Lọc T+ nhanh | `recommend/fast-replay.ts` | D tín hiệu, D+1 khớp, D+3 bán |
-| Replay | `replay/` | Xem lại từng phiên, ghim kế hoạch |
+Giả định **khác nhau**, đừng so số giữa chúng.
 
-## Backtest Lab (`backtest.ts`)
+| Bộ | File | Trả lời | Phí |
+| --- | --- | --- | --- |
+| Theo trạng thái (3 chiến thuật, 10 họ) | `overview/regime-lab.ts` | Chiến thuật nào hợp trạng thái nào | cố định 0,4% |
+| "Nên xem trước" | `overview/shortlist-replay.ts` | Danh sách ưu tiên có hơn rổ không | theo Settings |
+| Sổ Forward | `signal-events/forward.ts` | Vé đã phát có lãi không | đóng băng theo lúc phát |
+| Sổ theo dõi tín hiệu | `journal/` | Cổng chặn đúng hay sai | không tính phí |
+| Backtest Lab, Strategy Lab, danh mục | xem [phòng thí nghiệm](phong-thi-nghiem.md) | | theo Settings |
 
-Mô phỏng ngày; tín hiệu khung W/M ánh xạ về phiên nó khả dụng, khớp mở cửa phiên sau. Mặc định UI (`backtestLabDefaults`): thoát `ADAPTIVE`, giữ tối thiểu 5 nến, rủi ro 1%, tỷ trọng 20%, SL 4%. Kế hoạch thoát chi tiết ở `exit-engine.ts` (`EXIT-1`): chỉ dùng nến đã đóng, đổi SL hiệu lực từ phiên sau. So cách thoát: `exit-study.ts` (cùng điểm vào, không chọn người thắng).
+Phí mặc định của app khứ hồi khoảng 0,6%, nên R ở bộ đầu lạc quan hơn.
 
 ## Backtest theo trạng thái thị trường
 
-Ba chiến thuật gốc:
-- `breakout`: đóng > đỉnh 20 phiên, KL > 1,5× trung bình.
-- `pullback`: MA20 > MA50, thấp chạm MA20 (≤ 1%), đóng trên MA20, nến xanh.
-- `reversal`: đóng phiên trước giảm > 12% so 10 phiên trước đó, hôm nay đóng trên đỉnh phiên trước.
+**Ba chiến thuật gốc** (`signal`, cần ≥ 50 nến):
 
-Giả định chung (cả Family Lab):
-- Vào mở cửa phiên sau; bỏ nếu mở ≥ +6,5% hoặc khóa trần.
-- SL = vào − 2×ATR14, xét giá đóng, bán mở cửa phiên sau.
-- Bán sớm nhất sau 3 phiên; hết 10 phiên thì thoát; khóa sàn thì hoãn.
-- Phí khứ hồi cố định `COST = 0,4%`.
-- `R = lãi ròng / rủi ro ban đầu`. Lệnh cùng mã, cùng chiến thuật không chồng.
-- `lockedSide` không truyền sàn nên dùng biên 7% cho mọi mã.
+| | Điều kiện tại phiên tín hiệu |
+| --- | --- |
+| `breakout` | đóng > đỉnh 20 phiên trước, KL > 1,5× trung bình 20 |
+| `pullback` | MA20 > MA50, thấp ≤ MA20 × 1,01, đóng > MA20, nến xanh |
+| `reversal` | đóng phiên trước < đóng 10 phiên trước đó × 0,88, hôm nay đóng > đỉnh phiên trước |
 
-Kiểm định (`regime-validation.ts`):
-- `walkForward`: bắt đầu sau 60 phiên, mỗi 20 phiên chọn **một** chiến thuật tốt nhất từ lệnh đã thoát (≥ 30 lệnh, R > 0), chấm trên đoạn sau.
-- `sessionInterval`: khoảng 95% gom theo phiên vào (nhiều mã chịu chung cú sốc); cần ≥ 10 phiên.
-- `sleeveDrawdown`: mỗi mã một phần vốn bằng nhau.
-- Chiến thuật được gợi ý khi: ≥ 30 lệnh ngoài mẫu, cận dưới khoảng > 0, R toàn kỳ và 30% cuối > 0. R < 0,15 ghi "lợi thế mỏng".
+**Mô phỏng** (`simulateSignals`, dùng chung cả Family Lab):
 
-## Sổ tín hiệu thật (đã có hai)
+1. Nhãn trạng thái lấy tại phiên tín hiệu.
+2. Vào giá **mở** phiên sau. Bỏ nếu mở ≥ đóng tín hiệu × 1,065 hoặc khóa trần.
+3. Rủi ro = 2 × ATR14; SL = vào − 2×ATR.
+4. Từ phiên thứ 3 sau khi vào: đóng ≤ SL thì bán **mở cửa phiên sau**. Phiên thứ 10 thì bán mở cửa. Khóa sàn thì hoãn.
+5. Không có chốt lời.
+6. `net` = (ra / vào × (1 − 0,4%) − 1) × 100; `r` = net / rủi ro %.
+7. Không chồng lệnh cùng mã cùng chiến thuật. Lệnh chưa thoát đếm vào `pending`, không tính.
 
-| | Sổ Forward | Sổ theo dõi tín hiệu |
-| --- | --- | --- |
-| File | `signal-events/forward.ts`, `ForwardBook.tsx` | `journal/journal.ts`, `observations.ts`, `JournalPanel.tsx` |
-| Lưu gì | Vé `READY`/`PROBE` đã phát: vùng vào, SL, TP, phí, trạng thái thị trường, nguồn | Cả mã mua, chờ, bị khóa |
-| Khi nào ghi | Tự động khi Khuyến nghị có báo cáo Live, đúng ngày hôm nay, sau 16:00, giá điều chỉnh | Suy ra từ các revision `tplus-decision-runs-v1` |
-| Chấm | Mô phỏng khớp lệnh (không khớp, SL, TP, phí, R) sau 5/10/20 phiên | Biến động giá đóng so VNINDEX và trung vị rổ sau 3/5/10/15/20 phiên |
-| Lưu ở | `tplus-forward-tickets-v1` | Không ghi bản riêng |
+`lockedSide` không truyền sàn, nên dùng biên 7% cho cả HNX, UPCOM.
 
-Cả hai giữ quan sát đầu tiên theo mã + phiên. Cả hai chỉ có nguồn từ quyết định T+; chưa theo dõi "Nên xem trước", Family Lab, rổ dài hạn.
+**Thống kê** (`stat`): số lệnh, % thắng, R trung bình, R gần đây (tín hiệu trong 30% phiên cuối), sụt giảm, khoảng 95%.
 
-Liên quan: `signal-events/rank-study.ts` (đối chiếu thứ hạng), `filter-study.ts`, `exit-horizons.ts`, `validation/strategy-evidence.ts`.
+- `sessionInterval`: gom lệnh theo **phiên vào** (nhiều mã chịu chung cú sốc), hệ số 2,262; cần ≥ 10 phiên khác nhau.
+- `sleeveDrawdown`: mỗi mã một phần vốn bằng nhau, định giá theo đóng cửa từng phiên.
+
+**Walk-forward** (`regime-validation.ts`):
+- Bắt đầu sau 60 phiên có nhãn; mỗi đoạn 20 phiên.
+- Chọn **một** chiến thuật/họ tốt nhất cho trạng thái đó, chỉ từ lệnh **đã thoát** trước đoạn (≥ 30 lệnh, R > 0).
+- Chấm lệnh có tín hiệu trong đoạn.
+
+**Được gợi ý (`qualified`)** khi ở trạng thái hiện tại: ≥ 30 lệnh ngoài mẫu, cận dưới khoảng > 0, R toàn kỳ > 0 và R gần đây > 0. `regimeAdvice`: `marketStance` đang hạn chế thì khuyên đứng ngoài dù có chiến thuật; R < 0,15 ghi "lợi thế mỏng".
+
+**Chưa có:** walk-forward cho từng rule (P1.2); cách thoát riêng theo họ (P1.1).
 
 ## "Nên xem trước" (`shortlist-replay.ts`)
 
-Tối đa 20 đợt, giữ 5 phiên. Cắt dữ liệu tại phiên chọn để không nhìn trước; dùng quyết định đã lưu sớm nhất của phiên đó làm điểm thưởng. So với rổ chia đều, VNINDEX, và hạng Scanner. Một mã không có giá khớp thì **bỏ cả đợt** (xem backlog).
+- Tối đa 20 đợt không chồng nhau, mỗi đợt giữ 5 phiên. Cắt dữ liệu tại phiên chọn rồi mới lọc thanh khoản và xếp hạng.
+- Kết quả một mã = đóng phiên 5 (sau phí bán) / mở phiên 1 (sau phí mua).
+- So: rổ chia đều, VNINDEX, "có thưởng Scanner" (dùng revision quyết định sớm nhất, ghi trước 9:00 phiên sau), hạng STRENGTH-1 từ nhật ký Desk.
+- **Lỗi:** một mã đủ thanh khoản nhưng thiếu giá mở/đóng hoặc KL = 0 thì bỏ cả đợt (`skipped`).
 
-## Mô phỏng danh mục và T+
+## Sổ Forward (`signal-events/forward.ts`)
 
-- `portfolio/settlement.ts`: phiên mua = 0, phiên bán đầu tiên = **T+3** (quy ước nến ngày, không suy quyền bán chiều T+2).
-- `portfolio/engine.ts`: một tài khoản tiền, thứ tự biết trước từ phiên trước, không ký quỹ, ngân sách đóng băng trước khi biết khớp.
-- `portfolio/allocation.ts`: phân bổ vốn cho một decisionRun; cần giá thô đã quan sát.
-- `portfolio/lot-ledger.ts`: đối soát lô, không ghi đè sổ.
+**Ghi** tự động (`ForwardBook.tsx`) vào `tplus-forward-tickets-v1`, từ `report.issued` (toàn bộ `ready`, trước giới hạn hiển thị). Chỉ ghi khi **đủ hết**:
+- Live, regime khác `UNKNOWN`, phiên của báo cáo là **hôm nay**;
+- mã và VNINDEX tải từ 16:00, nến đã chốt;
+- giá `ADJUSTED_OHLC`, đơn vị VND (nguồn VPS `UNVERIFIED` **không được ghi**);
+- phân tích đúng Settings hiện tại;
+- `READY`/`PROBE` có vùng mua, SL, TP thỏa SL < đáy ≤ giá ≤ đỉnh < TP.
+
+`id = phiên/mã`: bản đầu được giữ.
+
+**Chấm** (`settleTicket`) sau 5, 10, 20 phiên:
+- Vào giá mở phiên sau; ngoài vùng hoặc khóa trần thì `NO_FILL`.
+- Bán sớm nhất sau 3 phiên; chạm SL, TP1 hoặc hết hạn (`SL`, `TP1`, `TIME`).
+- Trạng thái: `CLOSED`, `NO_FILL`, `PENDING`, `LOCKED`, `MISSING` (đổi nguồn hoặc giá quá khứ đã bị điều chỉnh).
+- `compareScenarios`: `OPEN` (chính), `MANAGED`, `RETEST`, `SPLIT`, `STRESS` (trượt giá gấp đôi).
+- `calibration` nhóm theo setup, điểm, trạng thái, cảnh báo VSA; tỷ lệ thắng chỉ hiện khi ≥ 30 lệnh.
+
+## Sổ theo dõi tín hiệu (`journal/`)
+
+- **Không lưu bản riêng.** `observations.ts` suy ra từ revision `tplus-decision-runs-v1`: chỉ Live, ghi cùng ngày và sau mốc chốt.
+- Khóa = phiên + mã + kỳ hạn + `policyVersion` + **settingsKey**. Đổi cấu hình rồi quét lại trong ngày sẽ sinh thêm một dòng.
+- Nhóm: `buy` (READY/PROBE), `pending` (WAIT), `locked` (còn lại). Bỏ `UNKNOWN` và `DATA`.
+- `scoreJournal` sau 3, 5, 10, 15, 20 phiên: biến động giá đóng, so VNINDEX và trung vị rổ cùng ngày (mã ≥ 5 tỷ). **Không phải lãi lỗ lệnh.** Đếm riêng dòng vắt qua 28/12/2026.
+- `journal.ts` còn `captureEntries` và hằng `tplus-signal-journal-v1`, UI hiện không gọi.
+
+## Việc liên quan
+
+**P0.1:** hai sổ trên đã có. Còn thiếu nguồn "Nên xem trước", Family Lab, rổ dài hạn; trạng thái thị trường ở Sổ theo dõi; bảng gộp theo nguồn. Lưu ý cả hai phụ thuộc người dùng mở app và quét sau 16:00 đúng ngày.

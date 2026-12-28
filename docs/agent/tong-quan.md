@@ -1,66 +1,136 @@
 # Tổng quan, trạng thái thị trường, thẻ mã, Family Lab
 
-Liên quan: [backtest](backtest.md) · [quyết định T+](scanner.md)
+Liên quan: [backtest](backtest.md) · [quyết định T+](scanner.md). Code: `src/overview/`.
 
-## Bố cục (`overview/Overview.tsx`)
+Mọi thứ trong file này là **bối cảnh và nghiên cứu**, không đổi cổng mua.
+
+## Bố cục (`Overview.tsx`)
 
 Bốn tab: **Hôm nay làm gì** (`today`), **Thị trường** (`market`), **Nghiên cứu** (`research`), **Xem toàn bộ** (`all`).
 
 | Khối | File |
 | --- | --- |
-| Chạy lượt cuối phiên | `DailyDashboard.tsx` (`DailyControl`, `DailyPlan`), `use-close-job.ts`, `close-job.ts`, `close-coverage.ts` |
+| Lượt cuối phiên | `DailyDashboard.tsx`, `use-close-job.ts`, `close-job.ts`, `close-coverage.ts` |
 | Toàn cảnh | `HorizonBoard.tsx`, `horizons.ts`, `SectorHeatmap.tsx` |
 | Cảnh báo mã giữ | `PositionAlerts.tsx` → `research/HoldingsToday.tsx` |
 | Kết luận cuối ngày | `decision/DailyConclusion.tsx` (kèm Sổ theo dõi tín hiệu) |
 | So phiên trước | `SessionDigest.tsx`, `session-digest.ts`, `SessionChanges.tsx` |
-| Ba rổ | `Baskets.tsx`, `IncomeBasket.tsx` |
-| Nghiên cứu | `FamilyLab.tsx`, `RegimeLab.tsx`, `ShortlistReplay.tsx`, `Insights.tsx` (heatmap, nổi bật, Hold) |
-| Đọc thị trường | `MarketRead.tsx`, `SentimentCard.tsx`, `impact.ts`, `IndexChart.tsx` |
+| Ba rổ mục tiêu | `Baskets.tsx`, `IncomeBasket.tsx` |
+| Nghiên cứu | `FamilyLab.tsx`, `RegimeLab.tsx`, `ShortlistReplay.tsx`, `Insights.tsx` |
+
+## Dữ liệu đầu vào (`market.ts` → `overviewMarket`)
+
+- `daily()`: chỉ nến đã chốt, đúng Live/Demo, khung ngày.
+- `Quote.sessions`: đoạn nến **khớp liên tục với đuôi lịch VNINDEX**. Thiếu một phiên thì cắt từ đó, không nối.
+- Mã phải có giá đúng phiên VNINDEX và phiên liền trước, nếu không vào `excluded`.
+- `breadth50 {above, covered}`: % mã trên MA50, chỉ đếm mã đủ 50 phiên khớp lịch và phiên cuối có khối lượng.
 
 ## Ba định nghĩa trạng thái thị trường
 
-**1. `quant/regime.ts` → `detectRegime`** (dùng cho quyết định mua, Khuyến nghị, Desk). Điểm 0–100 từ 6 yếu tố của VNINDEX: trên MA20 (20), MA50 (20), MA200 (30), MA20 dốc lên (10), MA50 dốc lên (10), CMF20 dương (10). ≥75 `STRONG_BULL`, ≥60 `BULL`, ≥45 `SIDEWAYS`, ≥30 `BEAR`, còn lại `STRONG_BEAR`. Có vùng đệm ở mốc 30 và 60. Cần hơn 200 phiên.
+| | `detectRegime` | `marketStance` | `regimeSeries` |
+| --- | --- | --- | --- |
+| File | `quant/regime.ts` | `overview/horizons.ts` | `overview/regime-lab.ts` |
+| Dùng cho | **Quyết định mua**, Khuyến nghị, Desk | Lời khuyên ở Toàn cảnh, Family Lab | Gắn nhãn backtest |
+| Đầu vào | VNINDEX | VNINDEX + độ rộng MA50 | VNINDEX + độ rộng MA50 của rổ, từng phiên |
+| Tối thiểu | hơn 200 phiên | 55 phiên | 205 phiên |
 
-**2. `overview/horizons.ts` → `marketStance`** (lời khuyên ở Tổng quan). Xu hướng theo MA10/20/50 (giá trên MA và MA dốc lên = tăng) và độ rộng MA50.
-- Xu hướng trung hạn giảm hoặc độ rộng < 35%: "Hạn chế mua mới".
-- Ngắn và trung cùng tăng, độ rộng ≥ 50%: "Mở mua có chọn lọc".
-- Còn lại: "Thăm dò tỷ trọng nhỏ". Thiếu dữ liệu: "Chưa đủ dữ liệu".
+**`detectRegime`:** điểm 0–100: trên MA20 (20), MA50 (20), MA200 (30), MA20 dốc lên (10), MA50 dốc lên (10), CMF20 dương (10). ≥75 `STRONG_BULL`, ≥60 `BULL`, ≥45 `SIDEWAYS`, ≥30 `BEAR`, còn lại `STRONG_BEAR`; có vùng đệm ở 30 và 60.
 
-**3. `overview/regime-lab.ts` → `regimeSeries`** (backtest theo trạng thái). Theo MA50, MA200 của VNINDEX và % mã trong rổ trên MA50: `STRONG_BULL`, `BULL`, `NEUTRAL`, `BEAR`, `STRONG_BEAR`. Nhãn mới phải giữ 3 phiên.
+**`marketStance`:** `trendOf(n)` = tăng khi giá trên MA(n) và MA đang dốc lên so 5 phiên trước; giảm khi ngược cả hai; còn lại đi ngang. Ngắn n=10, trung n=20, dài n=50. Theo thứ tự:
+1. Thiếu dữ liệu → "Chưa đủ dữ liệu".
+2. Trung hạn giảm **hoặc** độ rộng < 35% → "Hạn chế mua mới".
+3. Ngắn và trung tăng, độ rộng ≥ 50% → "Mở mua có chọn lọc".
+4. Còn lại → "Thăm dò tỷ trọng nhỏ".
 
-Ba cái **có thể không khớp nhau**. "Hạn chế mua mới" của (2) không tự khóa Scanner; Scanner dùng (1).
+**`regimeSeries`** (x = giá đóng, b = % mã trên MA50), xét lần lượt:
 
-`decision/market-unlock.ts` trả lời VNINDEX còn thiếu gì để hết bị khóa; nó phản chiếu `classifyRegime`, đổi một bên phải đổi bên kia.
+| Nhãn | Điều kiện |
+| --- | --- |
+| `STRONG_BEAR` | x < MA50 và < MA200, MA50 dốc xuống, b < 20 |
+| `STRONG_BULL` | x > MA50 và > MA200, MA50 dốc lên, b > 65 |
+| `BEAR` | x < MA50, b < 35 |
+| `BULL` | x > MA50, b ≥ 50 |
+| `NEUTRAL` | còn lại |
+
+Nhãn mới phải giữ 3 phiên mới đổi. Vì độ rộng tính từ rổ, **đổi rổ là đổi nhãn quá khứ**.
+
+Ba cái có thể không khớp nhau. "Hạn chế mua mới" của `marketStance` không khóa Scanner. `decision/market-unlock.ts` phản chiếu `classifyRegime` của `detectRegime`; đổi một bên phải đổi bên kia.
 
 ## Toàn cảnh đa khung (`horizons.ts`)
 
-- Khung 1, 5, 20, 60 phiên; nền so sánh là các phiên liền trước, tối thiểu 20.
-- Ngành cần ≥ 3 mã; dùng trung vị; "nổi bật" khi tỷ trọng ≥ 0,5%, tăng và tỷ trọng GTGD tăng.
-- Mã dẫn dắt: tăng, mạnh hơn VNINDEX, GTGD không giảm so nền.
-- **Nên xem trước** (`connectDots`): số khung trong 5/20/60 mã lọt top 20, +1 nếu ngành dẫn dắt, +2 nếu quyết định cuối cho hành động. Lấy 10.
-- `pickChanges`: mã mới vào, mã rớt so phiên trước (không dùng điểm Scanner vì không dựng lại được).
+- Khung 1, 5, 20, 60 phiên. Nền so sánh: `max(20, h)` phiên liền trước. Mã thiếu lịch sử bị loại khỏi khung đó.
+- Giá trị = đóng × khối lượng, chỉ dùng tính tỷ lệ.
+- Ngành: ≥ 3 mã, biến động dùng **trung vị**, kèm độ rộng, tỷ trọng GTGD và thay đổi tỷ trọng.
+- Mã dẫn dắt: tăng, mạnh hơn VNINDEX, GTGD trung bình không thấp hơn nền.
+- **Nên xem trước** (`connectDots`): với khung 5, 20, 60, lấy 20 mã dẫn dắt đầu. Điểm = số khung có mặt + 1 nếu thuộc 3 ngành nổi bật (tỷ trọng ≥ 0,5%, tăng, tỷ trọng tăng) + 2 nếu quyết định cuối là hành động được. Lấy 10, hòa thì theo tên mã.
+- `pickChanges`: tính lại danh sách khi cắt phiên cuối để ra mã mới vào và mã rớt; không dùng điểm Scanner.
 
 ## Thẻ mã (`StockCard.tsx`, `profile.ts`)
 
-Gom kết quả **đã tính sẵn** thành các dòng `support` / `against` / `neutral` / `missing`: Giá, Ngành, Ngoại và tự doanh, Cơ bản và định giá, Cổ tức, Backtest, Scanner; thêm Money Flow, Hộp/Kênh, Bàn giao dịch (`workspaceSignals`, chỉ khi cùng phiên). **Chỉ đếm, không cộng thành điểm.**
+Gom kết quả đã tính sẵn thành tín hiệu `support` / `against` / `neutral` / `missing`. **Chỉ đếm (`countSignals`), không cộng điểm.**
 
-- `blocker.ts`: lý do chưa mua được, lấy nguyên từ Scanner, tối đa 2 ý.
-- Dòng Backtest đọc 3 chiến thuật cũ qua `regime-store.ts` (chỉ trong bộ nhớ, mất khi tải lại). **Chưa đọc Family Lab.**
+| Nguồn | `support` khi | `against` khi |
+| --- | --- | --- |
+| Ngoại và tự doanh | cả hai mua ròng đủ kỳ | cả hai bán ròng |
+| Cơ bản, Cổ tức | hồ sơ kỳ hạn `HOLD_VALUE` / `INCOME` là `IN_RANGE` | |
+| Ngành | ngành đang dẫn | |
+| Backtest | có chiến thuật đã kiểm định cho mã | |
+| Scanner | quyết định cuối hành động được | |
+| Money Flow | ngành hút tiền | CMF ngành âm |
+
+`workspaceSignals` thêm Money Flow, Hộp/Kênh, Bàn giao dịch, chỉ khi cùng phiên. `blocker.ts` nêu lý do chưa mua: tối đa 2 `scanGates`, không có thì lý do của Scanner; chưa chốt thì ghi "Sơ bộ".
+
+**Dòng Backtest** đọc `regimeReport().fits` qua `regime-store.ts`: chỉ trong bộ nhớ (mất khi tải lại), chỉ 3 chiến thuật cũ. Chưa đọc Family Lab.
 
 ## Family Lab
 
-- `families.ts`: 56 rule khung ngày, 10 họ: VSA (8), Wyckoff (4), Nền (7), Vượt đỉnh (4), Nén biến động (7), Hồi theo xu hướng (8), Ichimoku (7), Dao Găm (3), Phân kỳ (7), Hồi về trung bình (1).
-- Họ có tín hiệu khi bất kỳ rule thành viên báo mua; không chồng lệnh trong họ.
-- `family-history.ts`: dựng chuỗi theo lịch VNINDEX, không nối giá qua phiên thiếu; dùng rổ đã lưu theo ngày nếu có, để giảm thiên lệch.
-- `families-run.ts` chia mã cho các worker; `families-core.ts` phần tính thuần; `family-store.ts` lưu lượt gần nhất (`METHOD = 5`), bỏ khi đổi nến, rổ, ngành, cấu hình, chế độ.
-- `rule-detail.ts`: thống kê từng rule và từng mã. **Ổn định** (`solid`): ≥ 30 lệnh, R trung bình > 0 toàn kỳ và 30% cuối. **Đủ bằng chứng cho mã** (`provenFit`): ổn định, ≥ 5 lệnh, R > 0. Mã ít lệnh co về trung bình ngành (k = 30).
-- `today-picks.ts`: nối "mã hợp chiến thuật nào" với "phiên cuối chiến thuật đó có báo mua không".
-- UI: `FamilyExplorer.tsx`, `FamilyDetail.tsx`.
+### Các họ (`families.ts`)
 
-Cách mô phỏng và kiểm định: [backtest.md](backtest.md#backtest-theo-trạng-thái-thị-trường).
+| Key | Họ | Số rule |
+| --- | --- | --- |
+| `vsa` | VSA: test cung, cạn cung | 8 |
+| `wyckoff` | Spring, đảo chiều đáy | 4 |
+| `base` | Nền tích lũy, siết biên | 7 |
+| `breakout` | Vượt đỉnh, sức mạnh dẫn dắt | 4 |
+| `squeeze` | Nén biến động rồi bung | 7 |
+| `trend` | Hồi theo xu hướng | 8 |
+| `ichimoku` | Ichimoku | 7 |
+| `daogam` | Dao Găm D/W/M | 3 |
+| `divergence` | Phân kỳ | 7 |
+| `meanrev` | Hồi về trung bình | 1 |
+
+Tổng 56. Họ báo mua khi **bất kỳ** rule thành viên báo mua.
+
+### Luồng chạy
+
+```
+FamilyLab.tsx: chọn rổ ─ "hiện tại" hoặc "đã lưu từng phiên" (family-history.savedUniverse)
+  → families-run.ts: regimeSeries trên TOÀN rổ, chia mã xen kẽ cho tối đa 6 worker (chừa 1 nhân)
+  → families-core.runSymbol: mỗi (rule, phiên) tính một lần; mô phỏng theo họ và theo rule; lấy tín hiệu phiên cuối
+  → worker gộp: buildReport → familyReport (họ) + rule-detail (rule, mã)
+  → family-store.saveRun
+```
+
+- Một mã lỗi chỉ vào `failed`. Mã không giao dịch phiên cuối không có tín hiệu "hôm nay".
+- "Rổ đã lưu từng phiên" dùng phạm vi của revision quyết định đã lưu (nhận bản ghi sau chốt và trước 9:00 phiên sau), bỏ phiên thiếu rổ, không co theo ngành. Giảm thiên lệch sống sót.
+
+### Lưu (`family-store.ts`)
+
+Khóa `quantlens.family-lab.v1`, cấu trúc `SavedRun {stamp, asOf, report, detail, today, failed}`. `stamp` băm `METHOD = 5`, danh sách họ, Live/Demo, toàn bộ Settings, nến VNINDEX và từng mã. **Lệch bất cứ thứ gì** (kể cả đổi một cấu hình không liên quan) thì không hiện số cũ.
+
+### Thống kê rule và mã (`rule-detail.ts`)
+
+- `stats[key][regime]`: số lệnh, % thắng, R trung bình, R "gần đây" (30% thời gian cuối), 5 mã nhiều lệnh nhất (chọn theo số lệnh, không theo lãi).
+- `solid`: ≥ 30 lệnh, R > 0 toàn kỳ và gần đây. **Trong mẫu.**
+- `fits`: mã có ≥ 5 lệnh ở trạng thái hiện tại; `score` = R co về trung bình ngành (k = 30); chỉ giữ score > 0.
+- `solid` của một `fit` là `solid` **của chiến thuật**, không phải của riêng mã.
+- `provenFit` = chiến thuật `solid` + mã ≥ 5 lệnh + R > 0 + score > 0.
+- `today-picks.ts`: giữ mã có tín hiệu phiên cuối đúng với chiến thuật trong `fits`; mặc định chỉ `provenFit`.
+
+**Hai tiêu chuẩn khác nhau:** `fits` của `regimeReport` (thẻ mã đang dùng) chỉ tính trên chiến thuật đã **qua walk-forward**; `fits` của Family Lab không đòi walk-forward. Khi làm P0.2, nối thẳng Family Lab vào thẻ là **hạ chuẩn bằng chứng**: phải ghi rõ hoặc lọc thêm theo `report.qualified`.
 
 ## Cảnh báo mã đang giữ
 
-`research/holding-warnings.ts`: giá dưới MA20; yếu hơn VNINDEX ≥ 5% trong 20 phiên; ngoại và tự doanh cùng bán ròng 5 phiên; ngành suy yếu; sắp GDKHQ. **Chỉ nhắc rà lại.**
+`research/holding-warnings.ts`: dưới MA20; yếu hơn VNINDEX ≥ 5% trong 20 phiên; ngoại và tự doanh cùng bán ròng 5 phiên; ngành suy yếu; sắp GDKHQ. Chỉ nhắc rà.
 
-`research/holding-verdict.ts` mới ra hành động, theo mốc người dùng đã lưu: `BÁN` (chạm SL Chandelier), `CHỐT MỘT PHẦN`, `GIỮ`, `CẦN KHAI SL`, `KIỂM TRA DỮ LIỆU`.
+`research/holding-verdict.ts` ra hành động theo mốc người dùng đã lưu: `BÁN` (chạm SL Chandelier), `CHỐT MỘT PHẦN`, `GIỮ`, `CẦN KHAI SL`, `KIỂM TRA DỮ LIỆU`.

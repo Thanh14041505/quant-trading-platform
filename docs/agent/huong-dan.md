@@ -36,7 +36,7 @@ Xem `session-clock.mjs`, `priceCacheValid`, `priceBasis`, `jumps` ([dữ liệu]
 
 ## Làm P0.1 (theo dõi tín hiệu theo nguồn)
 
-- Đọc trước: [sổ tín hiệu đang có](backtest.md#sổ-tín-hiệu-thật-đã-có-hai).
+- Đọc trước: [sổ tín hiệu đang có](backtest.md#việc-liên-quan).
 - File liên quan: `signal-events/forward.ts`, `ForwardBook.tsx`, `journal/journal.ts`, `observations.ts`, `JournalPanel.tsx`, `desk/storage.ts`.
 - Nguồn mới lấy ở: `overview/horizons.ts` (`connectDots`), `overview/today-picks.ts` + `family-store.ts`, `overview/long-basket.ts`.
 - Cần quyết với chủ dự án: nguồn không có ticket (rổ dài hạn) chấm bằng giá đóng hay mô phỏng khớp; thêm trường vào sổ cũ hay database mới; bản ghi cũ thiếu trạng thái thị trường thì để trống.
@@ -46,6 +46,7 @@ Xem `session-clock.mjs`, `priceCacheValid`, `priceBasis`, `jumps` ([dữ liệu]
 
 - `overview/family-store.ts` (`loadRun`, kiểm `stamp`), `rule-detail.ts` (`symbolFits`, `provenFit`), `profile.ts` (`symbolProfile`, tham số `regime`), `regime-store.ts`, `StockCard.tsx`.
 - Lượt đã lưu không khớp dữ liệu hiện tại thì ghi "cần chạy lại", không hiện số cũ.
+- `fits` của Family Lab không đòi walk-forward, khác với `fits` thẻ đang dùng: xem [tổng quan](tong-quan.md#family-lab).
 
 ## Sửa lỗi bỏ cả đợt của "Nên xem trước"
 

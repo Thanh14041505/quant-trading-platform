@@ -4,7 +4,7 @@ Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa 
 
 | Mã | Việc | Trạng thái | Đã có | Còn thiếu | Xong khi |
 | --- | --- | --- | --- | --- | --- |
-| P0.1 | Sổ theo dõi tín hiệu thật | Phần lớn đã có | Sổ Forward (`signal-events/forward.ts`) và Sổ theo dõi tín hiệu (`journal/`), xem [backtest](backtest.md#sổ-tín-hiệu-thật-đã-có-hai) | Chưa có nguồn "Nên xem trước", Family Lab, rổ mục tiêu; Sổ theo dõi không ghi trạng thái thị trường; chưa có bảng gộp theo nguồn | Có bảng kết quả theo nguồn gợi ý; chạy lại không sửa bản cũ |
+| P0.1 | Sổ theo dõi tín hiệu thật | Phần lớn đã có | Sổ Forward (`signal-events/forward.ts`) và Sổ theo dõi tín hiệu (`journal/`), xem [backtest](backtest.md#việc-liên-quan) | Chưa có nguồn "Nên xem trước", Family Lab, rổ mục tiêu; Sổ theo dõi không ghi trạng thái thị trường; chưa có bảng gộp theo nguồn | Có bảng kết quả theo nguồn gợi ý; chạy lại không sửa bản cũ |
 | P0.2 | Nối 56 rule vào thẻ mã | Chưa làm | `loadRun()` trong `family-store.ts` | Thẻ vẫn đọc 3 chiến thuật qua `regime-store.ts` (mất khi tải lại trang) | Thẻ và Family Lab cùng số, ghi ngày và số lệnh |
 | P1.1 | Cách thoát theo họ | Chưa làm | `exit-engine.ts`, `exit-study.ts` cho Scanner | Family Lab dùng một cách thoát | Có so sánh ngoài mẫu với cách thoát chung |
 | P1.2 | Ngoài mẫu cho 56 rule | Một phần | `walkForward`, khoảng tin cậy cho **họ** | Từng rule chưa có; "ổn định" còn trong mẫu | Dấu "ổn định" dựa trên ngoài mẫu |
@@ -23,7 +23,7 @@ Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa 
 - Phí 0,4% ở RegimeLab/Family Lab khác mặc định khoảng 0,6% của Scanner.
 - 3 định nghĩa trạng thái thị trường có thể cho kết luận khác nhau trên cùng màn hình.
 - JS tải đầu còn khoảng 4,7 KB trước trần.
-- `execution.ts`: cờ `supply` ("cung áp đảo") bị tắt đúng lúc VSA là `DISTRIBUTION`; chưa rõ chủ đích, cần hỏi chủ dự án.
+- `execution.ts`, `structure-confluence.ts`: chặn "cung áp đảo" bỏ qua nến VSA `DISTRIBUTION`. **Đã kiểm: cố ý** (ME6, `docs/RELEASE-v1.100.md`), giữ nguyên. Hệ quả chưa được kiểm chứng: nến biên rộng hơn (bị gắn `DISTRIBUTION`) chỉ cảnh báo, nến hẹp hơn lại bị chặn; nếu muốn đổi phải đối chứng trước.
 
 - `journal.ts` đếm riêng kết quả vắt qua mốc 28/12/2026 (chuyển sàn).
 - Sổ chỉ ghi khi app được mở và quét trong ngày; không quét là mất phiên đó.
