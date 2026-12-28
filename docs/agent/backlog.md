@@ -23,6 +23,7 @@ Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa 
 - Phí 0,4% ở RegimeLab/Family Lab khác mặc định khoảng 0,6% của Scanner.
 - 3 định nghĩa trạng thái thị trường có thể cho kết luận khác nhau trên cùng màn hình.
 - JS tải đầu còn khoảng 4,7 KB trước trần.
+- `execution.ts`: cờ `supply` ("cung áp đảo") bị tắt đúng lúc VSA là `DISTRIBUTION`; chưa rõ chủ đích, cần hỏi chủ dự án.
 
 - `journal.ts` đếm riêng kết quả vắt qua mốc 28/12/2026 (chuyển sàn).
 - Sổ chỉ ghi khi app được mở và quét trong ngày; không quét là mất phiên đó.

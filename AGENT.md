@@ -116,6 +116,7 @@ Người mới: đọc [hướng dẫn](docs/agent/huong-dan.md) trước, nó c
 
 ## 7. Bẫy thường gặp
 
+- Breakout đỉnh mới thường ra `NO_PLAN` vì chưa có cản thật làm TP1 ([scanner.md](docs/agent/scanner.md#5-định-giá-sau-phí-priceticket-khi-planmode--classic)).
 - Có **3 định nghĩa trạng thái thị trường** khác nhau ([tong-quan.md](docs/agent/tong-quan.md#ba-định-nghĩa-trạng-thái-thị-trường)).
 - Có **2 sổ tín hiệu thật** đã tồn tại (Forward và Sổ theo dõi tín hiệu). Đừng viết sổ thứ ba.
 - Phí của RegimeLab/Family Lab (0,4%) khác phí mặc định của app (khoảng 0,6%).

@@ -1,6 +1,6 @@
 # Cấu trúc giá và Hold kỹ thuật
 
-Liên quan: [quyết định T+](scanner.md#đường-cấu-trúc-recommendstructure-confluencets) · [khuyến nghị](khuyen-nghi-hold.md)
+Liên quan: [quyết định T+](scanner.md#10-đường-cấu-trúc) · [khuyến nghị](khuyen-nghi-hold.md)
 
 ## Hộp, kênh, mẫu hình (`src/structure/`)
 
