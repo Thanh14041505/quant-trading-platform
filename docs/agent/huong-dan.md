@@ -30,6 +30,10 @@ Muốn nới luật: không sửa thẳng. Dùng `decision/research-policy.ts` v
 | R ở Family Lab khác nơi khác | Phí và cách thoát khác, xem [backtest](backtest.md) |
 | Thẻ mã không khớp Family Lab | Thẻ đọc 3 chiến thuật cũ |
 
+## "Khuyến nghị không có nhóm Hold hay cổ tức"
+
+Kho cơ bản chưa được tải: chạy lượt cuối phiên hoặc đồng bộ ở Fundamental & Hold ([dữ liệu](du-lieu.md#cơ-bản-và-cổ-tức)).
+
 ## "Số liệu trông cũ hoặc thiếu"
 
 Xem `session-clock.mjs`, `priceCacheValid`, `priceBasis`, `jumps` ([dữ liệu](du-lieu.md)). Thiếu thì hiển thị thiếu; không vá bằng nội suy.

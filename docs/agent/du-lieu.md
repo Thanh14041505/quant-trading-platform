@@ -1,73 +1,113 @@
-# Dữ liệu
+# Dữ liệu: nguồn, API, cache, snapshot
 
-Liên quan: [kiến trúc](kien-truc.md) · [lưu trữ](luu-tru.md)
+Liên quan: [kiến trúc](kien-truc.md) · [lưu trữ](luu-tru.md) · [mô hình dữ liệu](mo-hinh-du-lieu.md)
 
-## API
+Máy chủ chỉ là proxy: lấy dữ liệu công khai, kiểm, chuẩn hóa, cache. Không lưu dữ liệu người dùng.
 
-| Đường dẫn | Handler | Việc |
+## Nguồn
+
+| Dữ liệu | Nguồn | Handler |
 | --- | --- | --- |
-| `/api/market?symbols=A,B&bars=800` | `server/market.mjs` | Nến ngày OHLCV |
-| `/api/finfo` | `server/finfo.mjs` | Tỷ số, báo cáo tài chính, quyền (VNDirect finfo) |
-| `/api/institutional` | `server/institutional.mjs` | Ngoại và tự doanh |
-| `/api/attention-news` | `server/attention-news.mjs` | RSS CafeF |
-| `/api/corporate-disclosures` | `server/corporate-disclosures.mjs` | Công bố của vài doanh nghiệp |
+| Nến ngày | VNDirect `api-finfo`, dự phòng VPS `histdatafeed` | `server/market.mjs` |
+| Cơ bản, BCTC, quyền, ngành | VNDirect finfo | `server/finfo.mjs` |
+| Khối ngoại | VNDirect `foreigns`, CafeF | `server/institutional.mjs` |
+| Tự doanh | CafeF, CRQuant `crtrading.io.vn` | `server/institutional.mjs`, `institutional-rate.mjs` |
+| Tin | RSS CafeF | `server/attention-news.mjs` |
+| Công bố doanh nghiệp | trang của một số doanh nghiệp | `server/corporate-disclosures.mjs`, `disclosure-documents.mjs` |
 
-Đặt biến `MARKET_API_KEY` thì client phải gửi header `x-market-key`. `vercel.json` đặt `maxDuration` 30 giây cho `market`, `finfo`, `institutional`.
+Mọi API chỉ nhận `GET`, trả `Cache-Control: no-store`. Đặt `MARKET_API_KEY` thì client gửi header `x-market-key` (người dùng nhập trong Cài đặt, chỉ giữ trong phiên). Local (`server/local.mjs`) nghe `0.0.0.0` và tự đặt thư mục cache trong `.cache/`.
 
-## Nến ngày
+## `/api/market?symbols=A,B&bars=800`
 
-- `symbols`: 1–6 mã mỗi yêu cầu. `bars`: 400, 800, 1000, 2000, 3000.
-- Nguồn: **VNDirect** trước, lỗi thì **VPS**. Không trộn từng dòng giữa hai nguồn.
-- Tối đa 4 yêu cầu ra ngoài cùng lúc; gặp 429 thì tạm nghỉ nguồn đó 60–300 giây.
-- Loại nến không hợp lệ; cùng ngày mà OHLCV khác nhau thì báo lỗi cả mã; cần ≥ 60 nến và nến cuối không cũ quá 7 ngày.
-- Giá cổ phiếu nhân 1000 thành VND; chỉ số giữ điểm. `VNINDEX`, `VN30` là chỉ số.
-- `priceBasis`: `ADJUSTED_OHLC`, `RAW_OHLC`, `INDEX_RAW`, `UNVERIFIED` (VPS). Thiếu một phần giá điều chỉnh thì loại chuỗi, không trộn với giá thô.
-- `jumps`: ngày giá đóng đổi quá 20% (nghi có quyền hoặc lỗi nguồn).
-- `activity`: tối đa 60 phiên khối lượng và giá trị khớp lệnh, thỏa thuận; dùng tính GTGD thật.
+- 1–6 mã; `bars` ∈ 400, 800, 1000, 2000, 3000 (mặc định 800).
+- Trả `{series, errors, fetchedAt}`; mọi mã lỗi thì 502.
+- Mỗi mã: thử VNDirect trước, lỗi thì VPS; lý do ghi ở `fallbackReason`.
+- Tối đa 4 yêu cầu ra ngoài cùng lúc; yêu cầu trùng `mã:bars` dùng chung một promise; gặp 429 thì nghỉ nguồn đó 60–300 giây.
+- VNDirect phân trang tối đa 8 trang trong 16 giây; trả sai mã thì lỗi ngay.
 
-## Cache giá
+### Quy tắc chuẩn hóa (`src/provider-prices.mjs`)
+
+| Quy tắc | Chi tiết |
+| --- | --- |
+| Đơn vị | Cổ phiếu × 1000 thành VND; `VNINDEX`, `VN30` giữ điểm |
+| Giá điều chỉnh | Dùng `ad*`. Chỉ khi **toàn bộ** chuỗi không có `ad*` mới dùng giá thô (`RAW_OHLC`) |
+| Không trộn | Thiếu `ad*` ở một phần chuỗi thì lỗi cả mã |
+| Khối lượng | `nmVolume` (khớp lệnh), thiếu thì `accumulatedVol` |
+| Trùng ngày khác số | Lỗi cả mã |
+| Tối thiểu | 60 nến; nến cuối cũ quá 7 ngày thì lỗi |
+| Giờ nến | 07:00 giờ VN của ngày giao dịch |
+
+`priceBasis`:
+
+| Giá trị | Nghĩa | Hệ quả |
+| --- | --- | --- |
+| `ADJUSTED_OHLC` | Giá điều chỉnh VNDirect | Dùng được mọi nơi |
+| `RAW_OHLC` | Giá thô | Có cảnh báo |
+| `INDEX_RAW` | Chỉ số | |
+| `UNVERIFIED` | Từ VPS | Có cảnh báo; **sổ Forward không ghi** |
+
+Kèm theo: `jumps` (ngày đóng cửa đổi > 20%), `activity` (tối đa 60 phiên khối lượng, giá trị khớp và thỏa thuận, giá đóng thô), `historyPartial`, `receivedBars`.
+
+## Cache và độ mới
 
 | Tầng | Nơi | Hạn |
 | --- | --- | --- |
-| Máy chủ RAM | `market.mjs` (tối đa 1000 mục) | theo `priceCacheValid` |
-| Máy chủ đĩa | `MARKET_CACHE_DIR` (local: `.cache/market`) | như trên |
-| Client RAM | `data.ts` | 90 giây |
-| IndexedDB | `tplus-snapshots` | tới khi quét lại |
+| Máy chủ RAM | `market.mjs`, ≤ 1000 mục | `priceCacheValid` |
+| Máy chủ đĩa | `MARKET_CACHE_DIR` | `priceCacheValid` |
+| Client RAM | `data.ts`, ≤ 400 mã | 90 giây |
+| Client bền | IndexedDB `tplus-snapshots` | tới khi quét lại |
 
-`priceCacheValid`: dưới 90 giây thì dùng; nếu tải sau 16:00 đúng phiên thì dùng tiếp tới 9:00 hôm sau, tối đa 18 giờ.
+`priceCacheValid`: tuổi < 90 giây thì dùng. Lâu hơn thì chỉ khi tải sau 16:00, đúng phiên hôm đó, chưa quá 18 giờ, và hiện tại cùng ngày hoặc trước 9:00 hôm sau.
 
-## Phiên và "nến đã chốt"
+`session-clock.mjs` định mốc 16:00: dữ liệu tải trước mốc của một phiên phải tải lại sau mốc mới được coi là chốt. Đây là quy ước, không phải lịch nghỉ lễ.
 
-- `session-clock.mjs`: mốc **16:00** giờ Việt Nam. Đây là quy ước, không phải lịch nghỉ lễ.
-- `money-flow/pack.ts` → `closedDaily`, `closedWeekly`: bỏ nến chưa chốt. Tuần chỉ tính đóng khi đã tới thứ Sáu hoặc có nến tuần sau.
-- Dữ liệu tải trước 16:00 không được dùng để cấp mua: phải quét lại.
-- Mã ngày: luôn theo `Asia/Ho_Chi_Minh` (`quant/dates.ts`), không dùng ngày UTC.
+## Tải ở client (`data.ts` → `fetchFeeds`)
 
-## Luồng tải ở client
+1. Phạm vi = `VNINDEX` + danh sách mã.
+2. Khi tải bù, giữ feed cũ còn hợp lệ.
+3. Lô 4 mã, tuần tự; timeout 27 giây mỗi lô.
+4. 401, 403, 429: dừng cả lượt. Lỗi khác: ghi vào `errors` của mã rồi đi tiếp.
+5. `onProgress` trả dữ liệu từng phần để UI hiện dần.
 
-`data.ts` → `fetchFeeds`: luôn thêm `VNINDEX`, gọi theo lô 4 mã, tái dùng feed còn hợp lệ. Lỗi 401/403/429 dừng cả lượt. `market-feed.ts` có đường dự phòng cho server local cũ.
+`market-feed.ts`: đường cứu cho máy chủ local cũ (thiếu `priceBasis`): trình duyệt gọi thẳng VNDirect, **chỉ khi chạy ở localhost**, để không gửi danh sách mã của người xem bản host cho bên thứ ba.
 
-Snapshot: `snapshots.ts` lưu vào IndexedDB; khôi phục không đổi mốc thời gian nguồn. Snapshot VNDirect cũ chưa rõ cơ sở giá bị từ chối.
+## Snapshot (`snapshots.ts`)
 
-## Thanh khoản
-
-`liquidity.ts`: GTGD20 dùng giá trị khớp thật (`MATCHED`) nếu đủ cả 20 phiên, không thì toàn bộ ước lượng `đóng × khối lượng` (`ESTIMATED`). Sàn: quét 0,5 tỷ, Khuyến nghị 3 tỷ, ưu tiên mua 5 tỷ; cấu hình người dùng cao hơn thì lấy cao hơn.
+- `SavedSnapshot {meta, feeds}`; `meta.version = 3`, `mode: 'live'`, `scope`, `symbols`, `errors`, `bars`, `partial`, `revision`.
+- IndexedDB `tplus-snapshots`, mỗi mã một bản ghi `feed:<mã>` cộng `latest-live`; chỉ ghi lại feed đã đổi object.
+- `validateLiveFeed`: từ chối demo, nến lỗi, trùng ngày, phiên sau ngày tải.
+- `assertSnapshotBasis`: snapshot VNDirect cũ không rõ cơ sở giá bị từ chối.
+- Khôi phục **không đổi** `fetchedAt`: mở lại app không làm dữ liệu "mới" hơn.
+- Nhập file JSON tối đa 180 MB; thay cả feeds và danh sách mã.
 
 ## Ngoại và tự doanh
 
-- Ngoại: VNDirect (`foreigns`) và CafeF. Tự doanh: CafeF ghép CRQuant (`crtrading.io.vn`), khớp theo mã, phiên, đơn vị; hai nguồn lệch thì để trống.
-- `institutional-rate.mjs` giữ nhịp và thời gian nghỉ cho CRQuant.
-- Client: `institutional/client.ts` (đồng bộ, lưu, gộp). Số ròng một kỳ chỉ có khi **đủ toàn bộ phiên**; thiếu một phiên là thiếu cả kỳ.
-- "Ngày không có báo cáo" khác "báo cáo bằng 0".
+`/api/institutional?symbol=FPT&sessions=60&through=YYYY-MM-DD`: một mã mỗi lần, `sessions` 1–250 (mặc định 60). Giới hạn thì 429 kèm `Retry-After`.
+
+- Kiểm từng dòng: đúng mã, đúng ngày; ròng báo cáo phải bằng mua − bán; khối lượng và giá trị không được mâu thuẫn.
+- Tự doanh: CafeF ghép CRQuant; hai nguồn lệch thì **để trống** phiên đó và ghi vào `disputedDays`.
+- Client (`institutional/client.ts` → `syncParticipantCodes`): tải tuần tự có giãn nhịp, gặp giới hạn thì dừng và hẹn giờ.
+- Độ phủ mỗi phía: `complete`, `partial`, `unavailable`. Số ròng một kỳ chỉ có khi đủ mọi phiên.
 
 ## Cơ bản và cổ tức
 
-- `hold/client.mjs` đồng bộ tỷ số và báo cáo qua `/api/finfo`; danh mục chỉ tiêu cố định ở `hold/catalog.mjs`.
-- Tỷ lệ (ROE...) là phân số, chỉ nhân 100 khi hiển thị.
-- `hold/publication.mjs`: báo cáo chỉ "đã biết" sau ngày công bố; thiếu ngày công bố thì giả định **60 ngày** sau kỳ.
-- `hold/point-in-time.mjs` lưu bản quan sát thật theo thời điểm, cho đối chứng lịch sử.
-- Chỉ tiêu ngày quá 10 ngày, chỉ tiêu kỳ quá 200 ngày coi như không có.
+`/api/finfo?action=...`:
+
+| `action` | Giới hạn | Hạn cache |
+| --- | --- | --- |
+| `dividends` | ≤ 50 mã; 5 năm trước đến 1 năm tới | 6 giờ |
+| `fundamentals` (`daily`, `quarter`) | ≤ 20 mã | 6 giờ / 1 ngày |
+| `fundamentals` (`pe`, `pb`) | ≤ 10 mã, khoảng 3 năm | 6 giờ |
+| `valuation` | ≤ 10 mã, tối đa 10 năm | 6 giờ |
+| `ratios`, `quote`, `profiles`, `statements`, `pricehistory` | theo tham số | |
+| `models`, `industries`, `universe` | danh mục | 7 ngày |
+
+Chỉ nhận mã chỉ tiêu trong `hold/catalog.mjs`. Client lưu vào `tplus-fundamental-v1`: `company:<mã>` (cơ bản), `income:<mã>` (cổ tức).
+
+**Phụ thuộc quan trọng:** Khuyến nghị (`useReport`) **chỉ đọc kho này**, không tự tải. Chưa đồng bộ ở Fundamental & Hold hoặc qua lượt cuối phiên thì nhóm Hold, gom cổ tức và rổ dài hạn thiếu dữ liệu.
+
+Công bố báo cáo: chỉ "đã biết" sau ngày công bố; thiếu ngày thì giả định 60 ngày sau kỳ (`hold/publication.mjs`).
 
 ## Demo
 
-`model.ts` → `demoFeeds` tạo giá giả (`quant/demo-data.ts`). Demo không ghi sổ, không cấp mua thật.
+`demoSession` / `demoFeeds` tạo giá giả cho tối đa 30 mã, `source` chứa `DEMO`. Không lưu snapshot, không cấp mua thật, không ghi sổ Forward.
