@@ -35,3 +35,21 @@ So CMF, MFI, RS20 của phiên nay và phiên trước: `earlyUp`, `earlyDown`, 
 ## Phân ngành
 
 `workspace/industries.ts` (nhóm và ICB), `sector-refinements.ts`, `property-classification.ts`, `sector-context.ts`. Nhiều khối đọc chung; đổi nhãn ngành ảnh hưởng Tổng quan, Money Flow, Map, định giá Hold.
+
+## Phân loại dòng tiền (`money-flow/intelligence.ts`)
+
+Xét theo thứ tự, lấy nhãn đầu tiên khớp:
+
+| Nhãn | Điều kiện |
+| --- | --- |
+| `UNKNOWN` | thiếu lịch sử |
+| `FRAGILE` | phụ thuộc một phiên đỉnh (bỏ phiên đó thì thị phần không tăng) |
+| `DIVERGING` | giá 5 phiên tăng nhưng điểm dòng tiền ≤ −0,10 |
+| `SUPPLY` | giai đoạn phân phối |
+| `EARLY` | cầu mới hoặc bền mà giá chưa tăng |
+| `CONFIRMED` | cầu mới hoặc bền, thị phần khớp tăng, giá, RS và ngành cùng dương |
+| `WATCH` | còn lại |
+
+`actorConflict`: proxy nói có cầu nhưng khối ngoại và tự doanh cùng bán (hoặc ngược lại).
+
+`sectorRotation` so hai cửa sổ 5 hoặc 10 phiên rời nhau, **cùng tập mã và cùng mẫu số thị trường**, dùng giá trị khớp thật. Nhãn: `Mẫu mỏng` (< 3 mã hoặc phủ < 70%), `Phụ thuộc đỉnh`, `Tăng diện rộng`, `Tăng tập trung`, `Giảm tỷ trọng`, `Đi ngang`.

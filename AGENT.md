@@ -100,7 +100,7 @@ Người mới: đọc [hướng dẫn](docs/agent/huong-dan.md) trước, nó c
 | File nào làm gì | [ban-do-file.md](docs/agent/ban-do-file.md) |
 | Việc cần làm, vấn đề đã biết | [backlog.md](docs/agent/backlog.md) |
 
-**Độ sâu của tài liệu:** dữ liệu, quyết định mua, trạng thái thị trường và backtest theo trạng thái dựa trên đọc code trực tiếp. Desk, dòng tiền, bản đồ, phòng thí nghiệm, cấu trúc dựa trên phần lõi của engine, không phải mọi dòng UI. Bản đồ file lập từ tên, comment và export. Tài liệu không thay được việc mở code trước khi sửa.
+**Độ sâu của tài liệu:** dữ liệu, quyết định mua, trạng thái thị trường và backtest theo trạng thái dựa trên đọc code trực tiếp. Desk, dòng tiền, bản đồ, phòng thí nghiệm, cấu trúc đã mô tả phần tính toán chính; phần giao diện mô tả ít. Bản đồ file lập từ tên, comment và export. Tài liệu không thay được việc mở code trước khi sửa.
 
 ## 6. Bất biến không được phá
 

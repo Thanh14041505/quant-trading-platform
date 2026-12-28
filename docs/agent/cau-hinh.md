@@ -44,3 +44,22 @@
 `quant/config.ts` → `DEFAULT_CONFIG` còn các giá trị như `minRrSwing: 2.0`, `minTpPct: 7`; `prepareAnalysis` ghi đè phần lớn bằng Settings. Đọc đúng chỗ trước khi kết luận ngưỡng đang dùng.
 
 L14, THD, HTN và VCP nằm trong cả rổ mặc định, rổ rộng và rổ 204 mã của Backtest Lab. Với danh sách đã lưu, dùng nút **Bổ sung danh sách rộng** để thêm mã còn thiếu và giữ mã tự nhập.
+
+## Cờ thử nghiệm `alpha*`
+
+Tất cả mặc định tắt. Phần "tác động ở đâu" lấy từ nơi code đọc cờ; mô tả ngắn theo nhãn trong Cài đặt.
+
+| Cờ | Tác dụng khi bật | Đọc ở |
+| --- | --- | --- |
+| `alphaExposure` | thang tỷ trọng theo VNINDEX và độ rộng: co cỡ lệnh, có thể hạ về `WAIT`; mở ngoại lệ mã dẫn dắt khi `STRONG_BEAR` | `focus.ts`, `recommend/engine.ts`, `alpha/exposure.ts` |
+| `alphaBlueSky` | cho mua breakout đỉnh mới chưa có kháng cự, thoát theo trailing | `execution.ts` |
+| `alphaRunner` | R:R hỗn hợp (chốt một phần, giữ phần còn lại) khi đủ mẫu | `execution.ts`, `alpha/manage.ts` |
+| `alphaGap` | giảm cỡ lệnh theo rủi ro khoảng trống trong ba phiên chưa bán được | `execution.ts`, `structure-confluence.ts`, `fast.ts` |
+| `alphaDivUnified` | dùng một định nghĩa phân kỳ âm thống nhất (`bearVeto`) cho Focus | `focus.ts` |
+| `alphaExitMa9` | tín hiệu bán của mô phỏng danh mục theo mất MA9 hoặc phân kỳ | `portfolio/scanner.ts` |
+| `alphaRank` | thêm hạng RS theo rổ vào điểm (cần ≥ 30 mã cùng phiên) | `recommend/engine.ts` |
+| `alphaFlow` | thêm dòng tiền ngoại, tự doanh vào điểm T+ | `recommend/engine.ts` |
+| `alphaSector` | cổng ngành cho T+ và Hold (ngành hạng D bị trừ hoặc loại) | `recommend/engine.ts` |
+| `alphaHold` | Hold theo ATR tuần, giải ngân ba phần, Stage 2 | `range-plan.ts`, `recommend/engine.ts` |
+| `alphaTurn` | chấm đảo chiều theo bốn xác nhận | `recommend/engine.ts` |
+| `alphaTrend` | tính ma trận xu hướng D/W/M (chỉ hiển thị, không nằm trong khóa cấu hình phân tích) | `alpha/trend-matrix.ts` |

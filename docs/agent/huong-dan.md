@@ -62,3 +62,19 @@ Xem `session-clock.mjs`, `priceCacheValid`, `priceBasis`, `jumps` ([dữ liệu]
 - [ ] Đã cập nhật tài liệu, backlog, ngày xác minh.
 - [ ] Ghi rõ có hay không ảnh hưởng quyết định giao dịch.
 - [ ] Ghi phần chưa kiểm chứng.
+
+## "Backtest có tín hiệu mà không có lệnh"
+
+Xem `execution` / `signalLog` trong kết quả: danh sách mã lý do ở [phòng thí nghiệm](phong-thi-nghiem.md#một-phiên-được-mô-phỏng-thế-nào-simulate).
+
+## "Family Lab mở lại thì trống"
+
+Dấu `stamp` lệch: có thể do giá mới, đổi rổ, ngành, **bất kỳ cấu hình nào**, chế độ, hoặc `METHOD`. Chạy lại.
+
+## "Sổ Forward không tăng thêm"
+
+Kiểm lần lượt: Live; quét đúng ngày sau 16:00; nguồn giá `ADJUSTED_OHLC` (không phải VPS); regime khác `UNKNOWN`; có mã `READY`/`PROBE`. Thị trường `BEAR` thì không có vé là đúng thiết kế.
+
+## "Mẫu hình biến mất hôm sau"
+
+Đúng thiết kế: chỉ báo "Vừa xác nhận" ở nến vượt mốc; nến sau không báo lại. Mẫu đóng xuyên mốc vô hiệu bị bỏ.

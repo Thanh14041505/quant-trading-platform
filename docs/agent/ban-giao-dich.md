@@ -51,3 +51,11 @@ Thêm trường vào `Observation` phải cập nhật `validateLedgerBackup` v�
 - `market-health.ts`: độ rộng, đỉnh đáy mới, phá đỉnh thất bại.
 - `cycle.ts` → `inferCycle`: suy một trong 5 pha (Thu hẹp, Tạo đáy, Phục hồi, Mở rộng, Chậm lại) kèm ngành gợi ý; thiếu đồng thuận thì "chờ". Đây là gợi ý tham khảo, câu chữ ngành và tài sản được viết cứng trong code.
 - `activity.ts`: khối lượng bất thường (mặc định cao ≥ 1,8×, cạn ≤ 0,5×, giá ±3%); ngưỡng chỉ để lọc hiển thị.
+
+## Kế hoạch phiên đóng băng (`session-plan.ts`)
+
+Lưu trong IndexedDB `tplus-frozen-session-plans`. Mỗi bản gồm cả bảng xếp hạng đầy đủ lúc đó (không chỉ 5 mã được chọn) để chấm không bị chọn lọc.
+
+- Khóa định danh: ngày, mode, rổ, cấu hình (bỏ `watchlist` và `alphaTrend`), phiên bản luật `SHORTLIST-1@<phiên bản app>`.
+- Mỗi dòng ghi: hạng, ưu tiên, nhánh theo dõi (`PREPARING`, `HEATING`, `WAIT_TICKET`), giá đóng, quyết định Scanner và các gate, vé gốc và vé cuối.
+- `captureTiming`: ghi trước hay sau khi phiên kế mở. Bản ghi sau giờ mở không được tính như dự báo.
