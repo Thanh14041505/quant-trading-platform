@@ -42,7 +42,10 @@ export function FlowSection({display,scope,feeds,report,participants,asOf,marks,
  const complete=rows.filter(r=>r.group!=='UNKNOWN').length;
  return <>
   <h3>Dòng tiền ngành</h3>
-  <div className="ql-line">{sectors.length?sectors.map(s=><div key={s.name}><Tag tone="mint">{s.name}</Tag> {s.leaders.slice(0,3).map(code=><button className="ov-link" key={code} onClick={()=>onOpen(code)}>{code}</button>)}</div>):'Chưa có ngành dẫn dắt hoặc thiếu dữ liệu'}</div>
+  <div className="flow-leaders">{sectors.length?sectors.map(s=><article key={s.name}>
+    <header><Tag tone="mint">{s.name}</Tag><small>{s.members} mã</small></header>
+    <p>RS <b>{s.rs==null?'—':s.rs.toFixed(2)+'%'}</b> · CMF <b>{s.flow?.toFixed(2)??'—'}</b></p>
+    <div>{s.leaders.length?s.leaders.slice(0,3).map(code=><button className="ov-link" key={code} onClick={()=>onOpen(code)}>{code}</button>):<small>Chưa có mã dẫn dắt</small>}</div></article>):'Chưa có ngành dẫn dắt hoặc thiếu dữ liệu'}</div>
   {flows.length>0&&<>
    <Compact name="luân chuyển ngành" identify={s=>s.name+' '+s.leaders.join(' ')}
     groups={[...new Set(flows.map(s=>s.rotationState))].map(k=>({label:k?labels[k]??k:'Thiếu dữ liệu',tone:tone(k),items:flows.filter(s=>s.rotationState===k)}))}>

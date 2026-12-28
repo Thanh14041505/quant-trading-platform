@@ -1,5 +1,5 @@
 import {SectorHeatmap} from './SectorHeatmap';
-import {Tag} from '../decision/Compact';
+
 import {useMemo,useState} from 'react';
 import type {Candle} from '../quant/types';
 import type {Quote} from './market';
@@ -70,7 +70,8 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   const changes=useMemo(()=>pickChanges(index,quotes),[index,quotes]);
   const [term,search]=useState('');
   const [allSectors,setAllSectors]=useState(false);
-  const sectorNames=views[2].sectors.map(s=>s.name).filter(n=>n.toLowerCase().includes(term.toLowerCase().trim()));
+  const [showLeaders,setShowLeaders]=useState(false);
+  const sectorNames=[...new Set(views.flatMap(v=>v.sectors.map(s=>s.name)))].filter(n=>n.toLowerCase().includes(term.toLowerCase().trim()));
   if(brief){
     const sectors=views.find(v=>v.h===5)?.sectors.filter(s=>s.share>=MIN_SECTOR_SHARE).slice(0,3)??[];
     return <section className="ov-card hz daily-brief" aria-label="Tóm tắt cuối phiên">
@@ -89,7 +90,7 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   return <section className="ov-card hz" aria-label="Toàn cảnh đa khung">
     <h2>{stance.label}</h2>
     <p>{stance.note} Ngắn hạn: {stance.trends.short?TREND[stance.trends.short]:'—'}, trung hạn: {stance.trends.medium?TREND[stance.trends.medium]:'—'}, dài hạn: {stance.trends.long?TREND[stance.trends.long]:'—'}. Mã trên MA50: {stance.breadth===null?'—':`${stance.breadth.toFixed(0)}%`}.</p>
-    <div className="hz-tabs">{views.map(v=><button key={v.h} aria-pressed={h===v.h} onClick={()=>setH(v.h)}>
+    <div className="hz-tabs">{views.map(v=><button key={v.h} aria-pressed={h===v.h} onClick={()=>{setH(v.h);setShowLeaders(false)}}>
       <span>{NAME[v.h]}</span><b className={tone(v.indexChange)}>{pct(v.indexChange)}</b>
       <small>{v.breadth===null?'Thiếu dữ liệu':`${v.breadth.toFixed(0)}% mã tăng (${v.covered} mã)`}</small>
       {v.breadth!==null&&<progress max={100} value={v.breadth}/>}
@@ -97,16 +98,21 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     <div className="hz-grid">
       <div className="hz-scroll"><h3>Ngành dẫn dắt và dòng tiền <small>(từ {MIN_SECTOR_SHARE}% giá trị giao dịch)</small></h3>
         <table><thead><tr><th>Ngành</th><th>Giá</th><th>Tỷ trọng tiền</th><th>Thay đổi</th></tr></thead>
-        <tbody>{view.sectors.filter(s=>s.share>=MIN_SECTOR_SHARE).slice(0,6).map(s=><tr key={s.name}><td>{s.name} <small>{s.count} mã</small></td><td className={tone(s.change)}>{pct(s.change)}</td><td>{s.share.toFixed(1)}%</td><td className={tone(s.shareDelta)}>{s.shareDelta>0?'+':''}{s.shareDelta.toFixed(1)} điểm</td></tr>)}</tbody></table></div>
-      <div className="hz-scroll"><h3>Mã mạnh hơn VNINDEX, tiền không giảm</h3>
+        <tbody>{view.sectors.filter(s=>s.share>=MIN_SECTOR_SHARE).slice(0,15).map(s=><tr key={s.name}><td>{s.name} <small>{s.count} mã</small></td><td className={tone(s.change)}>{pct(s.change)}</td><td>{s.share.toFixed(1)}%</td><td className={tone(s.shareDelta)}>{s.shareDelta>0?'+':''}{s.shareDelta.toFixed(1)} điểm</td></tr>)}</tbody></table></div>
+      <div className="hz-scroll"><h3>Mã mạnh hơn VNINDEX, tiền không giảm <small>· {view.leaders.length} mã</small></h3>
         <table><thead><tr><th>Mã</th><th>Giá</th><th>So chỉ số</th><th>GTGD</th></tr></thead>
-        <tbody>{view.leaders.slice(0,6).map(l=><tr key={l.symbol}><td><button onClick={()=>onOpen(l.symbol)}>{l.symbol}</button></td><td className={tone(l.change)}>{pct(l.change)}</td><td>{pct(l.excess)}</td><td>{l.valueRatio.toFixed(1)}×</td></tr>)}</tbody></table></div>
+        <tbody>{view.leaders.slice(0,showLeaders?undefined:15).map(l=><tr key={l.symbol}><td><button onClick={()=>onOpen(l.symbol)}>{l.symbol}</button></td><td className={tone(l.change)}>{pct(l.change)}</td><td>{pct(l.excess)}</td><td>{l.valueRatio.toFixed(1)}×</td></tr>)}</tbody></table>
+        {!view.leaders.length&&<p>Chưa có mã đủ điều kiện trong khung này.</p>}
+        {view.leaders.length>15&&<button className="leader-toggle" aria-expanded={showLeaders} onClick={()=>setShowLeaders(!showLeaders)}>{showLeaders?'Thu gọn còn 15 mã':'Xem cả '+view.leaders.length+' mã'}</button>}</div>
     </div>
     <div className="hz-scroll"><div className="ql-line"><h3>Ngành qua các khung</h3><input type="search" placeholder="Tìm ngành" aria-label="Tìm ngành" value={term} onChange={e=>search(e.target.value)}/></div>
-      <SectorHeatmap views={views} names={sectorNames.slice(0,allSectors?undefined:8)}/>
+      <SectorHeatmap views={views} names={sectorNames} limit={allSectors?undefined:8}/>
       {sectorNames.length>8&&<p><button onClick={()=>setAllSectors(!allSectors)}>{allSectors?'Thu gọn':`Xem cả ${sectorNames.length} ngành`}</button></p>}</div>
-    <h3>Nên xem trước</h3>
-    <p>Mới vào so với phiên trước: {changes.added.join(', ')||'không có'}. Rớt khỏi danh sách: {changes.removed.join(', ')||'không có'}.</p>
+    <h3>Nên xem trước <small>· {picks.length} mã</small></h3>
+    <div className="hz-delta">
+      <div><b className="hz-up">Mới vào so với phiên trước</b>{changes.added.map(code=><button key={code} onClick={()=>onOpen(code)}>{code}</button>)}{!changes.added.length&&'Không có'}</div>
+      <div><b className="hz-down">Rớt khỏi danh sách</b>{changes.removed.map(code=><button key={code} onClick={()=>onOpen(code)}>{code}</button>)}{!changes.removed.length&&'Không có'}</div>
+    </div>
     {!demo&&picks.length>0&&history.asOf&&<small>Giao dịch tổ chức · {period} phiên đến {history.asOf}</small>}
     <ul className="hz-cards">{picks.map(p=><StockCard key={p.symbol} symbol={p.symbol} industry={p.industry} onOpen={onOpen}
       flowLoad={loadFor(p.symbol)}

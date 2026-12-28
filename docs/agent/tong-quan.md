@@ -134,3 +134,9 @@ Khóa `quantlens.family-lab.v1`, cấu trúc `SavedRun {stamp, asOf, report, det
 `research/holding-warnings.ts`: dưới MA20; yếu hơn VNINDEX ≥ 5% trong 20 phiên; ngoại và tự doanh cùng bán ròng 5 phiên; ngành suy yếu; sắp GDKHQ. Chỉ nhắc rà.
 
 `research/holding-verdict.ts` ra hành động theo mốc người dùng đã lưu: `BÁN` (chạm SL Chandelier), `CHỐT MỘT PHẦN`, `GIỮ`, `CẦN KHAI SL`, `KIỂM TRA DỮ LIỆU`.
+
+### Hiển thị sau khi lọc
+
+Hai bảng so với VNINDEX hiện tối đa 15 mã ban đầu và cho mở hết kết quả. Số bên tiêu đề là tổng số đạt điều kiện. Không bổ sung mã yếu khi thiếu ứng viên. Ma trận ngành xếp theo tên hoặc theo giá trị của thước đo đang chọn, mặc định giảm dần theo 20 phiên. Bấm lại để đảo chiều. Sắp xếp trước khi thu gọn còn 8 ngành để luôn thấy đúng hai đầu bảng, giữ ô thiếu ở cuối.
+
+Thẻ mã tách ngành và kết luận, giữ mốc vô hiệu bên vùng giá. Mở phần xác nhận để đọc đủ từng điều kiện dài. Có thể tìm ứng viên theo mã, ngành hoặc lý do. Thẻ dòng tiền đặt RS, CMF và các mã dẫn dắt cùng ngành cạnh nhau để tránh nhầm nhóm.

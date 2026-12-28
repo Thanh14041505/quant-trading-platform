@@ -1,3 +1,4 @@
+@import "./scanner.css";
 @import './next-session.css';
 
 /* Keep populated scanner tables from enlarging the workspace grid track. */
