@@ -1,7 +1,8 @@
 import {test as base,expect,type Page} from '@playwright/test';
 
-const test=base.extend<{guard:void}>({
-  guard:[async ({page,baseURL},use)=>{
+const test=base.extend<{guard:void;watchlist:string}>({
+  watchlist:['FPT, SSI, VCB, TCB, VNM, HPG, GAS, VIC',{option:true}],
+  guard:[async ({page,baseURL,watchlist},use)=>{
     const errors:string[]=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.route('**/*',route=>{
@@ -11,9 +12,9 @@ const test=base.extend<{guard:void}>({
       return route.continue();
     });
     await page.clock.setFixedTime(new Date('2026-12-11T16:30:00+07:00'));
-    await page.addInitScript(()=>localStorage.setItem('tplus.settings',JSON.stringify({
-      watchlist:'FPT, SSI, VCB, TCB, VNM, HPG, GAS, VIC',bars:400,
-    })));
+    await page.addInitScript(list=>localStorage.setItem('tplus.settings',JSON.stringify({
+      watchlist:list,bars:400,
+    })),watchlist);
     await use();
     expect(errors).toEqual([]);
   },{auto:true}],
@@ -1032,19 +1033,18 @@ test('từ ô Family Lab mở đúng mã trong Backtest Lab và ẩn kết quả
   await expect(page.locator('.unified-lab').getByLabel('Mã cổ phiếu')).toHaveValue(ticker);
 });
 
-test('Đảo chiều từng cột ngành và mở đủ chín tab Scanner trên desktop',async({page})=>{
+// Ba mã ngân hàng cùng ngành để bảng luôn có đủ tiêu đề cho thao tác sắp xếp.
+const scannerTest=test.extend({watchlist:'FPT, BID, VCB, TCB, VNM, HPG, GAS, VIC'});
+scannerTest('Đảo chiều từng cột ngành và mở đủ chín tab Scanner trên desktop',async({page})=>{
   await demo(page);
   const grid=page.locator('.sector-heat-grid');
-  // Rổ demo nhỏ có thể không có ngành đủ ba mã.
-  if(await grid.count()){
-    const headers=grid.locator('.heat-sort');
-    await expect(headers).toHaveCount(5);
-    for(const header of await headers.all()){
-      await header.click();
-      const direction=await header.innerText();
-      await header.click();
-      expect(await header.innerText()).not.toBe(direction);
-    }
+  const headers=grid.locator('.heat-sort');
+  await expect(headers).toHaveCount(5);
+  for(const header of await headers.all()){
+    await header.click();
+    const direction=await header.innerText();
+    await header.click();
+    expect(await header.innerText()).not.toBe(direction);
   }
   await page.goto('/#scanner-summary');
   const tabs=page.getByRole('navigation',{name:'Công cụ T+ Scanner'}).getByRole('button');
