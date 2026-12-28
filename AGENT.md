@@ -75,21 +75,32 @@ Lần đo ngày 27/12/2026: 1207/1207 test đạt; JS tải đầu 315.266 / 320
 
 ## 5. Đọc tài liệu nào
 
+Người mới: đọc [hướng dẫn](docs/agent/huong-dan.md) trước, nó chỉ thứ tự đọc và cách xử lý từng tình huống.
+
 | Việc | Tài liệu |
 | --- | --- |
-| Hiểu cấu trúc, state, worker, điều hướng | [kien-truc.md](docs/agent/kien-truc.md) |
-| Nguồn giá, cache, snapshot, API, dữ liệu tổ chức và cơ bản | [du-lieu.md](docs/agent/du-lieu.md) |
+| Hướng dẫn theo tình huống, làm từng mục backlog | [huong-dan.md](docs/agent/huong-dan.md) |
+| Cấu trúc, state, worker, điều hướng | [kien-truc.md](docs/agent/kien-truc.md) |
+| Kiểu dữ liệu lõi | [mo-hinh-du-lieu.md](docs/agent/mo-hinh-du-lieu.md) |
+| Nguồn giá, cache, API, tổ chức, cơ bản | [du-lieu.md](docs/agent/du-lieu.md) |
 | Tín hiệu mua T+, cổng, Focus, ticket | [scanner.md](docs/agent/scanner.md) |
 | Khuyến nghị, Hold, cổ tức, rổ dài hạn | [khuyen-nghi-hold.md](docs/agent/khuyen-nghi-hold.md) |
 | Tổng quan, trạng thái thị trường, thẻ mã, Family Lab | [tong-quan.md](docs/agent/tong-quan.md) |
-| Mọi loại backtest, sổ tín hiệu, mô phỏng danh mục | [backtest.md](docs/agent/backtest.md) |
-| Từng màn hình làm gì | [workspace.md](docs/agent/workspace.md) |
+| Bàn giao dịch, nhật ký, cảnh báo | [ban-giao-dich.md](docs/agent/ban-giao-dich.md) |
+| Money Flow, Market Map, ngoại/tự doanh, ngành | [dong-tien-ban-do.md](docs/agent/dong-tien-ban-do.md) |
+| So các bộ mô phỏng, sổ tín hiệu | [backtest.md](docs/agent/backtest.md) |
+| Backtest Lab, Strategy Lab, kiểm định, danh mục | [phong-thi-nghiem.md](docs/agent/phong-thi-nghiem.md) |
+| Hộp/Kênh/Mẫu hình, Hold kỹ thuật | [cau-truc.md](docs/agent/cau-truc.md) |
+| Từng màn hình vào gì ra gì | [workspace.md](docs/agent/workspace.md) |
 | IndexedDB, localStorage, phiên bản | [luu-tru.md](docs/agent/luu-tru.md) |
 | Settings, ngưỡng, hằng số | [cau-hinh.md](docs/agent/cau-hinh.md) |
-| Thuật ngữ T+, VSA, Wyckoff, R... | [thuat-ngu.md](docs/agent/thuat-ngu.md) |
-| Chạy, test, deploy, công thức làm việc | [van-hanh.md](docs/agent/van-hanh.md) |
+| Thuật ngữ | [thuat-ngu.md](docs/agent/thuat-ngu.md) |
+| Chạy, deploy, công thức sửa code | [van-hanh.md](docs/agent/van-hanh.md) |
+| Test nào canh phần nào | [test.md](docs/agent/test.md) |
 | File nào làm gì | [ban-do-file.md](docs/agent/ban-do-file.md) |
 | Việc cần làm, vấn đề đã biết | [backlog.md](docs/agent/backlog.md) |
+
+**Độ sâu của tài liệu:** dữ liệu, quyết định mua, trạng thái thị trường và backtest theo trạng thái dựa trên đọc code trực tiếp. Desk, dòng tiền, bản đồ, phòng thí nghiệm, cấu trúc dựa trên phần lõi của engine, không phải mọi dòng UI. Bản đồ file lập từ tên, comment và export. Tài liệu không thay được việc mở code trước khi sửa.
 
 ## 6. Bất biến không được phá
 
