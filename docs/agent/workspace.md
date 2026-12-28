@@ -43,3 +43,7 @@ Kế hoạch phiên đã đóng băng và chấm lại (`session-plan*`), nhật
 ## Code có nhưng cần xác minh đường vào UI
 
 `cycle/`, `research/*.jsx` (Radar, Rotation, Capital, Income, Portfolio...). Một phần được nhúng trong màn hình khác; trước khi sửa hãy tìm nơi import.
+
+### Điều hướng T+ Scanner
+
+Chín tab chia theo phiên giao dịch, tín hiệu và diễn biến. Giữ nguyên hash và trạng thái bộ lọc để có thể quay lại từng bảng. Dải trên cùng đếm trực tiếp các quyết định mua và thăm dò khi phân tích xong, tránh hiển thị số 0 trong lúc đang quét.

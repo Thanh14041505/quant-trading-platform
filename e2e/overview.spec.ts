@@ -1031,3 +1031,28 @@ test('từ ô Family Lab mở đúng mã trong Backtest Lab và ẩn kết quả
   await expect(page).toHaveURL(/#backtest\?tab=single/);
   await expect(page.locator('.unified-lab').getByLabel('Mã cổ phiếu')).toHaveValue(ticker);
 });
+
+test('Đảo chiều từng cột ngành và mở đủ chín tab Scanner trên desktop',async({page})=>{
+  await demo(page);
+  const grid=page.locator('.sector-heat-grid');
+  // Rổ demo nhỏ có thể không có ngành đủ ba mã.
+  if(await grid.count()){
+    const headers=grid.locator('.heat-sort');
+    await expect(headers).toHaveCount(5);
+    for(const header of await headers.all()){
+      await header.click();
+      const direction=await header.innerText();
+      await header.click();
+      expect(await header.innerText()).not.toBe(direction);
+    }
+  }
+  await page.goto('/#scanner-summary');
+  const tabs=page.getByRole('navigation',{name:'Công cụ T+ Scanner'}).getByRole('button');
+  await expect(tabs).toHaveCount(9);
+  for(const tab of await tabs.all()){
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-current','page');
+    await expect(page.getByRole('alert').filter({hasText:'Không mở được màn hình'})).toHaveCount(0);
+    await noOverflow(page);
+  }
+});

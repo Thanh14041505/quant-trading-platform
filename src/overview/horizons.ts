@@ -98,3 +98,16 @@ export function pickChanges(index:Candle[],quotes:Quote[]){
   if(!before.length)return {added:[],removed:[]};
   return {added:now.filter(s=>!before.includes(s)),removed:before.filter(s=>!now.includes(s))};
 }
+
+// Xếp cả danh sách trước khi thu gọn. Ngành thiếu phiên luôn đứng cuối để không lẫn với mức 0.
+export function sortSectorNames(names: string[], views: HorizonView[], metric: 'change'|'shareDelta',
+  column: Horizon|'name', ascending: boolean) {
+  const values = new Map(views.find(v => v.h === column)?.sectors.map(s => [s.name, s[metric]]));
+  const sign = ascending ? 1 : -1;
+  return [...names].sort((a,b) => {
+    if (column === 'name') return sign * a.localeCompare(b,'vi');
+    const x = values.get(a), y = values.get(b);
+    if (x == null || y == null) return Number(x == null) - Number(y == null);
+    return sign * (x-y) || a.localeCompare(b,'vi');
+  });
+}

@@ -82,3 +82,13 @@
 .candidate-conditions dt{color:#a7bdd5}
 .candidate-conditions dd{margin:2px 0 0;color:#dcecff}
 .hz-baskets{padding:8px}
+
+.flow-leaders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin:12px 0 16px}
+.flow-leaders article{padding:14px;background:linear-gradient(130deg,#112b33,#0d1929 80%);border:1px solid #294553;border-radius:12px}
+.flow-leaders :is(header,div){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.flow-leaders header{justify-content:space-between}
+.flow-leaders article p,.flow-leaders small{color:var(--muted);font-size:13px}
+.flow-leaders article b{color:#e1efff;font-variant-numeric:tabular-nums}
+.flow-leaders .ov-link,.hz .leader-toggle,.ql-unlock .leader-toggle{border:1px solid #30526a;border-radius:7px;background:#11283b;color:#89dbff;font-weight:600;cursor:pointer;padding:6px 12px}
+.leader-toggle{margin-top:12px}
+.flow-leaders .ov-link:hover,.leader-toggle:hover{border-color:var(--mint)}

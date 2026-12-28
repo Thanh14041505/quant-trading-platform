@@ -26,8 +26,8 @@ export default function Baskets({report,leading,onOpen}:{report:RecommendReport|
     ['Dài hạn và cổ tức',unique(long.map(r=>({symbol:r.symbol,reason:r.status==='IN_RANGE'?'Trong vùng nghiên cứu':'Theo dõi',industry:null,plan:horizonPlan(r),inRange:r.status==='IN_RANGE'})))],
   ];
   const baskets=report.longBasket?allBaskets.slice(0,2):allBaskets;
-  return <><h3>Ứng viên theo mục tiêu (báo cáo {report.asOf}{report.provisional?', tạm tính':''})</h3>
-    <Compact name="ứng viên theo mục tiêu" identify={x=>x.symbol+' '+x.reason}
+  return <><h3>Ứng viên theo mục tiêu <small>· Báo cáo {report.asOf}{report.provisional?', tạm tính':''}</small></h3>
+    <Compact size={6} name="ứng viên theo mục tiêu" identify={x=>[x.symbol,x.industry,x.reason].join(' ')}
      groups={baskets.map(([label,items],i)=>({label,tone:['sky','mint','lilac'][i],items:items.map(x=>({...x,label}))}))}>
      {page=><ul className="hz-cards hz-baskets">{page.map(x=>{
        const signals:Signal[]=[{source:x.label,verdict:x.inRange?'support':'neutral',headline:x.reason,plan:x.plan}];

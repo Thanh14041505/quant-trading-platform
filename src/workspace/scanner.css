@@ -1,0 +1,58 @@
+/* Giữ bộ lọc và bảng cuộn trong từng tab để các workspace khác không đổi bố cục. */
+.scan-console,.scan-workspace .panel{
+  min-width:0;border:1px solid #273d53;border-radius:14px;
+  background:linear-gradient(125deg,#112236,#0e1927 62%);
+}
+.scan-console{margin-bottom:16px}
+.scan-metrics,.scan-profile{padding:12px 16px;color:#abc1d6;font-size:13px}
+.scan-metrics{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.scan-metrics b{font-size:16px;font-variant-numeric:tabular-nums;margin-left:5px}
+.scan-metrics b:not([class]),.scan-profile b{color:#e0efff}
+.scan-metrics button{margin-left:auto;color:var(--ice);background:none;border:none;cursor:pointer}
+.scan-metrics button:hover{text-decoration:underline}
+.scan-profile{border-top:1px solid var(--line);line-height:1.5}
+.scan-console .workspace-tabs{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;
+  background:none;border:none;padding:12px 16px;margin:0;position:static;
+}
+.scan-console .workspace-tabs>div{display:grid;gap:3px;min-width:0}
+.scan-console .workspace-tabs small{color:#91adc6;text-transform:uppercase;letter-spacing:.09em;font-weight:600;padding:3px 10px}
+.scan-console .workspace-tabs button{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:36px;white-space:normal;
+  text-align:left;color:#cadbed;font-size:13px;background:transparent;border:1px solid transparent;
+}
+.scan-console .workspace-tabs svg{color:#90b6d3;flex:none}
+.scan-console .workspace-tabs button:hover{background:#1a3044}
+.scan-console .workspace-tabs button.active,.scan-workspace :is(.tabs,.signal-stage-tabs,.saved-plan-switch) button:is(.active,[aria-pressed=true]){
+  background:#103936;border-color:#298879;color:#70f3d6;font-weight:650;
+}
+.scan-console button.active svg{color:inherit}
+.scan-workspace .panel{padding:clamp(12px,1.5vw,22px)}
+.scan-workspace .panel-title{align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid #293e54;padding-bottom:14px;margin-bottom:14px}
+.scan-workspace .eyebrow{letter-spacing:.1em;color:#77d7c7}
+.scan-workspace :is(.desk-controls,.pv-tools,.filter-row,.secondary-filters,.signal-stage-tabs,.saved-plan-switch){
+  background:#0b1726;border:1px solid #243b51;border-radius:10px;padding:10px;gap:8px;flex-wrap:wrap;max-width:100%;
+}
+.scan-workspace :is(select,input:not([type=checkbox],[type=radio],[type=range])) {
+  background:#101f30;color:#ddecfc;border:1px solid #354f67;border-radius:7px;padding:7px 10px;min-height:36px;max-width:100%;
+}
+.scan-workspace :is(input,button,select,summary):focus-visible{outline:2px solid #71dfff;outline-offset:2px}
+.scan-workspace :is(.tabs,.signal-stage-tabs,.saved-plan-switch) button{border-radius:7px;min-height:34px;white-space:normal}
+.scan-workspace summary{cursor:pointer;line-height:1.6}
+.scan-workspace summary:hover{color:var(--ice)}
+.scan-workspace .table-scroll{border:1px solid #294057;border-radius:10px;overflow:auto;max-height:72vh;scrollbar-color:#405c74 #0a1522}
+.scan-workspace .table-scroll table{font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+.scan-workspace .table-scroll thead th{position:sticky;top:0;background:#172a3d;color:#bed5eb;z-index:2}
+.scan-workspace .table-scroll thead th:first-child{z-index:3}
+.scan-workspace .table-scroll :is(td,th){padding:11px 13px}
+.scan-workspace .table-scroll tbody tr:is(:hover,:focus-within) td{background:#193246}
+.scan-workspace button.ticker{color:#84dfff;background:#122f44;border:1px solid #2e526d;border-radius:6px;padding:5px 9px}
+.scan-workspace :is(.next-grid,.turn-detail-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.scan-workspace :is(.next-card,.pv-conclusion,.signal-quality-term,.turn-detail-grid>div){
+  background:#0b1724;border:1px solid #2b4359;border-radius:11px;padding:14px;min-width:0;overflow-wrap:anywhere;
+}
+.scan-workspace .next-card-head{flex-wrap:wrap;gap:8px}
+.scan-workspace :is(.brief-action,.next-level,.pv-stats){padding:10px 12px;border-radius:8px;background:#142839;font-variant-numeric:tabular-nums}
+.scan-workspace :is(.brief-evidence,.pv-notes,.brief-reasons){color:#aec7de;font-size:13px;line-height:1.65}
+.scan-workspace .pv-row:hover{background:#173043}
+.scan-workspace :is(.signal-quality,.pv-matrix,.confluence-panel,.session-brief){min-width:0;max-width:100%}
