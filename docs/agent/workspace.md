@@ -47,3 +47,13 @@ Kế hoạch phiên đã đóng băng và chấm lại (`session-plan*`), nhật
 ### Điều hướng T+ Scanner
 
 Chín tab chia theo phiên giao dịch, tín hiệu và diễn biến. Giữ nguyên hash và trạng thái bộ lọc để có thể quay lại từng bảng. Dải trên cùng đếm trực tiếp các quyết định mua và thăm dò khi phân tích xong, tránh hiển thị số 0 trong lúc đang quét.
+
+### Thao tác trên desktop
+
+- Hộp / Kênh / Mẫu hình tìm mã trong tập đủ dữ liệu cùng phiên. Xóa bộ lọc giữ lại khung và quy mô hộp để không phải tính lại cấu trúc.
+- Bàn giao dịch đưa trạng thái nhật ký và sáu tab chính lên đầu. Mở phần công cụ bổ sung để xem sáu chế độ nghiên cứu. Cách ghi và phục hồi nhật ký nằm bên dưới.
+- Ngoại và tự doanh tách ô tra dữ liệu khỏi ô lọc mã trong nhóm. Lọc ở bảng chi tiết không tải thêm, không thay đổi tổng ròng hay độ phủ của rổ.
+- Money Flow có lối tắt tới bảng xếp hạng và nút quay lại bộ lọc. Xóa bộ lọc giữ danh sách cá nhân và khung hành vi.
+- T+ Market Map có đường dẫn nhanh đến biểu đồ và bảng kết quả của hai ma trận để tránh phải cuộn qua nhiều bộ lọc.
+- Backtest Lab giải thích mục đích của từng chế độ ngay trên thanh điều hướng để dễ chọn cách đối chứng.
+- Fundamental & Hold có chỉ báo độ phủ dữ liệu cơ bản. Hai nút cạnh mã chi tiết duyệt theo thứ tự danh sách Hold, dừng ở đầu và cuối danh sách.

@@ -126,6 +126,7 @@ export function StructureModule({feeds,settings,onOpen,embedded=false}){
  const [frame,setFrame]=useState('D'),[scale,setScale]=useState('MEDIUM');
  const [boxState,setBoxState]=useState(''),[channelState,setChannelState]=useState(''),[pattern,setPattern]=useState(''),[patternState,setPatternState]=useState(''),[signal,setSignal]=useState('');
  const [chosen,setChosen]=useState('');
+ const [query,setQuery]=useState('');
  const [result,setResult]=useState(null);
  useEffect(()=>{
   setResult(null);
@@ -150,11 +151,12 @@ export function StructureModule({feeds,settings,onOpen,embedded=false}){
  const matchingPattern=p=>(!pattern||p.name===pattern)&&(!patternState||formationPhase(p)===patternState)
   &&(!signal.startsWith('PK ')||p.context.tags.includes(signal));
  const list=useMemo(()=>eligible.filter(r=>
+   r.symbol.includes(query.trim().toUpperCase())&&
    (!boxState||r.boxes.some(b=>b.state===boxState))&&
    (!channelState||r.trend?.state===channelState)&&
    (!(pattern||patternState||signal.startsWith('PK '))||r.patterns.some(matchingPattern))&&
    (!signal||signal.startsWith('PK ')||r.tags.includes(signal))
-  ),[eligible,boxState,channelState,pattern,patternState,signal]);
+  ),[eligible,query,boxState,channelState,pattern,patternState,signal]);
 
  const current=list.find(r=>r.symbol===chosen)||list[0];
  const preferred=current?.patterns.find(matchingPattern);
@@ -194,16 +196,18 @@ export function StructureModule({feeds,settings,onOpen,embedded=false}){
   </div>
 
   <div className="st-summary">
+   <input type="search" aria-label="Tìm mã trong cấu trúc" placeholder="Tìm mã cổ phiếu…" value={query} onChange={e=>setQuery(e.target.value)}/>
    <span className="st-count">{result?`${list.length} mã khớp / ${eligible.length} đủ dữ liệu cùng phiên ${ref||'—'}`:'Đang tính cấu trúc...'}</span>
-   {(boxState||channelState||pattern||patternState||signal)&&<button className="button subtle" onClick={()=>{setBoxState('');setChannelState('');setPattern('');setPatternState('');setSignal('');}}>Xóa bộ lọc</button>}
+   {(query||boxState||channelState||pattern||patternState||signal)&&<button className="button subtle" onClick={()=>{setQuery('');setBoxState('');setChannelState('');setPattern('');setPatternState('');setSignal('');}}>Xóa bộ lọc</button>}
   </div>
 
-  <div className="st-moved-note">Trong <b>Thẻ tín hiệu</b>, chọn phân kỳ trùng đáy hoặc đỉnh mẫu, hướng MA và mây Ichimoku, dải BB, vị trí giá hoặc nỗ lực đa phiên. Chỉ báo theo khung đang chọn. Vị trí và khối lượng dùng nến ngày đã chốt khi biết kết quả khung đó. Bộ lọc <b>Hộp giá · Kênh xu hướng · Mẫu hình</b>, kèm <b>Tín hiệu cùng phiên</b> (gộp hộp, kênh, mẫu hình, động lượng sớm và <b>tích lũy trong FVG/Order Block tăng</b> tính từ nến). Rule SMC đầy đủ & backtest nằm ở màn <b>T+ Scanner</b> (thẻ trạng thái & SmartFilters nâng cao).</div>
+  <details className="st-moved-note"><summary>Cách đọc thẻ tín hiệu và hợp lưu</summary>Trong <b>Thẻ tín hiệu</b>, chọn phân kỳ trùng đáy hoặc đỉnh mẫu, hướng MA và mây Ichimoku, dải BB, vị trí giá hoặc nỗ lực đa phiên. Chỉ báo theo khung đang chọn. Vị trí và khối lượng dùng nến ngày đã chốt khi biết kết quả khung đó. Bộ lọc <b>Hộp giá · Kênh xu hướng · Mẫu hình</b>, kèm <b>Tín hiệu cùng phiên</b> (gộp hộp, kênh, mẫu hình, động lượng sớm và <b>tích lũy trong FVG/Order Block tăng</b> tính từ nến). Rule SMC đầy đủ & backtest nằm ở màn <b>T+ Scanner</b> (thẻ trạng thái & SmartFilters nâng cao).</details>
+  {result&&!list.length&&<p className="ws-empty">{eligible.length?'Không có mã khớp. Thử thay đổi điều kiện hoặc xóa bộ lọc.':'Chưa có mã đủ dữ liệu cùng phiên ở khung này.'}</p>}
 
   {list.length>0&&<div className="st-table-wrap"><div className="table-scroll" style={{maxHeight:360}}>
    <table><thead><tr><th>Mã</th><th>Loại</th><th>Cấu trúc</th><th>Trạng thái</th><th>Hợp lưu kỹ thuật</th><th>Giá</th><th>Mốc xác nhận</th><th>K/c % tới mốc</th><th>Chiều cao / mục tiêu</th></tr></thead>
    <tbody>{list.map(r=>{const s=primaryStructure(r);if(!s)return null;const d=distPct(r,s.level);return <tr key={r.symbol} className={current?.symbol===r.symbol?'active':''} onClick={()=>setChosen(r.symbol)}>
-     <td><b>{r.symbol}</b></td>
+     <td><button className="ticker" type="button" aria-pressed={current?.symbol===r.symbol}>{r.symbol}</button></td>
      <td><span className="st-tag">{s.kind}</span></td>
      <td><span className={'st-tag '+s.dir}>{s.label}</span>{Number.isFinite(s.position)&&<div className="st-chip-row"><span className="st-tag">vị trí {Math.round(100*s.position)}%</span></div>}</td>
      <td>{s.state?<span className={'st-tag '+(s.phase==='CONFIRMED'?'up':s.phase==='BREAKOUT_UNCONFIRMED'||s.state==='Sát đáy'||s.state==='Lấy lại đáy'?'warn':'')}>{s.state}</span>:'—'}</td>
@@ -212,7 +216,7 @@ export function StructureModule({feeds,settings,onOpen,embedded=false}){
      </td>
      <td className="st-mono">{k(lastClose(r))}</td>
      <td className="st-mono">{k(s.level)}</td>
-     <td className={'st-mono '+(d>=0?'positive':'negative')}>{pct(d)}</td>
+     <td className={'st-mono '+(d==null?'':d>=0?'positive':'negative')}>{pct(d)}</td>
      <td className="st-mono">{Number.isFinite(s.target)?k(s.target):'—'}</td>
     </tr>;})}</tbody></table>
   </div></div>}

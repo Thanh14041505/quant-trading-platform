@@ -197,10 +197,18 @@ export function FlowDesk({analyses,feeds,scope,settings,demo,working,paused,pend
         {' '}· {all.filter(row=>row.flow.stage!=='MISSING').length}/{all.length} mã đủ đọc độ bền{working?` · đang phân tích ${pending} mã`:''}.</p>
       {paused&&<p>Các nhóm đang chạy được hoàn tất. Dữ liệu giá đã tải vẫn dùng được.</p>}
       <div className="mfd-filters">
+        <button type="button" className="button subtle" onClick={()=>document.getElementById('flow-ranking')?.scrollIntoView({block:'start'})}>
+          Bảng xếp hạng · {rows.length} mã ↓
+        </button>
         <label>Mã <input value={query} onChange={e=>{setQuery(e.target.value);setLimit(20);}} placeholder="Tìm mã…" aria-label="Tìm mã Money Flow"/></label>
         <label>Ngành <select value={visibleSector} onChange={e=>{setSector(e.target.value);setLimit(20);}} aria-label="Lọc ngành Money Flow"><option value="all">Tất cả ngành</option>
           {sectors.map(group=><option key={group.id} value={group.id}>{group.name}</option>)}</select></label>
         <label className="mfd-check"><input type="checkbox" checked={onlyLiquid} onChange={e=>{setOnlyLiquid(e.target.checked);setLimit(20);}}/> Đủ thanh khoản Scanner</label>
+        {(query||sector!=='all'||stage!=='all'||tag!=='all'||onlyPersonal||onlyLiquid)&&
+          <button type="button" className="button ghost" onClick={()=>{
+            setQuery('');setSector('all');setStage('all');setTag('all');
+            setOnlyPersonal(false);setOnlyLiquid(false);setLimit(20);
+          }}>Xóa bộ lọc</button>}
       </div>
       <div className="mfd-stages" aria-label="Lọc độ bền dòng tiền">
         <button type="button" aria-pressed={stage==='all'} onClick={()=>{setStage('all');setLimit(20);}}>Tất cả <b>{filtered.length}</b></button>
@@ -233,7 +241,10 @@ export function FlowDesk({analyses,feeds,scope,settings,demo,working,paused,pend
         </small></button>)}</div>
     </section>}
     {selected&&<SelectedRead row={selected} participants={reported} coverage={matched} minValue={minValue} onOpen={onOpen} client={demo?undefined:participants} day={day}/>}
-    <section className="panel mfd-ranking">
+    <section className="panel mfd-ranking" id="flow-ranking">
+      <div className="ws-inline"><h2>Bảng xếp hạng dòng tiền</h2>
+        <button className="button subtle" onClick={e=>e.currentTarget.closest('.mfd')?.scrollIntoView()}>Về bộ lọc ↑</button>
+      </div>
       <div className="table-scroll"><table><thead><tr><th>Mã / ngành</th><th>Dấu hiệu cầu · 5/10/20</th>
         <th>GTGD khớp lệnh</th><th>Giá so rổ / ngành · 10 phiên</th><th>Scanner</th></tr></thead><tbody>
       {rows.slice(0,limit).map(row=>{
