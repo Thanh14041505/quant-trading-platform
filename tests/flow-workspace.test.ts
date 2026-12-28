@@ -19,8 +19,9 @@ test('Rổ rộng · dữ liệu nhận muộn, đồng thuận khác tổng dư
  assert.equal(a.filter(x=>x.f.net!==null).length,352);
  assert.equal(a.filter(x=>x.p.net!==null).length,45);
  assert.deepEqual(h.windows[5].groups.map(x=>x.count),[10,8,20,7,0,313]);
- assert.equal(billions(a[0].f.net),'+350,573');
- assert.equal(billions(a[0].p.net),'+38,133');
+ const fpt=a.find(row=>row.symbol==='FPT')!;
+ assert.equal(billions(fpt.f.net),'+350,573');
+ assert.equal(billions(fpt.p.net),'+38,133');
  assert.equal(a.filter(x=>x.total!==null).length,45);
  assert.equal(a.filter(x=>x.total===0).length,28);
 });
