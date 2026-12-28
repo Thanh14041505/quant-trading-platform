@@ -1,6 +1,6 @@
 # QuantLens: tài liệu cho AI agent
 
-> Xác minh lần cuối: 27/12/2026, theo code tại `deb8481` (PR #114, v1.136.0). `main` sau đó (`5f9ba67`) chỉ thêm tài liệu.
+> Xác minh lần cuối: 27/12/2026, theo code tại `deb8481` (PR #114, v1.136.0). Đã đối chiếu thêm cấu hình rổ 24/358 mã và rổ Backtest 204 mã khi bổ sung L14, THD, HTN và VCP.
 
 File này là cửa vào duy nhất. Đọc hết file này, rồi chỉ mở tài liệu trong `docs/agent/` đúng với việc đang làm.
 

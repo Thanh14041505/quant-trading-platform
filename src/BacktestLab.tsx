@@ -8,6 +8,7 @@ import { profileLabel } from './strategy-profile';
 import { smcSwingPercent } from './quant/smc-config';
 import type { Family } from './research';
 import { type SmartFrame } from './smart-filters';
+import { BULK_PRESET } from './bulk-backtest';
 import { BulkBacktest } from './BulkBacktest';
 import { BacktestRanking } from './BacktestRanking';
 import { useEffect, useRef, useState } from 'react';
@@ -391,7 +392,7 @@ export function BacktestLab({
         </label>
         <div className="bt-actions">
           <button className="button subtle" disabled={busy} onClick={() => setBulk(true)}>
-            Backtest diện rộng · 200 mã
+            Backtest diện rộng · {BULK_PRESET.length} mã
           </button>
           {busy ? (
             <button className="button stop" onClick={stop}>

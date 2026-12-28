@@ -1,8 +1,8 @@
 {
   "method": "Hợp theo thứ tự, bỏ mã trùng. Danh sách không xác nhận tình trạng niêm yết hay thanh khoản.",
   "previousCount": 254,
-  "addedCount": 100,
-  "total": 354,
+  "addedCount": 104,
+  "total": 358,
   "previous": [
     "FPT",
     "VCB",
@@ -359,7 +359,11 @@
     "EVS",
     "KAI",
     "TVS",
-    "APG"
+    "APG",
+    "L14",
+    "THD",
+    "HTN",
+    "VCP"
   ],
   "screenshotGroups": {
     "143611": [
@@ -713,6 +717,12 @@
     "TVS",
     "APG",
     "PSI"
+  ],
+  "requested": [
+    "L14",
+    "THD",
+    "HTN",
+    "VCP"
   ],
   "all": [
     "FPT",
@@ -1068,6 +1078,10 @@
     "EVS",
     "KAI",
     "TVS",
-    "APG"
+    "APG",
+    "L14",
+    "THD",
+    "HTN",
+    "VCP"
   ]
 }

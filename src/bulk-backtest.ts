@@ -1,7 +1,8 @@
+import {REQUESTED_WATCHLIST} from './quant/watchlist-additions';
 import {FULL_WATCHLIST,LEGACY_FULL_WATCHLIST} from './quant/config';import type {BacktestConfig,Metrics} from './backtest';import type {Family} from './research';import {compareMetric} from './backtest-ranking';import type {RankKey} from './backtest-ranking';
 // Research universe, not a current liquidity league table. Filter actual GTGD20 in results.
 const extra='PET TCM PPC ELC SHI LCG QCG SCR KSB HVN TLG VOS PVP TCX DMX DRC CSM TTF GIL LIX PPH DTD DRI DDV VEA VGT QTP PHP QNS FOC FOX ACV OIL TVN BVB ABB MPC PGB VAB KLB VBB SAS DVP DXP TDM SJD TTA BMI MIG ABI NTP PVI PLC VGS TNG IDC AAS BVS APS VDS AGR SBS EVS TCI TVS APG PSI TIN VFS PVC PVB IPA VTO HII DHC CTF VTP HAH SGP ASP'.split(' ');
-export const BULK_PRESET=[...new Set([...LEGACY_FULL_WATCHLIST.slice(0,120),...extra.filter(s=>FULL_WATCHLIST.includes(s))])];
+export const BULK_PRESET=[...new Set([...LEGACY_FULL_WATCHLIST.slice(0,120),...extra.filter(s=>FULL_WATCHLIST.includes(s)),...REQUESTED_WATCHLIST])];
 export interface BulkRow {symbol:string;family:Family;metrics:Metrics;train:Metrics;test:Metrics;splitDate:string;source:string;session:string;fetchedAt:number;historyPartial:boolean;liquidity:number;bars:number;firstTime:number;lastTime:number;config:BacktestConfig}
 export function parseBulkList(text:string){const list=[...new Set(text.toUpperCase().split(/[\s,;]+/).filter(Boolean))];if(!list.length||list.length>500||list.some(s=>!/^[A-Z][A-Z0-9]{1,7}$/.test(s)))throw Error('Nhập 1–500 mã hợp lệ.');return list;}
 export function sortBulk(rows:BulkRow[],key:RankKey='netReturnPct',desc=true){return [...rows].sort((a,b)=>compareMetric(a.train,b.train,key,desc)||b.train.trades-a.train.trades||a.symbol.localeCompare(b.symbol)||a.family.localeCompare(b.family));}

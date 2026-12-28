@@ -42,6 +42,17 @@ test('fresh overview defers workers and unopened routes, settings and links stil
   expect(requests.filter(url=>/\/(analysis\.worker|StockStudy|StudyPanel|ScannerWidgets|ScanWorkspace|Desk|Recommend|StrategyLab|HoldWorkspace)-/.test(url))).toEqual([]);
   await page.getByRole('button',{name:'Chỉnh danh sách'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
+  const dialog=page.getByRole('dialog');
+  const watchlist=dialog.getByLabel('Danh sách mã',{exact:true});
+  await dialog.getByRole('button',{name:'24 mã mặc định'}).click();
+  const added=['L14','THD','HTN','VCP'];
+  expect((await watchlist.inputValue()).split(', ')).toEqual(expect.arrayContaining(added));
+  await watchlist.fill('ZZTEST, FPT, L14');
+  await dialog.getByRole('button',{name:'Bổ sung danh sách rộng 358 mã'}).click();
+  const merged=(await watchlist.inputValue()).split(', ');
+  expect(merged).toEqual(expect.arrayContaining(['ZZTEST',...added]));
+  expect(merged).toHaveLength(359);
+  expect(new Set(merged).size).toBe(merged.length);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('/#strategy-lab');

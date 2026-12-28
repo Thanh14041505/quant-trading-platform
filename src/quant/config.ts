@@ -1,6 +1,6 @@
 import {LIQUIDITY} from '../liquidity';
 import {DEFAULT_SMC_SWING_PCT} from './smc-config';
-import {SCREENSHOT_WATCHLIST,TYPED_WATCHLIST} from './watchlist-additions';
+import {SCREENSHOT_WATCHLIST,TYPED_WATCHLIST,REQUESTED_WATCHLIST} from './watchlist-additions';
 import type { ScanConfig } from "./types";
 
 /**
@@ -57,6 +57,7 @@ export const DEFAULT_WATCHLIST = [
   "VPB",
   "STB",
   "DGC",
+  ...REQUESTED_WATCHLIST,
 ];
 
 /** Original broad list retained for reproducible union / upgrade audit. */
@@ -90,7 +91,7 @@ export const LEGACY_FULL_WATCHLIST = [
 ];
 
 /** Existing symbols keep their order, new screenshot/text symbols are appended once. */
-export const FULL_WATCHLIST=[...new Set([...LEGACY_FULL_WATCHLIST,...SCREENSHOT_WATCHLIST,...TYPED_WATCHLIST])];
+export const FULL_WATCHLIST=[...new Set([...LEGACY_FULL_WATCHLIST,...SCREENSHOT_WATCHLIST,...TYPED_WATCHLIST,...REQUESTED_WATCHLIST])];
 export const WATCHLIST_ADDED=FULL_WATCHLIST.filter(s=>!LEGACY_FULL_WATCHLIST.includes(s));
 
 export const BASE_WEIGHTS: Record<string, number> = {
