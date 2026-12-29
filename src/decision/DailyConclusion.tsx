@@ -14,6 +14,7 @@ import {FlowSection} from './FlowSection';
 import {strongerThanMarket} from './market-unlock';
 import type {ParticipantHistoryRow} from '../institutional/participant-history';
 import {JournalPanel} from '../journal/JournalPanel';
+import SourceBoard from '../journal/SourceBoard';
 import {dailyView,noTicketSummary,type DailyRow} from './daily-view';
 
 
@@ -57,5 +58,6 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
   {c&&run&&<CloseFunnel key={run.id} run={run} onOpen={onOpen}/>}
   <HoldSection key={report?.horizonRun?.id} parent={c?run?.id:undefined} report={report} demo={demo} onOpen={onOpen}/>
   {!demo&&<JournalPanel {...book} feeds={feeds}/>}
+  {!demo&&<SourceBoard saved={book.saved} {...{feeds,settings}}/>}
  </details>;
 }

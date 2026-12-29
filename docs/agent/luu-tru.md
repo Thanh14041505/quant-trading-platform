@@ -74,3 +74,7 @@ Các chuỗi như `tplus-income`, `tplus-regimes`, `tplus-watchlist-change` là 
 | `walkConfig.version` | `WF-1` | `validation/walk-forward.ts` |
 
 Đổi cách tính mà không tăng phiên bản sẽ làm số cũ và mới lẫn nhau.
+
+## Gợi ý theo nguồn (P0.1)
+
+IndexedDB `tplus-signal-journal-v1`: xem [backtest](backtest.md). Giữ bản đầu theo nguồn|phiên|mã; sao lưu bằng nút Xuất/Nhập JSON riêng.

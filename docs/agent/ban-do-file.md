@@ -663,3 +663,8 @@ Mỗi file re-export một handler: `attention-news.mjs`, `corporate-disclosures
 - `study-*`, `setup-*`, `run-setup`, `baseline-momentum`, `backtest-recommend-weights`: nghiên cứu.
 - `stress-*`, `desktop-benchmark`, `family-benchmark`: đo tải.
 - `check-bundle.mjs`: trần bundle. `sync-watchlist.ts`: đồng bộ rổ. `*-node-worker.mjs`: chạy worker trong Node.
+
+## P0.1: kết quả theo nguồn
+
+- `journal/picks.ts`: ghi và chấm gợi ý; `journal/market-state.ts`: chụp 3 định nghĩa trạng thái.
+- `journal/SourceBoard.tsx`: bảng theo nguồn; `overview/PickRecorder.tsx`: ghi “Nên xem trước” và rổ dài hạn.

@@ -11,6 +11,9 @@ import {REGIMES,type Regime,ENOUGH,regimeAdvice,type familyReport} from './regim
 import {SMART_PRESETS} from '../smart-filters';
 import {RuleTable,SymbolFits} from './FamilyDetail';
 import TodayPicks from './TodayPicks';
+import {todayPicks} from './today-picks';
+import {buildPicks,savePicks} from '../journal/picks';
+import {marketState} from '../journal/market-state';
 import {remainingSeconds,runFamilies} from './families-run';
 import {currentRun,dataStamp,loadRun,saveRun,type SavedRun} from './family-store';
 
@@ -51,6 +54,9 @@ export default function FamilyLab({onBacktest,feeds,history,demo,index,quotes:cu
         setState({progress:'Đang lưu',percent:1});
         const timer=window.setTimeout(()=>{
           setSaved(next);setState({unsaved:!saveRun(next)});cancel.current=null;
+          // Chỉ ghi rổ hiện tại (không ghi lượt phát lại rổ cũ) và chỉ mã có rule đã đạt chuẩn.
+          if(!pit)void savePicks(buildPicks({source:'FAMILY',session:next.asOf,now:Date.now(),feeds,demo,costs:settings,
+            market:marketState(index,currentQuotes,breadth50),symbols:todayPicks(next.detail.fits,next.today,false).map(row=>row.symbol)})).catch(()=>{});
         },0);
         cancel.current=()=>window.clearTimeout(timer);
       },

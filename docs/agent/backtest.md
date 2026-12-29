@@ -91,4 +91,13 @@ Phí mặc định của app khứ hồi khoảng 0,6%, nên R ở bộ đầu l
 
 ## Việc liên quan
 
-**P0.1:** hai sổ trên đã có. Còn thiếu nguồn "Nên xem trước", Family Lab, rổ dài hạn; trạng thái thị trường ở Sổ theo dõi; bảng gộp theo nguồn. Lưu ý cả hai phụ thuộc người dùng mở app và quét sau 16:00 đúng ngày.
+## Kết quả theo nguồn (`journal/picks.ts`, `SourceBoard.tsx`, P0.1)
+
+- Bảng nằm ở Tổng quan, cạnh Sổ theo dõi. Năm nguồn: Scanner (dòng `buy` của Sổ theo dõi), vé Forward, “Nên xem trước”, Family Lab, rổ dài hạn.
+- Không có sổ thứ ba: hai nguồn đầu đọc sổ cũ; ba nguồn sau ghi vào khoá `tplus-signal-journal-v1` (trước đây khai nhưng giao diện không dùng). Id = nguồn|phiên|mã, giữ bản đầu.
+- Ghi khi: Live, đúng ngày của phiên, feed tải sau 16:00. “Nên xem trước” và rổ dài hạn do `overview/PickRecorder.tsx` ghi khi mở Tổng quan và đã có quyết định của phiên. Family Lab ghi khi chạy xong trên rổ hiện tại, chỉ mã có rule đạt chuẩn (`provenFit`).
+- “Nên xem trước” và Family Lab giữ danh sách của lượt đầu; rổ dài hạn nhận thêm mã vào sau trong ngày (cơ bản về dần).
+- Chấm: mua mở phiên sau, tính tới đóng phiên 3/10/20, trừ phí đóng băng lúc ghi (Scanner dùng Settings hiện tại), không SL/TP. VNINDEX mở phiên 1 đến đóng phiên h. KL = 0 phiên mua: cột “Không khớp”, không vào trung bình (khác “Nên xem trước” lịch sử tính 0%). KL = 0 phiên bán: bán phiên có khớp kế tiếp.
+- Trạng thái: lưu cả ba định nghĩa, bảng nhóm theo `detectRegime`. Dòng Scanner cũ được tính lại từ VNINDEX tới đúng phiên.
+- Sao lưu: nút Xuất/Nhập JSON riêng trong bảng, chỉ gồm ba nguồn mới; gói sao lưu cũ (schema 1) giữ nguyên.
+- Giới hạn: không ghi bù; chưa xét trần/sàn; mã không còn trong dữ liệu đang tải hiện ở cột “Thiếu dữ liệu”.

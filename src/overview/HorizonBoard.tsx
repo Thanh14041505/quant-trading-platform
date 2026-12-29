@@ -3,7 +3,7 @@ import {SectorHeatmap} from './SectorHeatmap';
 import {useMemo,useState} from 'react';
 import type {Candle} from '../quant/types';
 import type {Quote} from './market';
-import {HORIZONS,horizonView,marketStance,connectDots,MIN_SECTOR_SHARE,pickChanges,type Horizon} from './horizons';
+import {HORIZONS,liquidViews,marketStance,connectDots,MIN_SECTOR_SHARE,pickChanges,type Horizon} from './horizons';
 import Baskets from './Baskets';
 import StockCard from './StockCard';
 import {blockerOf} from './blocker';
@@ -28,11 +28,7 @@ interface Props{index:Candle[];quotes:Quote[];breadth50:{above:number;covered:nu
 export default function HorizonBoard({index,quotes,breadth50,floor,actionable,onOpen,report,participants,demo,analyses,final,brief=false,stale=false}:Props){
   const [h,setH]=useState<Horizon>(5);
   // Ngành tính trên toàn rổ; mã dẫn dắt phải đạt sàn thanh khoản người dùng chọn.
-  const views=useMemo(()=>HORIZONS.map(x=>{
-    const view=horizonView(index,quotes,x);
-    const liquid=new Set(quotes.filter(q=>floor===null||(q.avgValue20??0)>=floor).map(q=>q.symbol));
-    return {...view,leaders:view.leaders.filter(l=>liquid.has(l.symbol))};
-  }),[index,quotes,floor]);
+  const views=useMemo(()=>liquidViews(index,quotes,floor),[index,quotes,floor]);
   const stance=marketStance(index,breadth50);
   const picks=useMemo(()=>connectDots(views,actionable).slice(0,10),[views,actionable]);
   // Dùng cùng lịch đóng cửa, rổ đã tải và mốc đang chọn ở Ngoại & tự doanh.

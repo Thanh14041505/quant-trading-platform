@@ -24,6 +24,7 @@ const ShortlistReplay=lazy(()=>import('./ShortlistReplay'));
 const PositionAlerts=lazy(()=>import('./PositionAlerts'));
 const HorizonBoard=lazy(()=>import('./HorizonBoard'));
 const FamilyLab=lazy(()=>import('./FamilyLab'));
+const PickRecorder=lazy(()=>import('./PickRecorder'));
 const RegimeLab=lazy(()=>import('./RegimeLab'));
 const DailyConclusion=lazy(()=>import('../decision/DailyConclusion'));
 
@@ -184,6 +185,7 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
     if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&
       e.target instanceof Element&&e.target.closest('a[href^="#"]'))window.scrollTo(0,0);
   }}>
+    {!demo&&!working&&<ScreenBoundary><Suspense fallback={null}><PickRecorder index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} {...{report,feeds,settings,demo}}/></Suspense></ScreenBoundary>}
     {section==='today'&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard brief stale={stale} index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
     <DailyControl {...frame}/>
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}>

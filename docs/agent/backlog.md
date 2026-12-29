@@ -4,7 +4,7 @@ Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa 
 
 | Mã | Việc | Trạng thái | Đã có | Còn thiếu | Xong khi |
 | --- | --- | --- | --- | --- | --- |
-| P0.1 | Sổ theo dõi tín hiệu thật | Phần lớn đã có | Sổ Forward (`signal-events/forward.ts`) và Sổ theo dõi tín hiệu (`journal/`), xem [backtest](backtest.md#việc-liên-quan) | Chưa có nguồn "Nên xem trước", Family Lab, rổ mục tiêu; Sổ theo dõi không ghi trạng thái thị trường; chưa có bảng gộp theo nguồn | Có bảng kết quả theo nguồn gợi ý; chạy lại không sửa bản cũ |
+| P0.1 | Sổ theo dõi tín hiệu thật | Đã làm, chờ tích dữ liệu | `journal/picks.ts`, xem [backtest](backtest.md) | Phải mở app sau 16:00; chưa xét SL/TP | Có bảng kết quả theo nguồn gợi ý; chạy lại không sửa bản cũ |
 | P0.2 | Nối 56 rule vào thẻ mã | Chưa làm | `loadRun()` trong `family-store.ts` | Thẻ vẫn đọc 3 chiến thuật qua `regime-store.ts` (mất khi tải lại trang) | Thẻ và Family Lab cùng số, ghi ngày và số lệnh |
 | P1.1 | Cách thoát theo họ | Chưa làm | `exit-engine.ts`, `exit-study.ts` cho Scanner | Family Lab dùng một cách thoát | Có so sánh ngoài mẫu với cách thoát chung |
 | P1.2 | Ngoài mẫu cho 56 rule | Một phần | `walkForward`, khoảng tin cậy cho **họ** | Từng rule chưa có; "ổn định" còn trong mẫu | Dấu "ổn định" dựa trên ngoài mẫu |
@@ -31,8 +31,7 @@ Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa 
 
 ## Đề xuất thứ tự
 
-1. P0.1: mở rộng hai sổ đang có, **không viết sổ thứ ba**; bằng chứng chỉ tích lũy theo thời gian.
-2. P0.2.
+1. P0.2.
 
 ## Chưa xác minh
 

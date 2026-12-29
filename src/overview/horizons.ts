@@ -66,6 +66,15 @@ export function marketStance(index:Candle[],breadth50:{above:number;covered:numb
   return {trends,breadth,label:'Thăm dò tỷ trọng nhỏ',note:'Xu hướng và độ rộng chưa đồng thuận.'};
 }
 
+// Dùng chung cho màn hình và sổ gợi ý, để danh sách được ghi đúng là danh sách được xem.
+export function liquidViews(index:Candle[],quotes:Parameters<typeof horizonView>[1],floor:number|null){
+  const liquid=new Set(quotes.filter(q=>floor===null||(q.avgValue20??0)>=floor).map(q=>q.symbol));
+  return HORIZONS.map(h=>{
+    const view=horizonView(index,quotes,h);
+    return {...view,leaders:view.leaders.filter(l=>liquid.has(l.symbol))};
+  });
+}
+
 // Nối các điểm: mỗi mã được cộng bằng chứng từ khung giá, ngành và Scanner.
 export function connectDots(views:HorizonView[],actionable:string[]){
   const found=new Map<string,{symbol:string;industry:string|null;horizons:Horizon[];sectorLead:boolean;actionable:boolean}>();

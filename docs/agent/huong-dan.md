@@ -38,14 +38,6 @@ Kho cơ bản chưa được tải: chạy lượt cuối phiên hoặc đồng 
 
 Xem `session-clock.mjs`, `priceCacheValid`, `priceBasis`, `jumps` ([dữ liệu](du-lieu.md)). Thiếu thì hiển thị thiếu; không vá bằng nội suy.
 
-## Làm P0.1 (theo dõi tín hiệu theo nguồn)
-
-- Đọc trước: [sổ tín hiệu đang có](backtest.md#việc-liên-quan).
-- File liên quan: `signal-events/forward.ts`, `ForwardBook.tsx`, `journal/journal.ts`, `observations.ts`, `JournalPanel.tsx`, `desk/storage.ts`.
-- Nguồn mới lấy ở: `overview/horizons.ts` (`connectDots`), `overview/today-picks.ts` + `family-store.ts`, `overview/long-basket.ts`.
-- Cần quyết với chủ dự án: nguồn không có ticket (rổ dài hạn) chấm bằng giá đóng hay mô phỏng khớp; thêm trường vào sổ cũ hay database mới; bản ghi cũ thiếu trạng thái thị trường thì để trống.
-- Test hiện có: `tests/so-tin-hieu.test.ts`, `tests/forward-reliability.test.tsx`.
-
 ## Làm P0.2 (Family Lab vào thẻ mã)
 
 - `overview/family-store.ts` (`loadRun`, kiểm `stamp`), `rule-detail.ts` (`symbolFits`, `provenFit`), `profile.ts` (`symbolProfile`, tham số `regime`), `regime-store.ts`, `StockCard.tsx`.
