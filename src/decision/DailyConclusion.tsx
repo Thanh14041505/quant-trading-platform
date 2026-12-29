@@ -1,5 +1,6 @@
 import {DividendBadge} from '../overview/DividendBadge';
 import {Compact,Tag,Note} from './Compact';
+import ActionPlan from './ActionPlan';
 import {SessionAudit} from './SessionAudit';
 import {CloseFunnel} from './CloseFunnel';
 import {useMemo} from 'react';
@@ -38,6 +39,7 @@ export default function DailyConclusion({display,scope,book,run,participants,rep
  return <details className="panel daily-conclusion" open><summary>Kết luận cuối ngày</summary>
   <p><strong>Thị trường:</strong> {focus.marketText}</p>
   {c&&snapshot&&<SessionAudit snapshot={snapshot} feeds={feeds} settings={settings} report={report}/>}
+  {c&&run&&<ActionPlan records={run.records} longRecords={report?.asOf===asOf?report.horizonRecords??[]:[]} {...{analyses:finals??analyses,participants,asOf,onOpen}}/>}
   <UnlockSection analyses={analyses} feeds={feeds} minValue={focus.minValue} onOpen={onOpen}/>
   {!c?<p>Chưa có quyết định cuối: đợi quét xong toàn bộ.</p>:<>
   <h3>Cơ hội T+ <Tag>{asOf}</Tag></h3>

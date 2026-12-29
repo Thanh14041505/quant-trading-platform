@@ -664,6 +664,11 @@ Mỗi file re-export một handler: `attention-news.mjs`, `corporate-disclosures
 - `stress-*`, `desktop-benchmark`, `family-benchmark`: đo tải.
 - `check-bundle.mjs`: trần bundle. `sync-watchlist.ts`: đồng bộ rổ. `*-node-worker.mjs`: chạy worker trong Node.
 
+## Kế hoạch hành động
+
+- `decision/action-plan.ts`: ghép ticket T+, ứng viên dài hạn và bối cảnh (không chấm điểm, không đổi luật mua/bán); `decision/ActionPlan.tsx`: hai bảng ở đầu “Kết luận cuối ngày”.
+- Nhóm T+ lấy theo `DecisionRecord.group`. Dài hạn: `quality` và (cổ tức đều 4–10% hoặc định giá ≤ 1); dưới MA20 tuần hoặc thiếu MA20 tuần chỉ theo dõi. Vùng gom: vùng của engine, nếu không có thì hỗ trợ gần nhất đến +3% (chỉ tham khảo, chưa kiểm chứng).
+
 ## P0.1: kết quả theo nguồn
 
 - `journal/picks.ts`: ghi và chấm gợi ý; `journal/market-state.ts`: chụp 3 định nghĩa trạng thái.
