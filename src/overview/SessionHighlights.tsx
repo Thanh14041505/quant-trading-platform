@@ -1,3 +1,4 @@
+import {transferBoard} from '../quant/hnx-transfer';
 import {ftseNotice} from '../overview/events';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ChartColumn,ScanLine} from 'lucide-react';
@@ -78,7 +79,7 @@ function Impact({market,demo,apiKey,active,ready,onOpen}:Props){
     try{
       const options={signal:controller.signal,apiKey};
       const universe=await loadUniverse(options);
-      const hose=universe.rows.filter(r=>r.floor==='HOSE').map(r=>r.code);
+      const hose=universe.rows.filter(r=>(transferBoard(r.code,market.asOf)??r.floor)==='HOSE').map(r=>r.code);
       if(!hose.length||universe.responses.some(r=>r.rejected||r.fetchedAt>Date.now()))throw Error();
       const previous=vnDateFromUnix(prev.time);
       const caps=await loadMarketCaps(hose,previous,options);

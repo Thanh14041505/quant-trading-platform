@@ -40,10 +40,10 @@ test('unavailable or misaligned history never counts as a spike and does not hid
   assert.equal(market({VNINDEX:feeds.SHORT,A:feed()}).quotes[0].rvol20,null);
 });
 
-test('before 16h the open bar cannot influence the ratio or rank',()=>{
+test('before 15h the open bar cannot influence the ratio or rank',()=>{
   const feeds={VNINDEX:feed(),A:feed(1e9)};
   for(const f of Object.values(feeds)){
-    f.fetchedAt-=3600000;
+    f.fetchedAt-=7200000;
     f.candles[0].volume=100;
   }
   const result=market(feeds);

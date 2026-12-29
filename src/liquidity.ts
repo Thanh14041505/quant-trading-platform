@@ -1,3 +1,4 @@
+import {sessionClose} from './session-clock.mjs';
 import type {Feed} from './model';
 import type {Candle} from './quant/types';
 import {vnDateFromUnix} from './quant/dates';
@@ -12,7 +13,7 @@ export function turnovers(feed:Feed|undefined, bars:Candle[], clock:number) {
   const activity=feed?.activity;
   if (bars.length && activity?.source==='VNDirect stock_prices' && activity.fetchedAt<=clock) {
     const days=bars.map(b=>vnDateFromUnix(b.time));
-    const close=Date.parse(days.at(-1)+'T16:00:00+07:00');
+    const close=sessionClose(days.at(-1));
     const wanted=new Set(days);
     if (activity.fetchedAt>=close && wanted.size===days.length) {
       const found=new Map<string,number|null>();

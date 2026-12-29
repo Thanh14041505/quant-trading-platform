@@ -140,7 +140,7 @@ test('a gain in turnover share can coincide with falling sector turnover', () =>
 
 test('cutoff excludes the unclosed benchmark and rejects preclose turnover independently', () => {
   const benchmark = feed(repeated(0), repeated(0), 26);
-  benchmark.fetchedAt = Date.parse(`${dates[25]}T15:00:00+07:00`);
+  benchmark.fetchedAt = Date.parse(`${dates[25]}T14:59:59+07:00`);
   const fresher = steady(10);
   fresher.candles.push({
     ...fresher.candles.at(-1)!,
@@ -150,7 +150,7 @@ test('cutoff excludes the unclosed benchmark and rejects preclose turnover indep
   fresher.fetchedAt = close(dates[25]);
   fresher.activity!.rows.push({...fresher.activity!.rows.at(-1)!, date: dates[25], matchedValue: 999_999});
   const earlyTape = steady(10);
-  earlyTape.activity!.fetchedAt = Date.parse(`${dates[24]}T15:59:59+07:00`);
+  earlyTape.activity!.fetchedAt = Date.parse(`${dates[24]}T14:59:59+07:00`);
   const duplicateTape = steady(10);
   duplicateTape.activity!.rows.push(duplicateTape.activity!.rows[1]);
   const result = sectorRotation({

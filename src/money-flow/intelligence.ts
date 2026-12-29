@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import type {Feed} from '../model';
 import type {FlowPersistence} from './flow-persistence';
 import type {MatchedShare} from './matched-share';
@@ -36,7 +37,7 @@ export function sectorRotation(feeds:Record<string,Feed>,items:RotationInput[],c
  const roster=[...new Map(items.map(x=>[x.symbol,x])).values()];
  const empty={covered:0,total:roster.length,groups:[] as RotationRow[]};
  if(days.length!==period*2||days.some((d,i)=>i>0&&d<=days[i-1]))return empty;
- const end=Date.parse(days.at(-1)+'T16:00:00+07:00');
+ const end=sessionClose(days.at(-1));
  const fixed=roster.flatMap(x=>{
   const f=feeds[x.symbol],a=f?.activity;
   if(!a||/DEMO/i.test(f.source)||!(a.fetchedAt>=end&&f.fetchedAt>=end))return [];

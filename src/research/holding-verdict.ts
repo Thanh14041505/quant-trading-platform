@@ -1,6 +1,6 @@
 import type {Candle} from '../quant/types';
 import {closedDaily} from '../money-flow/pack';
-import {sessionIndex} from '../quant/dates';
+import {sessionIndex,vnDateFromUnix} from '../quant/dates';
 import {chandelierStop} from '../alpha/chandelier';
 import {manageConfig} from '../alpha/manage';
 import {boardFor,limitsFor,presets,type PlanKind} from '../entry-pricing';
@@ -29,7 +29,7 @@ export function holdingVerdict(p:Holding,form:Record<string,string>,feed:Feed|un
  const sl=+(form.sl??0),tp1=+(form.tp1??0),tp2=+(form.tp2??0);
  if(!(sl>0&&sl<cost))return out('CẦN KHAI SL','Mở mục theo dõi của mã này, nhập SL gốc (dưới giá vốn) rồi bấm Lưu mốc.');
  const kind=Object.hasOwn(presets,form.kind??'')?form.kind as PlanKind:'SWING';
- const board=boardFor(s,p.symbol),rules=limitsFor(kind,s,board);
+ const board=boardFor(s,p.symbol,vnDateFromUnix(last.time)),rules=limitsFor(kind,s,board);
  const entry=sessionIndex(bars,p.opened);
  const trail=chandelierStop(feed.candles,entry,sl,manageConfig.period,rules.trailAtr??manageConfig.multiple,feed.fetchedAt,{cost,board,settings:s});
  if(!trail)return out('KIỂM TRA DỮ LIỆU','Chưa có nến đã chốt từ ngày mua.');

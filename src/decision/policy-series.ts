@@ -253,7 +253,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
    finalNavDifference:a.navComplete&&prior?.navComplete?pair.at(-1)?.navDifference??null:null};
  }));
  const limits=[
-  'Dùng prefix giá đã xuất tại cutoff 16:15 ICT. Hoạt động giao dịch theo tác nhân và membership lịch sử chưa xác minh.',
+  'Dùng prefix giá đã xuất tại cutoff 15:15 ICT. Hoạt động giao dịch theo tác nhân và membership lịch sử chưa xác minh.',
   'Chỉ phân bổ khi khai báo mô hình giá điều chỉnh D1/VND và có sàn/ngành quan sát. Sàn/ngành catalog hiện tại có thể khác lịch sử.',
   'Giá điều chỉnh, bước giá, biên độ và thanh khoản chỉ là mô hình. Không cộng thêm cổ tức. Thiếu dữ liệu khớp lệnh, hủy niêm yết và corporate action đầy đủ.',
   'Tín hiệu chốt phiên giữ vốn tại close. Chỉ xét open phiên VNINDEX kế tiếp, T+3 tối thiểu để bán, tiền bán T+2 theo lịch phiên, không thanh lý cuối kỳ.',
@@ -268,7 +268,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
   id:fingerprint(['policy-series-1',input.range,settingsKey(settings),sessions.map(s=>s.revision?.runId),observations,exchanges,sectors]),
   manifest:{version,range:input.range,settings,settingsKey:settingsKey(settings),scope,calendar:days,
    observedAt:archive.observedAt??null,catalogSource:archive.catalogSource??null,observations,exchanges,sectors,
-   execution:portfolioOptions,costVersion:COST_VERSION,signalCutoffICT:'16:15',membershipVersion:null,corporateActionVersion:null,limits},
+   execution:portfolioOptions,costVersion:COST_VERSION,signalCutoffICT:'15:15',membershipVersion:null,corporateActionVersion:null,limits},
   blockedEconomics:canSimulate?null:economics==='SIGNALS_ONLY'?'Chỉ đối chứng quyền cấp vé theo cấu hình đã chọn.':'Thiếu xác minh cơ sở giá VNINDEX hoặc giá/sàn/ngành của rổ.',
   executionExclusions:Object.fromEntries(exclusions),sessions,benchmarkCurve,variants,comparisons};
 }

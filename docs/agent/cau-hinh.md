@@ -21,7 +21,7 @@
 | `sellTax`, `slippage` | 0,1 | 0–5 | %; trượt giá tính mỗi chiều |
 | `planMode` | `BALANCED` | `CLASSIC`, `BALANCED`, `STRICT` | |
 | `targetPolicy` | `CONTEXTUAL` | hoặc `CONSERVATIVE` | |
-| `defaultExchange` | `HOSE` | | Ghi đè theo mã: `boardOverrides` dạng `CEO,HNX` |
+| `defaultExchange` | `HOSE` | | Ghi đè theo mã: `boardOverrides` dạng `CEO,HOSE` |
 | `strategyLeads` | `all` | | Họ chiến thuật chủ đạo |
 | `smcSwingPct` | 6,5 | 1–30 | |
 | `tenkanPeriod`, `kijunPeriod`, `spanBPeriod`, `displacement` | 9, 17, 26, 26 | | Ichimoku (khác bộ 9-26-52 phổ biến, có chủ đích) |
@@ -36,7 +36,7 @@
 | --- | --- | --- |
 | Sàn thanh khoản quét / Khuyến nghị / ưu tiên mua | 0,5 / 3 / 5 tỷ | `liquidity.ts` |
 | Lịch sử tối thiểu (Scanner) | 250 nến | `quant/config.ts` (`minHistoryRows`) |
-| Mốc chốt phiên | 16:00 VN | `session-clock.mjs` |
+| Mốc chốt phiên | 15:00 VN | `session-clock.mjs` |
 | Phiên bán đầu tiên | T+3 | `portfolio/settlement.ts` |
 | Độ trễ công bố báo cáo giả định | 60 ngày | `hold/publication.mjs` |
 | RegimeLab: phí / giữ tối thiểu / tối đa / đủ mẫu | 0,4% / 3 / 10 / 30 | `overview/regime-lab.ts` |

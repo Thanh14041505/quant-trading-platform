@@ -109,7 +109,7 @@ test('sentiment and health reject insufficient or broken calendars, open bars an
   assert.equal(good.breadth[2].n,8);
   feeds.AAA.source='DEMO';
   feeds.BBB.candles.splice(-30,1);
-  feeds.CCC.fetchedAt=clock-3600e3;
+  feeds.CCC.fetchedAt=clock-7200e3;
   feeds.DDD.candles.at(-1)!.volume=0;
   const m=marketInternals(feeds,symbols);
   assert.equal(m.breadth[1].n,4);

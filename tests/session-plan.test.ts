@@ -148,7 +148,7 @@ test('timing uses next observed market session and leaves an unverified later ca
   assert.equal(missingCalendar.nextSession, null);
   assert.equal(missingCalendar.captureTiming, 'UNKNOWN');
   const incomplete = opportunity('BBB', 'WATCH', ticket());
-  incomplete.analysis.feed = feed([day], marketTime(day, '15:59:00'));
+  incomplete.analysis.feed = feed([day], marketTime(day, '14:59:00'));
   const early = captureSessionPlan({...identity, ordered: [incomplete], now, benchmark: feed(), descriptive: true});
   assert.equal(early.phase, 'EARLY');
   assert.equal(early.descriptive, true);

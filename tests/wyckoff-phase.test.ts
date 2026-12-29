@@ -67,7 +67,7 @@ test('mirror distribution records UTAD/SOW/LPSY and confirms markdown without op
 
 test('forming D candle and future bars cannot alter a phase; failed support or breakout invalidates',()=>{
   const invalidated=make([...accumulation.slice(0,40),[9900,10000,9920,1300]]);
-  const preClose=(invalidated[40].time+8*3600)*1000;
+  const preClose=(invalidated[40].time+7*3600)*1000;
   assert.equal(readWyckoffPhase(invalidated,preClose).asOf,invalidated[39].time);
   assert.equal(readWyckoffPhase(invalidated,preClose).status,'ACTIVE');
   const lost=readAt(invalidated,40);

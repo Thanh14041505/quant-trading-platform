@@ -74,7 +74,7 @@ useAnalysis → createAnalysisPipeline → splitAnalysis(workers) → analysis.w
 
 - 2 worker khi ≥ 24 mã, ≥ 4 nhân và ≥ 4 GB; không thì 1.
 - **Một lô đang chạy tại một thời điểm** (4 mã). Đầu vào mới thay tham chiếu, không xếp hàng.
-- Đổi settings, mode, phiên (mốc 16:00, nửa đêm) hoặc feed VNINDEX: xóa toàn bộ, tính lại. Đổi một feed: chỉ tính lại mã đó.
+- Đổi settings, mode, phiên (mốc 15:00, nửa đêm) hoặc feed VNINDEX: xóa toàn bộ, tính lại. Đổi một feed: chỉ tính lại mã đó.
 - Chi tiết mã đang mở tính riêng (`detail: true`), nhớ 20 mã.
 - Worker không trả `feed`; pipeline ghép lại cùng `analysisSettingsKey`.
 - Worker lỗi: báo, cho thử lại từ giá đã tải.

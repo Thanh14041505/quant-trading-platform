@@ -45,7 +45,7 @@ test('one vote per ticker, a fixed rổ quét median, and distinct flat and miss
 });
 
 test('eligibility is independent by period and the current candle requires a closed VN session',()=>{
-  const feeds = {VNINDEX:feed(108,{fetchTime:'15:00:00'}), FPT:feed(250,{fetchTime:'15:07:00'}),
+  const feeds = {VNINDEX:feed(108,{fetchTime:'14:00:00'}), FPT:feed(250,{fetchTime:'14:07:00'}),
     PCB:feed(250,{omit:date(-11)}), NVB:feed(250,{omit:date(-12)})};
   const scope = ['FPT','PCB','NVB'];
   const one = marketCarpet(feeds,scope,{},1,'live');

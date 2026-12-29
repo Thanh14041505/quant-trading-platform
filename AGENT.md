@@ -1,6 +1,6 @@
 # QuantLens: tài liệu cho AI agent
 
-> Xác minh lần cuối: 29/12/2026 (cách chấm mã không khớp của “Nên xem trước”; kết quả theo nguồn P0.1). Trước đó 28/12/2026, đối chiếu giao diện 7 workspace desktop trên nền `bd9247b`. Đã đối chiếu thêm cấu hình rổ 24/358 mã và rổ Backtest 204 mã khi bổ sung L14, THD, HTN và VCP.
+> Xác minh lần cuối: 29/12/2026 (mốc D1 15:00, chuyển sàn theo QĐ 122, cách chấm mã không khớp của “Nên xem trước”; kết quả theo nguồn P0.1). Trước đó 28/12/2026, đối chiếu giao diện 7 workspace desktop trên nền `bd9247b`. Đã đối chiếu thêm cấu hình rổ 24/358 mã và rổ Backtest 204 mã khi bổ sung L14, THD, HTN và VCP.
 
 File này là cửa vào duy nhất. Đọc hết file này, rồi chỉ mở tài liệu trong `docs/agent/` đúng với việc đang làm.
 
@@ -16,7 +16,7 @@ File này là cửa vào duy nhất. Đọc hết file này, rồi chỉ mở t�
 
 ## 1. Dự án
 
-QuantLens là app web để Thanh (developer, chủ dự án) tự nghiên cứu cổ phiếu Việt Nam (HOSE, HNX, UPCOM): tìm cơ hội **cân nhắc** mua đánh T+ (T+2.5), hoặc giữ trung và dài hạn, ăn cổ tức. App không đặt lệnh, không kết nối công ty chứng khoán, không có backend lưu dữ liệu người dùng.
+QuantLens là app web để Thanh (developer, chủ dự án) tự nghiên cứu cổ phiếu Việt Nam (HOSE, UPCOM và lịch sử HNX): tìm cơ hội **cân nhắc** mua đánh T+ (T+2.5), hoặc giữ trung và dài hạn, ăn cổ tức. App không đặt lệnh, không kết nối công ty chứng khoán, không có backend lưu dữ liệu người dùng.
 
 **Kết quả mong muốn:** cuối ngày quét một lần, app trả lời được:
 
@@ -108,7 +108,7 @@ Người mới: đọc [hướng dẫn](docs/agent/huong-dan.md) trước, nó c
 1. Nghiên cứu (backtest, Family Lab, thẻ mã, "Nên xem trước") **không đổi cổng mua, không đổi logic BÁN/GIỮ**.
 2. Gợi ý mua phải tôn trọng cổng thị trường.
 3. Thiếu dữ liệu ghi là thiếu; không coi là xấu, không điền 0, không nội suy, không kéo giá phiên trước.
-4. Không nhìn trước tương lai: chỉ dùng nến đã chốt (16:00 giờ VN), pivot chỉ dùng sau nến xác nhận, tuần/tháng chỉ dùng kỳ đã đóng, tín hiệu khớp từ phiên sau.
+4. Không nhìn trước tương lai: chỉ dùng nến đã chốt (15:00 giờ VN), pivot chỉ dùng sau nến xác nhận, tuần/tháng chỉ dùng kỳ đã đóng, tín hiệu khớp từ phiên sau.
 5. Có tính phí, thuế, trượt giá, bước giá, trần sàn và T+.
 6. Không trộn giá điều chỉnh với giá thô; không trộn giá trị khớp thật với ước lượng trong một cửa sổ; không trộn Demo với Live.
 7. Không dời SL/TP để đạt R:R.

@@ -1,3 +1,4 @@
+import {CLOSE_HOUR_ICT} from '../session-clock.mjs';
 import type {Feed} from '../model';
 import type {Candle} from '../quant/types';
 
@@ -67,7 +68,7 @@ interface Observation {
 
 const DAY = 86_400;
 const VN_OFFSET = 7 * 3_600;
-const CLOSE_HOUR = 16 * 3_600;
+const CLOSE_HOUR = CLOSE_HOUR_ICT * 3_600;
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 function closedSessions(sessions: readonly string[], clock: number): Session[] {

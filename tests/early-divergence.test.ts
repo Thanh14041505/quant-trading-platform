@@ -84,7 +84,7 @@ test('as-of projection agrees with each prefix and forming reaction bars never e
     const prefix = detectEarlyDivergences(candles.slice(0,i+1),'D',{features});
     assert.deepEqual(readEarlyDivergencesAt(full,i),readEarlyDivergencesAt(prefix,i));
   }
-  const reaction = candles[b+1], beforeClose = reaction.time*1_000 + 8*3_600_000;
+  const reaction = candles[b+1], beforeClose = reaction.time*1_000 + 7*3_600_000;
   const bars = closedDaily(candles.slice(0,b+2),beforeClose);
   assert.equal(bars.length,b+1);
   assert.deepEqual(detectEarlyDivergences(bars,'D',{features}),[]);

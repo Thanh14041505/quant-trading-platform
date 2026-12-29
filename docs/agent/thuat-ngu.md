@@ -23,7 +23,7 @@
 | Phân kỳ | Giá và dao động đi ngược nhau |
 | Khối ngoại / tự doanh | Giao dịch nhà đầu tư nước ngoài / công ty chứng khoán |
 | GDKHQ | Ngày giao dịch không hưởng quyền |
-| Phiên đã chốt | Nến dùng được, sau 16:00 |
+| Phiên đã chốt | Nến dùng được, sau 15:00 |
 | Shortlist, "Nên xem trước" | Danh sách ưu tiên để xem, không phải lệnh mua |
 | Forward | Tín hiệu ghi lúc phát ra, chấm về sau |
 | Walk-forward | Chọn trên quá khứ, chấm trên đoạn chưa thấy |

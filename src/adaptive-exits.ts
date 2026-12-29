@@ -1,3 +1,4 @@
+import {CLOSE_HOUR_ICT} from './session-clock.mjs';
 import {activeDivergences} from './quant/divergence-policy';
 import {prepareFrame} from './research';import {closedFrameSeries} from './hold/technical.mjs';import type {Candle} from './quant/types';import type {Settings} from './model';import type {Frame} from './technical';
 /** Prefix-causal close decisions, executed at next open. Higher frames use release indices. */
@@ -18,4 +19,4 @@ function computeAdaptiveExitReads(daily:Candle[],frame:Frame,s:Settings){
 }
 
 const readCache=new WeakMap<Candle[],Map<string,ReturnType<typeof computeAdaptiveExitReads>>>();
-export function adaptiveExitReads(daily:Candle[],frame:Frame,s:Settings){const clock=new Date(Date.now()+7*3600000),key=JSON.stringify([frame,s.tenkanPeriod,s.kijunPeriod,s.spanBPeriod,s.displacement,clock.toISOString().slice(0,10),clock.getUTCHours()>=16]);let rows=readCache.get(daily);if(!rows){rows=new Map();readCache.set(daily,rows);}if(!rows.has(key))rows.set(key,computeAdaptiveExitReads(daily,frame,s));return rows.get(key)!;}
+export function adaptiveExitReads(daily:Candle[],frame:Frame,s:Settings){const clock=new Date(Date.now()+7*3600000),key=JSON.stringify([frame,s.tenkanPeriod,s.kijunPeriod,s.spanBPeriod,s.displacement,clock.toISOString().slice(0,10),clock.getUTCHours()>=CLOSE_HOUR_ICT]);let rows=readCache.get(daily);if(!rows){rows=new Map();readCache.set(daily,rows);}if(!rows.has(key))rows.set(key,computeAdaptiveExitReads(daily,frame,s));return rows.get(key)!;}

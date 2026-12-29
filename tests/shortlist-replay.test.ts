@@ -33,7 +33,7 @@ test('điểm thưởng Scanner lấy bản lưu đủ mã trước giờ mở c
   const day=vnDateFromUnix(index[204].time);
   const next=vnDateFromUnix(index[205].time);
   const run={observedAt:Date.parse(day+'T18:00:00+07:00'),
-    snapshot:{asOf:day,cutoffICT:day+'T16:00:00+07:00',mode:'live'},
+    snapshot:{asOf:day,cutoffICT:day+'T15:00:00+07:00',mode:'live'},
     records:[{symbol:'FPT',finalStatus:'READY'},{symbol:'HPG',finalStatus:'WAIT'}]} as DecisionRun;
   const options={floor:null,costs:noFee,demo:false};
   assert.equal(shortlistReplay(index,quotes,{...options,history:[run]}).total.scannerPeriods,1);

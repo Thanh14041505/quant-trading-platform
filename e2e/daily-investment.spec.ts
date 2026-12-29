@@ -2,7 +2,7 @@ import {expect,test,type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {demoSeries} from '../src/quant/demo-data';
 
-const day='2026-12-11',close=Date.parse(day+'T16:16:00+07:00');
+const day='2026-12-11',close=Date.parse(day+'T15:00:00+07:00');
 const codes=['FPT','SSI','VCB','TCB','VNM'];
 
 async function prepare(page:Page){
@@ -57,6 +57,7 @@ test('daily preparation resumes an incomplete market scan and exports the same r
  const download=await file;
  const exported=JSON.parse(await readFile((await download.path())!,'utf8'));
  expect(exported.decision.id).toBe(id);
+ expect(exported.decision.snapshot.cutoffICT).toBe(day+'T15:00:00+07:00');
  expect(exported.horizons.parentRevision).toBe(id);
  expect(new Set(exported.horizons.records.map((r:{horizon:string})=>r.horizon)).size).toBe(4);
  await page.reload();

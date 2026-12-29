@@ -1,3 +1,4 @@
+import {sessionClose} from './session-clock.mjs';
 import {boardFor,limitsFor,priceTicket} from './entry-pricing';
 import {smcSwingFraction,smcSwingPercent} from './quant/smc-config';
 import type {SmcSwingConfig} from './quant/smc-config';
@@ -117,7 +118,7 @@ function readFrame(pack:FramePack,s:Settings,divIndex=pack.candles.length-1,symb
  const targets=levels.filter(l=>l.role==='RESISTANCE').map(l=>l.value);
  const raw=state==='BUY_CANDIDATE'&&anchor!=null&&r.stop!=null?makeLongTicket({low,high,sl:Math.min(r.stop,low*.995),targets:[],structure:{levels:targetLevels,entryAnchor:anchor,atr,minProfitPct:s.minProfitPct,stopSource:`Dưới mốc vô hiệu của ${family} ${frame}; không thu hẹp stop để nâng R:R`},entrySource:`${family} ${frame}`,targetSource:'Mục tiêu có cấu trúc; mốc động sát entry là checkpoint, cản đã có phản ứng vẫn cần vượt'},price,s):null;
  const plan=raw&&s.planMode!=='CLASSIC'?priceTicket(raw,price,s,
-  limitsFor(frame==='D'?'PULLBACK':'SWING',s,boardFor(s,symbol))):raw;
+  limitsFor(frame==='D'?'PULLBACK':'SWING',s,boardFor(s,symbol,vnDateFromUnix(b.time)))):raw;
  return {family,state,entryCondition:r.reason,exitCondition:family==='ICHIMOKU'?'2 nến liên tiếp mất Kijun trên khung đang xét; SL cứng ưu tiên. Mất Tenkan là cảnh báo động lượng, không tự mở short.':family==='MA'||family==='BB'?'2 nến mất MA9 trên khung đang xét; SL cứng ưu tiên.':'Tín hiệu thoát của chiến thuật trên khung đó; SL cứng/trailing quản trị riêng.',reason:!r.ready?'Thiếu lịch sử, không tự giảm chu kỳ.':state==='BUY_CANDIDATE'?'Đủ tín hiệu kỹ thuật của riêng góc nhìn này; chưa phải lệnh mua T+ và cần kiểm tra rủi ro/vốn.':r.reason,plan};});
  return {frame,bars:c.length,provisional:frame!=='D',signals,divergences:divs,divergenceBars:divIndex+1,divergenceAsOf:c[divIndex]?.time??null,wyckoff:wyckoffAt(c),maTrend:pack.ma[50][i]==null?'N/A':price>pack.ma[50][i]!?(pack.ma[200][i]!=null&&price>pack.ma[200][i]!? 'Trên MA50 & MA200':'Trên MA50'):'Dưới MA50',bbSqueeze:band.squeeze,bbBreakout:signals.find(s=>s.family==='BB')?.state==='BUY_CANDIDATE',levels};
 }
@@ -140,7 +141,7 @@ export function supportTouches(c:Candle[],config:IchiConfig&SmcSwingConfig,toler
 const EARLY_RECENT_BARS=12;
 
 function closedEarlyPrefix(candles:Candle[],availableAt:number):Candle[] {
- const day=vnDateFromUnix(availableAt/1000),close=Date.parse(`${day}T16:00:00+07:00`);
+ const day=vnDateFromUnix(availableAt/1000),close=sessionClose(day);
  let length=candles.length;
  while(length>0){
   const session=vnDateFromUnix(candles[length-1].time);

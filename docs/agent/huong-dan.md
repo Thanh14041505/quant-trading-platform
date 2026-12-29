@@ -11,7 +11,7 @@
 
 Kiểm theo thứ tự, dừng ở chỗ đầu tiên sai:
 
-1. **Dữ liệu:** phiên của VNINDEX và của mã; `fetchedAt` sau 16:00; lỗi tải (`errors`).
+1. **Dữ liệu:** phiên của VNINDEX và của mã; `fetchedAt` sau 15:00; lỗi tải (`errors`).
 2. **Thị trường:** `detectRegime(VNINDEX)`. `BEAR`/`STRONG_BEAR` với cấu hình mặc định thì không có READY/PROBE; dừng ở đây. `decision/market-unlock.ts` cho biết còn thiếu gì.
 3. **Thanh khoản:** GTGD20 so 0,5 / 3 / 5 tỷ.
 4. **Quyết định thô:** `analysis.decision`, `decisionReason`.
@@ -61,7 +61,7 @@ Dấu `stamp` lệch: có thể do giá mới, đổi rổ, ngành, **bất kỳ
 
 ## "Sổ Forward không tăng thêm"
 
-Kiểm lần lượt: Live; quét đúng ngày sau 16:00; nguồn giá `ADJUSTED_OHLC` (không phải VPS); regime khác `UNKNOWN`; có mã `READY`/`PROBE`. Thị trường `BEAR` thì không có vé là đúng thiết kế.
+Kiểm lần lượt: Live; quét đúng ngày sau 15:00; nguồn giá `ADJUSTED_OHLC` (không phải VPS); regime khác `UNKNOWN`; có mã `READY`/`PROBE`. Thị trường `BEAR` thì không có vé là đúng thiết kế.
 
 ## "Mẫu hình biến mất hôm sau"
 

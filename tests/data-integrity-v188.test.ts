@@ -22,9 +22,9 @@ test('VNDirect rejects a single missing adjustment and conflicting duplicate ins
  assert.doesNotThrow(()=>assertSnapshotBasis({AAA:{...feed,priceBasis:'ADJUSTED_OHLC'}}));
 });
 
-test('16:00 VN rolls the epoch even for identical feeds and discards a 15:59 reply',()=>{
+test('15:00 VN rolls the epoch even for identical feeds and discards a 14:59 reply',()=>{
  const feeds=demoFeeds(['AAA'],400);
- let clock=Date.parse(feeds.AAA.sessionDate+'T15:59:59+07:00');
+ let clock=Date.parse(feeds.AAA.sessionDate+'T14:59:59+07:00');
  for(const f of Object.values(feeds))f.fetchedAt=clock;
  const queue:AnalysisRequest[]=[];
  let state!:AnalysisState;
@@ -74,7 +74,7 @@ test('legacy portfolio keeps a rule exit pending when the next session is missin
 
 test('a partial scan retried after close also fetches earlier pre-close successes',async t=>{
  const closingDay=dates.at(-1)!;
- const previous={...feed,source:'VNDirect',fetchedAt:Date.parse(closingDay+'T15:59:00+07:00')};
+ const previous={...feed,source:'VNDirect',fetchedAt:Date.parse(closingDay+'T14:59:00+07:00')};
  const after={...feed,source:'VNDirect',priceBasis:'ADJUSTED_OHLC' as const};
  const bm={...feed,source:'VNDirect',priceBasis:'INDEX_RAW' as const};
  t.mock.method(Date,'now',()=>Date.parse(closingDay+'T17:01:00+07:00'));

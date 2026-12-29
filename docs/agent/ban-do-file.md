@@ -72,7 +72,7 @@ Mỗi file một dòng ngắn để tìm đúng chỗ. Mô tả được lập t
 - `scanner-exit.ts`: thoát xấp xỉ ticket Scanner
 - `scanner-methods.ts`: nhóm phương pháp Scanner
 - `scanner-sort.ts`: sắp xếp Scanner
-- `session-clock.mjs`: mốc 16:00
+- `session-clock.mjs`: mốc 15:00
 - `settings-validation.ts`: kiểm cấu hình
 - `short-base.ts`: nền ngắn
 - `smart-filters.ts`: định nghĩa rule SMART và bộ lọc

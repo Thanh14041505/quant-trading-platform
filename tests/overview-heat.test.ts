@@ -80,7 +80,7 @@ test('drying after a surge uses the prior 20 bars and all following closes at bo
 
 test('an unfinished session cannot start a streak or produce an extreme',()=>{
   const index=series(),a=series();
-  index.fetchedAt=a.fetchedAt=now-3600e3;
+  index.fetchedAt=a.fetchedAt=now-7200e3;
   a.candles.slice(-3).forEach((b,i)=>{b.close=b.high=101+i;});
   const q=overviewMarket({VNINDEX:index,AAA:a},['AAA'],{},true).quotes[0];
   assert.equal(q.price,102);

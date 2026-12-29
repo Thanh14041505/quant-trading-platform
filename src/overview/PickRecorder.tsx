@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {useEffect} from 'react';
 import type {Feed,Settings} from '../model';
 import type {Candle} from '../quant/types';
@@ -21,7 +22,7 @@ export default function PickRecorder({index,quotes,breadth50,floor,actionable,re
     if(report.asOf!==session||snapshot?.asOf!==session||!snapshot.cutoffICT||snapshot.observedAt<Date.parse(snapshot.cutoffICT))return;
     const now=Date.now();
     // Thoát sớm trước khi tính trạng thái: ngoài ngày của phiên thì đằng nào cũng không ghi.
-    if(session!==vnDateFromUnix(now/1000)||now<Date.parse(session+'T16:00:00+07:00'))return;
+    if(session!==vnDateFromUnix(now/1000)||now<sessionClose(session))return;
     const base={session,now,feeds,demo,costs:settings,market:marketState(index,quotes,breadth50)};
     const preview=connectDots(liquidViews(index,quotes,floor),actionable).slice(0,10).map(p=>p.symbol);
     // Lỗi lưu (trình duyệt chặn IndexedDB) không được làm hỏng Tổng quan; bảng kết quả sẽ tự báo khi đọc.

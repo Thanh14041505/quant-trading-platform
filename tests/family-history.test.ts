@@ -9,7 +9,7 @@ const index=Array.from({length:320},(_,i)=>({
 }));
 const date=(i:number)=>new Date(index[i].time*1000).toISOString().slice(0,10);
 const run=(i:number,symbol:string,delay=0)=>({
-  snapshot:{asOf:date(i),cutoffICT:date(i)+'T16:00:00+07:00',scope:[symbol],mode:'live' as const},
+  snapshot:{asOf:date(i),cutoffICT:date(i)+'T15:00:00+07:00',scope:[symbol],mode:'live' as const},
   observedAt:Date.parse(date(i)+'T16:15:00+07:00')+delay,
 });
 const feed=(end:number)=>({source:'VNDirect',candles:index.slice(50,end),fetchedAt:Date.parse(date(319)+'T17:00:00+07:00')}) as Feed;

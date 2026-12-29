@@ -22,7 +22,7 @@ Phân biệt hai loại: **proxy** tính từ giá và khối lượng (CMF, OBV
 
 ## Điểm quay dòng tiền (`flow-turns.mjs`)
 
-So CMF, MFI, RS20 của phiên nay và phiên trước: `earlyUp`, `earlyDown`, `strong`, `weak`. Sự kiện chỉ phát khi trạng thái đổi. `turn-journal.mjs` lưu; `realized` chỉ chấm sự kiện được ghi sau 16:00 phiên đó và giá gốc không bị đổi.
+So CMF, MFI, RS20 của phiên nay và phiên trước: `earlyUp`, `earlyDown`, `strong`, `weak`. Sự kiện chỉ phát khi trạng thái đổi. `turn-journal.mjs` lưu; `realized` chỉ chấm sự kiện được ghi sau 15:00 phiên đó và giá gốc không bị đổi.
 
 ## Ngoại và tự doanh (`src/institutional/`)
 

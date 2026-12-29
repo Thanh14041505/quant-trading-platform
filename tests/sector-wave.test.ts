@@ -14,7 +14,7 @@ function feed({prior=0,current=0,oldValue=100,newValue=100,extra=false,early=fal
 }={}):Feed {
   const length=extra?12:11;
   const sessionDate=date(length-1);
-  const fetchedAt=stamp(sessionDate,early?'15':'17');
+  const fetchedAt=stamp(sessionDate,early?'14':'17');
   return {source:'VNDirect',frequency:'D1',candles:days.slice(0,length).map((day,i)=>{
     const close=i>10?1_000_000:i>5?(100+prior)*(1+current*(i-5)/500):100+prior*i/5;
     return {time:stamp(day,'08')/1_000,open:close,close,high:close,low:close,volume:1_000};
@@ -85,7 +85,7 @@ test('missing dates, duplicates, and non-matched bases expose distinct coverage'
   feeds.A2.candles.splice(4,1);
   feeds.A3.activity!.rows.push({...feeds.A3.activity!.rows[1]});
   feeds.A4.activity!.source='Bản ước lượng';
-  feeds.A5.activity!.fetchedAt=stamp(date(10),'15');
+  feeds.A5.activity!.fetchedAt=stamp(date(10),'14');
   feeds.A6.activity=undefined;
   const {byGroup:{property,two}}=sectorWave(feeds,Object.keys(feeds),[
     group('property',['A1','A2','A3','A4','A5','A6']),group('two',['O1','O2']),

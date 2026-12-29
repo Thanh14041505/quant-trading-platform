@@ -42,7 +42,7 @@ test('chỉ ghi phiên đã chốt trong đúng ngày, không ghi demo hay ghi b
   const picks=buildPicks(input);
   assert.deepEqual(picks.map(p=>p.symbol),['FPT']);
   assert.equal(buildPicks({...input,demo:true}).length,0);
-  assert.equal(buildPicks({...input,now:at(29,'15:00')}).length,0);
+  assert.equal(buildPicks({...input,now:at(29,'14:59')}).length,0);
   assert.equal(buildPicks({...input,now:at(30)}).length,0);
   assert.deepEqual(parsePicks(JSON.stringify(picks)),picks);
   assert.throws(()=>parsePicks('[{"source":"X"}]'));

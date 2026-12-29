@@ -36,3 +36,13 @@ test('Sàn lưu HNX không kéo dài qua phiên chuyển giao',()=>{
  assert.equal(priceLimit({close:21400},20000,board),'CEILING');
  assert.equal(priceLimit({close:18600},20000,board),'FLOOR');
 });
+
+import {dailyCoverage} from '../src/overview/daily-report';
+test('Tổng quan xếp mã theo phiên dù nguồn vẫn ghi HNX, giữ nguyên UPCOM và mã ngoài QĐ 122',()=>{
+ const boards={CEO:'HNX',MML:'UPCOM',AAA:'HNX'};
+ const counts=(day:string)=>Object.fromEntries(dailyCoverage(Object.keys(boards),{},day,new Set(),boards)
+   .boards.map(row=>[row.board,row.requested]));
+ assert.deepEqual(counts('2026-12-23'),{HNX:2,UPCOM:1});
+ assert.deepEqual(counts('2026-12-28'),{HOSE:1,HNX:1,UPCOM:1});
+ assert.equal(boards.CEO,'HNX');
+});

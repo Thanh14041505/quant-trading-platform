@@ -1,4 +1,4 @@
-import {needsCloseRefresh} from '../src/session-clock.mjs';
+import {needsCloseRefresh,CLOSE_HOUR_ICT} from '../src/session-clock.mjs';
 import {readFile,mkdir,writeFile,rename,unlink} from 'node:fs/promises';
 import path from 'node:path';
 // Local-only disk persistence. Cached timestamps never become fetch timestamps.
@@ -7,7 +7,7 @@ export function priceCacheValid(feed,now=Date.now()){
  const age=now-feed.fetchedAt;if(needsCloseRefresh(feed,now))return false;
  if(age<90_000)return true;
  const fetched=new Date(feed.fetchedAt+7*3600000),current=new Date(now+7*3600000);
- if(age>18*3600000||fetched.getUTCHours()<16||feed.sessionDate!==fetched.toISOString().slice(0,10))return false;
+ if(age>18*3600000||fetched.getUTCHours()<CLOSE_HOUR_ICT||feed.sessionDate!==fetched.toISOString().slice(0,10))return false;
  const sameDay=current.toISOString().slice(0,10)===fetched.toISOString().slice(0,10);
  return sameDay||current.getUTCHours()<9;
 }

@@ -74,8 +74,8 @@ test('regular cash rights require three completed calendar years, verified price
     assert.equal(usableQuote({...quote,...bad},asOf),false);
     assert.equal(dividendRead(rows,symbol,{...quote,...bad},asOf).yieldPct,null);
   }
-  assert.equal(priceDay(Date.parse(asOf+'T15:59:00+07:00')),'2026-12-12');
-  assert.equal(priceDay(Date.parse(asOf+'T16:00:00+07:00')),asOf);
+  assert.equal(priceDay(Date.parse(asOf+'T14:59:00+07:00')),'2026-12-12');
+  assert.equal(priceDay(Date.parse(asOf+'T15:00:00+07:00')),asOf);
 });
 
 test('the full list shares batched event requests, cached repeat, enrichment only where needed',async t=>{

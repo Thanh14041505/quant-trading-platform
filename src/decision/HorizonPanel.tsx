@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {Tag,Pager} from './Compact';
 import {netCashYield} from '../overview/events';
 import {useMemo,useState} from 'react';
@@ -26,8 +27,8 @@ export function HorizonPanel({run,onOpen,mode,status,preferencesKey}:{status:str
  if(!session)return;
  setPit('Đang đọc PIT…');
  try{const {readStrictFinancial}=await import('../hold/point-in-time.mjs');
- const result=await readStrictFinancial(symbol,Date.parse(session+'T16:00:00+07:00'));
- setPit(symbol+' · '+session+' 16:00 ICT · '+(result?result.fields.length+' trường đủ thời điểm, '+result.excluded.length+' trường loại; quan sát '+new Date(result.observedAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'Chưa lưu quan sát đủ cutoff.'));
+ const result=await readStrictFinancial(symbol,sessionClose(session));
+ setPit(symbol+' · '+session+' 15:00 ICT · '+(result?result.fields.length+' trường đủ thời điểm, '+result.excluded.length+' trường loại; quan sát '+new Date(result.observedAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'Chưa lưu quan sát đủ cutoff.'));
  }catch(e){setPit(String(e));}
  }}>Kiểm tra PIT cho mã chính xác</button><small role="status">{pit}</small></>}
  <div className="table-scroll"><table><thead><tr><th>Mã</th><th>Trạng thái</th><th>Bằng chứng / điều kiện</th><th>Vùng (nghìn đ)</th></tr></thead><tbody>

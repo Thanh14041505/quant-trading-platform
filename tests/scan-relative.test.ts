@@ -91,7 +91,7 @@ test('equal returns do not count as beating and a horizon with no down days has 
 test('calendar-only VNINDEX excludes its open tail and stock closures beyond that calendar', () => {
   const sessions = dates.slice(0, 12);
   const data = {
-    VNINDEX: feed(Array(12).fill(NaN), sessions, '15:59:59'),
+    VNINDEX: feed(Array(12).fill(NaN), sessions, '14:59:59'),
     AAA: feed([...primary, 10_000], sessions),
     BBB: feed(benchmark),
     CCC: feed(secondary),
@@ -268,7 +268,7 @@ test('a sector can have one ex-self peer while retaining both market calendars a
 test('only closed dates enter RS20, even if stocks have a fetched close for the index open tail', () => {
   const data = longFeeds();
   const next = dates[21];
-  const openIndex = feed(Array(22).fill(1000),[...longWindow,next],'15:59:59');
+  const openIndex = feed(Array(22).fill(1000),[...longWindow,next],'14:59:59');
   data.VNINDEX = openIndex;
   data.AAA = feed([...longCloses.AAA,10_000],[...longWindow,next]);
   const report = scanRelative(data,names);

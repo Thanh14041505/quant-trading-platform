@@ -1,3 +1,4 @@
+import {CLOSE_HOUR_ICT} from '../session-clock.mjs';
 import {isIsoDay,today} from './catalog.mjs';
 import {resource} from './client.mjs';
 import {historyStart} from './history.mjs';
@@ -124,8 +125,8 @@ async function getEvents(symbols,asOf,options){
 }
 
 export function priceDay(now=Date.now()){
-  // Keep the same 16:00 close convention as the rest of Hold.
-  return new Date(now-9*3600000).toISOString().slice(0,10);
+  // Keep the same 15:00 close convention as the rest of Hold.
+  return new Date(now-(CLOSE_HOUR_ICT-7)*3600000).toISOString().slice(0,10);
 }
 export async function loadDividends(symbols,companies,options,onBatch){
   const asOf=today(),cutoff=priceDay(),list=[...new Set(symbols)].sort();

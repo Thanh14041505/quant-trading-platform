@@ -4,7 +4,7 @@ import {topBuyers} from '../src/decision/flow-conclusion';
 
 const dates=['2026-12-17','2026-12-18','2026-12-21','2026-12-22','2026-12-23'];
 const rows=(symbol:string,f:number|null,p:number|null)=>dates.map(date=>({symbol,date,f,p}));
-const opts={asOf:dates[4],clock:Date.parse(dates[4]+'T16:00:00+07:00'),calendar:dates,scope:['AAA','BBB','CCC']};
+const opts={asOf:dates[4],clock:Date.parse(dates[4]+'T15:00:00+07:00'),calendar:dates,scope:['AAA','BBB','CCC']};
 test('Cộng đủ hai bên, giữ cột thiếu và tách mã ngoài rổ',()=>{
  const r=topBuyers([...rows('AAA',1e9,null),...rows('BBB',1,1),...rows('CCC',-1,0),...rows('DDD',100,100)],opts,new Map());
  assert.deepEqual(r.buyers.map(b=>b.symbol),['BBB']);

@@ -6,7 +6,7 @@ import type {Candle} from '../quant/types';
 const origin = '2025-07-25';
 const next = '2025-07-28';
 const source = 'DEMO · Hậu kiểm kế hoạch';
-const afterClose = (date:string) => Date.parse(`${date}T16:15:00+07:00`);
+const afterClose = (date:string) => Date.parse(`${date}T15:15:00+07:00`);
 const originBar = candle(origin, 10000, 10400, 9700, 10200);
 
 function candle(date:string, open:number, high:number, low:number, close:number):Candle {

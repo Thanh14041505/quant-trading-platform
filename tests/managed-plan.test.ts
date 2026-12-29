@@ -25,7 +25,7 @@ test('MANAGE-1 · stop không hạ, nến chưa chốt và hòa vốn thật sau
  c[26].high=12500;c[26].close=12200;c[29].high=18000;
  const read=(i:number,h=10)=>chandelierStop(c,23,9300,22,3,(c[i].time+h*3600)*1000)!.stop;
  assert.ok(read(27)>=read(26)&&read(28)>=read(27));
- assert.equal(read(29,8),read(28));
+ assert.equal(read(29,7),read(28));
  const cost=10100,{sellFeeRate,slip}=tradingCosts(DEFAULT_COSTS);
  const q=breakEvenQuote(cost,DEFAULT_COSTS,'HOSE');
  assert.ok(fillPrice(q,'SELL',slip)*(1-sellFeeRate)>=cost);

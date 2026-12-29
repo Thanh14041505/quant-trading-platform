@@ -78,7 +78,7 @@ test('Co KL · phiên chạy tiếp có thể là nến gốc mới và cần x�
 test('Co KL · bỏ nến chưa chốt và không nối qua khoảng trống lịch giao dịch',()=>{
   const {after,index,stock,read}=setup(60);
   after[59].close=94;
-  stock.fetchedAt-=3600e3;index.fetchedAt=stock.fetchedAt;
+  stock.fetchedAt-=7200e3;index.fetchedAt=stock.fetchedAt;
   assert.equal(read()?.age,59);
   stock.candles.splice(25,1);
   assert.equal(read(),null);
