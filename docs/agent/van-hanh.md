@@ -43,4 +43,4 @@ Node ≥ 22.9. `npm ci`. Biến môi trường đọc từ `.env.local` khi ch�
 
 ## Phong cách
 
-UI và thông báo tiếng Việt. Giá hiện nghìn đồng, 2 chữ số (`quant/format.ts`, `model.price`). Logic là hàm thuần tách khỏi React. Code cũ có nhiều dòng rất dài; giữ phong cách của file đang sửa, không reformat hàng loạt.
+UI và thông báo tiếng Việt. Giá hiện nghìn đồng, 2 chữ số, qua `price()` trong `model.ts` (`quant/format.ts` app không chạy tới). Logic là hàm thuần tách khỏi React. Code cũ có nhiều dòng rất dài; giữ phong cách của file đang sửa, không reformat hàng loạt.

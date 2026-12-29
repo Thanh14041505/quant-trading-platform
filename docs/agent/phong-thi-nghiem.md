@@ -73,7 +73,7 @@ Kiểm một rule SMART cụ thể, khung D hoặc W.
 - NAV nghiên cứu: mỗi ngày dành 1/10 vốn, ghi nhận khi hết kỳ, không định giá lại hằng ngày.
 - Đầu ra chỉ là **đề xuất**.
 
-Các file khác: `study.ts` (chạy lại lịch sử), `setup-evidence*` (quy ước đóng băng), `strategy-evidence.ts` (fold có loại chồng lấn), `regime.ts`, `scanner-regime.ts`, `frozen-replay.ts`, `rank-ablation.ts`, `statistics.ts`.
+Các file khác: `study.ts` (chạy lại lịch sử), `setup-evidence*` (quy ước đóng băng), `strategy-evidence.ts` (fold có loại chồng lấn), `regime.ts`, `scanner-regime.ts`, `frozen-replay.ts` và `rank-ablation.ts` (chỉ script, test dùng), `rank-ablation.ts`, `statistics.ts`.
 
 ## Danh mục (`portfolio/engine.ts`)
 

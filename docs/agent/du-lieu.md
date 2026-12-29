@@ -13,7 +13,7 @@ Máy chủ chỉ là proxy: lấy dữ liệu công khai, kiểm, chuẩn hóa, 
 | Khối ngoại | VNDirect `foreigns`, CafeF | `server/institutional.mjs` |
 | Tự doanh | CafeF, CRQuant `crtrading.io.vn` | `server/institutional.mjs`, `institutional-rate.mjs` |
 | Tin | RSS CafeF | `server/attention-news.mjs` |
-| Công bố doanh nghiệp | trang của một số doanh nghiệp | `server/corporate-disclosures.mjs`, `disclosure-documents.mjs` |
+| Công bố doanh nghiệp | trang của một số doanh nghiệp | `server/corporate-disclosures.mjs`, `disclosure-documents.mjs` (API còn đó nhưng [giao diện gọi nó không được app nạp](giao-dien.md#code-app-không-chạy-tới)) |
 
 Mọi API chỉ nhận `GET`, trả `Cache-Control: no-store`. Đặt `MARKET_API_KEY` thì client gửi header `x-market-key` (người dùng nhập trong Cài đặt, chỉ giữ trong phiên). Local (`server/local.mjs`) nghe `0.0.0.0` và tự đặt thư mục cache trong `.cache/`.
 

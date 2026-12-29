@@ -60,4 +60,4 @@ Sắp theo định giá, tỷ suất, ROE; lấy 10 mã.
 
 ## Các khối khác trong `recommend/`
 
-Sóng ngành và luân chuyển (`sector-rotation`, `sector-grade`), sức mạnh tương đối (`relative-leaders`), Wyckoff theo dõi, radar ngắn (`short-radar`), lọc T+ nhanh (`fast*`, phiên D tín hiệu, D+1 khớp, D+3 bán), tin và chú ý (`attention-*`), công bố doanh nghiệp (`disclosure-*`), kế hoạch vùng (`range-plan`), cách thoát Stage 2 (`hold-stage2`, sau cờ `alphaHold`).
+Sóng ngành và luân chuyển (`sector-rotation`, `sector-grade`), sức mạnh tương đối (`relative-leaders`), Wyckoff theo dõi, radar ngắn (`short-radar`), lọc T+ nhanh (`fast*`, phiên D tín hiệu, D+1 khớp, D+3 bán), tin và chú ý (`attention-*`), công bố doanh nghiệp (`disclosure-*` và `sector-participants.ts` hiện **app không chạy tới**, xem [giao diện](giao-dien.md#code-app-không-chạy-tới)), kế hoạch vùng (`range-plan`), cách thoát Stage 2 (`hold-stage2`, sau cờ `alphaHold`).

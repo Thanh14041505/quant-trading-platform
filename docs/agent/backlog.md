@@ -28,6 +28,8 @@ Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa 
 - `journal.ts` đếm riêng kết quả vắt qua mốc 28/12/2026 (chuyển sàn).
 - Sổ chỉ ghi khi app được mở và quét trong ngày; không quét là mất phiên đó.
 
+- 10 file trong `src/` app không chạy tới ([danh sách](giao-dien.md#code-app-không-chạy-tới)); ứng viên tinh gọn theo pain point của chủ dự án, cần hỏi trước khi xóa.
+
 ## Đề xuất thứ tự
 
 1. P0.1: mở rộng hai sổ đang có, **không viết sổ thứ ba**; bằng chứng chỉ tích lũy theo thời gian.

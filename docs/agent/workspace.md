@@ -40,9 +40,9 @@ Kế hoạch phiên đã đóng băng và chấm lại (`session-plan*`), nhật
 
 `structure/engine.mjs` (kênh, mẫu hình, FVG/OB), `boxes.mjs` (hộp Darvas), `technical-context.ts`.
 
-## Code có nhưng cần xác minh đường vào UI
+## Đường vào từng file
 
-`cycle/`, `research/*.jsx` (Radar, Rotation, Capital, Income, Portfolio...). Một phần được nhúng trong màn hình khác; trước khi sửa hãy tìm nơi import.
+Xem [giao diện](giao-dien.md): cây import của mỗi màn và danh sách code app không chạy tới.
 
 ### Điều hướng T+ Scanner
 

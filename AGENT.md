@@ -92,6 +92,7 @@ Người mới: đọc [hướng dẫn](docs/agent/huong-dan.md) trước, nó c
 | Backtest Lab, Strategy Lab, kiểm định, danh mục | [phong-thi-nghiem.md](docs/agent/phong-thi-nghiem.md) |
 | Hộp/Kênh/Mẫu hình, Hold kỹ thuật | [cau-truc.md](docs/agent/cau-truc.md) |
 | Từng màn hình vào gì ra gì | [workspace.md](docs/agent/workspace.md) |
+| Màn nào dựng từ file nào, code app không chạy tới | [giao-dien.md](docs/agent/giao-dien.md) |
 | IndexedDB, localStorage, phiên bản | [luu-tru.md](docs/agent/luu-tru.md) |
 | Settings, ngưỡng, hằng số | [cau-hinh.md](docs/agent/cau-hinh.md) |
 | Thuật ngữ | [thuat-ngu.md](docs/agent/thuat-ngu.md) |
@@ -116,6 +117,7 @@ Người mới: đọc [hướng dẫn](docs/agent/huong-dan.md) trước, nó c
 
 ## 7. Bẫy thường gặp
 
+- Có file trông như đang chạy nhưng app không nạp; kiểm [danh sách](docs/agent/giao-dien.md#code-app-không-chạy-tới) trước khi sửa.
 - Breakout đỉnh mới thường ra `NO_PLAN` vì chưa có cản thật làm TP1 ([scanner.md](docs/agent/scanner.md#5-định-giá-sau-phí-priceticket-khi-planmode--classic)).
 - Có **3 định nghĩa trạng thái thị trường** khác nhau ([tong-quan.md](docs/agent/tong-quan.md#ba-định-nghĩa-trạng-thái-thị-trường)).
 - Có **2 sổ tín hiệu thật** đã tồn tại (Forward và Sổ theo dõi tín hiệu). Đừng viết sổ thứ ba.

@@ -6,7 +6,7 @@ Desk **chỉ quan sát**: ghi nhật ký, nhắc giá, chấm kế hoạch, ư�
 
 ## Tab
 
-Giá trị `deskTab` trong `Desk.tsx`:
+Giá trị `deskTab` trong `Desk.tsx`. Sáu tab chính trên thanh: `cohort`, `journal`, `rank`, `attention`, `watch`, `alerts`; còn lại nằm trong phần công cụ bổ sung.
 
 | Id | Nội dung | Code |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Giá trị `deskTab` trong `Desk.tsx`:
 | `watch` | Theo dõi trong phiên | `engine.watchZone` |
 | `alerts` | Cảnh báo | `alerts.ts` |
 | `next` | Phiên tới (đã chuyển về Scanner) | `next-session.ts` |
-| `opportunities` | Cơ hội và điều kiện | `opportunities.ts` |
+| `opportunities` | Revision quyết định và điều kiện | `decision/DecisionRunPanel.tsx` (`desk/opportunities.ts` app không chạy tới) |
 | `risk` | Vốn và rủi ro | `engine.portfolioRisk` |
 | `portfolio` | Backtest danh mục | liên kết sang Backtest |
 | `replay` | Replay giá | `replay/` |
