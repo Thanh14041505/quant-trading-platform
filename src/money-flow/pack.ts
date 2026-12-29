@@ -1,3 +1,4 @@
+import {CLOSE_HOUR_ICT} from '../session-clock.mjs';
 import type {Candle} from '../quant/types';
 import type {Features} from '../quant/indicators';
 import {computeFeatures,resample} from '../quant/indicators';
@@ -10,7 +11,7 @@ export interface FlowPack {reads:Record<FlowFrame,FlowRead>;excludedIntraday:boo
 /** Explicit clock so tests/research can freeze availability. No future candles consumed. */
 export function closedDaily(c:Candle[],now=Date.now()):Candle[]{
  const vn=new Date(now+7*3600000),today=vn.toISOString().slice(0,10);
- return c.length&&vnDateFromUnix(c.at(-1)!.time)===today&&vn.getUTCHours()<16?c.slice(0,-1):c;
+ return c.length&&vnDateFromUnix(c.at(-1)!.time)===today&&vn.getUTCHours()<CLOSE_HOUR_ICT?c.slice(0,-1):c;
 }
 export function closedWeekly(c:Candle[]):Candle[]{
  const w=resample(c,'week');if(!w.length)return w;

@@ -106,8 +106,8 @@ export function prepareAnalysis(symbol:string,feed:Feed,benchmark:Feed|undefined
  }
  if(row.sessionLagDays>3 || (benchmark && feed.sessionDate<benchmark.sessionDate))blockScan('data','Phiên dữ liệu cũ hơn benchmark hoặc quá 3 ngày lịch. Kiểm tra lịch nghỉ và nguồn dữ liệu.');
  if(benchmark&&feed.sessionDate>benchmark.sessionDate)blockScan('data','VNINDEX cũ hơn phiên giá của mã. Cần tải lại VNINDEX cùng phiên.');
- if(priceBasis.needsRefresh)blockScan('data','Snapshot của mã được tải trước 16:00. Cần quét lại để có nến chốt phiên trước khi xét mua.');
- if(priceBasis.benchmarkNeedsRefresh)blockScan('data','Snapshot VNINDEX được tải trước 16:00. Cần tải lại chỉ số sau khi chốt phiên.');
+ if(priceBasis.needsRefresh)blockScan('data','Snapshot của mã được tải trước 15:00. Cần quét lại để có nến chốt phiên trước khi xét mua.');
+ if(priceBasis.benchmarkNeedsRefresh)blockScan('data','Snapshot VNINDEX được tải trước 15:00. Cần tải lại chỉ số sau khi chốt phiên.');
  if(!benchmark || regime.regime==='UNKNOWN')blockScan('data','Thiếu VNINDEX hoặc lịch sử chỉ số chưa đủ: regime và RS chưa được xác nhận.');
  const technical=buildTechnicalMap(c,s,s.dgTolerance,availableAt);
  return {c,availableAt,benchmarkAt,daily,bm,regime,priceBasis,ctx,liquidity,row,pivots,dataBlockers,scanGates,technical};

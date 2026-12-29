@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {LIQUIDITY,liquidity20} from '../liquidity';
 import type {Feed} from '../model';
 import type {Conclusion} from '../decision/daily-conclusion';
@@ -17,9 +18,9 @@ export type Entry={scope?:readonly string[];id:string;symbol:string;session:stri
 
 const bars=(f?:Feed)=>f?closedDaily(f.candles,f.fetchedAt):[];
 
-/** Chỉ ghi khi giá là của đúng phiên và đã chốt (tải từ 16:00), để không ghi giá giữa phiên. */
+/** Chỉ ghi khi giá là của đúng phiên và đã chốt (tải từ 15:00), để không ghi giá giữa phiên. */
 export function captureEntries(c:Conclusion,feeds:Record<string,Feed>,session:string,now:number):Entry[]{
- const closedAt=Date.parse(session+'T16:00:00+07:00');
+ const closedAt=sessionClose(session);
  return (Object.keys(GROUP_NAMES) as Group[]).flatMap(group=>c[group].flatMap(r=>{
   const f=feeds[r.symbol];
   if(!f||f.sessionDate!==session||f.fetchedAt<closedAt||/demo/i.test(f.source))return [];

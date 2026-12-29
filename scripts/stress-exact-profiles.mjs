@@ -13,7 +13,7 @@ if(!isMainThread){
 }else{
   const count=Number(process.argv[2]??300),bars=Number(process.argv[3]??400);
   assert.ok(Number.isInteger(count)&&count>=2&&Number.isInteger(bars)&&bars>=251);
-  const clock=Date.parse('2026-10-23T16:15:00+07:00');
+  const clock=Date.parse('2026-10-23T15:15:00+07:00');
   const feed=symbol=>({candles:demoSeries(symbol,bars,clock),source:'DEMO stress',fetchedAt:clock,
     cached:false,sessionDate:'2026-10-23'});
   const benchmark=feed('VNINDEX'),symbols=Array.from({length:count},(_,i)=>'SIM'+String(i+1).padStart(3,'0'));

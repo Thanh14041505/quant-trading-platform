@@ -16,7 +16,7 @@ const VNINDEX=feed([1000,1001,1002]);
 test('dashboard uses unique symbols with identical closed VNINDEX dates, no intraday or mixed demo',()=>{
   const gap=feed([50,60,70]);
   gap.candles.splice(1,1);
-  const all={VNINDEX,A:feed([20,22]),B:feed([8,6]),C:feed([10,10]),LATE:feed([3,4],time-3600000),GAP:gap,
+  const all={VNINDEX,A:feed([20,22]),B:feed([8,6]),C:feed([10,10]),LATE:feed([3,4],time-7200000),GAP:gap,
     ERR:feed([10,NaN]),DEMO:{...feed([2,3]),source:'DEMO tổng hợp'},W:{...feed([5,6]),frequency:'W'}};
   const bank={id:'1',name:'Ngân hàng',level:'2',taxonomy:'test'};
   const m=overviewMarket(all,[...Object.keys(all),'A','MISSING'],{A:bank,B:bank},false);
@@ -28,8 +28,8 @@ test('dashboard uses unique symbols with identical closed VNINDEX dates, no intr
   assert.equal(m.regime,null);
 });
 
-test('both feeds roll back together before 16h, stale end dates do not count as a one-day move',()=>{
-  const morning=time-3600000;
+test('both feeds roll back together before 15h, stale end dates do not count as a one-day move',()=>{
+  const morning=time-7200000;
   const m=overviewMarket({VNINDEX:feed([1,2,3],morning),A:feed([4,2,9],morning),B:feed([4,5,6])},['A','B'],{},false);
   assert.equal(m.asOf,'2026-12-10');
   assert.deepEqual(m.excluded,['B']);

@@ -33,7 +33,7 @@ Mỗi mục dưới đây thêm vào `dataBlockers`; có bất kỳ mục nào t
 | KL trung bình 20 phiên < `minVol` | `liquidity` / `MIN_VOLUME20` |
 | Giá < `minPrice` | `priceFloor` / `MIN_PRICE` |
 | Phiên dữ liệu trễ > 3 ngày lịch hoặc cũ hơn VNINDEX; hoặc VNINDEX cũ hơn mã | `data` |
-| Mã hoặc VNINDEX tải trước 16:00 (nến chưa chốt) | `data` |
+| Mã hoặc VNINDEX tải trước 15:00 (nến chưa chốt) | `data` |
 | Không có VNINDEX hoặc `detectRegime` = `UNKNOWN` | `data` |
 
 Lưu ý: chỉ báo tính trên chuỗi `c` (kể cả nến đang chạy); nến chưa chốt bị chặn bằng gate chứ không cắt khỏi chuỗi. `marketContext`, nền, mẫu hình dùng `daily` (đã cắt).

@@ -415,6 +415,6 @@ export function Chart({a,resistance,resistanceWindow=40,methodLevels,planTicket=
   <p>MA/BB trên đầu biểu đồ đi theo nến đang chọn. MA9 xanh · MA20 cam · MA50 tím · MA200 vàng. DG ngang và Fibonacci phản ánh phiên mới nhất.</p>
   <p>Chấm nhỏ là nến test đường. Chấm lớn là pivot đã có ba nến xác nhận bên phải. Rê chuột vào chấm để xem mức test.</p>
   <p>Wyckoff là giả thuyết từ OHLCV. Biên swing màu xám hỗ trợ quan sát. Các sự kiện hiển thị trong tối đa 250 nến gần nhất, dấu hỏi đánh dấu ứng viên. {layers.wyckoff&&wyckoff.reason}</p>
-  <p>Nến D trước 16h giờ Việt Nam và nến W/M cuối có thể đang hình thành. Phần đọc cấu trúc dùng nến đã chốt.</p>
+  <p>Nến D trước 15h giờ Việt Nam và nến W/M cuối có thể đang hình thành. Phần đọc cấu trúc dùng nến đã chốt.</p>
  </details></section>;
 }

@@ -2,7 +2,7 @@ import type {Feed,Settings,Analysis} from '../model';
 import {analyze} from '../model';
 import {closedDaily} from '../money-flow/pack';
 import {vnDateFromUnix as day} from '../quant/dates';
-export const replayClock=(date:string)=>Date.parse(date+'T16:15:00+07:00');
+export const replayClock=(date:string)=>Date.parse(date+'T15:15:00+07:00');
 export function replayPrefix(feed:Feed,date:string):Feed {
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(replayClock(date)))throw Error('Ngày replay không hợp lệ.');
  const candles=closedDaily(feed.candles,feed.fetchedAt).filter(b=>day(b.time)<=date);if(!candles.length)throw Error('Chưa có giá tại ngày replay.');

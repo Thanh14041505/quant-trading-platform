@@ -78,7 +78,7 @@ test('queries bounded VNDirect dates, follows the first native total and keeps p
 });
 
 test('caps provider rows at the last closed Vietnam session and exposes an independent side failure',async()=>{
-  const open = Date.parse('2026-12-04T08:59:59Z');
+  const open = Date.parse('2026-12-04T07:59:59Z');
   assert.equal(latestClosedInstitutionalDay(open),date(1));
   assert.equal(latestClosedInstitutionalDay(open+1_000),date(0));
   const load = createInstitutionalLoader({clock:()=>open,fetcher:async (url: URL)=>{

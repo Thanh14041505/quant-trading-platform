@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {liquidity20,liquidityFloor,turnovers} from '../liquidity';
 import type {BuyGate} from '../execution';
 import type {Analysis, Feed} from '../model';
@@ -75,7 +76,7 @@ export interface AttentionRadarRead {
 }
 
 const dayOf = (c: Candle) => vnDateFromUnix(c.time);
-const closeAt = (day: string) => Date.parse(day + 'T16:00:00+07:00');
+const closeAt = (day: string) => sessionClose(day);
 const finite = (value: number | null | undefined) => value != null && Number.isFinite(value) ? value : null;
 const positive = (value: number | null | undefined) => value != null && value > 0 && Number.isFinite(value) ? value : null;
 

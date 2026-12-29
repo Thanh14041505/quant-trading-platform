@@ -26,7 +26,7 @@ test('honors the as-of limit, exact-age edge, same-packet conflicts and publishi
   const result=marketCapTiers({banks:['ABC','ABD','ABE','ABF','ABG','ABH','ABI']},[
     cap('ABC',90e12,'2026-11-27'),cap('ABC',120e12,'2026-12-05',fetchedAt+86_400_000),
     cap('ABD',110e12,'2026-11-26'),cap('ABE',110e12),cap('ABE',90e12),cap('ABE',80e12,'2026-12-03'),
-    cap('ABF',120e12,day,Date.parse(`${day}T15:59:59+07:00`)),
+    cap('ABF',120e12,day,Date.parse(`${day}T14:59:59+07:00`)),
     cap('ABG',50e12,'2026-11-31'),cap('ABH',0),cap('ABI',90e12,day,fetchedAt-60_000),cap('ABI',110e12),
   ],day);
   assert.equal(result.ABC.marketCapVnd,90e12);

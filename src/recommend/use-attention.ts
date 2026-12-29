@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {useEffect,useMemo,useState} from 'react';
 import type {Analysis,Feed,Settings} from '../model';
 import {closedDaily} from '../money-flow/pack';
@@ -17,7 +18,7 @@ import {buildSessionOpportunities} from './session-opportunities';
 import type {RecommendReport} from './engine';
 
 const POLL_MS=20*60_000;
-const closeAt=(day:string)=>Date.parse(day+'T16:00:00+07:00');
+const closeAt=(day:string)=>sessionClose(day);
 type Industries=Record<string,{id:string;name:string}>;
 
 function useNews(mode:'demo'|'live',scope:readonly string[],apiKey:string) {

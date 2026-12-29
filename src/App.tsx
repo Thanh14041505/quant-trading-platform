@@ -1334,7 +1334,7 @@ export function App() {
             </strong>
           </div>
           <div className="top-actions">
-            <span className="market-session">HOSE · HNX · UPCOM</span>
+            <span className="market-session">HOSE · UPCOM</span>
             <button className="icon-button" aria-label="Mở cài đặt" onClick={() => setOpenSettings(true)}>
               <Settings2 size={18} />
             </button>
@@ -1495,7 +1495,7 @@ export function App() {
               {mode === 'live' &&
                 analyses.some((a) => a.priceBasis?.needsRefresh || a.priceBasis?.benchmarkNeedsRefresh) && (
                   <div role="status" className="notice">
-                    Giá trước 16 giờ chưa xác nhận đóng phiên. Quét lại để cập nhật cổ phiếu và VNINDEX.
+                    Giá trước 15 giờ chưa xác nhận đóng phiên. Quét lại để cập nhật cổ phiếu và VNINDEX.
                   </div>
                 )}
               {overview || screen === 'recommend' ? (

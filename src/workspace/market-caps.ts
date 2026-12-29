@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {isIsoDay} from '../hold/catalog.mjs';
 import {resource} from '../hold/client.mjs';
 
@@ -37,7 +38,7 @@ type CapScope = Partial<Record<CapSector,readonly string[]>>;
 function isObservation(value: MarketCapObservation): boolean {
   return !!value&&SYMBOL.test(value.symbol)&&value.source===SOURCE&&isIsoDay(value.reportDate)
     &&Number.isFinite(value.valueVnd)&&value.valueVnd>0
-    &&Number.isFinite(value.fetchedAt)&&value.fetchedAt>=Date.parse(`${value.reportDate}T16:00:00+07:00`);
+    &&Number.isFinite(value.fetchedAt)&&value.fetchedAt>=sessionClose(value.reportDate);
 }
 
 /** Grade a symbol on dated capital only. A close from a later date never moves the earlier tier. */

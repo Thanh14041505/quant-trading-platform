@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {rangeAt} from '../money-flow/range';
 import {vnDateFromUnix} from '../quant/dates';
 import type {Candle} from '../quant/types';
@@ -297,7 +298,7 @@ export function readWyckoffPhase(candles:Candle[],asOfMs:number):WyckoffPhaseRea
   let end=candles.length-1;
   if(!Number.isFinite(asOfMs))end=-1;
   const day=end>=0?vnDateFromUnix(asOfMs/1000):'';
-  const deadline=Date.parse(`${day}T16:00:00+07:00`);
+  const deadline=sessionClose(day);
   while(end>=0){
     const barDay=vnDateFromUnix(candles[end].time);
     if(barDay&&barDay<day||barDay===day&&asOfMs>=deadline)break;

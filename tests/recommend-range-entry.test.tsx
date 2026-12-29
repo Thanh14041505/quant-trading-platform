@@ -80,7 +80,7 @@ test('a valid retest must hold from above and cannot lift a stop through its lat
  bars.at(-2)!.close=19690;
  assert.equal(retestStop(bars,19700,19650,400,18000),18000);
  assert.ok(supportStop(19700,1200)<supportStop(19700,400));
- const provisional=rangePlan({feed:{...sample,candles:bars,fetchedAt:at-7200000},price:20000,reference:[18000,19700],settings,
+ const provisional=rangePlan({feed:{...sample,candles:bars,fetchedAt:at-3 * 3600000},price:20000,reference:[18000,19700],settings,
    confirmedReclaim:19700,barriers:[{price:21000,source:'wall'}]});
  assert.equal(provisional.read.reference![0],18000);
 });

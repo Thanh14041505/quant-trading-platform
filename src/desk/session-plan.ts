@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {recordVariants} from './settings-key';
 import {frozenCosts} from '../trading-costs';
 import {version as appVersion} from '../../package.json';
@@ -259,7 +260,7 @@ export function captureSessionPlan(input: CaptureInput): FrozenSessionPlan {
     return evidence?.technical.asOf===day&&evidence.technical.observedAt<=recordedAt
       ? {...frozen,attention:structuredClone(evidence)} : frozen;
   });
-  const closedDay = recordedAt >= Date.parse(day + 'T16:00:00+07:00');
+  const closedDay = recordedAt >= sessionClose(day);
   const validBench = benchmark && /DEMO/i.test(benchmark.source) === (mode === 'demo')
     && dateAt(benchmark.fetchedAt) && benchmark.fetchedAt <= recordedAt;
   const atIndex = validBench ? sessionIndex(benchmark.candles, day) : -1;

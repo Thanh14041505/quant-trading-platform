@@ -1,3 +1,4 @@
+import {CLOSE_HOUR_ICT} from './session-clock.mjs';
 import {VSA_CONFLUENCE_PRESETS,isVsaConfluence,vsaConfluence,type VsaConfluenceId} from './strategy-lab/vsa-confluence';
 import {VSA_BEAR_RISK_ID,VSA_SEQUENCE_IDS,vsaBearRisk,vsaSequence} from './strategy-lab/vsa-sequence';
 import {TECHNICAL_STATE_PRESETS,TECHNICAL_STATE_D_ONLY} from './strategy-lab/technical-states';
@@ -151,7 +152,7 @@ export function smartRead(a:Analysis,id:SmartId,frame:SmartFrame='D'){
  if(SMART_CONTEXT.has(id)||ICHIMOKU_ALPHA_PRESETS.some(p=>p.id===id)||isVsaSequence(id)||isIndicatorAlpha(id))return {
   ready:false,buy:false,sell:false,anchor:null,stop:null,asOf:'N/A',stage:SMART_CONTEXT.has(id)?'CONTEXT':'PREPARE',
   next:'Quét lại để đọc đúng bộ dữ liệu và khung đã chốt.',reason:'Cần kết quả phân tích với phiên bản rule hiện tại.'};
- if(id.startsWith('DG_')){const key=id+new Date(Date.now()+7*3600000).toISOString().slice(0,10)+String(new Date(Date.now()+7*3600000).getUTCHours()>=16);let saved=dgCache.get(a);if(!saved){saved=new Map();dgCache.set(a,saved);}if(!saved.has(key))saved.set(key,readDg(a,id));return saved.get(key)!;}
+ if(id.startsWith('DG_')){const key=id+new Date(Date.now()+7*3600000).toISOString().slice(0,10)+String(new Date(Date.now()+7*3600000).getUTCHours()>=CLOSE_HOUR_ICT);let saved=dgCache.get(a);if(!saved){saved=new Map();dgCache.set(a,saved);}if(!saved.has(key))saved.set(key,readDg(a,id));return saved.get(key)!;}
  if(id==='ACCUM_FVG_OB'){
   const smc=a.row.smc,price=a.row.price;
   const ready=smc!=null&&smc.bias==='BULL'&&smc.fresh!=='SKIP';
@@ -170,7 +171,7 @@ export function smartRead(a:Analysis,id:SmartId,frame:SmartFrame='D'){
    next:buy?'Đang tích lũy trong vùng SMC; chờ RVOL≥1.2 và vượt biên trên FVG/OB.':'Chưa đủ điều kiện: cần bias BULL, giá trong FVG/OB tăng và RVOL≤0.85.',
    reason:`D · ${date}: ${detail}`};
  }
- const now=new Date(Date.now()+7*3600000),clock=now.toISOString().slice(0,10)+String(now.getUTCHours()>=16);let frames=cache.get(a);if(!frames){frames={};cache.set(a,frames);}let entry=frames[frame];
+ const now=new Date(Date.now()+7*3600000),clock=now.toISOString().slice(0,10)+String(now.getUTCHours()>=CLOSE_HOUR_ICT);let frames=cache.get(a);if(!frames){frames={};cache.set(a,frames);}let entry=frames[frame];
  if(!entry||entry.clock!==clock){const bars=frame==='W'?closedFrameSeries(a.feed.candles,'W').bars:a.feed.candles;entry={clock,pack:prepareFrame(bars,frame,a.technical.config)};frames[frame]=entry;}
  const p=entry.pack,r=smartRule(p,p.candles.length-1,id),date=p.candles.at(-1)?new Date(p.candles.at(-1)!.time*1000).toISOString().slice(0,10):'N/A';
  return {...r,reason:`${frame} · ${date}${frame==='W'?' · tuần đã đóng':''}: ${r.reason}`,asOf:date,stage:SMART_WATCH.has(id)?'PREPARE':'TRIGGER',next:SMART_WATCH.has(id)?'Đang chuẩn bị, chờ nến kích hoạt; chưa mua chỉ vì lọc trúng.':'Có kích hoạt kỹ thuật; chỉ mở mua nếu ticket hiện hành cho phép.'};
@@ -178,6 +179,6 @@ export function smartRead(a:Analysis,id:SmartId,frame:SmartFrame='D'){
 export type SmartTiming='all'|'new'|'recent';
 export function smartMatches(a:Analysis,id:SmartId,frame:SmartFrame='D',timing:SmartTiming='all'){if(a.row.status!=='OK'||a.row.sessionLagDays<0||a.row.sessionLagDays>3||!(a.feed.candles.at(-1)!.volume>0))return false;const r=smartRead(a,id,frame);if(SMART_CONTEXT.has(id))return supportsSmartFrame(id,frame)&&r.buy;if(!SMART_WATCH.has(id)||'trigger' in r&&r.trigger){const t=(r as Partial<SmartReadResult>).timing;if(timing!=='all'&&(!t||!(timing==='new'?t.newSignal:t.episodeAge!=null&&t.episodeAge<3)))return false;}return (r.buy||'trigger' in r&&r.trigger===true)&&(id.startsWith('DG_')||frame==='D'||r.anchor==null||a.row.price>=r.anchor*.98);}
 
-export const smartClock=()=>{const now=new Date(Date.now()+7*3600000);return now.toISOString().slice(0,10)+String(now.getUTCHours()>=16);};
+export const smartClock=()=>{const now=new Date(Date.now()+7*3600000);return now.toISOString().slice(0,10)+String(now.getUTCHours()>=CLOSE_HOUR_ICT);};
 
 export function smartInputStamp(c:Candle[]){const b=c.at(-1);return [c.length,c[0]?.time,b?.time,b?.open,b?.high,b?.low,b?.close,b?.volume].join(':');}

@@ -232,7 +232,7 @@ export function FastPanel({
         </span>
       </div>
       <p>
-        Quét sau 16h. Xét giá phiên kế tiếp, ưu tiên chốt khi có thể bán từ chiều T+2. Đơn vị đồng/CP. Mốc
+        Quét sau 15h. Xét giá phiên kế tiếp, ưu tiên chốt khi có thể bán từ chiều T+2. Đơn vị đồng/CP. Mốc
         2–3% đã trừ phí, thuế và trượt giá. Khi hàng chưa về, lỗ thực có thể vượt kế hoạch.
       </p>
       <Evidence />

@@ -33,8 +33,8 @@ export default function SettingsModal({settings,apiKey,onSave,onClose}:{settings
  {Object.entries(setupPricingGroups).map(([kind,ids])=><p key={kind}><b>{kind}</b> · {ids.join(', ')}</p>)}
  <p>Phân kỳ cần bật thăm dò ngược xu hướng và dùng 50% ngân sách rủi ro. BASE riêng chỉ để quan sát. Tắt thử nghiệm để quay về cách cũ.</p></details>
  <label>Sàn mặc định<select value={draft.defaultExchange} onChange={e=>setDraft({...draft,defaultExchange:e.target.value as Settings['defaultExchange']})}>
- {['HOSE','HNX','UPCOM'].map(b=><option key={b}>{b}</option>)}</select></label>
- <label>Ngoại lệ theo mã<textarea rows={2} placeholder="CEO,HNX" value={draft.boardOverrides} onChange={e=>setDraft({...draft,boardOverrides:e.target.value})}/></label>
+ {['HOSE','HNX','UPCOM'].map(b=><option key={b} value={b}>{b==='HNX'?'HNX (lịch sử)':b}</option>)}</select></label>
+ <label>Ngoại lệ theo mã<textarea rows={2} placeholder="CEO,HOSE" value={draft.boardOverrides} onChange={e=>setDraft({...draft,boardOverrides:e.target.value})}/></label>
  <p>Chế độ mới xét bước giá, giới hạn lỗ và lãi ròng theo setup. T+ nhanh giữ mục tiêu riêng 3% ròng. Mã chưa khai báo dùng sàn mặc định.</p>
  <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaRank} onChange={e=>setDraft({...draft,alphaRank:e.target.checked})}/> Thử chấm điểm RS theo rổ · cần ít nhất 30 mã cùng phiên</span></label>
  <label className="form-field"><span><input type="checkbox" checked={!!draft.alphaFlow} onChange={e=>setDraft({...draft,alphaFlow:e.target.checked})}/> Thử dùng dòng tiền ngoại và tự doanh khi đủ lịch sử</span></label>

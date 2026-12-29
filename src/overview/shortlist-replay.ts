@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import type {LedgerRun} from '../desk/engine';
 import type {DecisionRun} from '../decision/record';
 import {liquidity20} from '../liquidity';
@@ -84,7 +85,7 @@ export function shortlistReplay(index:Candle[],quotes:Quote[],options:{
     const actionable=visible&&past.every(q=>visible.get(q.symbol)?.finalStatus&&visible.get(q.symbol)?.finalStatus!=='UNKNOWN')
       ?past.filter(q=>['READY','PROBE'].includes(visible.get(q.symbol)!.finalStatus)).map(q=>q.symbol):null;
     const withScanner=actionable?mean(connectDots(views,actionable).slice(0,10).map(row=>orders.get(row.symbol)!)):null;
-    const closeCutoff=Date.parse(marketDays[signal]+'T16:00:00+07:00');
+    const closeCutoff=sessionClose(marketDays[signal]);
     let scannerRank:number|null=null;
     for(const archive of scannerHistory){
       if(archive.observedAt<closeCutoff||archive.observedAt>=openCutoff)continue;

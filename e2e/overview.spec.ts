@@ -287,7 +287,7 @@ test('Hold resumes old PE/PB snapshots, displays history and reloads the complet
       code,ratioCode,dates,values:dates.map(()=>ratioCode==='PRICE_TO_BOOK'?1.6:14)
     })));
     return route.fulfill({json:{schema:1,data,complete:true,currentPage:1,totalPages:1,
-      totalElements:dates.length*data.length,fetchedAt:Date.parse(day+'T16:00:00+07:00')}});
+      totalElements:dates.length*data.length,fetchedAt:Date.parse(day+'T15:00:00+07:00')}});
   });
   await page.goto('/');
   await page.evaluate(async({symbols,day})=>{

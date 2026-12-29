@@ -57,9 +57,15 @@ Kèm theo: `jumps` (ngày đóng cửa đổi > 20%), `activity` (tối đa 60 p
 | Client RAM | `data.ts`, ≤ 400 mã | 90 giây |
 | Client bền | IndexedDB `tplus-snapshots` | tới khi quét lại |
 
-`priceCacheValid`: tuổi < 90 giây thì dùng. Lâu hơn thì chỉ khi tải sau 16:00, đúng phiên hôm đó, chưa quá 18 giờ, và hiện tại cùng ngày hoặc trước 9:00 hôm sau.
+`priceCacheValid`: loại dữ liệu vượt qua mốc chốt của phiên trước khi xét thời hạn 90 giây. Lâu hơn thì chỉ khi tải sau 15:00, đúng phiên hôm đó, chưa quá 18 giờ, và hiện tại cùng ngày hoặc trước 9:00 hôm sau.
 
-`session-clock.mjs` định mốc 16:00: dữ liệu tải trước mốc của một phiên phải tải lại sau mốc mới được coi là chốt. Đây là quy ước, không phải lịch nghỉ lễ.
+`session-clock.mjs` định mốc 15:00: dữ liệu tải trước mốc của một phiên phải tải lại sau mốc mới được coi là chốt. Từ đúng 15:00 ICT, quét lại cả mã và VNINDEX. Đây là quy ước của app. Nguồn có thể cập nhật muộn, nhất là trong khoảng 15:00–15:15. Kiểm tra ngày và thời điểm tải của từng nguồn. Replay giá mô phỏng lúc 15:15. Các bản ghi đã lưu giữ nguyên thời điểm gốc.
+
+### Sàn giao dịch theo phiên
+
+Theo [QĐ 122/QĐ-SGDVN](https://stream.vnx.vn/VNX//Article/20261223083615922122_0002_Quyet-dinh-chuyen-co-phieu-niem-yet.pdf), dùng `transferBoard(symbol, day)` trong `quant/hnx-transfer.ts` cho 299 mã. Từ 22 đến 27/12/2026 là HNX, từ 28/12/2026 là HOSE. Xem `venueAt` để phân biệt ngày tạm ngừng và ngày nghỉ. Sàn theo lịch không chứng minh đã có khớp lệnh.
+
+Tổng quan, bộ lọc Hold và định giá theo phiên ưu tiên lịch này khi nguồn còn ghi sàn cũ. Ngoài phạm vi đã xác minh, giữ dữ liệu nguồn và cấu hình. Giữ nguyên UPCOM, dữ liệu HNX lịch sử và thông tin sàn gốc để đối chiếu xung đột trong kiểm toán phiên.
 
 ## Tải ở client (`data.ts` → `fetchFeeds`)
 

@@ -16,7 +16,7 @@ import {DivergenceRadar} from '../src/DivergenceMonitor';
 
 const closeTime = (day:string) => Date.parse(`${day}T16:15:00+07:00`);
 const candleTime = (day:string) => Date.parse(`${day}T07:00:00+07:00`)/1000;
-const beforeClose = (day:string) => Date.parse(`${day}T15:45:00+07:00`);
+const beforeClose = (day:string) => Date.parse(`${day}T14:45:00+07:00`);
 const holiday = '2026-07-31';
 
 function dailyPrices(until:string):Candle[] {

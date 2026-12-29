@@ -1,6 +1,6 @@
 import type {Feed,Settings} from '../model';
 import {settingsKey} from '../desk/settings-key';
-import {sessionKey} from '../session-clock.mjs';
+import {sessionKey,closeISO} from '../session-clock.mjs';
 import {vnDateFromUnix} from '../quant/dates';
 import {version as engineVersion} from '../../package.json';
 
@@ -51,8 +51,10 @@ export function scanSnapshot(feeds:Record<string,Feed>,scope:readonly string[],s
  const sourceVersions={prices:fingerprint(['VNINDEX',...symbols].map(s=>[s,feeds[s]?priceVersion(feeds[s]):null])),
   participants:fingerprint(participants)};
  const key=settingsKey(settings);
- const runId=fingerprint([DECISION_SCHEMA,engineVersion,POLICY_VERSION,mode,sessionKey(clock),asOf,key,universeId,membershipVersion,sourceVersions,resultRevision]);
  const day=vnDateFromUnix(clock/1000);
- return Object.freeze({schema:DECISION_SCHEMA,runId,asOf,cutoffICT:asOf&&asOf<=day?asOf+'T16:00:00+07:00':null,
+ const cutoffICT=asOf&&asOf<=day?closeISO(asOf):null;
+ // Cùng dữ liệu nhưng khác mốc chốt phải có revision riêng để giữ bản đã lưu.
+ const runId=fingerprint([DECISION_SCHEMA,engineVersion,POLICY_VERSION,mode,sessionKey(clock),asOf,cutoffICT,key,universeId,membershipVersion,sourceVersions,resultRevision]);
+ return Object.freeze({schema:DECISION_SCHEMA,runId,asOf,cutoffICT,
   observedAt:clock,engineVersion,settingsKey:key,universeId,membershipVersion,sourceVersions:Object.freeze(sourceVersions),mode,scope:Object.freeze(symbols)});
 }

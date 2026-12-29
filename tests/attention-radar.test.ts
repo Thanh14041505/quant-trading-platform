@@ -54,7 +54,7 @@ test('last-day turnover growth leaves the prior quiet-window comparison unchange
   assert.equal(result.currentValueRatio,2);
   assert.equal(result.liquidityBasis,'MATCHED');
   assert.equal(result.demand,'FRESH');
-  assert.equal(result.knownAt,Date.parse(day+'T16:00:00+07:00'));
+  assert.equal(result.knownAt,Date.parse(day+'T15:00:00+07:00'));
   assert.equal(result.signalDay,day);
   assert.equal(result.zone,'NO_TICKET');
   assert.equal(result.executionStatus,null);

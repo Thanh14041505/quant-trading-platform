@@ -38,7 +38,7 @@ test('Replay shows the first November coil, invalidates it on a closed breakdown
  }
 });
 
-test('an archived 14:00 bar cannot create a new Scanner accumulation window when reopened after 16:00',()=>{
+test('an archived 14:00 bar cannot create a new Scanner accumulation window when reopened after 15:00',()=>{
  const day='2026-11-16';
  const beforeClose=Date.parse(day+'T14:00:00+07:00'), afterClose=replayClock(day);
  const archive=replayPrefix(feeds.BSR,day), benchmark=replayPrefix(feeds.VNINDEX,day);

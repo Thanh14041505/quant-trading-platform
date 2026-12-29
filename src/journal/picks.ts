@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 /**
  * P0.1: kết quả gợi ý theo nguồn.
  *
@@ -23,8 +24,8 @@ export const PICK_HORIZONS=[3,10,20] as const;
 export interface MarketState{gate:string;stance:string;series:string|null}
 export interface Pick{id:string;source:StoredSource;symbol:string;session:string;observedAt:number;market:MarketState;costs:TransactionCosts}
 
-const closeOf=(session:string)=>Date.parse(session+'T16:00:00+07:00');
-/** Chỉ tin feed thật, của đúng phiên, tải sau 16:00 (nến đã chốt). */
+const closeOf=(session:string)=>sessionClose(session);
+/** Chỉ tin feed thật, của đúng phiên, tải sau 15:00 (nến đã chốt). */
 const closedFeed=(feed:Feed|undefined,session:string,now:number)=>!!feed&&feed.sessionDate===session&&
   feed.fetchedAt>=closeOf(session)&&feed.fetchedAt<=now&&!/demo/i.test(feed.source)&&sessionIndex(feed.candles,session)>=0;
 

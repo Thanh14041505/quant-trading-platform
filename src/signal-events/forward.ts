@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {freezeFilters,type FilterFacts} from './filter-study';
 import {pricePath} from './path';
 import {advanceTrail,nextLeg} from '../position-policy';
@@ -32,7 +33,7 @@ export function captureForward(report:RecommendReport,analyses:Analysis[],feeds:
   settings:Settings,mode:string,now:number):ForwardSignal[] {
   const bm=feeds.VNINDEX,session=report.asOf;
   if (!Number.isFinite(now)||mode!=='live'||!bm||report.regime==='UNKNOWN'||session!==day(now/1000)) return [];
-  const valid=(f:Feed)=>f?.sessionDate===session&&Number.isFinite(f.fetchedAt)&&!!f.candles.length&&usable(f.candles.at(-1)!)&&f.fetchedAt<=now&&f.fetchedAt>=Date.parse(session+'T16:00:00+07:00')
+  const valid=(f:Feed)=>f?.sessionDate===session&&Number.isFinite(f.fetchedAt)&&!!f.candles.length&&usable(f.candles.at(-1)!)&&f.fetchedAt<=now&&f.fetchedAt>=sessionClose(session)
     &&day(f.candles.at(-1)?.time??0)===session&&closedDaily(f.candles,f.fetchedAt).length===f.candles.length
     &&! /demo/i.test(f.source);
   if (!valid(bm)||bm.priceBasis!=='INDEX_RAW') return [];

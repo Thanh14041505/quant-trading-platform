@@ -1,3 +1,4 @@
+import {CLOSE_HOUR_ICT} from '../src/session-clock.mjs';
 import {createInstitutionalRateGate,InstitutionalRateLimitError} from './institutional-rate.mjs';
 
 const sources = {f:'VNDirect',p:'CafeF',check:'CafeF đối chiếu'};
@@ -56,7 +57,7 @@ function sourceQueryDate(date) {
 /** Without an exchange calendar, this is an upper date bound, not proof a session traded. */
 export function latestClosedInstitutionalDay(now) {
   const local = now + VIETNAM_OFFSET;
-  return isoDate(new Date(local).getUTCHours() < 16 ? local - DAY_MS : local);
+  return isoDate(new Date(local).getUTCHours() < CLOSE_HOUR_ICT ? local - DAY_MS : local);
 }
 
 function sideValue(row, side) {

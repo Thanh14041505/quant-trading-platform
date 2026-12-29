@@ -45,7 +45,7 @@ export function continuationAnchor(c:Candle[],f:Features,s:Settings):Continuatio
 }
 /** Freeze the whole resistance map at the same event, including closed W/M availability. */
 export function continuationLevels(c:Candle[],a:ContinuationAnchor,s:Settings):TargetLevel[]{
- const prefix=c.slice(0,a.index+1),clock=Date.parse(a.session+'T16:15:00+07:00'),technical=buildTechnicalMap(prefix,s,s.dgTolerance,clock);
+ const prefix=c.slice(0,a.index+1),clock=Date.parse(a.session+'T15:15:00+07:00'),technical=buildTechnicalMap(prefix,s,s.dgTolerance,clock);
  const levels:TargetLevel[]=[...technical.levels.map(l=>{const t=targetLevel(l),rejected=recentRejection(prefix,t.value,a.atr)||supplyRejections(prefix,t.value,a.atr)>=2;return {...t,major:t.major||rejected,barrier:rejected};}),...confirmedHighTargets(prefix,a.atr)];
  return contextualTargets(levels,s.targetPolicy==='CONTEXTUAL',a.projectedTarget>a.high);
 }

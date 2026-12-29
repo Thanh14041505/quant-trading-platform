@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {vnDateFromUnix} from '../quant/dates.ts';
 import {closedDaily} from '../money-flow/pack.ts';
 import {cmf} from './engine.mjs';
@@ -80,7 +81,7 @@ export function sectorsFor(board,membership){
 }
 export function realized(event,stock,benchmark,horizon){
  if(!stock||!benchmark||/demo/i.test(stock.source)||/demo/i.test(benchmark.source)||!Number.isSafeInteger(horizon)||horizon<1)return null;
- const knownAfter=Date.parse(event.day+'T16:00:00+07:00');
+ const knownAfter=sessionClose(event.day);
  if(!Number.isFinite(knownAfter)||!Number.isFinite(event.observedAt)||event.observedAt<knownAfter||!Number.isFinite(event.close)||event.close<=0)return null;
  const hasOrigin=b=>validTime(b)&&date(b)===event.day;
  const bars=closedFeed(stock),base=closedFeed(benchmark),start=base.findIndex(hasOrigin);

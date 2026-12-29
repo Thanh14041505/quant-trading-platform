@@ -17,7 +17,7 @@ export function PositionGuide({position:p,feed,storage,settings}:{position:Holdi
  });
  const [message,say]=useState('');
  const kind=Object.hasOwn(presets,form.kind)?form.kind as PlanKind:'SWING';
- const board=boardFor(settings,p.symbol),rules=limitsFor(kind,settings,board);
+ const board=boardFor(settings,p.symbol,feed?.sessionDate),rules=limitsFor(kind,settings,board);
  const cost=p.basis/p.qty,sl=+form.sl,tp1=+form.tp1,tp2=+form.tp2;
  const trail=feed&&p.verified&&!p.adjusted&&sl>0&&sl<cost?chandelierStop(feed.candles,sessionIndex(feed.candles,p.opened),
   sl,manageConfig.period,rules.trailAtr??manageConfig.multiple,feed.fetchedAt,{cost,board,settings}):null;

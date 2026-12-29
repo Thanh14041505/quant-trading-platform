@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {IntelligencePanel} from './IntelligencePanel';
 import {useMemo,useState,type ReactNode} from 'react';
 import {ArrowUpRight,ChartCandlestick} from 'lucide-react';
@@ -151,7 +152,7 @@ export function FlowDesk({analyses,feeds,scope,settings,demo,working,paused,pend
   const [onlyPersonal,setOnlyPersonal]=useState(false),[onlyLiquid,setOnlyLiquid]=useState(false),[limit,setLimit]=useState(20);
   const days=scan.horizonCoverage[20].sessions.length?scan.horizonCoverage[20].sessions:scan.sessions;
   const day=days.at(-1)??null;
-  const clock=day?Date.parse(day+'T16:00:00+07:00'):0;
+  const clock=day?sessionClose(day):0;
   const minValue=settings.minValue*1e6;
   const matched=useMemo(()=>moneyFlowMatchedShares(demo?{}:feeds,scope,days),[demo,feeds,scope,days]);
   const all=useMemo(()=>{

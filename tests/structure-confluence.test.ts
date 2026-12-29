@@ -207,7 +207,7 @@ test('past geometry and early evidence do not use a future or provisional candle
   assert.equal(later.status,'BLOCKED');
   assert.equal(later.ticket,null);
 
-  const open=fixture(after,'15:00:00');
+  const open=fixture(after,'14:59:59');
   open.research.frames.D.divergences=[{...strict(clean),confirmedAt:50,confirmationTime:after[50].time}];
   assert.deepEqual(read(open),[]);
 });

@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {sameStrategy} from './settings-key';
 import { validLongLevels } from '../execution';
 import type { Feed } from '../model';
@@ -85,7 +86,7 @@ const trade = (state:TradeState,label:string,extra:Partial<PlanTradeReview> = {}
 const modeOf = (source:string) => /DEMO/i.test(source) ? 'demo' : 'live';
 const dayOf = (time:number) => Number.isFinite(time) && time > 0 && time < 8.64e12 - 25_200 ? vnDateFromUnix(time) : '';
 const openAt = (day:string) => Date.parse(day + 'T09:00:00+07:00');
-const closeAt = (day:string) => Date.parse(day + 'T16:00:00+07:00');
+const closeAt = (day:string) => sessionClose(day);
 const money = (value:number) => Math.round(value).toLocaleString('vi-VN') + ' đồng';
 const samePrice = (a:number,b:number | null) => b != null && Number.isFinite(b) && b > 0 && Math.abs(a / b - 1) <= 1e-6;
 

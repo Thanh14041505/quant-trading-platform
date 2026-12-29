@@ -7,7 +7,7 @@ export function sectorTapeExample() {
   const weekday=new Date(at).getUTCDay();
   if(weekday!==0&&weekday!==6)days.push(at/1000);
  }
- const fetchedAt=Date.parse(day+'T16:30:00+07:00');
+ const fetchedAt=Date.parse(day+'T15:30:00+07:00');
  function feed(start,change,closeLocation){
   const candles=days.map((time,i)=>{
    const close=start*(1+change)**i;

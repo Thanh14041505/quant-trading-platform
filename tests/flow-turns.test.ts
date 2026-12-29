@@ -48,7 +48,7 @@ test('journal returns require observation before next open and five completed al
  const r=realized(e,A,B,5);assert.ok(r);assert.equal(r.ret,100*(A.candles[155].close/A.candles[151].open-1));
  assert.equal(realized(e,cut(A,155),B,5),null);
  assert.equal(realized({...e,observedAt:clock},A,B,5),null);
- assert.equal(realized({...e,observedAt:Date.parse(d+'T15:59:59+07:00')},A,B,5),null);
+ assert.equal(realized({...e,observedAt:Date.parse(d+'T14:59:59+07:00')},A,B,5),null);
  assert.equal(realized({...e,observedAt:undefined},A,B,5),null);
  assert.equal(realized({...e,close:e.close/2},A,B,5),null);
  const anchored={...e,benchmark:{source:B.source,close:B.candles[150].close}};
@@ -58,7 +58,7 @@ test('journal returns require observation before next open and five completed al
 });
 test('journal extremes only use traded bars while preserving the benchmark horizon',()=>{
  const A=feed('MBB'),B=feed('VNINDEX'),bar=A.candles[150],d=vnDateFromUnix(bar.time);
- const observation={day:d,close:bar.close,source:A.source,observedAt:Date.parse(d+'T16:00:00+07:00')};
+ const observation={day:d,close:bar.close,source:A.source,observedAt:Date.parse(d+'T15:00:00+07:00')};
  const halted=structuredClone(A);
  halted.candles[152]={...halted.candles[152],volume:0,high:bar.close*4,low:bar.close/4};
  const forward=realized(observation,halted,B,5)!;

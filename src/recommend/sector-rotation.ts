@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {type Feed} from '../model';
 import {cmf} from '../market-map/engine.mjs';
 import {closedDaily} from '../money-flow/pack';
@@ -95,7 +96,7 @@ function validBar(bar: Candle): boolean {
 }
 
 function matchedWindow(activity: Feed['activity'], days: string[]): number[] | null {
-  const cutoff = Date.parse(`${days.at(-1)}T16:00:00+07:00`);
+  const cutoff = sessionClose(days.at(-1));
   if (activity?.source !== MATCHED_SOURCE || !Array.isArray(activity.rows)
       || !Number.isFinite(activity.fetchedAt) || activity.fetchedAt < cutoff) return null;
 

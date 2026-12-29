@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import type {Feed} from '../model';
 
 type ActivityRow = NonNullable<Feed['activity']>['rows'][number];
@@ -10,7 +11,7 @@ function nonnegative(value: number | null): boolean {
 export function matchedRows(activity: Feed['activity'], days: readonly string[]): Map<string, ActivityRow | null> {
   const found = new Map<string, ActivityRow | null>();
   if (activity?.source !== MATCHED_SOURCE || !Array.isArray(activity.rows)
-    || !Number.isFinite(activity.fetchedAt) || activity.fetchedAt < Date.parse(`${days.at(-1)}T16:00:00+07:00`)) {
+    || !Number.isFinite(activity.fetchedAt) || activity.fetchedAt < sessionClose(days.at(-1))) {
     return found;
   }
   const needed = new Set(days);

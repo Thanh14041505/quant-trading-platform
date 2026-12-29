@@ -43,7 +43,7 @@ for(const bull of [true,false])for(const triple of [true,false]){
     assert.equal(updated.current.matched,false);
     assert.equal(updated.current.divergences.length>0,true);
     assert.equal(updated.age,1);
-    const provisional=patternHistory({...feed(later),fetchedAt:Date.parse(vnDateFromUnix(later.at(-1)!.time)+'T15:00:00+07:00')});
+    const provisional=patternHistory({...feed(later),fetchedAt:Date.parse(vnDateFromUnix(later.at(-1)!.time)+'T14:59:59+07:00')});
     assert.deepEqual(provisional.D,h.D);
   });
 }

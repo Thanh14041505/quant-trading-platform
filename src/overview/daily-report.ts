@@ -1,3 +1,4 @@
+import {transferBoard} from '../quant/hnx-transfer';
 import type {DecisionRun} from '../decision/record';
 import type {HorizonRun} from '../decision/horizons';
 import type {Feed} from '../model';
@@ -8,7 +9,7 @@ export function dailyCoverage(scope:readonly string[],feeds:Record<string,Feed>,
  const basis=new Map<string,number>();
  for(const symbol of new Set(scope)){
   if(symbol==='VNINDEX'||symbol==='VN30')continue;
-  const feed=feeds[symbol],board=boards[symbol]||'Chưa rõ sàn';
+  const feed=feeds[symbol],board=transferBoard(symbol,day)||boards[symbol]||'Chưa rõ sàn';
   const row=groups.get(board)??{board,requested:0,received:0,sameDay:0,analyzed:0};
   row.requested++;
   if(feed){

@@ -77,7 +77,7 @@ test('no provisional, unadjusted, missing, misaligned, invalid or non-trading in
     { priceBasis: 'RAW_OHLC' as const },
     { unit: 'INDEX_POINTS' as const },
     { source: 'demo' },
-    { fetchedAt: f.fetchedAt - 7200000 },
+    { fetchedAt: f.fetchedAt - 3 * 3600000 },
     { sessionDate: '2020-01-01' }
   ])
     assert.equal(fastAt({ ...f, ...patch }, index, 'BULL', defaults), undefined);

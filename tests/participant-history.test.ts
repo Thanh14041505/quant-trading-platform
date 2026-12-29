@@ -11,14 +11,14 @@ const makeRow=(symbol:string,date:string,f:number|null,p:number|null):Participan
 test('calendar comes from closed real VNINDEX candles at the original fetch cutoff',()=>{
   const benchmark:Feed={
     source:'VNDirect',cached:true,frequency:'D1',sessionDate:at(2),
-    fetchedAt:Date.parse(at(2)+'T15:20:00+07:00'),
+    fetchedAt:Date.parse(at(2)+'T14:20:00+07:00'),
     candles:calendar.slice(0,4).map(day=>({
       time:Date.parse(day+'T07:00:00+07:00')/1000,open:100,high:104,low:96,close:100,volume:0,
     })),
   };
   const later=Date.parse(at(4)+'T17:00:00+07:00');
   assert.deepEqual(participantCalendar(benchmark,later),calendar.slice(0,2));
-  assert.deepEqual(participantCalendar({...benchmark,fetchedAt:Date.parse(at(2)+'T16:00:00+07:00')}),calendar.slice(0,3));
+  assert.deepEqual(participantCalendar({...benchmark,fetchedAt:Date.parse(at(2)+'T15:00:00+07:00')}),calendar.slice(0,3));
   assert.deepEqual(participantCalendar({...benchmark,source:'DEMO'}),[]);
   assert.deepEqual(participantCalendar({...benchmark,frequency:'5m'}),[]);
 });

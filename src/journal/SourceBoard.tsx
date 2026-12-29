@@ -46,7 +46,7 @@ export default function SourceBoard({saved,feeds,settings}:{saved:DecisionRun[];
   };
   return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>Kết quả theo nguồn gợi ý</summary>
     <p>Mua giá mở phiên sau tín hiệu, tính tới giá đóng phiên thứ {h}, trừ phí, thuế, trượt giá; không xét SL/TP. VNINDEX đo cùng khoảng. Dưới 30 mẫu thì chưa nên kết luận.</p>
-    <p>Nên xem trước và rổ dài hạn chỉ được ghi khi mở Tổng quan sau 16:00 và quét xong; Family Lab ghi khi chạy sau 16:00. Phiên bỏ lỡ không ghi bù.</p>
+    <p>Nên xem trước và rổ dài hạn chỉ được ghi khi mở Tổng quan sau 15:00 và quét xong; Family Lab ghi khi chạy sau 15:00. Phiên bỏ lỡ không ghi bù.</p>
     <label>Sau <select value={h} onChange={e=>setH(Number(e.target.value))}>{PICK_HORIZONS.map(x=><option key={x} value={x}>{x} phiên</option>)}</select></label>{' '}
     <button onClick={download} disabled={!stored.picks.length}>Xuất JSON</button>{' '}
     <label>Nhập JSON <input type="file" accept=".json" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void restore(file);}}/></label>

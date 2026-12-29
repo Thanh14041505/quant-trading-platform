@@ -1,3 +1,4 @@
+import {sessionClose} from '../session-clock.mjs';
 import {historyKey} from './settings-key';
 import {median} from '../hold/engine.mjs';
 import {SESSION_FOCUS_LIMIT} from '../recommend/session-opportunities';
@@ -123,7 +124,7 @@ function episodeOf(row: CohortRow): string | null {
 }
 
 function isProspective(plan: CohortPlan, nextMarketDay: string | null): boolean {
-  const close = Date.parse(plan.day + 'T16:00:00+07:00');
+  const close = sessionClose(plan.day);
   if (plan.descriptive || plan.phase !== 'CLOSED' || plan.captureTiming === 'AFTER_NEXT_OPEN'
       || !Number.isFinite(plan.recordedAt) || !Number.isFinite(close) || plan.recordedAt < close) return false;
   const open = nextMarketDay && Date.parse(nextMarketDay + 'T09:00:00+07:00');
