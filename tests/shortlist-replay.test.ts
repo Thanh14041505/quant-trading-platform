@@ -54,3 +54,33 @@ test('so top điểm Scanner bằng điểm Sức mạnh đã lưu cùng phiên'
   assert.ok(result.total.rankDelta!>0);
   assert.equal(shortlistReplay(index,quotes,{...options,scanHistory:[{...run,partial:true}]}).total.rankDelta,null);
 });
+
+// Đặt KL = 0 tại một phiên để mô phỏng mã không khớp.
+const halt=(q:Quote,...days:number[]):Quote=>({...q,sessions:q.sessions.map((bar,i)=>days.includes(i)?{...bar,volume:0}:bar)});
+
+test('mã không khớp phiên mua giữ tiền mặt, không làm mất cả đợt',()=>{
+  const index=bars(2),a=quote('FPT',25),b=quote('HPG',1);
+  const options={floor:null,costs:noFee,history:[],demo:false};
+  const full=shortlistReplay(index,[a,b],options);
+  const result=shortlistReplay(index,[a,halt(b,205)],options);
+  assert.equal(result.total.periods,1);
+  assert.equal(result.skipped,full.skipped);
+  assert.equal(result.unfilled,1);
+  const alone=shortlistReplay(index,[a,{...a,symbol:'VNM'}],options).total.basket!;
+  assert.ok(Math.abs(result.total.basket!-alone/2)<1e-9);
+});
+
+test('phiên bán không khớp thì bán ở phiên kế tiếp; chưa bán được thì bỏ đợt',()=>{
+  const long=(step:number)=>Array.from({length:215},(_,i)=>{
+    const close=10_000+i*step;
+    return {time:(i+18_000)*86_400,open:close,high:close,low:close,close,volume:10_000_000};
+  });
+  const q=(symbol:string,step:number):Quote=>({...quote(symbol,step),sessions:long(step)});
+  const options={floor:null,costs:noFee,history:[],demo:false};
+  const late=shortlistReplay(long(2),[q('FPT',25),halt(q('HPG',1),209)],options);
+  assert.equal(late.total.periods,2);
+  assert.equal(late.lateExits,1);
+  // Phiên cuối dữ liệu không khớp: chưa có giá bán thật nên đợt đó vẫn phải bỏ.
+  const stuck=shortlistReplay(long(2),[q('FPT',25),halt(q('HPG',1),214)],options);
+  assert.equal(stuck.total.periods,1);
+});

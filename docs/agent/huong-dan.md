@@ -52,10 +52,6 @@ Xem `session-clock.mjs`, `priceCacheValid`, `priceBasis`, `jumps` ([dữ liệu]
 - Lượt đã lưu không khớp dữ liệu hiện tại thì ghi "cần chạy lại", không hiện số cũ.
 - `fits` của Family Lab không đòi walk-forward, khác với `fits` thẻ đang dùng: xem [tổng quan](tong-quan.md#family-lab).
 
-## Sửa lỗi bỏ cả đợt của "Nên xem trước"
-
-`overview/shortlist-replay.ts`, điều kiện `some(value===null)`. Cần quyết cách xử lý mã không khớp (tính là giữ tiền mặt hay loại khỏi rổ) vì ảnh hưởng kết quả; test `tests/shortlist-replay.test.ts`.
-
 ## Trước khi mở PR
 
 - [ ] `npm test`, `npm run build`, `npm run check:size`, parity.

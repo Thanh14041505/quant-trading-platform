@@ -18,7 +18,6 @@ Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa 
 
 ## Vấn đề đã xác nhận bằng cách đọc code
 
-- `shortlist-replay.ts`: chỉ cần **một mã** trong rổ đủ thanh khoản không có giá khớp là bỏ cả đợt (điều kiện `some(value===null)`).
 - Backtest 3 chiến thuật chạy trên luồng chính (`RegimeLab.tsx`).
 - Phí 0,4% ở RegimeLab/Family Lab khác mặc định khoảng 0,6% của Scanner.
 - 3 định nghĩa trạng thái thị trường có thể cho kết luận khác nhau trên cùng màn hình.
@@ -33,8 +32,7 @@ Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa 
 ## Đề xuất thứ tự
 
 1. P0.1: mở rộng hai sổ đang có, **không viết sổ thứ ba**; bằng chứng chỉ tích lũy theo thời gian.
-2. Sửa lỗi bỏ cả đợt trong `shortlist-replay.ts` (nhỏ).
-3. P0.2.
+2. P0.2.
 
 ## Chưa xác minh
 

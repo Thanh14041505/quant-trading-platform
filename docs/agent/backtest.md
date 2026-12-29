@@ -57,7 +57,11 @@ Phí mặc định của app khứ hồi khoảng 0,6%, nên R ở bộ đầu l
 - Tối đa 20 đợt không chồng nhau, mỗi đợt giữ 5 phiên. Cắt dữ liệu tại phiên chọn rồi mới lọc thanh khoản và xếp hạng.
 - Kết quả một mã = đóng phiên 5 (sau phí bán) / mở phiên 1 (sau phí mua).
 - So: rổ chia đều, VNINDEX, "có thưởng Scanner" (dùng revision quyết định sớm nhất, ghi trước 9:00 phiên sau), hạng STRENGTH-1 từ nhật ký Desk.
-- **Lỗi:** một mã đủ thanh khoản nhưng thiếu giá mở/đóng hoặc KL = 0 thì bỏ cả đợt (`skipped`).
+- Mã không khớp (chấm như nhau cho danh sách và rổ):
+  - KL = 0 ở phiên mua: giữ tiền mặt, 0% và không phí. Không loại mã khỏi rổ vì lúc chọn chưa biết trước (tránh nhìn tương lai).
+  - KL = 0 ở phiên thứ 5: bán ở giá đóng phiên có khớp đầu tiên sau đó. VNINDEX vẫn đo đúng 5 phiên nên cột so VNINDEX lệch kỳ ở các lượt này.
+  - Chưa bán được tới hết dữ liệu, hoặc KL > 0 mà giá mở/đóng không hợp lệ: bỏ cả đợt (`skipped`).
+- Chưa mô phỏng: khớp trần/sàn không mua/bán được dù KL > 0. Rổ chỉ gồm mã còn giao dịch ở hai phiên mới nhất (thiên lệch sống sót).
 
 ## Sổ Forward (`signal-events/forward.ts`)
 

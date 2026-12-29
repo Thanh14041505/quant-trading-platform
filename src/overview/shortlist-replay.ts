@@ -12,7 +12,7 @@ const HOLD=5;
 const MAX_PERIODS=20;
 const mean=(values:number[])=>values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;
 
-type Trial={regime:Regime;list:number;basket:number;index:number;withScanner:number|null;scannerRank:number|null};
+type Trial={unfilled:number;lateExits:number;regime:Regime;list:number;basket:number;index:number;withScanner:number|null;scannerRank:number|null};
 
 export function shortlistReplay(index:Candle[],quotes:Quote[],options:{
   floor:number|null;costs:TransactionCosts;history:readonly DecisionRun[];scanHistory?:readonly LedgerRun[];demo:boolean;
@@ -53,12 +53,24 @@ export function shortlistReplay(index:Candle[],quotes:Quote[],options:{
       const view=horizonView(pastIndex,available,period);
       return {...view,leaders:view.leaders.filter(row=>eligible.has(row.symbol))};
     });
+    // Một mã không khớp KHÔNG được làm mất cả đợt: các đợt bị bỏ thường rơi vào lúc thanh khoản xấu,
+    // nên bỏ chúng làm kết quả lệch. Mỗi mã được chấm riêng, dùng chung cho danh sách và rổ để so công bằng:
+    //  - Phiên mua không có khớp (KL = 0): lệnh không vào, phần vốn đó giữ tiền mặt (0%, không phí).
+    //    Không loại mã khỏi rổ, vì lúc chọn chưa thể biết phiên sau mã có khớp hay không.
+    //  - Đã mua nhưng phiên thứ 5 KL = 0: bán ở giá đóng của phiên có khớp đầu tiên sau đó (không kéo giá cũ).
+    //  - Chưa bán được tới hết dữ liệu, hoặc có khớp mà giá hỏng: null, bỏ đợt vì thật sự thiếu căn cứ.
+    let unfilled=0,lateExits=0;
     const orders=new Map(quotes.filter(quote=>eligible.has(quote.symbol)).map(quote=>{
-      const exit=quote.sessions.length-1-(index.length-1-end);
-      const open=quote.sessions[exit-HOLD+1]?.open;
-      const close=quote.sessions[exit]?.close;
-      const value=open>0&&close>0&&quote.sessions[exit-HOLD+1].volume>0&&quote.sessions[exit].volume>0
-        ?(close*sellFactor/(open*buyFactor)-1)*100:null;
+      // sessions là đoạn đuôi liên tục theo lịch VNINDEX nên đếm ngược từ cuối là đúng phiên.
+      const last=quote.sessions.length-1-(index.length-1-end);
+      const entry=quote.sessions[last-HOLD+1];
+      if(entry?.volume===0){unfilled++;return [quote.symbol,0] as const;}
+      let exit=last;
+      while(quote.sessions[exit]?.volume===0)exit++;
+      const sold=quote.sessions[exit];
+      const value=entry?.volume>0&&entry.open>0&&sold?.volume>0&&sold.close>0
+        ?(sold.close*sellFactor/(entry.open*buyFactor)-1)*100:null;
+      if(value!==null&&exit>last)lateExits++;
       return [quote.symbol,value] as const;
     }));
     const plain=connectDots(views,[]).slice(0,10);
@@ -84,7 +96,7 @@ export function shortlistReplay(index:Candle[],quotes:Quote[],options:{
       scannerRank=mean(ranked.slice(0,plain.length).map(row=>orders.get(row.symbol)!));
       break;
     }
-    trials.push({regime,list,basket,index:(index[end].close/index[signal+1].open-1)*100,withScanner,scannerRank});
+    trials.push({unfilled,lateExits,regime,list,basket,index:(index[end].close/index[signal+1].open-1)*100,withScanner,scannerRank});
   }
   const summarize=(rows:Trial[])=>{
     const paired=rows.filter(row=>row.withScanner!==null);
@@ -93,7 +105,9 @@ export function shortlistReplay(index:Candle[],quotes:Quote[],options:{
       excess:mean(rows.map(row=>row.list-row.basket)),vsIndex:mean(rows.map(row=>row.list-row.index)),
       scannerPeriods:paired.length,scannerDelta:mean(paired.map(row=>row.withScanner!-row.list))};
   };
-  return {total:summarize(trials),skipped,byRegime:(Object.keys(REGIMES) as Regime[]).map(regime=>({
+  // Đếm theo lượt (mã × đợt) của rổ, chỉ tính các đợt được chấm, để người đọc biết giả định này đụng bao nhiêu lệnh.
+  const count=(key:'unfilled'|'lateExits')=>trials.reduce((sum,row)=>sum+row[key],0);
+  return {total:summarize(trials),skipped,unfilled:count('unfilled'),lateExits:count('lateExits'),byRegime:(Object.keys(REGIMES) as Regime[]).map(regime=>({
     regime,...summarize(trials.filter(row=>row.regime===regime)),
   }))};
 }
