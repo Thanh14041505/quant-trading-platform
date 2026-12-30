@@ -4,7 +4,7 @@ import {tradingIndustryMembership} from '../workspace/industries';
 import {readRecord,writeRecord} from '../hold/storage.mjs';
 import {overviewMarket} from './market';
 import {appendRecords} from '../desk/storage';
-import {warehouse,snapshot,closingRevision} from './vault.mjs';
+import {warehouse,snapshot,closingRevision,verifiedQuotes} from './vault.mjs';
 import {publish} from '../edge/fit-store.mjs';
 import {catalog} from '../edge/signals.mjs';
 
@@ -60,8 +60,10 @@ export async function complete(daily,feeds,membership,apiKey,signal,say,settings
  await step('Lịch sử P/E, P/B',()=>syncValuationHistory(Object.values(companies),options,(_,changes)=>patch(changes)));
  const packets=Object.fromEntries(await Promise.all(scope.map(async s=>[s,await readRecord('income:'+s)])));
  check();
- const {quotes,benchmark:index}=overviewMarket(feeds,scope,groups,false);
- if(!quotes.length)throw Error('Không có mã khớp phiên');
+ const market=overviewMarket(feeds,scope,groups,false),index=market.benchmark;
+ const {included:quotes,unverified}=verifiedQuotes(market.quotes,feeds);
+ if(unverified.length)issues.push('Bỏ qua giá chưa xác minh điều chỉnh · '+unverified.join(', '));
+ if(!quotes.length)throw Error('Không có mã khớp phiên với giá đã xác minh điều chỉnh');
  const result=await simulate({index,quotes,settings,demo:false,config:{entry:'OPEN',exit:'BASE',duration:10}},signal,say);
  check();
  const revision=closingRevision(run,readCurrent());

@@ -30,3 +30,11 @@ test('Chốt theo revision mới sau bổ sung nhưng không ghép ảnh với r
  latest.snapshot.sourceVersions.prices='p2';
  assert.throws(()=>closingRevision(original,latest));
 });
+
+import {verifiedQuotes} from '../src/overview/vault.mjs';
+test('Báo rõ giá dự phòng, không trộn chuỗi chưa xác minh vào ma trận cuối ngày',()=>{
+ const quotes=['ACB','ALC','FPT'].map(symbol=>({symbol}));
+ const out=verifiedQuotes(quotes,{ACB:{priceBasis:'ADJUSTED_OHLC'},ALC:{priceBasis:'UNVERIFIED'}});
+ assert.deepEqual(out.included,[quotes[0]]);
+ assert.deepEqual(out.unverified,['ALC','FPT']);
+});

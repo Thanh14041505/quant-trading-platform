@@ -6,6 +6,16 @@ import {boardFor} from '../entry-pricing';
 import {validPacket} from '../hold/calendar-packet';
 
 export const warehouse='quantlens-close-v1';
+// Giá dự phòng có thể trộn chuỗi gốc và điều chỉnh khi chia cổ tức.
+// Chỉ loại khỏi nghiên cứu tự động, không thay đổi Scanner hay cổng giao dịch.
+export function verifiedQuotes(quotes,feeds){
+ const included=[],unverified=[];
+ for(const q of quotes){
+  if(feeds[q.symbol]?.priceBasis==='ADJUSTED_OHLC')included.push(q);
+  else unverified.push(q.symbol);
+ }
+ return {included,unverified};
+}
 export function diagnostics(scope,rows,feeds,day){
  const index=new Map(scope.map(symbol=>[symbol,[]]));
  for(const row of rows)for(const m of row.missing)index.get(m.symbol)?.push({...m,field:row.field});
@@ -14,7 +24,7 @@ export function diagnostics(scope,rows,feeds,day){
   const priceOk=f?.sessionDate===day&&f?.fetchedAt>=sessionClose(day);
   const conflicts=gaps.filter(g=>/Xung đột|Lệch giá/.test(g.reason));
   const ready=rows.length-gaps.length;
-  return {symbol,ready,priceOk,conflicts,gaps,status:!priceOk?'Kiểm tra giá':conflicts.length?'Đối chiếu nguồn':ready===0?'Thiếu toàn bộ':gaps.length?'Còn trống':'Đủ trường'};
+  return {symbol,ready,priceOk,conflicts,gaps,status:!priceOk?'Kiểm tra giá':conflicts.length?'Đối chiếu nguồn':f.priceBasis!=='ADJUSTED_OHLC'?'Chưa xác minh điều chỉnh':ready===0?'Thiếu toàn bộ':gaps.length?'Còn trống':'Đủ trường'};
  }).sort((a,b)=>+a.priceOk-+b.priceOk||b.conflicts.length-a.conflicts.length||a.ready-b.ready);
 }
 // Ảnh dữ liệu đã biết khi chạy. Chỉ tham chiếu quyết định gốc, không phát vé riêng.
@@ -32,7 +42,7 @@ export function snapshot(run,companies,packets,feeds,membership,settings,observe
   }));
   const published=released(period,day)?{date:period.date,publicationDate:period.publicationDate,values:period.values,conflicts:period.conflicts}:null;
   return {symbol,ready,status,board:boardFor(settings,symbol,day),industry:membership[symbol]??null,
-   price:priceOk?f.candles?.at(-1):null,source:f?.source,ratios,published,
+   price:priceOk?f.candles?.at(-1):null,source:f?.source,basis:f?.priceBasis,ratios,published,
    calendar:validPacket(p,day)&&p.asOf<=day?{asOf:p.asOf,rows:p.rows}:null};
  });
  return {id:day+'|'+run.id,observedAt,day,decision:run.id,rows};

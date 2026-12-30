@@ -5,6 +5,7 @@ import {loadOne} from '../server/market.mjs';
 import {overviewMarket} from '../src/overview/market';
 import {tradingIndustryMembership} from '../src/workspace/industries';
 import {loadFinfo} from '../server/finfo.mjs';
+import {verifiedQuotes} from '../src/overview/vault.mjs';
 import {defaults} from '../src/model';
 import {matrix} from '../src/edge/matrix.mjs';
 const dir=process.argv[2];
@@ -34,7 +35,8 @@ if(process.argv.includes('--industry')){
  }
  groups=tradingIndustryMembership(JSON.parse(readFileSync(path,'utf8'))).map;
 }
-const {quotes,benchmark:index,asOf}=overviewMarket(feeds,FULL_WATCHLIST,groups,false);
+const {quotes:matchedRows,benchmark:index,asOf}=overviewMarket(feeds,FULL_WATCHLIST,groups,false);
+const {included:quotes,unverified}=verifiedQuotes(matchedRows,feeds);
 if(!index.length)throw Error('Thiếu VNINDEX');
 const result=await matrix({index,quotes,settings:defaults,demo:false,config:{entry:'OPEN',exit:'BASE',duration:10}},({done})=>{if(done%20===0)console.error('Ma trận',done);});
 const excluded=FULL_WATCHLIST.filter(s=>!quotes.some(q=>q.symbol===s));
@@ -44,7 +46,7 @@ const rows=result.people.flatMap(p=>p.rows.map(r=>{
  counts[r.role]=(counts[r.role]||0)+1;
  return [p.symbol,r.id,r.n,r.net,r.excess,r.role].join(',');
 }));
-const report={asOf,requested:FULL_WATCHLIST.length,byIndustry:quotes.filter(q=>q.industry).length,matched:quotes.length,excluded,failures,failed:result.failed,counts,folds:result.test.map(f=>f.summary)};
+const report={asOf,unverified,requested:FULL_WATCHLIST.length,byIndustry:quotes.filter(q=>q.industry).length,matched:quotes.length,excluded,failures,failed:result.failed,counts,folds:result.test.map(f=>f.summary)};
 writeFileSync(dir+'/ket-qua.json',JSON.stringify(report,null,2));
 writeFileSync(dir+'/ma-tran.csv',['Mã,Quy tắc,Số lệnh OOS,Ròng %,Hơn chỉ số %,Vai trò',...rows].join('\n'));
 console.log(JSON.stringify(report));
