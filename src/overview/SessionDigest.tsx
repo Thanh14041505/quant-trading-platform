@@ -37,9 +37,9 @@ export default function SessionDigest({run,report,analyses,participants,onOpen}:
  if(!current)return null;
  const changes=prior?digestChanges(prior,current):null;
  const list=(symbols:string[])=>symbols.length?<>{symbols.slice(0,8).map(symbol=>
-   <button type="button" key={symbol} className="ov-link" onClick={()=>onOpen(symbol)}>{symbol}</button>)}
+   <button type="button" key={symbol} className="ov-link" style={{marginRight:8}} onClick={()=>onOpen(symbol)}>{symbol}</button>)}
    {symbols.length>8&&<details><summary>Xem thêm {symbols.length-8} mã</summary>{symbols.slice(8).map(symbol=>
-    <button type="button" key={symbol} className="ov-link" onClick={()=>onOpen(symbol)}>{symbol}</button>)}</details>}</>:'Chưa ghi nhận';
+    <button type="button" key={symbol} className="ov-link" style={{marginRight:8}} onClick={()=>onOpen(symbol)}>{symbol}</button>)}</details>}</>:'Chưa ghi nhận';
  return <section className="ov-card" aria-label="Hôm nay có gì đổi">
   <h2>Hôm nay có gì đổi</h2>
   {status?<p role="status">{status}</p>:changes&&prior?<><p>Phiên {prior.day} → {current.day} · Cùng rổ quét</p>

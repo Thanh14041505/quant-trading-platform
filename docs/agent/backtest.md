@@ -101,3 +101,7 @@ Phí mặc định của app khứ hồi khoảng 0,6%, nên R ở bộ đầu l
 - Trạng thái: lưu cả ba định nghĩa, bảng nhóm theo `detectRegime`. Dòng Scanner cũ được tính lại từ VNINDEX tới đúng phiên.
 - Sao lưu: nút Xuất/Nhập JSON riêng trong bảng, chỉ gồm ba nguồn mới; gói sao lưu cũ (schema 1) giữ nguyên.
 - Giới hạn: không ghi bù; chưa xét trần/sàn; mã không còn trong dữ liệu đang tải hiện ở cột “Thiếu dữ liệu”.
+
+## Phân biệt "lọc thanh khoản" với "thiếu dữ liệu"
+
+`admissionGate` (recommend/engine.ts) giữ cổng `liquidity`/`priceFloor` của Scanner khi mã bị FILTERED chỉ vì các lý do đó; trước đây mọi mã FILTERED đều thành `data` nên phễu và bảng T+ báo nhầm "Thiếu dữ liệu". Trạng thái mua/bán không đổi.

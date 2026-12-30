@@ -547,8 +547,15 @@ function buildReversal(a: Analysis, st: StructRead, settings: Settings,index?:Fe
 // --------------------------------------------------------------------------
 // Lọc mã đủ điều kiện xét (thanh khoản + dữ liệu).
 // --------------------------------------------------------------------------
-function admissionGate(a: Analysis, settings:Settings, clock:number): BuyGate | null {
-  if (a.row.status !== 'OK') return {id:'data',detail:'Mã lỗi/không đạt trạng thái OK.'};
+export function admissionGate(a: Analysis, settings:Settings, clock:number): BuyGate | null {
+  if (a.row.status !== 'OK') {
+    // Scanner đánh FILTERED cả khi chỉ thiếu thanh khoản/giá thấp. Nếu mọi lý do đã rõ và không có lý do 'data'
+    // thì giữ đúng loại cổng, để màn hình không báo nhầm "Thiếu dữ liệu". Mã vẫn bị chặn như cũ.
+    const filtered=a.scanGates?.length&&a.scanGates.every(g=>g.id==='liquidity'||g.id==='priceFloor')?a.scanGates[0]:undefined;
+    // detail cố định (không kèm số) vì exclusionReasons đếm theo chuỗi này.
+    if(filtered) return {id:filtered.id,detail:filtered.id==='priceFloor'?'Giá dưới ngưỡng lọc của Scanner.':'Thanh khoản dưới ngưỡng lọc của Scanner.'};
+    return {id:'data',detail:'Mã lỗi/không đạt trạng thái OK.'};
+  }
   if (!(a.row.price > 0)) return {id:'data',detail:'Giá không hợp lệ.'};
   if (a.feed.candles.length < RECOMMEND_CONFIG.minCandles) return {id:'data',detail:`Thiếu lịch sử (<${RECOMMEND_CONFIG.minCandles} nến).`};
   const {avgValue20}=liquidity20(a.feed,a.feed.candles,clock);
