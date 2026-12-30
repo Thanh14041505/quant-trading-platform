@@ -58,7 +58,8 @@ export function DailyControl({job,daily,report,scope,feeds,membership,day,demo,w
  return <section className="ov-card daily-controls" aria-label="Chuẩn bị phiên đầu tư">
   <div className="daily-title"><h2>Chuẩn bị phiên đầu tư</h2>
    <div className="daily-actions">
-    {job&&(job.running?<button className="button stop" onClick={job.stop}>Hủy chạy cuối ngày</button>:<button className="button primary" title="Tải giá, cơ bản, cổ tức và dữ liệu tổ chức" disabled={working||scan.busy||cooling||demo||participants.loading} onClick={job.start}>Chốt phiên</button>)}
+    {job&&!job.running&&<button className="button subtle" title="Chốt phiên, bổ sung ngành, báo cáo, lịch sử, chạy ma trận và lưu ảnh phiên. Có thể mất nhiều phút." disabled={working||scan.busy||cooling||demo||participants.loading} onClick={()=>job.start(true)}>Chốt và kiểm định</button>}
+    {job&&(job.running?<button className="button stop" onClick={job.stop}>Hủy chạy cuối ngày</button>:<button className="button primary" title="Tải giá, cơ bản, cổ tức và dữ liệu tổ chức" disabled={working||scan.busy||cooling||demo||participants.loading} onClick={()=>job.start()}>Chốt phiên</button>)}
     <button type="button" className="button primary" disabled={scan.busy||cooling||job?.running} onClick={()=>void scan.run()}>Chuẩn bị cuối phiên</button>
     {scan.busy&&<button type="button" className="button stop" onClick={scan.stop}>Dừng quét phiên</button>}
     {!scan.busy&&scan.mayRetry&&<button type="button" className="button subtle" disabled={cooling} onClick={()=>void scan.run(true)}>Tiếp tục mã còn thiếu</button>}

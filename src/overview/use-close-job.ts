@@ -7,7 +7,7 @@ import {closeScope,supplement} from './close-job';
 import type {SupplementalSource} from './close-coverage';
 
 export function useCloseJob(daily:DailyState,working:boolean,settings:Settings,scope:string[],feeds:Record<string,Feed>,membership:TradingMembership,apiKey:string,backtest:(signal:AbortSignal)=>Promise<void>){
- const job=useRef<{task:AbortController;sourceKind?:SupplementalSource;date:string;settings:Settings;started:boolean;scanning:boolean;expanded?:string[];waitingSince?:number;source?:Record<string,Feed>}|null>(null);
+ const job=useRef<{task:AbortController;deep?:boolean;sourceKind?:SupplementalSource;date:string;settings:Settings;started:boolean;scanning:boolean;expanded?:string[];waitingSince?:number;source?:Record<string,Feed>}|null>(null);
  const [message,say]=useState('');
  const [issues,setIssues]=useState<Partial<Record<SupplementalSource,string>>>({});
  const stop=()=>{
@@ -16,19 +16,19 @@ export function useCloseJob(daily:DailyState,working:boolean,settings:Settings,s
   if(j.scanning)daily.scan.stop();
   say('Đã dừng. Dữ liệu đã lưu được giữ nguyên.');
  };
- const start=()=>{
+ const start=(deep=false)=>{
   if(job.current||working||daily.scan.busy||daily.scan.retryAt>Date.now())return;
   try{
    const date=today(),{scope:all}=closeScope(scope,localStorage.getItem('tplus-ledger-v1-live')??'',date);
    const missing=all.filter(s=>!scope.includes(s));
    if(missing.length){
     if(!daily.scan.extend||parseWatchlist(all.join(',')).length!==all.length)throw Error('Kiểm tra mã trong sổ trước khi chạy.');
-    job.current={task:new AbortController(),date,settings,started:false,scanning:false,expanded:all};
+    job.current={deep,task:new AbortController(),date,settings,started:false,scanning:false,expanded:all};
     say('Thêm vào rổ phiên này · '+missing.join(', '));
     daily.scan.extend(all);
     return;
    }
-   job.current={task:new AbortController(),date,settings,started:false,scanning:true};
+   job.current={deep,task:new AbortController(),date,settings,started:false,scanning:true};
    say('Đang chốt rổ và tải giá…');daily.scan.run(daily.scan.mayRetry);
   }catch(e){say(String(e));}
  };
@@ -71,6 +71,11 @@ export function useCloseJob(daily:DailyState,working:boolean,settings:Settings,s
     if(!j.sourceKind){
      say('Đã kiểm tra nguồn. Đang chạy backtest theo trạng thái…');
      await backtest(j.task.signal);
+     if(j.deep){
+      const {complete}=await import('./deep-close.mjs');
+      j.task.signal.throwIfAborted();
+      result.message+=await complete(daily,feeds,membership,apiKey,j.task.signal,(s:string)=>{if(job.current===j)say(s);},settings);
+     }
     }
     finish(result.message+(j.sourceKind?'':' Đã cập nhật backtest theo trạng thái.'));
    }).catch(error=>finish(String(error)));
