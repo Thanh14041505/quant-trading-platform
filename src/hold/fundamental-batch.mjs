@@ -33,7 +33,7 @@ function scannerQuote(feed,day){
   return {date:day,price:raw.rawCloseVnd,unit:'VND',basis:'UNADJUSTED_CLOSE',raw,source:'VNDirect stock_prices',fetchedAt:feed.fetchedAt};
 }
 
-function quarterlyPeriods(rows){
+export function quarterlyPeriods(rows){
   const dates=new Map();
   for(const r of rows){
     if(!dates.has(r.reportDate))dates.set(r.reportDate,[]);

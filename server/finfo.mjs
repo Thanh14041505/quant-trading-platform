@@ -35,12 +35,12 @@ export function buildFinfoQuery(input){
  }else if(action==='fundamentals'){
   const {group,asOf}=input;
   const history=['pe','pb'].includes(group);
-  if(!history&&!['daily','quarter'].includes(group))throw Error('Nhóm chỉ tiêu không hợp lệ.');
+  if(!history&&!['daily','quarter','longquarter'].includes(group))throw Error('Nhóm chỉ tiêu không hợp lệ.');
   if(!isIsoDay(asOf)||asOf>today()||Date.parse(today())-Date.parse(asOf)>10*DAY)throw Error('Cần ngày đồng bộ hiện tại.');
-  const symbols=validSymbols(input.symbols,history?10:20);
+  const symbols=validSymbols(input.symbols,history?10:group==='longquarter'?1:20);
   const fields=history?[group]:group==='daily'?DAILY_FIELDS:FISCAL_FIELDS;
   const codes=fields.map(k=>METRICS[k][0]);
-  const days=history?1110:group==='daily'?10:790;
+  const days=history?1110:group==='daily'?10:group==='longquarter'?1890:790;
   const from=new Date(Date.parse(asOf)-days*DAY).toISOString().slice(0,10);
   path='ratios';ttl=group==='quarter'?DAY:6*3600000;
   size=history?10000:group==='quarter'?5000:1000;

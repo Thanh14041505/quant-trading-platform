@@ -1131,3 +1131,15 @@ test('ma trận desktop chạy trong worker, xem chéo lệnh và tín hiệu',a
  await noOverflow(page);
  await region.screenshot({path:info.outputPath('chien-thuat-1440.png')});
 });
+
+test('luận điểm tích sản và so sánh dòng tiền trên desktop',async({page},info)=>{
+ await demo(page,false);
+ await page.getByRole('button',{name:'Nghiên cứu',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Luận điểm tích sản'});
+ await panel.getByText(/So sánh giải ngân ·/).click();
+ await panel.getByRole('button',{name:'Mô phỏng giải ngân'}).click();
+ await expect(panel.getByRole('table',{name:'Kết quả giải ngân'})).toBeVisible();
+ await expect(panel.getByText('0/12',{exact:true}).first()).toBeVisible();
+ await noOverflow(page);
+ await panel.screenshot({path:info.outputPath('tich-san-1440.png')});
+});

@@ -23,6 +23,7 @@ const SessionDigest=lazy(()=>import('./SessionDigest'));
 const ShortlistReplay=lazy(()=>import('./ShortlistReplay'));
 const PositionAlerts=lazy(()=>import('./PositionAlerts'));
 const HorizonBoard=lazy(()=>import('./HorizonBoard'));
+const LongDesk=lazy(()=>import('../capital/LongDesk'));
 const EdgeLab=lazy(()=>import('../edge/EdgeLab'));
 const FamilyLab=lazy(()=>import('./FamilyLab'));
 const PickRecorder=lazy(()=>import('./PickRecorder'));
@@ -201,6 +202,7 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
     {section==='research'&&<section className="ov-card"><h2>Đối chiếu quyết định</h2><p>{daily.book.status} · {daily.book.saved.length} phiên bản</p><a href="#scanner-list">Phễu Scanner</a> · <a href="#strategy-lab">Strategy Lab</a> · <a href="#desk">Nhật ký quyết định</a></section>}
     {charts&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
     {studies&&!working&&<ScreenBoundary><Suspense fallback={null}>
+      {!stale&&<LongDesk key={market.asOf+String(demo)} {...{quotes,feeds,demo,settings,apiKey,report,onOpen}} day={market.asOf} index={benchmark} research={daily.research}/>}
       <EdgeLab {...{quotes,feeds,demo,settings,onOpen}} index={benchmark} history={daily.book.saved} parent={report?.investment?.parent}/>
       <FamilyLab onBacktest={onFamilyBacktest} feeds={feeds} history={daily.book.saved}
         demo={demo} onOpen={onOpen} index={benchmark} quotes={quotes} settings={settings}
