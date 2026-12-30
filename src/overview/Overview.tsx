@@ -23,6 +23,7 @@ const SessionDigest=lazy(()=>import('./SessionDigest'));
 const ShortlistReplay=lazy(()=>import('./ShortlistReplay'));
 const PositionAlerts=lazy(()=>import('./PositionAlerts'));
 const HorizonBoard=lazy(()=>import('./HorizonBoard'));
+const PersonalDesk=lazy(()=>import('../capital/PersonalDesk'));
 const LongDesk=lazy(()=>import('../capital/LongDesk'));
 const EdgeLab=lazy(()=>import('../edge/EdgeLab'));
 const FamilyLab=lazy(()=>import('./FamilyLab'));
@@ -189,6 +190,9 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
   }}>
     {!demo&&!working&&<ScreenBoundary><Suspense fallback={null}><PickRecorder index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} {...{report,feeds,settings,demo}}/></Suspense></ScreenBoundary>}
     {section==='today'&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard brief stale={stale} index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
+    {today&&!working&&!stale&&report?.investment?.day===market.asOf&&<ScreenBoundary><Suspense fallback={null}>
+      <PersonalDesk key={String(demo)+market.asOf} {...{quotes,settings,demo,feeds,onOpen}} index={benchmark} book={report.investment}/>
+    </Suspense></ScreenBoundary>}
     <DailyControl {...frame}/>
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}>
       <PositionAlerts {...{demo,feeds,settings,participants,report,membership}} asOf={market.asOf}/>
