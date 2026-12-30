@@ -1,0 +1,119 @@
+{
+  "asOf": "2026-12-30",
+  "requested": 358,
+  "byIndustry": 358,
+  "matched": 358,
+  "excluded": [],
+  "failures": {},
+  "failed": [],
+  "counts": {
+    "Thiếu mẫu": 22945,
+    "Loại": 4749,
+    "Tham khảo": 940,
+    "Bổ trợ": 6
+  },
+  "folds": [
+    [
+      {
+        "key": "fixed",
+        "selected": 358,
+        "missing": 0,
+        "n": 1395,
+        "skipped": 0,
+        "net": -0.43117872067039104
+      },
+      {
+        "key": "common",
+        "selected": 358,
+        "missing": 0,
+        "n": 553,
+        "skipped": 2,
+        "net": -0.2313264273743015
+      },
+      {
+        "key": "sector",
+        "selected": 257,
+        "missing": 0,
+        "n": 623,
+        "skipped": 1,
+        "net": -0.1518936997206701
+      },
+      {
+        "key": "own",
+        "selected": 193,
+        "missing": 0,
+        "n": 814,
+        "skipped": 3,
+        "net": -0.25387163547486047
+      }
+    ],
+    [
+      {
+        "key": "fixed",
+        "selected": 358,
+        "missing": 0,
+        "n": 1717,
+        "skipped": 11,
+        "net": 0.2626835558659222
+      },
+      {
+        "key": "common",
+        "selected": 0,
+        "missing": 0,
+        "n": 0,
+        "skipped": 0,
+        "net": null
+      },
+      {
+        "key": "sector",
+        "selected": 264,
+        "missing": 0,
+        "n": 585,
+        "skipped": 6,
+        "net": -0.0548141955307262
+      },
+      {
+        "key": "own",
+        "selected": 223,
+        "missing": 0,
+        "n": 867,
+        "skipped": 12,
+        "net": -0.08355129050279354
+      }
+    ],
+    [
+      {
+        "key": "fixed",
+        "selected": 358,
+        "missing": 0,
+        "n": 1091,
+        "skipped": 24,
+        "net": -0.7382164106145258
+      },
+      {
+        "key": "common",
+        "selected": 0,
+        "missing": 0,
+        "n": 0,
+        "skipped": 0,
+        "net": null
+      },
+      {
+        "key": "sector",
+        "selected": 277,
+        "missing": 0,
+        "n": 319,
+        "skipped": 6,
+        "net": -0.1461691438547487
+      },
+      {
+        "key": "own",
+        "selected": 242,
+        "missing": 1,
+        "n": 603,
+        "skipped": 27,
+        "net": null
+      }
+    ]
+  ]
+}

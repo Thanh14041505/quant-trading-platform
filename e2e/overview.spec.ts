@@ -1141,6 +1141,10 @@ test('luận điểm tích sản và so sánh dòng tiền trên desktop',async(
  await demo(page,false);
  await page.getByRole('button',{name:'Nghiên cứu',exact:true}).click();
  const panel=page.getByRole('region',{name:'Luận điểm tích sản'});
+ await panel.getByText(/Định giá nội tại và kiểm tra luận điểm/).click();
+ await panel.getByLabel('FCFE / CP',{exact:true}).fill('2000');
+ await expect(panel.locator('.ql-metrics span').filter({hasText:'FCFE'}).getByText('20.913 đ',{exact:true})).toBeVisible();
+ await panel.getByText(/Định giá nội tại và kiểm tra luận điểm/).click();
  await panel.getByText(/So sánh giải ngân ·/).click();
  await panel.getByRole('button',{name:'Mô phỏng giải ngân'}).click();
  await expect(panel.getByRole('table',{name:'Kết quả giải ngân'})).toBeVisible();

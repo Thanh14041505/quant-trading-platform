@@ -62,7 +62,7 @@ export function dividendSafety(income,q,financial,target){
  const recurring=income?.cash12>0?income.cash12-(income.special12??0):null;
  if(!(recurring>0&&target>0))return null;
  const payout=q?.eps>0?100*recurring/q.eps:null;
- const cover=!financial&&q?.profit>0&&Number.isFinite(q.cfoTTM)?q.cfoTTM/q.profit:null;
+ const cover=!financial&&q?.profit>0&&Number.isFinite(q.cfoTTM)&&q.revenue>0?q.cfoTTM*q.revenue/q.profit:null;
  const caution=!income.recurring||income.yieldPct>=10||income.special12>0||income.warnings?.length>0||payout==null||
    payout>90||!financial&&!(cover>=payout/100);
  return {recurring,payout,cover,caution,prices:[1,.75,.5].map(x=>recurring*x*100/target)};
@@ -89,7 +89,7 @@ export function thesis({q,record,b,packet,feed,day,margin,target,extended}){
   if(cycle?.ready)group.push(styles[3]);
   if(band&&study.weekHeld&&study.monthHeld&&study.holding&&price>=band[0]&&price<=band[1])group.push(styles[4]);
  }
- return {symbol,price,series,fair,group,quality,cycle,income,safe,financial,policy:policy?.name,study};
+ return {symbol,price,series,fair,group,quality,cycle,income,safe,financial,policyId:policy?.id,policy:policy?.name,study};
 }
 
 export function tranches(t,plan,budget){
