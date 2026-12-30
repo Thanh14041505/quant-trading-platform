@@ -20,3 +20,10 @@ Tổng quan → Nghiên cứu → Kiểm định chiến thuật. Chạy worker 
 - Chỉ lượt rổ hiện tại chạy đủ, đúng revision, mới đưa tóm tắt vào hồ sơ chung. Thông số lệnh chỉ để đối chiếu. Nếu đổi phiên, chạy lại. Xuất JSON giữ toàn ma trận, bộ nhớ đệm có thể tái tạo.
 
 Tái lập bằng `node --import tsx scripts/kiem-dinh-ma.mjs > ket-qua.csv`. Mẫu cố định 12 mã không có ngành lịch sử, chưa xác minh điều chỉnh quyền và không đại diện rổ cá nhân. So sánh mở cửa kế, 2 ATR, 10 phiên với phí cấu hình mặc định. Không dùng để tự chọn chiến thuật giao dịch.
+
+## 18–23 · Luận điểm tích sản
+
+Trong Nghiên cứu, `src/capital/LongDesk.jsx` dùng lại kết luận, vùng và mốc sai của hồ sơ chung. Xếp 5 phong cách có thể giao nhau, không cộng điểm vì xuất hiện nhiều lần. Phải có chất lượng theo ngành, quý còn hạn và qua bộ lọc bẫy chu kỳ nếu áp dụng. Dữ liệu doanh nghiệp chỉ dùng trong phiên thật. Có thể chủ động tải khoảng 5 năm Finfo cho đúng một mã qua nhóm longquarter. Kỳ gần nhất có thể đã được điều chỉnh, không dùng lịch sử truy vấn hôm nay trong backtest.
+
+- `thesis.mjs` dùng P/B × BVPS hoặc P/E × EPS chuẩn hóa theo chính sách ngành. Không suy ra giá gốc từ nến đã điều chỉnh. Dùng P25/50/75 của mẫu 5 năm hoặc 3 năm đủ chuẩn. Mức cơ sở sau biên an toàn là một giới hạn bổ sung. Hỗ trợ MA, đáy xác nhận và VWAP chỉ để đối chiếu vùng chung. Lợi suất loại khoản đặc biệt khi mô phỏng cắt tiền. Rà chi trả / EPS và tỷ lệ CFO / lợi nhuận khi phù hợp. Kế hoạch thử 30/30/40 dừng nếu thiếu xác nhận.
+- `dca.mjs` chia cùng số tiền có từ đầu, mua một lần hoặc đầu mỗi tháng, không dồn tiền tháng bị bỏ qua. Dùng W/M đã đóng, chỉ nhận bản ghi HOLD_VALUE được quan sát sau chốt và trước giờ mở phiên mua. Thiếu một kỳ thì ẩn hiệu quả của nhánh đó. Bảng hiển thị số lần khớp, tiền mặt, lợi suất và drawdown theo giá thanh lý giả định sau phí. Chỉ số theo số tiền mua cùng thời điểm. Không cộng lại tiền cổ tức trên nến điều chỉnh. So sánh 3, 6, 12, 24, 36 tháng tính tới phiên đã có, kể cả tháng cuối chưa hết. Không tuyên bố có thể thoát ngay ở giá đánh dấu.
