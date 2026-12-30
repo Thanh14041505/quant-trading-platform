@@ -1,19 +1,6 @@
 import {classifyForm, fundamentalScore, valuation} from '../hold/engine.mjs';
 import {cyclical,livePolicy,sectorEvidence} from '../hold/sector-evidence.mjs';
-import {isFundFresh} from '../hold/fresh.mjs';
-import {vnDateFromUnix} from '../quant/dates';
-
-/**
- * Cho P/E, P/B trễ tối đa 2 phiên so với giá. Định giá được tính TRỌN tại ngày của P/E, P/B (vday):
- * giá, multiple và phép kiểm giá/EPS cùng một ngày, không lấy giá mới chia cho số cũ.
- */
-function atRatioDate(bundle, feed, day) {
-  const vday = [bundle.ratios?.pe?.date, bundle.ratios?.pb?.date].filter(d => isFundFresh(d, day)).sort().at(-1);
-  if (!vday || !bundle.quote) return bundle;
-  if (bundle.quote.date === vday) return bundle;
-  const close = feed?.candles?.find(c => vnDateFromUnix(c.time) === vday)?.close;
-  return close > 0 ? {...bundle, quote: {...bundle.quote, date: vday, price: close}} : bundle;
-}
+import {isFundFresh,atRatioDate,alignedValuation} from '../hold/fresh.mjs';
 
 // Pre-batch snapshots can establish generic quality for non-cyclicals only.
 function legacyQuality(fund,val,policy){
@@ -31,7 +18,11 @@ export function holdEvidence(companies, membership, feeds, day, missing = {}, ap
   /** @type {Record<string, import("./engine").HoldEvidence>} */
   const result = {};
   const groups = new Map();
-  const rows = Object.values(companies).map(b => atRatioDate(b, feeds[b.symbol], day)).filter(b => {
+  const rows = Object.values(companies).map(b => {
+    const industry=membership[b.symbol];
+    const policy=livePolicy(b.symbol,industry?.name,classifyForm(b,industry));
+    return atRatioDate(b,feeds[b.symbol],day,policy?.metric);
+  }).filter(b => {
     if (isFundFresh(b.quote?.date, day)) return true;
     missing[b.symbol] = 'Giá Finfo '+(b.quote?.date || 'thiếu')+' · cần phiên '+(day||'đã quét');
     return false;
@@ -46,8 +37,7 @@ export function holdEvidence(companies, membership, feeds, day, missing = {}, ap
   for (const bundle of rows) {
     const {symbol} = bundle, industry = membership[symbol], feed = feeds[symbol];
     const vday = bundle.quote.date;
-    const close = vday === day ? feed?.candles.at(-1)?.close : feed?.candles.find(c => vnDateFromUnix(c.time) === vday)?.close;
-    if (feed?.sessionDate !== day || !(bundle.quote.price > 0) || !(Math.abs(close / bundle.quote.price - 1) <= .03)) {
+    if (!alignedValuation(feed,day,vday,bundle.quote.price)) {
       missing[symbol] = 'Giá Finfo và giá quét khác ngày hoặc lệch quá 3%'; continue;
     }
     const form = classifyForm(bundle, industry);

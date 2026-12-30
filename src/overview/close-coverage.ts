@@ -1,3 +1,4 @@
+import {validPacket} from '../hold/calendar-packet';
 import type {Feed} from '../model';
 import type {ParticipantHistoryRow} from '../institutional/participant-history';
 import type {DailyResearch} from './DailySources';
@@ -15,10 +16,8 @@ export function hasFundamentals(bundle:DailyResearch['companies'][string],day:st
     [bundle.ratios?.pe,bundle.ratios?.pb].some(r=>isFundFresh(r?.date,day));
 }
 
-export function hasDividendCalendar(value:unknown,stamp:string){
-  const packet=value as {asOf?:string;stamp?:number;rows?:unknown[]}|null|undefined;
-  // Một lịch đã được kiểm tra có thể rỗng. Chỉ ghi là đã kiểm tra lịch, không suy ra yield bằng 0.
-  return packet?.asOf===stamp&&Number.isFinite(packet.stamp)&&Array.isArray(packet.rows);
+export function hasDividendCalendar(packet:unknown,day:string,stamp:string){
+  return validPacket(packet,day)&&packet.asOf<=stamp;
 }
 
 export function actorDates(rows:readonly ParticipantHistoryRow[]){
@@ -53,7 +52,7 @@ export function closeCoverage(input:{
   const complete:Record<SourceKind,(symbol:string)=>boolean>={
     prices:symbol=>!!day&&feeds[symbol]?.sessionDate===day,
     fundamental:symbol=>!!day&&hasFundamentals(companies[symbol],day),
-    dividends:symbol=>hasDividendCalendar(packets[symbol],stamp),
+    dividends:symbol=>hasDividendCalendar(packets[symbol],day,stamp),
     foreign:symbol=>onDay.foreign.has(symbol),proprietary:symbol=>onDay.proprietary.has(symbol),
   };
   return (Object.keys(sourceNames) as SourceKind[]).map(source=>{

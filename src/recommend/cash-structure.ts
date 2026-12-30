@@ -6,7 +6,7 @@ import { calendarLagDays, vnDateFromUnix as date } from '../quant/dates';
 import { closedDaily } from '../money-flow/pack';
 import { usableQuote, dividendRead } from '../hold/dividends.mjs';
 import { incomeCoverage } from '../hold/income-coverage.mjs';
-import { isIsoDay } from '../hold/catalog.mjs';
+import { validPacket } from '../hold/calendar-packet';
 
 export interface CashSetup {
   symbol: string;
@@ -111,24 +111,17 @@ export function cashScreen(
       b = companies[symbol],
       f = feeds[symbol];
     const miss = (reason: string) => result.missing.push({ symbol, reason });
+    const checked=validPacket(packet,day,clock);
+    if(checked)result.scanned++;
     if (!day || lag < 0 || lag > 7 || bm?.priceBasis !== 'INDEX_RAW' || bm.sessionDate !== day) {
       miss('Quét lại VNINDEX đã chốt');
       continue;
     }
-    if (
-      !packet ||
-      !Array.isArray(packet.rows) ||
-      !packet.rows.every((r: unknown) => r && typeof r === 'object') ||
-      !(packet.stamp > 0 && packet.stamp <= clock) ||
-      !isIsoDay(packet.asOf) ||
-      packet.asOf < day ||
-      packet.asOf > date(packet.stamp / 1000)
-    ) {
-      miss('Cần quét cổ tức cho phiên này');
+    if(!checked){
+      miss(packet?.stamp>clock?'Lịch có thời điểm tải sau giờ máy. Kiểm tra đồng hồ.':'Cần quét cổ tức cho phiên này');
       continue;
     }
-    result.scanned++;
-    const quote = [packet.quote, b?.quote].find((q) => q?.date === day && usableQuote(q, day));
+    const quote = [b?.quote, packet.quote].find((q) => q?.date === day && usableQuote(q, day));
     if (!quote) {
       miss('Thiếu giá gốc cùng phiên hoặc không có quyền tiền mặt gần đây');
       continue;

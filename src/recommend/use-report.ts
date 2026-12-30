@@ -32,12 +32,17 @@ export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings
       const entries=await Promise.all(list.map(async s=>[s,await readRecord('income:'+s)] as const));
       return Object.fromEntries(entries);
     }
-    const refresh=()=>{void readIncome().then(rows=>{if(alive)setPackets(rows);});};
+    // Một lần đọc lúc mở trang có thể hoàn tất sau khi lô mới đã được lưu.
+    let revision=0;
+    const refresh=()=>{
+      const own=++revision;
+      void readIncome().then(rows=>{if(alive&&own===revision)setPackets(rows);});
+    };
     Promise.all([import('./hold-data'),hydrateCompanies(list),readIncome()]).then(([module,data,income])=>{
       if(!alive)return;
       setSource(module);
       setCompanies(data);
-      setPackets(income);
+      if(!revision)setPackets(income);
       setHydrated(scope);
     }).catch(e=>{if(alive)console.error('Không thể đọc bằng chứng Hold',e);});
     window.addEventListener('tplus-income',refresh);

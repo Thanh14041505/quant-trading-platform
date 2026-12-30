@@ -1,3 +1,4 @@
+import {atRatioDate,alignedValuation} from './fresh.mjs';
 import {released} from './publication.mjs';
 import {livePolicy,sectorEvidence} from './sector-evidence.mjs';
 import {smcSwingPercent} from '../quant/smc-config';
@@ -91,8 +92,7 @@ function sectorFund(row,asOf){
  const key=profile.metric,val=row.val;
  const history=[5,3].map(y=>val.stats[key][y]).find(s=>s.ready&&s.percentile!=null);
  const {signal,cycle,quality,items,failures,basis}=sectorEvidence(profile,row,asOf,history?.percentile);
- const eligible=quality&&val[key+'Check']?.ready&&row.tech.asOf===row.bundle.quote?.date&&
-  Math.abs(row.tech.price/val.price-1)<=.03&&(!cycle||val[key]<=history?.p25);
+ const eligible=quality&&val[key+'Check']?.ready&&alignedValuation(row.feed,row.tech.asOf,asOf,val.price)&&(!cycle||val[key]<=history?.p25);
  items.push(['Động lượng kinh doanh ngành dương',signal.m==null?null:signal.m>0,25],
   [key.toUpperCase()+(cycle?' đến P25':' dưới median lịch sử'),history?(cycle?val[key]<=history.p25:val[key]<history.median):null,25]);
  const covered=items.filter(x=>x[1]!=null),coverage=Math.round(covered.reduce((a,x)=>a+x[2],0));
@@ -104,10 +104,15 @@ function sectorFund(row,asOf){
 export function buildHold(companies,feeds,industryMap,weights=DEFAULT_WEIGHTS,config={}){
  for(const v of Object.values(weights))if(!Number.isFinite(v)||v<0||v>100)throw Error('Trọng số cần từ 0 đến 100.');const weightTotal=Object.values(weights).reduce((s,v)=>s+v,0);if(weightTotal<=0)throw Error('Tổng trọng số phải lớn hơn 0.');
  const asOf=today(),benchmarkMap=new Map((feeds.VNINDEX?.candles||[]).map(b=>[day(b),b.close])),peerGroups=new Map();
- for(const b of Object.values(companies)){const industry=industryMap[b.symbol],key=(industry?.id||'UNKNOWN')+':'+classifyForm(b,industry);const list=peerGroups.get(key)||[];list.push(b);peerGroups.set(key,list);}
- const records=Object.values(companies).map(bundle=>{const symbol=bundle.symbol,industry=industryMap[symbol]||null,form=classifyForm(bundle,industry),peers=industry?peerGroups.get(industry.id+':'+form)||[]:[],
+ const dated=Object.values(companies).map(b=>{
+  const sector=industryMap[b.symbol],feed=feeds[b.symbol];
+  const metric=livePolicy(b.symbol,sector?.name,classifyForm(b,sector))?.metric;
+  return atRatioDate(b,feed,feed?.sessionDate,metric);
+ });
+ for(const b of dated){const industry=industryMap[b.symbol],key=(industry?.id||'UNKNOWN')+':'+classifyForm(b,industry);const list=peerGroups.get(key)||[];list.push(b);peerGroups.set(key,list);}
+ const records=dated.map(bundle=>{const symbol=bundle.symbol,industry=industryMap[symbol]||null,form=classifyForm(bundle,industry),peers=industry?peerGroups.get(industry.id+':'+form)||[]:[],
   cutoff=isIsoDay(bundle.quote?.date)&&bundle.quote.date<asOf?bundle.quote.date:asOf,
-  val=valuation(bundle,peers,cutoff),tech=cachedTechnical(feeds[symbol],feeds.VNINDEX,benchmarkMap,asOf,config),fund=fundamentalScore(bundle,val,form,cutoff);const row={symbol,bundle,industry,form,val,tech,fund,feed:feeds[symbol]};return {...row,fund:sectorFund(row,cutoff)};});
+  val=valuation(bundle,peers,cutoff),tech=cachedTechnical(feeds[symbol],feeds.VNINDEX,benchmarkMap,asOf,config),fund=fundamentalScore(bundle,val,form,cutoff);const row={symbol,bundle:companies[symbol],valuationDay:bundle.quote?.date,industry,form,val,tech,fund,feed:feeds[symbol]};return {...row,fund:sectorFund(row,cutoff)};});
  const sectors=sectorBoard(records,asOf);
  for(const r of records){const sector=sectors.find(s=>s.id===r.industry?.id),pieces={fundamental:r.fund.score,technical:r.tech.score,sector:sector?.score??null};r.sectorScore=pieces.sector;const sufficient=Object.entries(weights).every(([k,w])=>w===0||pieces[k]!=null);r.score=sufficient?Object.entries(weights).reduce((s,[k,w])=>s+(pieces[k]??0)*w,0)/weightTotal:null;
   const stats=r.val.stats[r.fund.sectorMetric];

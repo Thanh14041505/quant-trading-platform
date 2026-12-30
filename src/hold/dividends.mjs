@@ -108,6 +108,8 @@ async function getEvents(symbols,asOf,options){
   for(let page=1;page<=8;page++){
     const packet=await resource({action:'dividends',symbols:symbols.join(','),asOf,page:String(page)},options);
     if(page===1){total=packet.totalElements;url=packet.sourceUrl;stamp=packet.fetchedAt;}
+    // Chỉ có đủ bằng chứng sau khi đã nhận cả trang cuối.
+    stamp=Math.max(stamp,packet.fetchedAt);
     if(packet.currentPage!==page||packet.rejected||packet.totalElements!==total||
       packet.data.some(r=>!symbols.includes(r.code)))throw Error('Sai trang lịch cổ tức.');
     if(page>1){
@@ -129,7 +131,9 @@ export function priceDay(now=Date.now()){
   return new Date(now-(CLOSE_HOUR_ICT-7)*3600000).toISOString().slice(0,10);
 }
 export async function loadDividends(symbols,companies,options,onBatch){
-  const asOf=today(),cutoff=priceDay(),list=[...new Set(symbols)].sort();
+  const asOf=today(),closed=priceDay();
+  const cutoff=isIsoDay(options.quoteDay)&&options.quoteDay<=closed&&days(asOf,options.quoteDay)<=7?options.quoteDay:closed;
+  const list=[...new Set(symbols)].sort();
   for(let i=0;i<list.length;i+=50){
     options.signal.throwIfAborted();
     const part=list.slice(i,i+50);
