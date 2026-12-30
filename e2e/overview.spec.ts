@@ -1143,3 +1143,23 @@ test('luận điểm tích sản và so sánh dòng tiền trên desktop',async(
  await noOverflow(page);
  await panel.screenshot({path:info.outputPath('tich-san-1440.png')});
 });
+
+test('ưu tiên cá nhân lưu nhật ký và tách vốn theo mã trên desktop',async({page},info)=>{
+ await page.addInitScript(()=>localStorage.setItem('tplus-ledger-v1-demo','2026-12-01,FPT,MUA,500,20000,15000'));
+ await demo(page,false);
+ const panel=page.getByRole('region',{name:'Ưu tiên cá nhân'});
+ await panel.getByText(/Nhật ký và cảnh báo giá/).click();
+ await panel.getByLabel('Mã theo dõi').selectOption('FPT');
+ await panel.getByLabel('Báo khi ≤').fill('999999');
+ await panel.getByLabel('Luận điểm và điều kiện sai').fill('Kiểm tra hỗ trợ tháng');
+ await panel.getByRole('button',{name:'Lưu luận điểm'}).click();
+ await expect(panel.getByText(/Chạm mốc dưới/)).toBeVisible();
+ await panel.getByText(/Vốn T\+/).click();
+ await panel.getByLabel('Số cổ phiếu T+ FPT').fill('200');
+ await panel.getByRole('button',{name:'Ghi',exact:true}).click();
+ await expect(panel.getByText(/Chưa chia 0 đ/)).toBeVisible();
+ await panel.getByText(/Nhật ký và cảnh báo giá/).click();
+ await panel.getByText(/Luân chuyển 1/).click();
+ await noOverflow(page);
+ await panel.screenshot({path:info.outputPath('uu-tien-1440.png')});
+});
