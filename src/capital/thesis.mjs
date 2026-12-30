@@ -80,7 +80,7 @@ export function thesis({q,record,b,packet,feed,day,margin,target,extended}){
  const fresh=!!latest&&latest.date===b?.fiscalDate&&Date.parse(day)-Date.parse(latest.date)<=200*864e5;
  const fair=fresh?valuation(b,feed,day,policy,series,margin):null;
  const study=record?.study,band=study?.reference;
- const quality=verified&&fresh&&(!cycle||cycle.ready);
+ const quality=verified&&fresh&&!b.partial&&(!cycle||cycle.ready);
  const group=[];
  if(quality){
   if(latest.profitGrowth>0&&(financial?latest.roe>0:latest.revenueGrowth>0)&&study?.momentum>0)group.push(styles[0]);
@@ -97,7 +97,7 @@ export function tranches(t,plan,budget){
  if(!t.quality)holds.push('Thiếu xác nhận chất lượng hoặc báo cáo mới');
  if(!t.fair||t.price>t.fair.cap)holds.push('Chưa đạt biên an toàn theo kịch bản');
  if(plan?.tier!=='GOM'||!plan.zone||t.price<plan.zone[0]||t.price>plan.zone[1])holds.push(plan?.reason||'Chưa có vùng gom đủ điều kiện');
- if(t.safe?.caution||t.income?.yieldPct>=10||t.income?.special12>0)holds.push('Rà soát cổ tức và nguồn chi trả');
+ if(t.study?.incomeWarning||t.safe?.caution||t.income?.yieldPct>=10||t.income?.special12>0)holds.push('Rà soát cổ tức và nguồn chi trả');
  if(!(budget>0))holds.push('Chưa có ngân sách');
  const price=plan?.zone&&t.fair?Math.min(plan.zone[1],t.fair.cap):0;
  return {holds,parts:['Vào vùng, giữ đáy','Tuần sau xác nhận lại hỗ trợ','Báo cáo mới giữ chất lượng'].map((when,i)=>{

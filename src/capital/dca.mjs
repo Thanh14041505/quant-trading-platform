@@ -31,7 +31,10 @@ export function backtest({a,index,symbol,settings,runs,budget,months}){
  const days=a.map(b=>vnDateFromUnix(b.time)),offset=index.length-a.length;
  if(days.some((d,i)=>!index[i+offset]||vnDateFromUnix(index[i+offset].time)!==d))return null;
  const starts=days.flatMap((d,i)=>i&&d.slice(0,7)!==days[i-1].slice(0,7)?[i]:[]).slice(-months);
- if(starts.length!==months)return null;
+ const month=d=>Number(d.slice(0,4))*12+Number(d.slice(5,7));
+ // Không rút ngắn lịch đầu tư khi mất cả tháng hoặc nến đầu kỳ.
+ if(starts.length!==months||starts.some(i=>month(days[i])-month(days[i-1])!==1))return null;
+ if(a.slice(starts[0]-1).some(b=>!(b.open>0&&b.close>0&&Number.isFinite(b.volume))))return null;
  const w=confirmation(a,'W'),m=confirmation(a,'M');
  const {slip,buyFeeRate,sellFeeRate}=tradingCosts(settings);
  const board=i=>boardFor(settings,symbol,days[i]);
