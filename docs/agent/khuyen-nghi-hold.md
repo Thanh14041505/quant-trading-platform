@@ -17,7 +17,7 @@ Liên quan: [quyết định T+](scanner.md) · [dữ liệu](du-lieu.md)
 | `reversal` | Hồi kỹ thuật từ đáy (rủi ro cao) | Điểm ≥ 45 |
 | `byStrategy`, `sectorFlow`, `decisions`, `holdReview`, `summary` | Gom nhóm, ngành, lý do | |
 
-Mỗi nhóm tối đa 12 mã (`RECOMMEND_CONFIG`).
+Mỗi nhóm xếp hạng tối đa 12 mã (`RECOMMEND_CONFIG`). Số trên tab Hold đếm mã duy nhất trong ba danh sách kỹ thuật, kết hợp và chờ định giá, gồm cả mã chờ. Hồ sơ trên Tổng quan xét toàn bộ đầu vào trước khi cắt danh sách.
 
 ## Trọng số (`recommend/config.ts`, `RANK-1`)
 
@@ -33,13 +33,16 @@ Khi bật `alphaRank` dùng `TPLUS_RANK`, `HOLD_RANK`. Yếu tố thiếu dữ l
 
 ## Cơ bản và định giá
 
-- `recommend/fundamentals.mjs` → `holdEvidence`: chỉ so khi giá finfo cùng phiên và lệch ≤ 3%.
+- `hold/fresh.mjs` chọn ngày của P/E hoặc P/B theo ngành, trễ tối đa hai ngày làm việc. Đối chiếu giá gốc với nến ngày đó, dung sai 3%. Xem [cách ghép dữ liệu](ho-so-theo-phien.md).
+- `hold/opportunities.mjs` tách thiếu bằng chứng khỏi trượt tiêu chí. `cycle/CyclePanel.jsx` chỉ đưa vào Accumulate khi đúng chỉ tiêu, khớp giá, đạt chất lượng ngành, động lượng dương và phân vị từ P10 đến dưới P50. Chênh lệch hiển thị theo chiều cao/thấp hơn trung vị.
 - `hold/sector-evidence.mjs` + `cycle/sector.mjs`: mỗi ngành một bộ luật và một thước đo (`pe` hoặc `pb`). Ngân hàng, chứng khoán, bảo hiểm xét riêng.
 - Ngành chu kỳ (thép, dầu khí, hóa chất, vật liệu, cao su, vận tải biển, xuất khẩu, hàng không) dùng **P25** thay trung vị và kiểm biên lợi nhuận, tránh bẫy P/E thấp ở đỉnh chu kỳ.
 - Tham chiếu định giá: trung vị lịch sử 5 hoặc 3 năm; không có thì trung vị ≥ 3 mã cùng ngành.
 - `hold/engine.mjs` → `buildHold` (màn hình Fundamental & Hold): trọng số mặc định cơ bản 35, kỹ thuật 65, ngành 0. Trạng thái: `Overvalued / High Risk` (phân vị ≥ 85), `Insufficient Data`, `Undervalued & Accumulating`, `Quality & Trend Candidate`...
 
 ## Cổ tức
+
+- `hold/calendar-packet.ts` kiểm tra lịch đã tải từ phiên giá đến thời điểm xem. Lịch rỗng hợp lệ được tính đã kiểm tra. Phải có giá gốc đúng phiên và sự kiện đã công bố để tính lợi suất cho hồ sơ. Tab Cổ tức trong Hold vẫn cho tra quyền sắp tới theo ngày hiện tại.
 
 - `hold/dividends.mjs`: lịch quyền; phân biệt công bố lại với đợt mới; quy đổi cổ tức tiền theo số cổ phiếu sau chia.
 - `recommend/hold-data.ts`, `income.ts`: thu nhập cổ tức sau thuế, thông báo GDKHQ (ước tính theo 5 ngày làm việc, phải kiểm tra lịch Sở).

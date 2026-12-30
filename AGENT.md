@@ -1,6 +1,6 @@
 # QuantLens: tài liệu cho AI agent
 
-> Xác minh lần cuối: 30/12/2026 (cơ bản được trễ tối đa 2 phiên). Trước đó 30/12/2026 (mã lọc vì thanh khoản/giá không còn bị tính là thiếu dữ liệu). Trước đó 29/12/2026 (mốc D1 15:00, chuyển sàn theo QĐ 122, cách chấm mã không khớp của “Nên xem trước”; kết quả theo nguồn P0.1). Trước đó 28/12/2026, đối chiếu giao diện 7 workspace desktop trên nền `bd9247b`. Đã đối chiếu thêm cấu hình rổ 24/358 mã và rổ Backtest 204 mã khi bổ sung L14, THD, HTN và VCP.
+> Xác minh lần cuối: 30/12/2026 (hồ sơ T+ và tích sản theo phiên, lịch quyền và ngày định giá). Trước đó 30/12/2026 (cơ bản được trễ tối đa 2 phiên). Trước đó 30/12/2026 (mã lọc vì thanh khoản/giá không còn bị tính là thiếu dữ liệu). Trước đó 29/12/2026 (mốc D1 15:00, chuyển sàn theo QĐ 122, cách chấm mã không khớp của “Nên xem trước”; kết quả theo nguồn P0.1). Trước đó 28/12/2026, đối chiếu giao diện 7 workspace desktop trên nền `bd9247b`. Đã đối chiếu thêm cấu hình rổ 24/358 mã và rổ Backtest 204 mã khi bổ sung L14, THD, HTN và VCP.
 
 File này là cửa vào duy nhất. Đọc hết file này, rồi chỉ mở tài liệu trong `docs/agent/` đúng với việc đang làm.
 
@@ -84,6 +84,7 @@ Người mới: đọc [hướng dẫn](docs/agent/huong-dan.md) trước, nó c
 | Kiểu dữ liệu lõi | [mo-hinh-du-lieu.md](docs/agent/mo-hinh-du-lieu.md) |
 | Nguồn giá, cache, API, tổ chức, cơ bản | [du-lieu.md](docs/agent/du-lieu.md) |
 | Tín hiệu mua T+, cổng, Focus, ticket | [scanner.md](docs/agent/scanner.md) |
+| Hồ sơ theo mã, cách đọc vùng giá và kiểm chứng | [ho-so-theo-phien.md](docs/agent/ho-so-theo-phien.md) |
 | Khuyến nghị, Hold, cổ tức, rổ dài hạn | [khuyen-nghi-hold.md](docs/agent/khuyen-nghi-hold.md) |
 | Tổng quan, trạng thái thị trường, thẻ mã, Family Lab | [tong-quan.md](docs/agent/tong-quan.md) |
 | Bàn giao dịch, nhật ký, cảnh báo | [ban-giao-dich.md](docs/agent/ban-giao-dich.md) |

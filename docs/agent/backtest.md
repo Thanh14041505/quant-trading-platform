@@ -108,4 +108,6 @@ Phí mặc định của app khứ hồi khoảng 0,6%, nên R ở bộ đầu l
 
 ## Cơ bản được trễ 2 phiên
 
-`hold/fresh.mjs`: P/E, P/B cũ hơn phiên giá tối đa 2 phiên (đếm thứ Hai–Sáu) vẫn được dùng. `holdEvidence` định giá trọn tại ngày của P/E, P/B (`ratioDate`), kết quả vẫn gắn `day` là phiên đang xét. Peer phải cùng ngày multiple nên khi ngày lẫn lộn, số peer có thể ít đi. Độ phủ "Cơ bản" cũng theo ngưỡng này nên app không tải lại bản còn trong hạn.
+`hold/fresh.mjs`: P/E, P/B cũ hơn phiên giá tối đa 2 phiên (đếm thứ Hai–Sáu) vẫn được dùng. `holdEvidence` định giá trọn tại ngày của P/E, P/B (`ratioDate`), kết quả vẫn gắn `day` là phiên đang xét. Peer phải cùng ngày multiple nên khi ngày lẫn lộn, số peer có thể ít đi. Độ phủ "Cơ bản" cũng theo ngưỡng này nên app không tải lại bản còn trong hạn. Có thể đối chiếu giá gốc từ `rawCloseVnd` đúng ngày trong dữ liệu VNDirect. Không dùng giá điều chỉnh thay giá gốc.
+
+[Hồ sơ theo phiên](ho-so-theo-phien.md) có thể được bổ sung sau phiên. Khi đo hiệu quả phải kiểm tra `observedAt` của bản nghiên cứu và ngày có thể giao dịch sau đó. Rổ LONG của PickRecorder vẫn là rổ thu nhập riêng. Kết quả của rổ đó không đo bộ lọc tích sản trên Tổng quan.

@@ -666,8 +666,9 @@ Mỗi file re-export một handler: `attention-news.mjs`, `corporate-disclosures
 
 ## Kế hoạch hành động
 
-- `decision/action-plan.ts`: ghép ticket T+, ứng viên dài hạn và bối cảnh (không chấm điểm, không đổi luật mua/bán); `decision/ActionPlan.tsx`: hai bảng ở đầu “Kết luận cuối ngày”.
-- Nhóm T+ lấy theo `DecisionRecord.group`. Dài hạn: `quality` và (cổ tức đều 4–10% hoặc định giá ≤ 1); dưới MA20 tuần hoặc thiếu MA20 tuần chỉ theo dõi. Vùng gom: vùng của engine, nếu không có thì hỗ trợ gần nhất đến +3% (chỉ tham khảo, chưa kiểm chứng).
+- `recommend/use-report.ts` ghép `DecisionRun` với `HorizonRun` qua `decision/action-plan.ts`. Xem [hồ sơ theo phiên](ho-so-theo-phien.md).
+- `decision/horizons.ts` giữ căn cứ trên HOLD_VALUE. `hold/calendar-packet.ts` kiểm tra lịch quyền. `hold/fresh.mjs` ghép giá gốc với ngày chỉ tiêu ngành.
+- `overview/InvestmentBrief.tsx` tóm tắt đầu trang. `decision/ActionPlan.tsx` hiển thị hai bảng. `decision/InvestmentRead.tsx` dùng chung cho ô tìm mã, thẻ Hold và hồ sơ Scanner.
 
 ## P0.1: kết quả theo nguồn
 

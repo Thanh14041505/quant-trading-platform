@@ -11,12 +11,19 @@ Bốn tab: **Hôm nay làm gì** (`today`), **Thị trường** (`market`), **Ng
 | Khối | File |
 | --- | --- |
 | Lượt cuối phiên | `DailyDashboard.tsx`, `use-close-job.ts`, `close-job.ts`, `close-coverage.ts` |
+| Hồ sơ theo phiên | `InvestmentBrief.tsx`, `decision/action-plan.ts`, `decision/InvestmentRead.tsx` |
 | Toàn cảnh | `HorizonBoard.tsx`, `horizons.ts`, `SectorHeatmap.tsx` |
 | Cảnh báo mã giữ | `PositionAlerts.tsx` → `research/HoldingsToday.tsx` |
 | Kết luận cuối ngày | `decision/DailyConclusion.tsx` (kèm Sổ theo dõi tín hiệu) |
 | So phiên trước | `SessionDigest.tsx`, `session-digest.ts`, `SessionChanges.tsx` |
 | Ba rổ mục tiêu | `Baskets.tsx`, `IncomeBasket.tsx` |
 | Nghiên cứu | `FamilyLab.tsx`, `RegimeLab.tsx`, `ShortlistReplay.tsx`, `Insights.tsx` |
+
+### Đọc ngay sau khi mở app
+
+**Hôm nay làm gì** mở bằng xu hướng ba khung, độ rộng, ngành hút tiền, nhận định từ Focus, hai danh sách tối đa ba mã và ô tra theo mã. Chỉ hiển thị kế hoạch khi báo cáo đã chốt, cùng phiên và còn hiệu lực. Bấm một mã để xem [hồ sơ hai kỳ hạn](ho-so-theo-phien.md). Hai nút cạnh tiêu đề dẫn tới bảng đầy đủ. Khi T+ bị chặn, vẫn có thể nghiên cứu doanh nghiệp và xem điều kiện cần chờ.
+
+Khối thay đổi chỉ mở sẵn năm dòng gãy hỗ trợ và năm ngành đổi hạng. Phần còn lại mở tại chỗ. Giao dịch ngoại và tự doanh trong bảng kế hoạch cần đủ đúng năm ngày của VNINDEX. Thiếu một ngày hoặc lặp ngày sẽ hiện thiếu. Trung vị ROE cần ít nhất ba mã và 70% phạm vi, luôn in cỡ mẫu.
 
 ## Dữ liệu đầu vào (`market.ts` → `overviewMarket`)
 
