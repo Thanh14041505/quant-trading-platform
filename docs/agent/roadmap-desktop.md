@@ -18,3 +18,7 @@ Tổng quan → Nghiên cứu → Tích sản. Mục 11–16 và 21–24. value.
 CLI ro-thuc.mjs thêm --industry tải phân ngành hiện tại cùng rổ hoặc đọc industries.json khi chạy --offline. Tham chiếu nganh.json có thiên lệch sống sót. Xem tests/long-desk.test.ts và e2e/overview.spec.ts.
 
 Đối chứng [30/12/2026](results/2026-12-30.json) với 358/358 mã có ngành, tối đa 1.200 nến VNDirect/VPS qua loadOne, mở phiên sau, 2 ATR và 10 phiên. Trong 28.640 cặp có 22.945 thiếu mẫu, 4.749 loại, 940 tham khảo, 6 bổ trợ, 0 chính. SJS, DRI, AAS, NAF, SAS với EMA9 và NAF với SMA9 đạt bổ trợ. ACB–EMA20 âm 1,57% ròng bình quân 12 lệnh ngoài mẫu. Ba lượt chọn trước theo ngành đều âm bình quân tài khoản. Chưa có bằng chứng để đổi luật giao dịch. Rổ và ngành hiện tại có thiên lệch sống sót.
+
+## Ưu tiên phiên, giải thích hồ sơ và đối chiếu sổ giao dịch
+
+Mục 25–32 trên desktop. Tổng quan → Cần xem trước chọn tối đa ba mã mỗi nhóm. Mở hồ sơ để xem thêm bốn tab, nguồn, điều kiện và chiến thuật. Tách nhóm sidebar, giữ liên kết. So vé T+ xét R:R, lô, phí, tiền mặt và trần rủi ro của desktop, bỏ qua mã đang giữ, thiếu ngành hay ngoài vùng, chỉ mô phỏng khi sổ đủ dữ liệu. Hiệu quả thực hiện dùng giá vốn bình quân sau phí, không cộng cổ tức. Chỉ ghép vé đúng revision của phiên liền trước đã lưu trước giờ mở. Không suy ra người dùng thực sự theo vé. Bán thấp hơn SL hay trước TP1 chỉ là dấu hiệu cần kiểm tra, chưa biết giờ khớp. Xem tests/desktop-coach.test.ts và e2e/overview.spec.ts.

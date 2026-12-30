@@ -1,3 +1,4 @@
+import {Coach,Priorities} from './Coach';
 import {useState,useEffect,useMemo} from 'react';
 import {readJournal,alerts,observation,concentration,nearPlans,rotation,drift} from './desk.mjs';
 import {modelLimits} from '../portfolio/desktop-risk';
@@ -74,7 +75,7 @@ function Note({profile,notes,save}){
  </>;
 }
 
-export default function PersonalDesk({index,quotes,book,feeds,settings,demo,onOpen}){
+export default function PersonalDesk({history,index,quotes,book,feeds,settings,demo,onOpen}){
  const mode=demo?'demo':'live',storage='tplus-ledger-v1-'+mode,key='quantlens.personal.1.'+mode;
  const empty={mode,version:1,notes:[],splits:[]};
  const [revision,update]=useState(0),[message,say]=useState(''),[code,select]=useState('');
@@ -126,6 +127,8 @@ export default function PersonalDesk({index,quotes,book,feeds,settings,demo,onOp
   {urgent.map(p=><p key={p.symbol}><button onClick={()=>onOpen(p.symbol)}>{p.symbol}</button> · vị thế đang giữ · {p.action}</p>)}
   {warnings.map(({row,changes})=><p key={row.symbol}><button onClick={()=>onOpen(row.symbol)}>{row.symbol}</button> · {changes.join(' · ')} · {row.note}</p>)}
   {!urgent.length&&!warnings.length&&<p>{data.notes.length?'Chưa có thay đổi trên các mã đã ghi và có trong rổ.':'Lưu luận điểm và mốc giá để theo dõi khi mở lại Tổng quan.'}</p>}
+  <Priorities {...{book,near,onOpen}}/>
+  <Coach {...{book,portfolio,quotes,settings,storage,index,history,mode,revision,problem}}/>
   {portfolio&&<Portfolio report={portfolio} save={split=>save({splits:[split]})}/>}
   <details><summary>Còn đúng một điều kiện T+ · {near.length} mã {near.slice(0,5).map(p=>p.symbol).join(' ')}</summary>
     <p>Chỉ theo dõi, chưa có quyền mua.</p>

@@ -1183,7 +1183,7 @@ export function App() {
             <small>VIETNAM TRADING DESK</small>
           </span>
         </a>
-        <div className="nav-label">WORKSPACE</div>
+        <div className="nav-label">PHIÊN & T+</div>
         <button
           className={overview ? 'nav active' : 'nav'}
           onClick={goHome}
@@ -1219,6 +1219,7 @@ export function App() {
         >
           <Boxes size={18} /> Hộp · Kênh · Mẫu hình
         </button>
+        <div className="nav-label desk-group">Danh mục</div>
         <button
           className={screen === 'desk' ? 'nav active' : 'nav'}
           onClick={() => {
@@ -1229,6 +1230,7 @@ export function App() {
         >
           <ShieldCheck size={18} /> Bàn giao dịch
         </button>
+        <div className="nav-label desk-group">Thị trường</div>
         <button
           className={screen === 'institutional' ? 'nav active' : 'nav'}
           onClick={() => {
@@ -1265,6 +1267,7 @@ export function App() {
         >
           <BarChart3 size={18} /> T+ Market Map
         </button>
+        <div className="nav-label desk-group">Nghiên cứu & tích sản</div>
         <button className={screen === 'backtest' ? 'nav active' : 'nav'} onClick={() => openBacktest()}>
           <FlaskConical size={18} /> Backtest Lab
         </button>

@@ -1,0 +1,9 @@
+.ql-today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.ql-today>div{background:#101e30;border:1px solid #273d55;border-radius:9px;padding:14px}
+.ql-today strong{display:block;color:#95decf;font-size:14px;margin-bottom:6px}
+.ql-today>div:nth-child(2) strong{color:#a4c9ff}
+.ql-today>div:last-child strong{color:#e0c589}
+.ql-today button{display:block;width:100%;text-align:left;color:#d7e2ef;background:transparent;border:0;border-top:1px solid #24394f;padding:8px 0;cursor:pointer;font-variant-numeric:tabular-nums}
+.ql-today button:hover{background:#192f44}
+.ql-today small{display:block;font-size:12px;color:#adbfd1;line-height:1.5}
+.ql-today b{margin-right:12px;color:#9fdbf5}

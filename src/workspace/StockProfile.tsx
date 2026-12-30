@@ -1,3 +1,4 @@
+import {Detail} from '../decision/Reasons';
 import {useMemo,useState,type ReactNode} from 'react';
 import {InvestmentRead} from '../decision/InvestmentRead';
 import {ticketEntry} from '../execution';
@@ -14,7 +15,7 @@ import {REGIMES,STRATEGIES} from '../overview/regime-lab';
 import {vnDateFromUnix} from '../quant/dates';
 import './stock-profile.css';
 
-const tabs={price:'Giá và vùng mua',sector:'Ngành',actors:'Tổ chức',fund:'Cơ bản',income:'Cổ tức',study:'Backtest'} as const;
+const tabs={price:'Giá và vùng mua',sector:'Ngành',actors:'Tổ chức',fund:'Cơ bản',income:'Cổ tức',study:'Backtest',strategy:'Các chiến thuật',safety:'Rủi ro T+',saving:'Luận điểm dài hạn',criteria:'Điều kiện'} as const;
 type Tab=keyof typeof tabs;
 
 function Evidence({conclusion,reason,data,link,action}:{
@@ -63,6 +64,7 @@ export default function StockProfile({active,decision,sectorContext,participants
       <div role="group" aria-label="Thông tin chi tiết mã" className="stock-profile-tabs">
         {(Object.keys(tabs) as Tab[]).map(key=><button type="button" key={key} aria-pressed={key===tab} onClick={()=>pick(key)}>{tabs[key]}</button>)}
       </div>
+      {['strategy','safety','saving','criteria'].includes(tab)&&<Detail tab={tab} profile={profile}/>}
       {tab==='price'&&<Evidence conclusion={decision?.finalStatus==='READY'?'Có thể mua theo quyết định phiên':
         decision?.finalStatus==='PROBE'?'Có thể thăm dò theo quyết định phiên':'Điều kiện mua cần đối chiếu'}
         reason={decision?.nextCondition??active.reason} data={<dl><dt>Vùng theo ticket · nghìn đ</dt>

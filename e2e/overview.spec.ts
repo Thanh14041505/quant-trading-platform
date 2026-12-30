@@ -1157,6 +1157,10 @@ test('ưu tiên cá nhân lưu nhật ký và tách vốn theo mã trên desktop
  await page.addInitScript(()=>localStorage.setItem('tplus-ledger-v1-demo','2026-12-01,FPT,MUA,500,20000,15000'));
  await demo(page,false);
  const panel=page.getByRole('region',{name:'Ưu tiên cá nhân'});
+ await panel.getByText(/Hiệu quả thực hiện và hành vi/).click();
+ await expect(panel.getByLabel('Nhóm kết quả thực hiện')).toBeVisible();
+ await panel.getByText(/So vé T[+] theo tiền/).click();
+ await panel.getByLabel(/Tiền khả dụng đã xác nhận/).fill('50000000');
  await panel.getByText(/Nhật ký và cảnh báo giá/).click();
  await panel.getByLabel('Mã theo dõi').selectOption('FPT');
  await panel.getByLabel('Báo khi ≤').fill('999999');
