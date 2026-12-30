@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react';
 import {useEffect,useMemo,useState} from 'react';
 import {appendRecords,loadRecords} from '../desk/storage';
 import {participantCalendar} from '../institutional/participant-history';
@@ -36,6 +37,8 @@ export default function SessionDigest({run,report,analyses,participants,onOpen}:
  },[current?.id]);
  if(!current)return null;
  const changes=prior?digestChanges(prior,current):null;
+ const compact=(items:ReactNode[])=>items.length?<><ul>{items.slice(0,5)}</ul>
+  {items.length>5&&<details><summary>Xem thêm {items.length-5}</summary><ul>{items.slice(5)}</ul></details>}</>:'Chưa ghi nhận';
  const list=(symbols:string[])=>symbols.length?<>{symbols.slice(0,8).map(symbol=>
    <button type="button" key={symbol} className="ov-link" style={{marginRight:8}} onClick={()=>onOpen(symbol)}>{symbol}</button>)}
    {symbols.length>8&&<details><summary>Xem thêm {symbols.length-8} mã</summary>{symbols.slice(8).map(symbol=>
@@ -47,10 +50,10 @@ export default function SessionDigest({run,report,analyses,participants,onOpen}:
    <div className="daily-tasks">
     <section className="daily-task"><h3>Mới đạt mua hoặc thăm dò</h3>{list(changes.newlyEligible)}</section>
     <section className="daily-task"><h3>Gãy hỗ trợ đã ghi</h3>
-     {changes.breaks.length?<ul>{changes.breaks.map(row=><li key={row.symbol}>
-      <button type="button" className="ov-link" onClick={()=>onOpen(row.symbol)}>{row.symbol}</button> · {price(row.support)}</li>)}</ul>:'Chưa ghi nhận'}</section>
-    <section className="daily-task"><h3>Ngành đổi hạng</h3>{changes.ranks.length?<ul>{changes.ranks.map(row=>
-     <li key={row.name}>{row.name} · {row.from} → {row.to}</li>)}</ul>:'Chưa ghi nhận'}</section>
+     {compact(changes.breaks.map(row=><li key={row.symbol}>
+      <button type="button" className="ov-link" onClick={()=>onOpen(row.symbol)}>{row.symbol}</button> · {price(row.support)}</li>))}</section>
+    <section className="daily-task"><h3>Ngành đổi hạng</h3>{compact(changes.ranks.map(row=>
+     <li key={row.name}>{row.name} · {row.from} → {row.to}</li>))}</section>
     <section className="daily-task"><h3>Khối ngoại đảo chiều</h3>
      <div>Sang mua ròng · {list(changes.foreign.filter(x=>x.positive).map(x=>x.symbol))}</div>
      <div>Sang bán ròng · {list(changes.foreign.filter(x=>!x.positive).map(x=>x.symbol))}</div></section>

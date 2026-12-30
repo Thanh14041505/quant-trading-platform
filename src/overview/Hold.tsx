@@ -31,10 +31,12 @@ function Aggregates({rows,asOf}:{rows:Metrics[];asOf:string}){
         return [r.value];
       });
       dates.sort();
-      const mid=median(values);
+      const sparse=key==='roe'&&(values.length<3||values.length<rows.length*.7);
+      const mid=sparse?null:median(values);
       return <div key={key}><small>{{pe:'P/E',pb:'P/B',roe:'ROE'}[key]}</small>
         <strong>{mid==null?'—':key==='roe'?fmt(mid*100,1)+'%':fmt(mid,2)+'×'}</strong>
         <small>{values.length}/{rows.length} mã</small>
+        {sparse&&<small>Ẩn trung vị · cần ≥3 mã và ≥70% rổ</small>}
         {dates.length>0&&<small>{dates[0]===dates.at(-1)?displayDay(dates[0]):dates.filter(d=>d===asOf).length+' đúng phiên'}</small>}
       </div>;
     })}</div>

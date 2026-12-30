@@ -1,3 +1,5 @@
+import {InvestmentRead,band} from '../decision/InvestmentRead';
+import type {InvestmentProfile} from '../decision/action-plan';
 import {DividendBadge} from '../overview/DividendBadge';
 import {CandidateConditions} from '../overview/CandidateConditions';
 import {pickPlan,scannerPlan} from '../overview/candidate-plan';
@@ -79,12 +81,12 @@ function ScoreBars({ p }: { p: Pick }) {
   ))}</div>;
 }
 
-function PickCard({ p, onOpen, sectorContext, asOf, volumeRead, decision, dividendDates }: { p: Pick; dividendDates?:readonly string[]; decision?:DecisionRecord; volumeRead?:PvRead; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
+function PickCard({ profile, p, onOpen, sectorContext, asOf, volumeRead, decision, dividendDates }: { profile?:InvestmentProfile; p: Pick; dividendDates?:readonly string[]; decision?:DecisionRecord; volumeRead?:PvRead; onOpen?: OpenSetup; sectorContext: SectorContext; asOf:string }) {
   const [open, setOpen] = useState(false);
   const showChart = () => onOpen?.(p.symbol,p.structureSelected ? p.structure : undefined);
   const entry = p.rangeEntry;
   return <div className="rc-card" data-state={entry?.state}>
-    {entry && <p className={'rc-entry-status' + (entry.state === 'IN_RANGE' ? ' in-range' : '')}>{p.label}</p>}
+    {entry && p.category!=='hold' && <p className={'rc-entry-status' + (entry.state === 'IN_RANGE' ? ' in-range' : '')}>{p.label}</p>}
     <div className="rc-card-top" onClick={() => setOpen(o => !o)}>
       <div className="rc-sym">
         <button className="rc-ticker" onClick={e => { e.stopPropagation(); showChart(); }}>{p.symbol}</button>
@@ -105,7 +107,7 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead, decision, divide
     <div className="rc-meta">
       <span><InfoKind of="price"/>Giá <b>{priceFmt(p.price)}</b></span>
       {entry&&<>
-        <span><InfoKind of="levels"/>Vùng quan sát <b>{entry.reference?zoneText(entry.reference):'—'}</b></span>
+        <span><InfoKind of="levels"/>Vùng quan sát {p.category==='hold'&&!p.stage2?'MA20 tuần/tháng ':''}<b>{p.category==='hold'?band(entry.reference):entry.reference?zoneText(entry.reference):'—'}</b></span>
         <span className="qr-risk">Vô hiệu <b>{p.stop!=null?priceFmt(p.stop):'—'}</b></span>
         <span>Cản gần <b>{entry.resistance?priceFmt(entry.resistance.price):'—'}</b></span>
       </>}
@@ -117,7 +119,12 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead, decision, divide
       {!entry && p.rr != null && <span><InfoKind of="economics"/>R:R ròng tại giá phiên <b>{fmt(p.rr, 2)}×</b></span>}
       <span className="rc-tf"><InfoKind of="horizon"/>{p.timeframe}</span>
     </div>
-    <CandidateConditions plan={p.category==='tplus'&&decision?scannerPlan(decision):pickPlan(p)}/>
+    {p.category==='hold'&&entry?<p className="rc-thesis">
+      {p.strategy==='Hold theo xu hướng W/M'||p.stage2?'Kỹ thuật · ':''}
+      {entry.entry?'Vùng đủ biên sau phí '+band(entry.entry):'Chưa có vùng đủ biên sau phí'} · {p.incomePlan?.eligible&&profile?.long?.tier!=='GOM'?'Đạt bộ lọc thu nhập riêng':p.label}
+      {entry.constraint&&' · '+entry.constraint}
+    </p>:<CandidateConditions plan={p.category==='tplus'&&decision?scannerPlan(decision):pickPlan(p)}/>}
+    {profile&&p.category==='hold'&&<InvestmentRead profile={profile}/>}
     {p.incomePlan&&<p className="rc-thesis">{p.incomePlan.detail}</p>}
     {p.category==='tplus'&&<DividendBadge dates={dividendDates}/>}
     <MarkHeld symbol={p.symbol}/>
@@ -152,9 +159,9 @@ function PickCard({ p, onOpen, sectorContext, asOf, volumeRead, decision, divide
   </div>;
 }
 
-function PickList({ picks, empty, onOpen, sectorContext, asOf, volumeReads, decisions, dividendNotices }: { picks: Pick[]; dividendNotices?:RecommendReport['dividendNotices']; decisions:ReadonlyMap<string,DecisionRecord>; volumeReads:ReadonlyMap<string,PvRead|undefined>; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
+function PickList({ investment, picks, empty, onOpen, sectorContext, asOf, volumeReads, decisions, dividendNotices }: { investment?:RecommendReport['investment']; picks: Pick[]; dividendNotices?:RecommendReport['dividendNotices']; decisions:ReadonlyMap<string,DecisionRecord>; volumeReads:ReadonlyMap<string,PvRead|undefined>; empty: string; onOpen?: OpenSetup; sectorContext:SectorContext; asOf:string }) {
   if (!picks.length) return <p className="rc-empty">{empty}</p>;
-  return <Browse rows={picks} label="mã hoặc ngành" identify={p=>p.symbol+" "+(p.sector?.name??"")}>{items=><div className="rc-list">{items.map(p => <PickCard key={p.symbol} p={p} decision={decisions.get(p.symbol)} dividendDates={dividendNotices?.[p.symbol]} volumeRead={volumeReads.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>}</Browse>;
+  return <Browse rows={picks} label="mã hoặc ngành" identify={p=>p.symbol+" "+(p.sector?.name??"")}>{items=><div className="rc-list">{items.map(p => <PickCard profile={investment?.profiles.get(p.symbol)} key={p.symbol} p={p} decision={decisions.get(p.symbol)} dividendDates={dividendNotices?.[p.symbol]} volumeRead={volumeReads.get(p.symbol)} onOpen={onOpen} sectorContext={sectorContext} asOf={asOf}/>)}</div>}</Browse>;
 }
 
 function RoomList(props:Parameters<typeof PickList>[0]){
@@ -270,13 +277,14 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
     wyckoff:wyckoffRows.filter(row=>row.focus).length,
     sector:confirmedWaves.length,
     tplus:report.tplus.length,
-    hold:new Set([...report.technicalHold,...report.hold].filter(p=>p.rangeEntry?.state==='IN_RANGE').map(p=>p.symbol)).size,
-    accumulate:report.accumulate.filter(p=>p.rangeEntry?.state==='IN_RANGE').length,
+    hold:new Set([...report.technicalHold,...report.hold,...report.holdWatch].map(p=>p.symbol)).size,
+    accumulate:report.accumulate.length,
     reversal:report.reversal.length,
     strategy:report.byStrategy.length,
   } : {};
   const tabs=<div className="rc-tabs qr-nav" role="group" aria-label="Chuyên mục khuyến nghị">{TABS.map((t,index)=><button key={t.id} aria-pressed={tab===t.id} className={tab===t.id?'active':''} onClick={e=>{const host=e.currentTarget.closest("[data-workspace]");setTab(t.id);if(host&&host.getBoundingClientRect().top<0)requestAnimationFrame(()=>host.querySelector(".qr-nav")?.scrollIntoView({block:"start"}));}}><i aria-hidden="true">{String(index+1).padStart(2,"0")}</i>{t.label}
     {tabCounts[t.id]!=null&&<span>{tabCounts[t.id]}</span>}
+    {t.id==='hold'&&<small> · gồm mã chờ</small>}
     {t.id==='tplus'&&!!report?.fast?.rows.length&&<small> · {report.fast.rows.length} mã có mẫu</small>}
   </button>)}</div>;
   const sectors=tab==='sector'&&<>
@@ -317,7 +325,7 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
   const pendingStructure = structureRows.filter(row=>row.status!=='READY');
   const scannerWatch = report.watch.filter(p=>!p.structureSelected);
   const volumeReads=new Map(analyses.map(a=>[a.row.symbol,a.priceVolume?.session===report.asOf?a.priceVolume:undefined]));
-  const pickContext={sectorContext,asOf:report.asOf,volumeReads,dividendNotices:report.dividendNotices,decisions:new Map(report.decisionRun?.records.map(row=>[row.symbol,row]))};
+  const pickContext={investment:report.investment,sectorContext,asOf:report.asOf,volumeReads,dividendNotices:report.dividendNotices,decisions:new Map(report.decisionRun?.records.map(row=>[row.symbol,row]))};
   return <Positions value={holdings}><section className="rc-screen">
     {/* ---- Tóm tắt: Hôm nay nên làm gì ---- */}
     <div className={'rc-summary' + (s.strongBear ? ' bear' : '')}>

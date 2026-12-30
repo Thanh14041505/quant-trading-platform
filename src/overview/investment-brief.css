@@ -1,0 +1,23 @@
+.daily-brief .brief-heading,.brief-plans header,.brief-search,.brief-search label,.brief-markets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daily-brief .brief-heading,.brief-plans header{justify-content:space-between}
+.daily-brief .brief-heading h2,.brief-plans h3{margin:0}
+.brief-markets{gap:6px 18px;color:var(--muted);font-size:13px}
+.brief-markets b{color:var(--text)}
+.brief-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.brief-plans section{background:#0d1928;border:1px solid #273b52;border-radius:10px;padding:12px 14px;min-width:0}
+.brief-plans header{margin-bottom:6px}
+.brief-plans header button,.brief-search button{color:var(--mint);font-size:12px}
+.brief-plans small,.brief-search small{color:#a1b9cc;line-height:1.5}
+.hz .brief-row{display:flex;width:100%;align-items:baseline;gap:10px;padding:7px 0;text-align:left;border:none;border-top:1px solid #203146;border-radius:0;font-size:13px;font-variant-numeric:tabular-nums}
+.brief-row b{color:var(--ice);min-width:3em}
+.hz .brief-row:hover,.hz .brief-row[aria-pressed=true]{background:#183447}
+.brief-search{margin-bottom:10px;font-size:13px}
+.brief-search input{max-width:175px;padding:6px 9px;border:1px solid #314960;border-radius:7px;background:#081422;color:inherit}
+.investment-read{border-left:2px solid var(--mint);background:#102131;padding:8px 12px;margin:10px 0;line-height:1.55;font-size:13px;overflow-wrap:anywhere}
+.investment-read p{margin:3px 0;color:#c2d1e2}
+.investment-read strong{color:#edf7ff}
+.investment-evidence summary{color:var(--ice);cursor:pointer}
+#plan-long,#plan-short{scroll-margin-top:100px}
+.daily-brief .brief-more summary{color:var(--ice);cursor:pointer}
+.daily-brief .daily-brief-grid{margin-top:8px}
+@media(max-width:780px){.brief-plans,.daily-brief .daily-brief-grid{grid-template-columns:minmax(0,1fr)}}

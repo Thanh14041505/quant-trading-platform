@@ -1,3 +1,4 @@
+import {InvestmentBrief} from './InvestmentBrief';
 import {SectorHeatmap} from './SectorHeatmap';
 
 import {useMemo,useState} from 'react';
@@ -70,9 +71,19 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
   const sectorNames=[...new Set(views.flatMap(v=>v.sectors.map(s=>s.name)))].filter(n=>n.toLowerCase().includes(term.toLowerCase().trim()));
   if(brief){
     const sectors=views.find(v=>v.h===5)?.sectors.filter(s=>s.share>=MIN_SECTOR_SHARE).slice(0,3)??[];
+    const current=report?.asOf===asOf&&!report.provisional?report:null;
+    const book=current?.investment;
     return <section className="ov-card hz daily-brief" aria-label="Tóm tắt cuối phiên">
-      <h2>{stance.label}</h2>
-      <p>{stance.note}{stale&&<> <strong className="amber-text">Dữ liệu cũ · cần quét lại</strong></>}</p>
+      <div className="brief-heading"><h2>{demo?'Demo · ':''}{stance.label}</h2><small>VNINDEX · {asOf}</small></div>
+      <p>{current?.summary.marketText||stance.note}{stale&&<> <strong className="amber-text">Dữ liệu cũ · cần quét lại</strong></>}</p>
+      <div className="brief-markets">
+        {(['short','medium','long'] as const).map((key,i)=><span key={key}>{['Ngắn','Trung','Dài'][i]} hạn <b>{stance.trends[key]?TREND[stance.trends[key]]:'—'}</b></span>)}
+        <span>Trên MA50 <b>{stance.breadth==null?'—':stance.breadth.toFixed(0)+'%'}</b></span>
+        <span>Ngành hút tiền <b>{current?.summary.topSectors.join(' · ')||'Chưa xác nhận'}</b></span>
+      </div>
+      {book&&!stale?<InvestmentBrief key={book.parent} book={book} demo={demo} onOpen={onOpen}/>:
+        <p>{stale||report?.provisional?'Quét lại giá đã chốt để xem kế hoạch.':'Chờ kết quả cùng phiên.'}</p>}
+      <details className="brief-more" open={!book}><summary>Ngành dẫn dắt và mã nổi bật theo giá</summary>
       <div className="daily-brief-grid">
        <div><h3>Ngành dẫn dắt · 5 phiên</h3>{sectors.length?<ol>{sectors.map(sector=>
         <li key={sector.name}><b>{sector.name}</b> <span className={tone(sector.change)}>{pct(sector.change)}</span>
@@ -80,7 +91,7 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
        <div><h3>Nên xem trước</h3>{picks.length?<ul>{picks.slice(0,5).map(pick=>
         <li key={pick.symbol}><button type="button" onClick={()=>onOpen(pick.symbol)}>{pick.symbol}</button>
          <small> · {pick.actionable?'Có quyết định để xem':'Đang theo dõi'}</small></li>)}</ul>:<p>Chưa có mã đạt bộ lọc.</p>}</div>
-      </div>
+      </div></details>
     </section>;
   }
   return <section className="ov-card hz" aria-label="Toàn cảnh đa khung">

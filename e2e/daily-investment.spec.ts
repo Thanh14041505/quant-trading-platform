@@ -125,3 +125,52 @@ test('Chạy cuối ngày thêm mã đang giữ vào đúng phiên, giữ nguyê
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('tplus.settings')!).watchlist)).not.toContain('ACB');
  expect(errors).toEqual([]);
 });
+
+test('Mở sáng hôm sau dùng lịch mới, giá phiên trước và cùng hồ sơ tích sản trên hai màn hình',async({page})=>{
+ const errors=await prepare(page);
+ const stamp=Date.parse('2026-12-12T09:00:00+07:00');
+ await page.clock.setFixedTime(new Date(stamp));
+ await page.route('**/api/market?*',route=>route.fulfill({json:pricePacket(new URL(route.request().url()).searchParams.get('symbols')!.split(','))}));
+ await page.goto('/#overview');
+ const price=pricePacket(['VCB']).series.VCB.candles.at(-1)!.close;
+ await page.evaluate(async({price,day,stamp})=>{
+   const symbol='VCB',quote={date:day,unit:'VND',basis:'UNADJUSTED_CLOSE',price};
+   const fiscalDate='2026-09-30';
+   const bundle={symbol,schema:1,statementForm:'BANK',fiscalDate,quote,fetchedAt:stamp,
+     ratios:{pb:{date:day,value:1},bvps:{date:day,value:price},roe:{date:fiscalDate,value:.18},roa:{date:fiscalDate,value:.015}},
+     fiscalDetails:{date:fiscalDate,values:{profitGrowth:.2,nim:.04,llr:1,npl:.01}},
+     referenceStats:{pb:{asOf:day,current:1,ready:true,years:3,median:1.4,percentile:30,n:750}}};
+   const packet={asOf:'2026-12-12',stamp,quote,rows:[{code:symbol,type:'DIVIDEND',group:'investorRight',locale:'VN',
+     dividend:price*.117,disclosureDate:'2026-08-05',effectiveDate:'2026-08-15'}]};
+   await new Promise<void>((resolve,reject)=>{
+     const req=indexedDB.open('tplus-fundamental-v1',1);
+     req.onupgradeneeded=()=>req.result.createObjectStore('records');
+     req.onerror=()=>reject(req.error);
+     req.onsuccess=()=>{
+       const tx=req.result.transaction('records','readwrite');
+       tx.objectStore('records').put(bundle,'company:'+symbol);
+       tx.objectStore('records').put(packet,'income:'+symbol);
+       tx.oncomplete=()=>{req.result.close();resolve();};
+       tx.onerror=()=>reject(tx.error);
+     };
+   });
+ },{price,day,stamp});
+ await page.getByRole('button',{name:'Chuẩn bị cuối phiên'}).click();
+ await expect(page.getByLabel('Độ mới theo nguồn')).toContainText('1/5 mã đã kiểm tra lịch');
+ const brief=page.getByRole('region',{name:'Tóm tắt cuối phiên'});
+ await brief.getByRole('searchbox').fill('VCB');
+ await expect(brief).toContainText('kiểm tra cổ tức đặc biệt');
+ await expect(brief).toContainText('11.7%');
+ await brief.screenshot({path:test.info().outputPath("tom-tat-1440.png")});
+ await expect(page.getByRole('region',{name:'kế hoạch dài hạn'})).toContainText('Rà soát cổ tức');
+ await page.setViewportSize({width:390,height:844});
+ await brief.screenshot({path:test.info().outputPath("tom-tat-390.png")});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await brief.getByRole('button',{name:'Mở VCB'}).click();
+ await expect(page.getByRole('region',{name:'Hồ sơ mã'})).toContainText('kiểm tra cổ tức đặc biệt');
+ await page.goto("/#hold");
+ await page.getByRole("tab",{name:"Cổ tức",exact:true}).click();
+ await expect(page.locator(".income-panel .yield-board")).toContainText("Đã quét quyền 1/5 mã");
+ await expect(page.locator(".income-panel")).toContainText("11.70%");
+ expect(errors).toEqual([]);
+});
