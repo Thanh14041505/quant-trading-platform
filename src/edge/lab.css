@@ -1,0 +1,15 @@
+.ql-lab {min-width:0;line-height:1.55}
+.ql-lab details {padding:8px 0}
+.ql-lab summary {cursor:pointer;color:#92dfdb}
+.ql-lab p,.ql-lab label,.ql-metrics span {color:#b5c7dc;font-size:13px}
+.ql-line {display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:10px 0;border:none}
+.ql-line input:not([type=checkbox]),.ql-line select {display:block;padding:8px;background:#111f32;color:#e3efff;border:1px solid #33465e;border-radius:6px}
+.ql-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:12px 0}
+.ql-metrics span {padding:10px 12px;background:#0c1625;border-radius:6px}
+.ql-metrics b {display:block;color:#e5eefb;font-size:15px}
+.ql-scroll {overflow:auto;max-height:490px}
+.ql-scroll table {border-collapse:collapse;width:100%;font-size:13px}
+.ql-scroll :is(th,td) {text-align:left;padding:9px;vertical-align:top;border-bottom:1px solid #253144;white-space:nowrap}
+.ql-scroll th {position:sticky;top:0;background:#0c1524;z-index:1}
+.ql-scroll td:first-child {white-space:normal;min-width:280px}
+.ql-scroll details[open] {min-width:480px}

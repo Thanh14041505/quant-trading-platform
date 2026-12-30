@@ -1118,3 +1118,16 @@ test('Desktop · lối tắt Market Map, chế độ Backtest và chuyển mã H
   await expect(page.getByLabel('Mã Hold trước')).toBeDisabled();
   await noOverflow(page);
 });
+
+test('ma trận desktop chạy trong worker, xem chéo lệnh và tín hiệu',async({page},info)=>{
+ await demo(page,false);
+ await page.getByRole('button',{name:'Nghiên cứu',exact:true}).click();
+ const region=page.getByRole('region',{name:'Ma trận chiến thuật'});
+ await region.getByRole('button',{name:'Kiểm định chiến thuật'}).click();
+ await expect(region.locator('tbody').first().locator('tr')).toHaveCount(80,{timeout:45000});
+ await region.getByLabel('Lọc phương pháp hoặc vai trò').fill('CLOUD52');
+ await region.locator('tbody').first().locator('summary').first().click();
+ await expect(region.getByText(/Ba lượt cuốn chiếu/)).toBeVisible();
+ await noOverflow(page);
+ await region.screenshot({path:info.outputPath('chien-thuat-1440.png')});
+});
