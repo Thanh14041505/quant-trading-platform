@@ -1,4 +1,5 @@
 import {lazy,Suspense} from 'react';
+const Reasons=lazy(()=>import('./Reasons').then(m=>({default:m.Reasons})));
 const FitNote=lazy(()=>import('../edge/FitNote'));
 import {longLabels,type InvestmentProfile,type LongPlan} from './action-plan';
 
@@ -23,7 +24,7 @@ export function InvestmentRead({profile}:{profile:InvestmentProfile}){
    <p><strong>{profile.symbol} · {vnd(decision.price)} đ</strong> · {profile.day}</p>
    <p><strong>T+ · {t==='READY'?'Có thể mua':t==='PROBE'?'Thăm dò':t==='UNKNOWN'?'Thiếu dữ liệu':t==='WAIT'?'Chờ':'Chưa mở mua'}</strong>
      {short&&<> · {vnd(short.zone.low)} – {vnd(short.zone.high)} đ · SL {vnd(short.stop)} đ ({short.distanceSL>0?short.distanceSL.toFixed(1)+'% từ giá phiên':'đã chạm SL'})</>}</p>
-   <Suspense fallback={null}><FitNote profile={profile}/></Suspense>
+   <Suspense fallback={null}><Reasons decision={decision}/><FitNote profile={profile}/></Suspense>
    <p><strong>Tích sản · {long?longLabels[long.tier]:'Chưa vào danh sách'}</strong> · {long?.reason??why}</p>
    {!long&&profile.yieldPct!=null&&profile.yieldPct>=10&&<p className="amber-text">Cổ tức 12 tháng {profile.yieldPct.toFixed(1)}% · kiểm tra cổ tức đặc biệt và nguồn chi trả.</p>}
    {long&&<>
