@@ -6,7 +6,7 @@ import {sectorHistory} from '../hold/client.mjs';
 import {readRecord,writeRecord} from '../hold/storage.mjs';
 import {closedDaily} from '../money-flow/pack';
 import {vnDateFromUnix} from '../quant/dates';
-import {lists,theses,quadrant,valuationGap,validatePack,zone} from './valuation.mjs';
+import {lists,theses,screenedQuadrant,discountLabel,valuationGap,validatePack,zone} from './valuation.mjs';
 import {evaluate,periods} from './simulation.mjs';
 import {tapeAt} from './monitor.mjs';
 import observed from '../../docs/examples/sector-finfo-2026-06.json';
@@ -26,7 +26,8 @@ function Pick({label,value,values,set}){
 function snapshot(row,metric,years){
  const profile=livePolicy(row.symbol,row.industry?.name,row.form);
  const key=metric==='auto'?profile?.metric:metric,s=row.val?.stats?.[key]?.[years],p=s?.percentile;
- const evidence=profile?sectorEvidence(profile,row,today(),p):null;
+ const cutoff=row.valuationDay??today();
+ const evidence=profile?sectorEvidence(profile,row,cutoff,p):null;
  const sig=evidence?.signal??sectorSignal(null,p,{}),gap=valuationGap(row.val?.[key],s?.median);
  if(profile){
   const warnings=[...evidence.failures];
@@ -37,7 +38,8 @@ function snapshot(row,metric,years){
    sig.detail=warnings.join(' · ');
   }
  }
- return {row,key,s,p,gap,profile,inputs:snapshotInputs(row,today()),...sig,q:quadrant(p,sig.m)};
+ return {row,key,s,p,gap,profile,inputs:snapshotInputs(row,cutoff),...sig,q:screenedQuadrant(p,sig.m,
+  evidence?.quality&&row.fund?.sectorQuality&&key===profile.metric&&sig.quality&&sig.m>0&&p>=10)};
 }
 function History({snaps,work,busy}){
  const [selected,setSelected]=useState(''),[stored,setStored]=useState(null);
@@ -163,9 +165,9 @@ export default function CyclePanel({records,feeds,membership,symbols,onSymbol,on
  const shown=ranked.filter(r=>(!group||r.profile?.id===group)&&(filter==='Tất cả'||filter===r.state));
  return <><Monitor feeds={feeds} membership={membership} symbols={symbols} onIndustries={onIndustries} busy={busy}/><section className="panel hl-section"><h2>Định giá × chu kỳ kinh doanh</h2><div className="hl-control-actions"><Pick label="Watchlist nghiên cứu" value={wl} set={selectList} values={Object.keys(lists).map(k=>[k,k])}/><button disabled={busy} onClick={()=>onList(lists[wl].split(' ').join(', '))}>Dùng danh sách này</button><button disabled={busy||!records.length} onClick={onFiscal}>Tải chỉ tiêu theo kỳ cho danh sách</button><Pick label="Multiple" value={metric} set={setMetric} values={ [['auto','Tự chọn theo ngành'],['pe','P/E'],['pb','P/B']] }/><Pick label="Lịch sử" value={years} set={x=>setYears(Number(x))} values={[1,3,5,10].map(k=>[k,k+' năm'])}/><Pick label="Ngành tích sản" value={group} set={setGroup} values={[['','Tất cả ngành'],...livePolicies.map(p=>[p.id,p.name])]}/><Pick label="Lọc trạng thái" value={filter} set={setFilter} values={['Tất cả',...states].map(k=>[k,k])}/></div>
  <p>Watchlist {wl}: {lists[wl]}. Sau khi chọn danh sách, đồng bộ cơ bản và tải lịch sử P/E, P/B. Để có trục kinh doanh, mở mã và tải chỉ tiêu theo kỳ.</p>
- <p>Trái: định giá dưới P50 · Phải: từ P50. Hàng trên: động lượng TTM YoY theo ngành dương. Hàng dưới: âm. Chạm tên mã để xem kỳ báo cáo và dữ liệu gốc.</p>
- <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>{['Accumulate','Quality hold','Value trap?','High risk'].map((q,i)=><div key={q} style={{padding:14,background:['#15392e','#203444','#443722','#432c32'][i],color:'#fff',borderRadius:8}}><b>{q}</b><div>{shown.filter(r=>r.q===q).map(r=><button key={r.row.symbol} onClick={()=>onSymbol(r.row.symbol)}>{r.row.symbol}</button>)}{!shown.some(r=>r.q===q)&&'—'}</div></div>)}</div>
- <Table labels={['Mã','Multiple','Median '+years+'N','Median 3N / 5N','Median cùng ngành (số mã)','Vùng định giá','Chiết khấu','Dư địa về median¹','Động lượng theo ngành','Phân loại','Kiểm tra theo ngành']} rows={shown.map(({row,key,s,p,m,state,gap,profile,detail,peers,inputs})=>[row.symbol,<button onClick={()=>onSymbol(row.symbol)}>{row.symbol}</button>,(key?.toUpperCase()||'—')+' '+n(row.val?.[key]),n(s?.median),[3,5].map(y=>n(row.val?.stats?.[key]?.[y]?.median)).join(' / '),n(peers.median)+' ('+peers.count+')',zone(p)||'Thiếu lịch sử',pct(gap?.discount),pct(gap?.upside),pct(m),state,profile?<details><summary>{profile.name} · {detail}</summary>{profile.rules.map(r=><div key={r.field}>{ruleText(r)} · thực tế {r.field==='debtEquity'?n(inputs[r.field])+'×':pct(inputs[r.field])}</div>)}<small>{profile.note}</small></details>:detail])}/>
+ <p>Trái: định giá dưới P50 · Phải: từ P50. Hai nhóm đầu cần đạt chất lượng ngành, khớp định giá, từ P10 và động lượng kinh doanh dương. Accumulate còn cần dưới P50. Đây là bộ lọc cơ bản, cần xem thêm vùng giá. Chạm tên mã để xem kỳ báo cáo và dữ liệu gốc.</p>
+ <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>{['Accumulate','Quality hold','Value trap?','High risk','Chưa xác nhận'].map((q,i)=><div key={q} style={{padding:14,background:['#15392e','#203444','#443722','#432c32','#293444'][i],color:'#fff',borderRadius:8}}><b>{q}</b><div>{shown.filter(r=>r.q===q).map(r=><button key={r.row.symbol} onClick={()=>onSymbol(r.row.symbol)}>{r.row.symbol}</button>)}{!shown.some(r=>r.q===q)&&'—'}</div></div>)}</div>
+ <Table labels={['Mã','Multiple','Median '+years+'N','Median 3N / 5N','Median cùng ngành (số mã)','Vùng định giá','So với trung vị','Dư địa về median¹','Động lượng theo ngành','Phân loại','Kiểm tra theo ngành']} rows={shown.map(({row,key,s,p,m,state,gap,profile,detail,peers,inputs})=>[row.symbol,<button onClick={()=>onSymbol(row.symbol)}>{row.symbol}</button>,(key?.toUpperCase()||'—')+' '+n(row.val?.[key]),n(s?.median),[3,5].map(y=>n(row.val?.stats?.[key]?.[y]?.median)).join(' / '),n(peers.median)+' ('+peers.count+')',zone(p)||'Thiếu lịch sử',discountLabel(gap?.discount),pct(gap?.upside),pct(m),state,profile?<details><summary>{profile.name} · {detail}</summary>{profile.rules.map(r=><div key={r.field}>{ruleText(r)} · thực tế {r.field==='debtEquity'?n(inputs[r.field])+'×':pct(inputs[r.field])}</div>)}<small>{profile.note}</small></details>:detail])}/>
  <p>¹ Giả định EPS hoặc BVPS giữ nguyên. Ví dụ 0,9x về 1,5x tương ứng chiết khấu 40% và dư địa 66,7%. Các ngưỡng là giả thuyết nghiên cứu. Mã chưa xác định ngành sẽ báo thiếu dữ liệu. P/E hoặc P/B chọn thủ công sẽ thay multiple khi lọc và khi backtest.</p></section>
  <History snaps={snaps} work={work} busy={busy}/><details className="panel hl-section"><summary>Quy tắc theo ngành</summary><Table labels={['Ngành','Định giá','Chiến thuật','Vùng vào / thoát','Chất lượng tối thiểu','Động lượng YoY','Đối chiếu chuyên sâu']} rows={livePolicies.map(p=>[p.id,p.name,p.metric.toUpperCase(),p.playbook.name,'P10–<P'+p.playbook.entry+' / ≥P'+p.playbook.exit,p.rules.map(ruleText).join(', '),p.momentum.map(k=>fields[k]).join(' + '),p.note])}/></details><details className="panel hl-section"><summary>Thời điểm rà soát theo mục đích nắm giữ</summary><Table labels={['Phong cách','Mã để nghiên cứu','Luận điểm','Khi nào rà soát']} rows={theses.map(x=>[x[0],...x])}/></details><Scenario/><Study metric={metric} years={years}/></>;
 }

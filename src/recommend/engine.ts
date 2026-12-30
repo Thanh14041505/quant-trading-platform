@@ -96,6 +96,7 @@ export interface SectorFlow {
 export interface RecommendReport {
   dividendNotices?:Readonly<Record<string,readonly string[]>>;
   longBasket?:ReturnType<typeof import('../overview/long-basket').longBasket>;
+  investment?:import('../decision/action-plan').InvestmentBook;
   horizonRecords?:HorizonRecord[];
   horizonRun?:import('../decision/horizons').HorizonRun;
   decisionRun?:import('../decision/record').DecisionRun;
@@ -357,6 +358,8 @@ function buildTplus(a: Analysis, focus: FocusRead | undefined, st: StructRead, e
 }
 
 export interface HoldEvidence {
+  ratioDate?:string;
+  momentum?:number|null;
   balance?:{bank:boolean;debtEquity:number|null;npl:number|null;llr:number|null};
   income?:Income;
   receivedAt?:number;

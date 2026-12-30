@@ -164,3 +164,16 @@ test('no stale or future prices, special income, broken support or yield traps i
     /vùng giá/
   );
 });
+
+test('Lịch tải sáng hôm sau dùng cho phiên đã đóng, không đưa công bố mới vào yield cũ',()=>{
+ const next=new Date(clock+86400000).toISOString().slice(0,10);
+ const after=clock+86400000;
+ const later={...packet,asOf:next,stamp:after,rows:[...packet.rows,
+   {...packet.rows[0],effectiveDate:day,disclosureDate:next,dividend:50000}]};
+ const result=cashScreen(['AAA'],feeds,{},{AAA:later},{},after);
+ assert.equal(result.scanned,1);
+ assert.equal(result.rows[0].yieldPct,6);
+ const noQuote=cashScreen(['AAA'],feeds,{},{AAA:{...later,quote:null}},{},after);
+ assert.equal(noQuote.scanned,1);
+ assert.equal(noQuote.rows.length,0);
+});

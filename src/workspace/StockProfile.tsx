@@ -1,4 +1,5 @@
 import {useMemo,useState,type ReactNode} from 'react';
+import {InvestmentRead} from '../decision/InvestmentRead';
 import {ticketEntry} from '../execution';
 import {billions,displayHistory} from '../institutional/display';
 import {participantCalendar} from '../institutional/participant-history';
@@ -36,6 +37,7 @@ export default function StockProfile({active,decision,sectorContext,participants
 }){
   const [tab,pick]=useState<Tab>('price');
   const {symbol}=active.row,day=active.feed.sessionDate;
+  const profile=report?.investment?.day===day?report.investment.profiles.get(symbol):undefined;
   const sector=sectorContext.bySymbol[symbol]?.industry;
   const ticket=decision?.finalTicket??decision?.rawTicket??active.ticket;
   const zone=ticketEntry(ticket);
@@ -57,6 +59,7 @@ export default function StockProfile({active,decision,sectorContext,participants
     <section className="panel stock-profile" aria-label="Hồ sơ mã">
       <header><div><h2>{symbol}</h2><p>{sector?.name||'Thiếu phân ngành'} · Phiên {day}</p></div>
         <div><small>Giá quan sát · nghìn đ</small><strong>{price(active.row.price)}</strong></div></header>
+      {profile&&<InvestmentRead profile={profile}/>}
       <div role="group" aria-label="Thông tin chi tiết mã" className="stock-profile-tabs">
         {(Object.keys(tabs) as Tab[]).map(key=><button type="button" key={key} aria-pressed={key===tab} onClick={()=>pick(key)}>{tabs[key]}</button>)}
       </div>

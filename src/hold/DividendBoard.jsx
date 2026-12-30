@@ -6,7 +6,8 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {holdEvidence} from '../recommend/fundamentals.mjs';
 import {dividendMatch,dividendRead,loadDividends,priceDay,usableQuote} from './dividends.mjs';
 import {positionPlan} from './position-plan.mjs';
-import {writeRecord} from './storage.mjs';
+import {validPacket} from './calendar-packet';
+import {readRecord,writeRecord} from './storage.mjs';
 import {today} from './catalog.mjs';
 import './dividends.css';
 
@@ -35,7 +36,7 @@ function DividendRow({row,onOpen}){
       <small>Tiền mặt 12 tháng</small>
       <b className="income-yield">{pct(d.yieldPct)}</b>
       <span>{amount(d.cash12)} / CP</span>
-      {d.yieldPct>=10&&<small className="income-warn">Tỷ suất cao · kiểm tra khoản bất thường và rủi ro giảm giá</small>}
+      {d.yieldPct>=10&&<small className="income-warn">Tỷ suất cao · kiểm tra cổ tức đặc biệt và rủi ro giảm giá</small>}
       <div className="income-years" aria-label="Năm có quyền tiền mặt">{d.annual.slice().reverse().map(a=>
         <span key={a.year} title={a.year+(a.observed?' · Có quyền tiền mặt':' · Chưa ghi nhận')} className={a.observed?'observed':''}>{String(a.year).slice(2)}</span>)}</div>
       <small>{d.regular?'Đều 3 năm liên tiếp':'Chưa đủ chuỗi 3 năm'}</small>
@@ -84,13 +85,26 @@ function DividendScan({settings,symbols,companies,feeds,apiKey,financials,missin
   const [packets,setPackets]=useState({}),[filter,setFilter]=useState(initial);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[limit,setLimit]=useState(12);
   const controller=useRef(null);
+  // DividendScan được tạo lại khi rổ đổi (key của component).
+  const scope=useRef(symbols).current;
   useEffect(()=>()=>controller.current?.abort(),[]);
+  useEffect(()=>{
+    let active=true;
+    const restore=async()=>{
+      const day=feeds.VNINDEX?.sessionDate||priceDay();
+      const saved=await Promise.all(scope.map(async s=>[s,await readRecord('income:'+s)]));
+      if(active&&!controller.current)setPackets(Object.fromEntries(saved.filter(([,p])=>validPacket(p,day))));
+    };
+    void restore();
+    window.addEventListener('tplus-income',restore);
+    return ()=>{active=false;window.removeEventListener('tplus-income',restore);};
+  },[scope,feeds.VNINDEX?.sessionDate]);
   const change=patch=>{setFilter(prev=>({...prev,...patch}));setLimit(12);};
   const scan=async()=>{
     if(busy)return;
     const stop=new AbortController();
     controller.current=stop;
-    setBusy(true);setError('');setPackets({});setLimit(12);
+    setBusy(true);setError('');setLimit(12);
     try{
       await loadDividends(symbols,companies,{apiKey,signal:stop.signal,quoteDay:structure?feeds.VNINDEX?.sessionDate:undefined},async batch=>{
         setPackets(old=>({...old,...batch}));
@@ -99,7 +113,7 @@ function DividendScan({settings,symbols,companies,feeds,apiKey,financials,missin
     }catch(e){
       setError(stop.signal.aborted?'Đã dừng. Bấm quét lại để dùng các lô còn trong bộ nhớ đệm.':
         e.status===400?'Cần khởi động lại máy chủ Node nếu vừa nâng cấp. '+e.message:e.message);
-    }finally{setBusy(false);window.dispatchEvent(new Event('tplus-income'));}
+    }finally{controller.current=null;setBusy(false);window.dispatchEvent(new Event('tplus-income'));}
   };
   const day=today(),cutoff=priceDay();
   const data=useMemo(()=>Object.entries(packets).map(([symbol,packet])=>{
@@ -113,6 +127,7 @@ function DividendScan({settings,symbols,companies,feeds,apiKey,financials,missin
   }),[packets,companies,feeds,day,cutoff,financials,missing]);
   const study=useMemo(()=>structure&&!busy?(screen??cashScreen(symbols,feeds,companies,packets,membership??{},Date.now(),settings)):null,
     [structure,busy,screen,symbols,feeds,companies,packets,membership,settings]);
+  const checkedDates=[...new Set(data.map(r=>r.packet.asOf))].sort();
   const shown=data.filter(row=>dividendMatch(row,filter)).sort((a,b)=>{
     const first=filter.sort==='soon'?(a.read.upcoming??1e5)-(b.read.upcoming??1e5):
       filter.sort==='cash'?(b.read.cash12??0)-(a.read.cash12??0):0;
@@ -121,7 +136,7 @@ function DividendScan({settings,symbols,companies,feeds,apiKey,financials,missin
   return <section className="panel income-panel" aria-label="Cổ tức và tích sản">
     <div className="income-head">
       <div><h3>Cổ tức và tích sản</h3>
-        <p>Lịch quyền VNDirect · {symbols.length} mã · {date(day)}. Chỉ quét khi bạn chọn.</p></div>
+        <p>Lịch quyền VNDirect · {symbols.length} mã · {checkedDates.length?'kiểm tra '+checkedDates.map(date).join(', '):'chưa có lịch cho phiên này'}. Chỉ quét khi bạn chọn.</p></div>
       <button className={'button '+(busy?'stop':'primary')} disabled={!busy&&(disabled||!symbols.length)}
         onClick={busy?()=>controller.current?.abort():scan}>{busy?'Dừng quét cổ tức':'Quét cổ tức'}</button>
     </div>

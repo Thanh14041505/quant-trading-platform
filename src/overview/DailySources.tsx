@@ -1,4 +1,4 @@
-import {hasFundamentals} from './close-coverage';
+import {hasDividendCalendar,hasFundamentals} from './close-coverage';
 import {useEffect,useRef,useState} from 'react';
 import type {useReport} from '../recommend/use-report';
 import {participantRetryAt,type ParticipantHistoryClient} from '../institutional/client';
@@ -14,7 +14,6 @@ const labels={fundamental:'Dữ liệu cơ bản',dividends:'Lịch cổ tức'}
 const jobLabels={running:'Đang tải',partial:'Còn thiếu',done:'Đã tải',error:'Lỗi nguồn',paused:'Đã dừng'};
 const ict=(time:number)=>new Date(time).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
 const fundReady=hasFundamentals;
-const packetReady=(packet:Pack|undefined,stamp:string)=>packet?.asOf===stamp&&Number.isFinite(packet.stamp)&&Array.isArray(packet.rows);
 
 export function DailySources({scope,day,apiKey,feeds,research,membership,participants,locked}:{
  scope:readonly string[];day:string;apiKey:string;feeds:Record<string,Feed>;research:DailyResearch;
@@ -62,7 +61,7 @@ export function DailySources({scope,day,apiKey,feeds,research,membership,partici
    }else{
     const stamp=today();
     const saved=await Promise.all(codes.map(async s=>[s,await readRecord('income:'+s) as Pack|undefined] as const));
-    const pending=saved.filter(([,p])=>!packetReady(p,stamp)).map(([s])=>s);
+    const pending=saved.filter(([,p])=>!hasDividendCalendar(p,day,stamp)).map(([s])=>s);
     done=total-pending.length;
     const {loadDividends}=await import('../hold/dividends.mjs');
     task.signal.throwIfAborted();

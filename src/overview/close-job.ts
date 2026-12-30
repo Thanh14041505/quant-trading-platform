@@ -45,7 +45,7 @@ export async function supplement({run,research,participants}:DailyState,feeds:Re
   // Đọc lại kho trước khi tải, kể cả khi một đợt vừa lưu xong mà giao diện chưa cập nhật.
   const packets=await Promise.all(scope.map(async symbol=>[symbol,await readRecord('income:'+symbol)] as const));
   check();
-  const codes=packets.filter(([,packet])=>!hasDividendCalendar(packet,stamp)).map(([symbol])=>symbol);
+  const codes=packets.filter(([,packet])=>!hasDividendCalendar(packet,day,stamp)).map(([symbol])=>symbol);
   if(!codes.length)return;
   progress('Lịch cổ tức · '+codes.length+' mã cần tải');
   const {loadDividends}=await import('../hold/dividends.mjs');

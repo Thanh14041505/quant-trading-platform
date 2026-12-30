@@ -5,3 +5,26 @@ test('low multiple alone never qualifies when EPS/quality or price basis fails',
 test('missing references and stale/missing prices remain explicit; history overrides peers only when ready',()=>{const a=row();a.val.peerPE=null as any;assert.equal(valuationTiming(a,defaults,asOf).valuationOk,false);const b=row();b.tech.asOf='2026-09-01';assert.equal(valuationTiming(b,defaults,asOf).stage,'DATA');const d:any=row();d.val.stats.pe={5:{ready:true,median:12,years:5,n:1000}};assert.equal((valuationTiming(d,defaults,asOf).refs as any).pe.value,12);d.val.stats.pe[5].ready=false;assert.equal((valuationTiming(d,defaults,asOf).refs as any).pe.value,10);});
 test('financial forms prioritize PB; nonfinancial requires PE and PB; weak technical blocks aligned label',()=>{const a=row();a.form='BANK';a.val.peCheck.ready=false;a.val.peerPE=1;assert.equal(valuationTiming(a,defaults,asOf).valuationOk,true);const b=row();const last=b.feed.candles.at(-1)!;Object.assign(last,{open:10000,high:10010,low:9900,close:9910});b.val.price=9910;assert.equal(valuationTiming(b,defaults,asOf).stage,'WEAK');});
 test('status colors distinguish favorable, uncertain, risky and unavailable without losing text',()=>{assert.equal(HOLD_STATUS_STYLE['Undervalued & Accumulating'][0],'green');assert.equal(HOLD_STATUS_STYLE['Valuation Unconfirmed'][0],'amber');assert.equal(HOLD_STATUS_STYLE['Overvalued / High Risk'][0],'red');assert.equal(HOLD_STATUS_STYLE['Insufficient Data'][0],'slate');});
+
+test('Định giá P/B trễ một phiên đối chiếu đúng nến, tách trượt chất lượng khỏi thiếu báo cáo',()=>{
+ const r:any=row(),asOf='2026-10-26';
+ r.form='BANK';r.symbol='VCB';r.feed.sessionDate=asOf;
+ r.tech.asOf=asOf;
+ const date='2026-10-23';
+ r.feed.candles.at(-2).time=Date.parse(date)/1000;
+ Object.assign(r.feed.candles.at(-2),{open:9860,high:9940,low:9800,close:9900});
+ r.feed.candles.at(-1).time=Date.parse(asOf)/1000;
+ r.val.price=9900;r.bundle.quote.price=9900;
+ r.bundle.fiscalDate='2026-06-30';
+ const values:any={nim:.04,npl:.01,llr:.9,profitGrowth:.10};
+ r.bundle.fiscalDetails={date:r.bundle.fiscalDate,values};
+ const timing=()=>valuationTiming(r,defaults,asOf,true);
+ assert.ok(['WAIT','ALIGNED','WEAK','EXTENDED'].includes(timing().stage));assert.equal(timing().valuationOk,true);
+ values.npl=.05;
+ assert.equal(timing().stage,'VALUATION');
+ delete values.npl;
+ assert.equal(timing().stage,'DATA');
+ values.npl=.01;
+ r.val.price=10310;
+ assert.equal(timing().stage,'DATA');
+});

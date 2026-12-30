@@ -32,12 +32,17 @@ export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings
       const entries=await Promise.all(list.map(async s=>[s,await readRecord('income:'+s)] as const));
       return Object.fromEntries(entries);
     }
-    const refresh=()=>{void readIncome().then(rows=>{if(alive)setPackets(rows);});};
+    // Một lần đọc lúc mở trang có thể hoàn tất sau khi lô mới đã được lưu.
+    let revision=0;
+    const refresh=()=>{
+      const own=++revision;
+      void readIncome().then(rows=>{if(alive&&own===revision)setPackets(rows);});
+    };
     Promise.all([import('./hold-data'),hydrateCompanies(list),readIncome()]).then(([module,data,income])=>{
       if(!alive)return;
       setSource(module);
       setCompanies(data);
-      setPackets(income);
+      if(!revision)setPackets(income);
       setHydrated(scope);
     }).catch(e=>{if(alive)console.error('Không thể đọc bằng chứng Hold',e);});
     window.addEventListener('tplus-income',refresh);
@@ -65,12 +70,12 @@ export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings
       const report=buildRecommendations(analyses,feeds,settings,industryMap,mode,financials,signals.clock,p=>{picks=p;},signals,scanScope);
       let horizonRecords:ReturnType<typeof import('../decision/horizons').horizonResearch>|undefined;
       try{if(horizons&&picks)horizonRecords=horizons.horizonResearch({analyses,scope:scanScope,feeds,day:report.asOf,clock:signals.clock,
-        mode,technical:picks.technicalAll,combined:picks.combined,nearValue:picks.nearValue,bases:picks.bases,financials,incomes,incomeObservedAt});}
+        mode,missing,review:report.holdReview,technical:picks.technicalAll,combined:picks.combined,nearValue:picks.nearValue,bases:picks.bases,financials,incomes,incomeObservedAt});}
       catch(e){console.error('Không thể dựng hồ sơ kỳ hạn',e);}
       return {...report,horizonRecords,longBasket:report.provisional?undefined:longBasket(horizonRecords??[],financials,incomes,report.asOf)};
     }
     catch(e){console.error(e);return null;}
-  },[scanning,analyses,feeds,settings,industryMap,mode,financials,signals,scanScope,incomes,incomeObservedAt,horizons]);
+  },[scanning,analyses,feeds,settings,industryMap,mode,financials,missing,signals,scanScope,incomes,incomeObservedAt,horizons]);
   const quick=useMemo(()=>report&&fast&&mode==='live'?
     fast.fastReport(analyses,feeds,scanScope,settings,report,industryMap):undefined,
     [analyses,feeds,scanScope,settings,report,industryMap,fast,mode]);
@@ -82,7 +87,9 @@ export function useReport(analyses:Analysis[],feeds:Record<string,Feed>,settings
     if(!combined)return combined;
     const bySymbol=new Map(decisionRun?.records.map(r=>[r.symbol,r])??[]);
     const horizonRun=decisionRun&&combined.horizonRecords&&horizons?horizons.horizonRevision(decisionRun.snapshot,combined.horizonRecords,financialClock):undefined;
-    return {...combined,horizonRun,...(quick?{fast:quick}:{}),decisionRun,decisions:combined.decisions.map(row=>{
+    const investment=horizonRun&&decisionRun&&horizons&&!combined.provisional&&combined.asOf===decisionRun.snapshot.asOf?
+      horizons.investmentBook(decisionRun,horizonRun):undefined;
+    return {...combined,investment,horizonRun,...(quick?{fast:quick}:{}),decisionRun,decisions:combined.decisions.map(row=>{
       const record=bySymbol.get(row.symbol);
       return record?{...row,decisionId:record.id,rawStatus:record.rawStatus,finalStatus:record.finalStatus,finalSource:record.source}:row;
     })};
