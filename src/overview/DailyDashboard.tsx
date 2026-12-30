@@ -83,7 +83,7 @@ export function DailyControl({job,daily,report,scope,feeds,membership,day,demo,w
       (source==='prices'?cooling||!scan.retryPrices:!run||actor&&!!participants.retryAt);
     return <section key={source} className="daily-task">
      <h4>{sourceNames[source]}</h4>
-     <p>{complete}/{total} mã {source==='dividends'?'đã kiểm tra lịch':'đủ cùng phiên'} · {date||'Thiếu ngày dữ liệu'}</p>
+     <p>{complete}/{total} mã {source==='dividends'?'đã kiểm tra lịch':source==='fundamental'?'đủ (trễ tối đa 2 phiên)':'đủ cùng phiên'} · {date||'Thiếu ngày dữ liệu'}</p>
      {issue&&issue!=='0 lỗi tải giá'&&<small className="amber-text">{issue}</small>}
      <button type="button" className="button subtle" disabled={disabled} aria-label={'Tải phần thiếu · '+sourceNames[source]}
       onClick={()=>source==='prices'?scan.retryPrices?.(missing):job?.retry(source)}>Tải phần thiếu</button>

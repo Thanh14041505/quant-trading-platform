@@ -30,7 +30,8 @@ export function researchIncomes(scope:string,packets:Record<string,unknown>,comp
   const packet=packets[symbol] as {quote?:any;stamp?:number}|undefined;
   const legacy=incomeAt(packet,symbol,companies[symbol]?.quote,day,clock,companies[symbol],industryMap[symbol]);
   const income=legacy??incomeAt(packet,symbol,packet?.quote,day,clock,companies[symbol],industryMap[symbol]);
-  if(financials[symbol])financials[symbol].income=legacy;
+  // Cơ bản trễ phiên thì quote của nó không tính lợi suất được: lấy lợi suất theo giá đúng phiên trong gói cổ tức.
+  if(financials[symbol])financials[symbol].income=companies[symbol]?.quote?.date===day?legacy:income;
   if(income){incomes[symbol]=income;if(typeof packet?.stamp==='number')incomeObservedAt[symbol]=packet.stamp;}
  }
  return {incomes,incomeObservedAt};

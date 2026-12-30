@@ -1,6 +1,7 @@
 import type {Feed} from '../model';
 import type {ParticipantHistoryRow} from '../institutional/participant-history';
 import type {DailyResearch} from './DailySources';
+import {isFundFresh} from '../hold/fresh.mjs';
 
 export type SourceKind='prices'|'fundamental'|'dividends'|'foreign'|'proprietary';
 export type SupplementalSource=Exclude<SourceKind,'prices'>;
@@ -9,8 +10,9 @@ export const sourceNames:Record<SourceKind,string>={
 };
 
 export function hasFundamentals(bundle:DailyResearch['companies'][string],day:string){
-  return bundle?.quote?.date===day&&!bundle.partial&&!!bundle.fiscalDate&&
-    [bundle.ratios?.pe,bundle.ratios?.pb].some(r=>r?.date===day);
+  // Trễ tối đa 2 phiên vẫn coi là đủ (xem hold/fresh.mjs).
+  return isFundFresh(bundle?.quote?.date,day)&&!bundle.partial&&!!bundle.fiscalDate&&
+    [bundle.ratios?.pe,bundle.ratios?.pb].some(r=>isFundFresh(r?.date,day));
 }
 
 export function hasDividendCalendar(value:unknown,stamp:string){

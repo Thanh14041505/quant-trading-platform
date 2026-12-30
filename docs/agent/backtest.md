@@ -105,3 +105,7 @@ Phí mặc định của app khứ hồi khoảng 0,6%, nên R ở bộ đầu l
 ## Phân biệt "lọc thanh khoản" với "thiếu dữ liệu"
 
 `admissionGate` (recommend/engine.ts) giữ cổng `liquidity`/`priceFloor` của Scanner khi mã bị FILTERED chỉ vì các lý do đó; trước đây mọi mã FILTERED đều thành `data` nên phễu và bảng T+ báo nhầm "Thiếu dữ liệu". Trạng thái mua/bán không đổi.
+
+## Cơ bản được trễ 2 phiên
+
+`hold/fresh.mjs`: P/E, P/B cũ hơn phiên giá tối đa 2 phiên (đếm thứ Hai–Sáu) vẫn được dùng. `holdEvidence` định giá trọn tại ngày của P/E, P/B (`ratioDate`), kết quả vẫn gắn `day` là phiên đang xét. Peer phải cùng ngày multiple nên khi ngày lẫn lộn, số peer có thể ít đi. Độ phủ "Cơ bản" cũng theo ngưỡng này nên app không tải lại bản còn trong hạn.

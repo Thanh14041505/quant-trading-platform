@@ -1,3 +1,4 @@
+import {hasFundamentals} from './close-coverage';
 import {useEffect,useRef,useState} from 'react';
 import type {useReport} from '../recommend/use-report';
 import {participantRetryAt,type ParticipantHistoryClient} from '../institutional/client';
@@ -12,8 +13,7 @@ type Pack={rows?:unknown[];asOf?:string;stamp?:number;quote?:{date?:string}};
 const labels={fundamental:'Dữ liệu cơ bản',dividends:'Lịch cổ tức'};
 const jobLabels={running:'Đang tải',partial:'Còn thiếu',done:'Đã tải',error:'Lỗi nguồn',paused:'Đã dừng'};
 const ict=(time:number)=>new Date(time).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
-const fundReady=(bundle:DailyResearch['companies'][string],day:string)=>bundle?.quote?.date===day&&
- !bundle.partial&&!!bundle.fiscalDate&&[bundle.ratios?.pe,bundle.ratios?.pb].some(r=>r?.date===day);
+const fundReady=hasFundamentals;
 const packetReady=(packet:Pack|undefined,stamp:string)=>packet?.asOf===stamp&&Number.isFinite(packet.stamp)&&Array.isArray(packet.rows);
 
 export function DailySources({scope,day,apiKey,feeds,research,membership,participants,locked}:{
