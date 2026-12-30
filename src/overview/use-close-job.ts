@@ -7,6 +7,8 @@ import {closeScope,supplement} from './close-job';
 import type {SupplementalSource} from './close-coverage';
 
 export function useCloseJob(daily:DailyState,working:boolean,settings:Settings,scope:string[],feeds:Record<string,Feed>,membership:TradingMembership,apiKey:string,backtest:(signal:AbortSignal)=>Promise<void>){
+ const currentRun=useRef(daily.run);
+ useEffect(()=>{currentRun.current=daily.run;},[daily.run]);
  const job=useRef<{task:AbortController;deep?:boolean;sourceKind?:SupplementalSource;date:string;settings:Settings;started:boolean;scanning:boolean;expanded?:string[];waitingSince?:number;source?:Record<string,Feed>}|null>(null);
  const [message,say]=useState('');
  const [issues,setIssues]=useState<Partial<Record<SupplementalSource,string>>>({});
@@ -74,7 +76,7 @@ export function useCloseJob(daily:DailyState,working:boolean,settings:Settings,s
      if(j.deep){
       const {complete}=await import('./deep-close.mjs');
       j.task.signal.throwIfAborted();
-      result.message+=await complete(daily,feeds,membership,apiKey,j.task.signal,(s:string)=>{if(job.current===j)say(s);},settings);
+      result.message+=await complete(daily,feeds,membership,apiKey,j.task.signal,(s:string)=>{if(job.current===j)say(s);},settings,()=>currentRun.current);
      }
     }
     finish(result.message+(j.sourceKind?'':' Đã cập nhật backtest theo trạng thái.'));

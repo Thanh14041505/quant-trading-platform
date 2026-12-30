@@ -37,3 +37,12 @@ export function snapshot(run,companies,packets,feeds,membership,settings,observe
  });
  return {id:day+'|'+run.id,observedAt,day,decision:run.id,rows};
 }
+
+// Dữ liệu tổ chức và báo cáo có thể tạo revision mới trong lúc worker đang tính.
+export function closingRevision(original,current){
+ const a=original.snapshot,b=current?.snapshot;
+ if(!b||b.runId!==current.id||b.mode!=='live'||a.asOf!==b.asOf||a.universeId!==b.universeId||
+  a.sourceVersions.prices!==b.sourceVersions.prices||a.settingsKey!==b.settingsKey||
+  a.membershipVersion!==b.membershipVersion||a.observedAt>b.observedAt)throw Error('Phiên, rổ, giá hoặc cấu hình đã đổi. Chạy lại để lưu đúng quyết định.');
+ return current;
+}

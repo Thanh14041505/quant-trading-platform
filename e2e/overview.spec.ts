@@ -1176,3 +1176,19 @@ test('ưu tiên cá nhân lưu nhật ký và tách vốn theo mã trên desktop
  await noOverflow(page);
  await panel.screenshot({path:info.outputPath('uu-tien-1440.png')});
 });
+
+test('desktop lưu quy tắc và xem trước gói cục bộ',async({page},info)=>{
+ await page.goto('/#overview');
+ await page.getByText('Cảnh báo và chuyển máy',{exact:true}).click();
+ await page.getByLabel('Mã cảnh báo',{exact:true}).fill('ACB');
+ await page.getByLabel('Ngưỡng',{exact:true}).fill('20000');
+ await page.getByRole('button',{name:'Thêm cảnh báo',exact:true}).click();
+ await expect(page.getByText(/ACB · Giá ≤ 20000/)).toBeVisible();
+ const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Xuất gói desktop'}).click()]);
+ const path=info.outputPath('goi.json');
+ await file.saveAs(path);
+ await page.getByLabel('Xem trước gói desktop').setInputFiles(path);
+ await page.getByRole('button',{name:'Xác nhận khôi phục'}).click();
+ await expect(page.getByText(/Đã nhập. Tải lại trang/)).toBeVisible();
+ await noOverflow(page);
+});

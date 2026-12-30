@@ -13,6 +13,7 @@ import {dailyCoverage,dailyCsv,dailyReport} from './daily-report';
 import type {DailyResearch} from './DailySources';
 import './daily.css';
 
+const Routine=lazy(()=>import('../routine/Routine'));
 const Sources=lazy(()=>import('./DailySources').then(m=>({default:m.DailySources})));
 const Decisions=lazy(()=>import('../decision/DecisionRunPanel').then(m=>({default:m.DecisionRunPanel})));
 const Horizons=lazy(()=>import('../decision/HorizonPanel').then(m=>({default:m.HorizonPanel})));
@@ -39,6 +40,7 @@ interface Frame {
 const liveBoards=new Set(['HOSE','HNX','UPCOM']);
 export function DailyControl({job,daily,report,scope,feeds,membership,day,demo,working,ready,apiKey}:Frame){
  const {scan,participants,research,run}=daily;
+ const [routine,openRoutine]=useState(false);
  const [opened,setOpened]=useState(false);
  const [coverageOpen,setCoverageOpen]=useState(false);
  const coverage=useMemo(()=>{
@@ -91,7 +93,7 @@ export function DailyControl({job,daily,report,scope,feeds,membership,day,demo,w
     </section>;
    })}
   </div>}
-  {job?.message&&<p role="status">{job.message} · {daily.book.status} · {research.horizonStatus} {participants.issues.join(" · ")}</p>}
+  {job?.message&&<p data-testid="close-progress" role="status">{job.message} · {daily.book.status} · {research.horizonStatus} {participants.issues.join(" · ")}</p>}
   {!!participants.issues.length&&<details><summary>Chi tiết lỗi nguồn giao dịch</summary>
    <ul>{participants.issues.map((issue,i)=><li key={i}>{issue}</li>)}</ul>
   </details>}
@@ -105,6 +107,9 @@ export function DailyControl({job,daily,report,scope,feeds,membership,day,demo,w
     {!!Object.keys(scan.issues).length&&<ul>{Object.entries(scan.issues).map(([symbol,note])=><li key={symbol}>{symbol} · {note}</li>)}</ul>}
    </>}
   </details>
+  {!demo&&<details onToggle={e=>{if(e.currentTarget.open)openRoutine(true);}}><summary>Cảnh báo và chuyển máy</summary>
+    {routine&&<ScreenBoundary><Routine day={day}/></ScreenBoundary>}
+  </details>}
   {!demo&&day&&<details onToggle={e=>{if(e.currentTarget.open)setOpened(true);}}><summary>Bổ sung cơ bản, cổ tức và giao dịch</summary>
    {opened&&<ScreenBoundary><Sources key={day} {...{scope,day,apiKey,feeds,research,membership,participants}} locked={working||!run||run.snapshot.asOf!==day}/></ScreenBoundary>}
   </details>}
