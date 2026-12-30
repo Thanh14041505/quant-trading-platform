@@ -1,3 +1,4 @@
+import {boardFor} from '../entry-pricing';
 import {sessionClose} from '../session-clock.mjs';
 import {useEffect} from 'react';
 import type {Feed,Settings} from '../model';
@@ -24,6 +25,17 @@ export default function PickRecorder({index,quotes,breadth50,floor,actionable,re
     // Thoát sớm trước khi tính trạng thái: ngoài ngày của phiên thì đằng nào cũng không ghi.
     if(session!==vnDateFromUnix(now/1000)||now<sessionClose(session))return;
     const base={session,now,feeds,demo,costs:settings,market:marketState(index,quotes,breadth50)};
+    const book=report.investment;
+    if(book?.day===session){
+      const group=new Map(book.short.map(r=>[r.symbol,r.tier]));
+      const rows=buildPicks({...base,source:'COHORT',symbols:quotes.map(q=>q.symbol)});
+      for(const row of rows){
+        const tier=group.get(row.symbol);
+        row.bucket=tier==='BUY'?'PASS':tier==='PRICE'||tier==='TRIGGER'?'NEAR':'REJECT';
+        row.board=boardFor(settings,row.symbol,session);
+      }
+      void savePicks(rows).catch(()=>{});
+    }
     const preview=connectDots(liquidViews(index,quotes,floor),actionable).slice(0,10).map(p=>p.symbol);
     // Lỗi lưu (trình duyệt chặn IndexedDB) không được làm hỏng Tổng quan; bảng kết quả sẽ tự báo khi đọc.
     void savePicks(buildPicks({...base,source:'PREVIEW',symbols:preview})).catch(()=>{});

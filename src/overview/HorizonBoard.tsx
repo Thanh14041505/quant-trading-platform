@@ -1,3 +1,4 @@
+import {marketState} from '../journal/market-state';
 import {InvestmentBrief} from './InvestmentBrief';
 import {SectorHeatmap} from './SectorHeatmap';
 
@@ -73,9 +74,13 @@ export default function HorizonBoard({index,quotes,breadth50,floor,actionable,on
     const sectors=views.find(v=>v.h===5)?.sectors.filter(s=>s.share>=MIN_SECTOR_SHARE).slice(0,3)??[];
     const current=report?.asOf===asOf&&!report.provisional?report:null;
     const book=current?.investment;
+    const state=marketState(index,quotes,breadth50);
+    const names:Record<string,string>={STRONG_BULL:'Tăng mạnh',BULL:'Tăng',NEUTRAL:'Trung tính',SIDEWAYS:'Đi ngang',BEAR:'Giảm',STRONG_BEAR:'Giảm mạnh',UNKNOWN:'Chưa đủ mẫu'};
     return <section className="ov-card hz daily-brief" aria-label="Tóm tắt cuối phiên">
-      <div className="brief-heading"><h2>{demo?'Demo · ':''}{stance.label}</h2><small>VNINDEX · {asOf}</small></div>
+      <div className="brief-heading"><h2>{demo?'Demo · ':''}Cổng T+ · {names[state.gate]??state.gate}</h2><small>VNINDEX · {asOf}</small></div>
       <p>{current?.summary.marketText||stance.note}{stale&&<> <strong className="amber-text">Dữ liệu cũ · cần quét lại</strong></>}</p>
+      <details><summary>Độ rộng · {stance.label} · Lab · {names[state.series??'UNKNOWN']}</summary>
+        <p>Cổng T+ dùng VNINDEX và chính sách từng vé. Độ rộng mô tả rổ đang xem. Lab xét cả độ rộng, MA50/200 và 3 phiên xác nhận để phân nhóm nghiên cứu. Hai chỉ báo sau không cấp quyền mua.</p></details>
       <div className="brief-markets">
         {(['short','medium','long'] as const).map((key,i)=><span key={key}>{['Ngắn','Trung','Dài'][i]} hạn <b>{stance.trends[key]?TREND[stance.trends[key]]:'—'}</b></span>)}
         <span>Trên MA50 <b>{stance.breadth==null?'—':stance.breadth.toFixed(0)+'%'}</b></span>

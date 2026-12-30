@@ -26,3 +26,19 @@ export async function readObservation<T>(name:string,id:string):Promise<T|undefi
     });
   }finally{db.close();}
 }
+
+// Giữ nguyên cả tập so sánh của lần đầu, kể cả khi hai tab chạy đồng thời.
+export async function appendFirstBatch<T extends {id:string}>(name:string,prefix:string,rows:T[]){
+ const db=await open(name);
+ try{return await new Promise<number>((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
+   let added=0;
+   const get=store.getKey(IDBKeyRange.bound(prefix,prefix+'\uffff'));
+   get.onsuccess=()=>{
+     if(get.result!==undefined)return;
+     for(const row of rows){store.add(row);added++;}
+   };
+   tx.oncomplete=()=>resolve(added);
+   tx.onabort=()=>reject(tx.error??Error('Không lưu được rổ đối chứng'));
+ });}finally{db.close();}
+}

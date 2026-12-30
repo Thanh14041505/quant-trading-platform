@@ -47,3 +47,15 @@ test('chỉ ghi phiên đã chốt trong đúng ngày, không ghi demo hay ghi b
   assert.deepEqual(parsePicks(JSON.stringify(picks)),picks);
   assert.throws(()=>parsePicks('[{"source":"X"}]'));
 });
+
+test('đối chứng giữ nhóm, bỏ trần, hoãn sàn và so chỉ số đến đúng phiên thoát',()=>{
+ const data=feeds(),r:SourceRow={...row,source:'COHORT',bucket:'NEAR',board:'HOSE'};
+ const bar=(v:number)=>({...data.FPT.candles[6],open:v,high:v,low:v,close:v});
+ for(const b of data.FPT.candles)Object.assign(b,{open:20000,high:20000,low:20000,close:20000});
+ data.FPT.candles[6]=bar(21400);
+ assert.equal(scorePick(r,data,3).state,'NO_FILL');
+ data.FPT.candles[6]=bar(20000);data.FPT.candles[8]={...bar(18600),time:data.FPT.candles[8].time};
+ data.VNINDEX.candles[9].close=120;
+ assert.deepEqual(scoreSources([r,r],data,3).filter(x=>!x.gate).map(x=>[x.source,x.total,Math.round(x.excess!)]),[['COHORT',1,-20],['NEAR',1,-20]]);
+ assert.equal(scorePick(r,data,2).state,'MISSING');
+});
