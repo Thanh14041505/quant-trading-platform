@@ -1,3 +1,5 @@
+# QuantLens desktop · Hướng dẫn quy trình và kiểm định
+
 
 ## Lưu dữ liệu theo phiên và kiểm định cả rổ desktop
 
@@ -22,3 +24,27 @@ CLI ro-thuc.mjs thêm --industry tải phân ngành hiện tại cùng rổ ho�
 ## Ưu tiên phiên, giải thích hồ sơ và đối chiếu sổ giao dịch
 
 Mục 25–32 trên desktop. Tổng quan → Cần xem trước chọn tối đa ba mã mỗi nhóm. Mở hồ sơ để xem thêm bốn tab, nguồn, điều kiện và chiến thuật. Tách nhóm sidebar, giữ liên kết. So vé T+ xét R:R, lô, phí, tiền mặt và trần rủi ro của desktop, bỏ qua mã đang giữ, thiếu ngành hay ngoài vùng, chỉ mô phỏng khi sổ đủ dữ liệu. Hiệu quả thực hiện dùng giá vốn bình quân sau phí, không cộng cổ tức. Chỉ ghép vé đúng revision của phiên liền trước đã lưu trước giờ mở. Không suy ra người dùng thực sự theo vé. Bán thấp hơn SL hay trước TP1 chỉ là dấu hiệu cần kiểm tra, chưa biết giờ khớp. Xem tests/desktop-coach.test.ts và e2e/overview.spec.ts.
+
+## Chốt phiên theo lịch, cảnh báo và chuyển kho cá nhân trên desktop
+
+Mục 33–35. Tổng quan → Cảnh báo và chuyển máy. Quy tắc giá, P/E, P/B, kỳ báo cáo mới so với ảnh trước, ngày GDKHQ sắp tới và vé cuối. Bấm Kiểm tra cảnh báo hoặc Báo trên máy khi có ảnh Chốt và kiểm định. Trình duyệt có thể hỏi quyền báo. Không tự gửi ra ngoài. Dữ liệu nguồn thiếu có thể làm mất cảnh báo.
+
+Chạy bằng Node 24 ở thư mục dự án trên máy cá nhân.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run build
+node scripts/chot-desktop.mjs --check
+node scripts/chot-desktop.mjs --setup
+node scripts/chot-desktop.mjs --once
+node scripts/chot-desktop.mjs --watch
+```
+
+Bản tar có sẵn dist, dùng npm install kèm devDependencies nếu không có công cụ. --check mở thử hồ sơ tạm không quét. --setup mở Chromium với hồ sơ RIÊNG trong ~/.quantlens-desktop/profile tại 127.0.0.1:4179. Đặt rổ, cài đặt và quy tắc rồi đóng trình duyệt. Có thể nhập gói từ trình duyệt cũ. --once chạy một lần khi đủ điều kiện. --watch giữ tiến trình tại máy, thứ Hai đến thứ Sáu từ 15:00 ICT, một lần thử mỗi ngày, cần máy thức. Ngày nghỉ hoặc nguồn chưa cập nhật không nhận phiên cũ. Nếu lỗi kiểm tra nguồn và chạy --once để thử lại. Không cài dịch vụ hệ điều hành. Không chạy hai hồ sơ cùng lúc. Lệnh dùng lại server cục bộ chỉ nghe loopback, profile độc lập. Không mở cổng mạng LAN. File JSON và tệp cảnh báo trong ~/.quantlens-desktop. Nếu dùng Chromium hệ thống có thể đặt PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH.
+
+Gói chuyển qua tệp hoặc thư mục người dùng chọn. Bao gồm sổ, quan sát, ghi chú và phân bổ cá nhân, cảnh báo, ảnh phiên và cặp mô phỏng. Gói chữ rõ có dữ liệu riêng tư. Chỉ nhập từ nguồn tin cậy. Kiểm tra đối soát và dấu kiểm tra để phát hiện thay đổi, không xác thực người gửi. Dữ liệu lịch sử nhập vào kho riêng quantlens-transferred-v1, không trộn với vé thật. Sổ, ghi chú và cảnh báo có xung đột sẽ từ chối. Thiết lập lại danh sách và cấu hình ở máy đích. Chưa có đồng bộ thay đổi hai chiều hay quản lý phiên bản trên đám mây.
+
+Thử thật ACB và FPT, 400 nến, đã kiểm tra ảnh và cảnh báo. Phát hiện cần đọc lại revision sau khi bổ sung giao dịch tổ chức, đã sửa ở closingRevision. Từ chối nếu khác giá, cấu hình, rổ hoặc phiên. Xem tests/routine.test.ts, tests/desktop-vault.test.ts, e2e/overview.spec.ts.
+
+Kiểm tra cơ sở giá trước ma trận cuối phiên và CLI. Báo cáo lưu trong repo phản ánh lần tải đầu, ALC chuyển sang VPS do VNDirect hết thời gian. Giá dự phòng không xác minh điều chỉnh có thể tạo tín hiệu giả. Từ bản này hai luồng tự động chỉ dùng ADJUSTED_OHLC cho cổ phiếu, báo tên mã bỏ qua trong unverified hoặc thông báo chốt. Không thay đổi rổ Scanner.

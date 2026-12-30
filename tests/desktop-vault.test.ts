@@ -20,3 +20,21 @@ test('Lệch giá được tách khỏi trường trống',()=>{
  assert.equal(row.status,'Đối chiếu nguồn');
  assert.equal(row.ready,0);
 });
+
+import {closingRevision} from '../src/overview/vault.mjs';
+test('Chốt theo revision mới sau bổ sung nhưng không ghép ảnh với rổ hoặc giá khác',()=>{
+ const original={...run,snapshot:{...run.snapshot,runId:run.id,sourceVersions:{prices:'p1',participants:'v1'}}};
+ const latest={id:'b',snapshot:{...original.snapshot,runId:'b',sourceVersions:{prices:'p1',participants:'v2'}}};
+ assert.equal(closingRevision(original,latest),latest);
+ assert.throws(()=>closingRevision(original,{...latest,snapshot:{...latest.snapshot,universeId:'new'}}));
+ latest.snapshot.sourceVersions.prices='p2';
+ assert.throws(()=>closingRevision(original,latest));
+});
+
+import {verifiedQuotes} from '../src/overview/vault.mjs';
+test('Báo rõ giá dự phòng, không trộn chuỗi chưa xác minh vào ma trận cuối ngày',()=>{
+ const quotes=['ACB','ALC','FPT'].map(symbol=>({symbol}));
+ const out=verifiedQuotes(quotes,{ACB:{priceBasis:'ADJUSTED_OHLC'},ALC:{priceBasis:'UNVERIFIED'}});
+ assert.deepEqual(out.included,[quotes[0]]);
+ assert.deepEqual(out.unverified,['ALC','FPT']);
+});

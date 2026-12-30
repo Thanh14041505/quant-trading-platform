@@ -37,7 +37,7 @@ server.on('error',async(error)=>{
  console.error(error.code==='EADDRINUSE'?`Cổng ${port} đang được sử dụng. Thử: npm run dev -- --port ${port+1}`:error.message);
  await vite?.close();process.exitCode=1;
 });
-server.listen(port,'0.0.0.0',()=>{
+server.listen(port,process.env.QUANTLENS_LOOPBACK==='1'?'127.0.0.1':'0.0.0.0',()=>{
  const stopAttentionNews=startAttentionNews();
  server.once('close',stopAttentionNews);
  console.log(`QuantLens: http://localhost:${port}`);
