@@ -26,8 +26,9 @@ export function account(tape,start,end,setting,config){
   if(t.start<start||t.start<=until||t.start+delay+config.duration>=end)continue;
   if(t.state==='miss')continue;
   if(t.state!=='done'||t.end>=end)return {n,skipped,net:null};
-  const qty=sizeShares({capital,riskPct:setting.risk,riskMultiplier:1,maxPositionPct:setting.maxPosition,
+  const planned=sizeShares({capital,riskPct:setting.risk,riskMultiplier:1,maxPositionPct:setting.maxPosition,
    unitLoss:t.risk,unitBuyCost:t.debit});
+  const qty=config.entry==='SPLIT'?200*Math.floor(planned/200)*(t.fraction??1):planned;
   if(!qty){skipped++;continue;}
   capital+=qty*(t.credit-t.debit);
   n++;until=t.end;

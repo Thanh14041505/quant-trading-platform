@@ -4,3 +4,9 @@
 Tổng quan → Chốt và kiểm định gọi lại luồng bổ sung, rồi deep-close.mjs cập nhật phân ngành trống, kỳ báo cáo thiếu, lịch sử định giá và Worker 80 quy tắc. Dừng giữ phần đã lưu, chạy lại sẽ kiểm tra cache. Cần quyền nguồn, có thể mất nhiều phút. Trong Bổ sung → Độ phủ → Kiểm tra theo mã xem lỗi từng trường và kho. Chỉ lưu lần đầu của từng run.id trong ngày sau chốt ở quantlens-close-v1. Giữ tham chiếu về quyết định, ngành, sàn, giá chốt, báo cáo đã công bố, P/E, P/B hợp lệ và lịch quyền đã biết. Kho bắt đầu từ ngày bật, không suy ngược thành phần thị trường.
 
 Chạy node --use-env-proxy --import tsx scripts/ro-thuc.mjs /thu-muc-rieng trên Node 24 để tải tối đa 1.200 nến VNINDEX và 358 mã rồi tính ngoài mẫu. Thêm --offline khi dùng lại bộ nến đã tải. Kiểm tra ket-qua.json trước khi đọc ma-tran.csv. Đây là rổ hiện tại, không có danh mục ngành lịch sử, có thiên lệch sống sót. Không commit dữ liệu gốc.
+
+## Đối chứng bộ lọc, cấu trúc và rủi ro chờ bán theo mã
+
+Tổng quan → Nghiên cứu → Ma trận → Kiểm tra tín hiệu. Mục 5–10, 17–20 ở mức nghiên cứu. Giữ 80 quy tắc. Tính riêng trên ba đoạn ngoài mẫu, lọc từng yếu tố EMA20, hiển thị giao trên hợp tín hiệu. Đỉnh đáy cần hai nến xác nhận, mẫu Spring/SOS/LPS là xấp xỉ theo OHLCV. Mua hỗ trợ MA20, mở với điều kiện gap hoặc tách hai nửa cùng phiên. Khối lượng chia lô trong tài khoản, bảng ròng tính trên phần đã khớp. P95 ba phiên chờ bán là kịch bản, chưa gồm phí và khóa sàn kéo dài.
+
+Vai trò chính cần qua kiểm định, đúng chế độ đang lọc, đồng ngành dương và chưa mất đáy. FitNote cho so với vé gốc nếu đã được cấp. Cặp đối chứng giữ lựa chọn đầu tiên trong kho phiên, chỉ chấm trên giá và cấu hình khớp. So cách vào và thoát trên cùng tín hiệu, không đo lợi thế lựa chọn cổ phiếu. Chưa tự áp dụng vào lệnh. Kiểm tra tests/edge-matrix.test.ts và e2e/overview.spec.ts.
