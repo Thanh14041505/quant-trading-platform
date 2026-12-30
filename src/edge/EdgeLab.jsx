@@ -1,3 +1,5 @@
+import {permissions,policies} from './selection.mjs';
+import {vnDateFromUnix} from '../quant/dates';
 import {useState,useRef,useEffect,useMemo} from 'react';
 import {catalog} from './signals.mjs';
 import {savedUniverse} from '../overview/family-history';
@@ -40,7 +42,9 @@ export default function EdgeLab({index,quotes,history,feeds,demo,settings,parent
    if(data.result)void publish(data.result,parent,labels);
   };
   worker.onerror=()=>finish({error:'Không chạy được mô phỏng. Thử lại với một ngành.'});
-  worker.postMessage({index,quotes:pit?.quotes??quotes,settings,demo,config:cfg});
+  const gates=cfg.restricted?permissions(index,history,demo):null;
+  const sample=gates?pit.quotes.map(q=>({...q,allowed:q.sessions.map(b=>gates.get(vnDateFromUnix(b.time))?.has(q.symbol)??false)})):pit?.quotes??quotes;
+  worker.postMessage({index,quotes:sample,settings,demo,config:cfg});
  };
  const {progress,result,error}=state;
  const picker=(k,title,values)=><label>{title}<select value={cfg[k]} onChange={e=>{set({});change({...cfg,[k]:k==='duration'?Number(e.target.value):e.target.value});}}>
@@ -61,7 +65,8 @@ export default function EdgeLab({index,quotes,history,feeds,demo,settings,parent
    {picker('entry','Mua',entries)}{picker('exit','Bán',exits)}{picker('duration','Giữ tối đa',{5:'5 phiên',10:'10 phiên',20:'20 phiên',60:'60 phiên'})}
    {picker('regime','Thị trường',{'':'Mọi chế độ',...REGIMES})}
    {!cfg.pit&&picker('industry','Phạm vi',{'':'Mọi ngành',...Object.fromEntries(industries.map(s=>[s,s]))})}
-   <label><input type="checkbox" checked={cfg.pit} onChange={e=>{set({});change({...cfg,pit:e.target.checked,industry:''});}}/> Theo rổ đã lưu {pit&&'· '+pit.days+' phiên'}</label>
+   <label><input type="checkbox" checked={cfg.pit} onChange={e=>{set({});change({...cfg,pit:e.target.checked,industry:'',restricted:false});}}/> Theo rổ đã lưu {pit&&'· '+pit.days+' phiên'}</label>
+   {cfg.pit&&<label><input type="checkbox" checked={!!cfg.restricted} onChange={e=>{set({});change({...cfg,restricted:e.target.checked});}}/> Chỉ phiên có vé mua hoặc thăm dò đã lưu</label>}
    <button className="button primary" disabled={!index.length||!(pit?.quotes??quotes).length} onClick={run}>Kiểm định chiến thuật</button>
   </fieldset>
   {progress&&<p role="status">{progress.done}/{progress.total} mã · dùng lại {progress.reused} <button onClick={()=>{ref.current?.terminate();ref.current=null;set({});}}>Dừng tính</button></p>}
@@ -85,6 +90,17 @@ export default function EdgeLab({index,quotes,history,feeds,demo,settings,parent
     <tbody>{rows.map(r=><tr key={r.id}><td><details><summary>{r.today?'● ':''}{labels[r.id]} · {r.id}</summary><Breakdown r={r}/></details></td>
      <td>{r.role}</td><td>{r.signals}</td><td>{r.n}</td><td>{fmt(r.net)}</td><td>{fmt(r.excess)}</td><td>{fmt(r.adjusted)}</td><td>{fmt(r.recent)}</td></tr>)}</tbody></table></div>
    {!rows.length&&<p>Không có tín hiệu khớp bộ lọc.</p>}
+   <details><summary>Chọn trước rồi kiểm tra · phương pháp chung, ngành và từng mã</summary>
+    <p>Chốt lựa chọn ở đầu mỗi đoạn bằng các lệnh đã đóng trước đó. Mỗi mã được cấp riêng {result.capital.toLocaleString('vi-VN')} đ đầu đoạn, cùng giới hạn vốn và rủi ro, lô 100. Mã không được chọn giữ tiền mặt. Lợi suất là trung bình tài khoản độc lập, không phải lãi mỗi lệnh. Chỉ mở lệnh còn đủ thời gian theo kế hoạch.</p>
+    <p>Chọn chung cần 30 lệnh trên ít nhất 2 mã, dương sau phí, hơn VNINDEX và qua chi phí gấp đôi. Với ngành, loại chính mã đó. Với từng mã, cần 8 lệnh, bỏ lệnh tốt nhất vẫn dương và kéo về ngành. Mọi vé đã lưu dùng cùng cách khớp đang thử, không tái hiện mức SL/TP riêng từng vé.</p>
+    {!result.test.length?<p>Không thể so sánh khi có mã lỗi hoặc thiếu lịch.</p>:
+     <div className="ql-scroll"><table aria-label="So sánh cách chọn chiến thuật"><thead><tr>{['Kỳ kiểm tra','Cách chọn','Mã có phương pháp','Lệnh','Thiếu vốn','Lợi suất TB','Lựa chọn cho '+p.symbol].map(k=><th key={k}>{k}</th>)}</tr></thead>
+      <tbody>{result.test.map(f=>f.summary.map(s=>{
+       const choice=f.selections.find(t=>t.symbol===p.symbol).policies[s.key];
+       return <tr key={f.from+s.key}><td>{f.from} → {f.to}</td><td>{policies[s.key]}</td><td>{s.selected}/{people.length}</td><td>{s.n}</td><td>{s.skipped}</td>
+        <td>{s.missing?'Thiếu kết quả '+s.missing+' mã':fmt(s.net)}</td><td>{choice.id?choice.id+' · '+fmt(choice.net):'Giữ tiền'}</td></tr>;
+      }))}</tbody></table></div>}
+   </details>
    <details><summary>Toàn ngành · ngoài mẫu theo phương pháp</summary>
     <div className="ql-scroll"><table><thead><tr><th>Ngành</th><th>Quy tắc</th><th>Mã</th><th>Lệnh</th><th>Ròng TB</th><th>Mã lãi</th></tr></thead>
     <tbody>{result.sectors.filter(match).sort((a,b)=>b.n-a.n).map(r=><tr key={r.industry+r.id}><td>{r.industry}</td><td>{labels[r.id]}</td><td>{r.count}</td><td>{r.n}</td><td>{fmt(r.net)}</td><td>{fmt(r.breadth)}</td></tr>)}</tbody></table></div>

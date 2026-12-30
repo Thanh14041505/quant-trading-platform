@@ -4,7 +4,7 @@ import {fillPrice,lockedSide,firstTouch,tickSize} from '../quant/fills';
 import {tradingCosts} from '../trading-costs';
 
 export const entries={OPEN:'Mở phiên sau',BREAK:'Vượt đỉnh tín hiệu',RETEST:'Chờ kiểm định lại giá đóng',LATE:'Trễ một phiên'};
-export const exits={BASE:'2 ATR / 10 phiên',TIME:'Chỉ theo thời gian',SWING:'Đáy 10 / 2R',TRAIL:'Chandelier 3 ATR',MA:'Mất MA20',CAP:'Cản 60 phiên',HALF:'Bán nửa 1R + bám đỉnh'};
+export const exits={BASE:'SL 2 ATR',TIME:'Chỉ theo thời gian',SWING:'Đáy 10 / 2R',TRAIL:'Chandelier 3 ATR',MA:'Mất MA20',CAP:'Cản 60 phiên',HALF:'Bán nửa 1R + bám đỉnh'};
 export const horizons=[3,5,10,20,60];
 
 export function simulator({a,f,off},index,symbol,settings){
@@ -74,7 +74,7 @@ export function simulator({a,f,off},index,symbol,settings){
     else{
      take(exit,k,weight);
      const net=100*(credit/debit-1);
-     return {state:'done',start:i+off,end:k+off,net,heavy:100*(heavy/expensive-1),r:(credit-debit)/l.risk,
+     return {state:'done',debit,credit,risk:l.risk,start:i+off,end:k+off,net,heavy:100*(heavy/expensive-1),r:(credit-debit)/l.risk,
       excess:net-100*(index[k+off].open/index[j+off].open-1),mae,mfe,real,breach:+breach,
       reason:queued?'Hoãn bán':time?'Thời gian':ma?'MA20':hit.barrier};
     }

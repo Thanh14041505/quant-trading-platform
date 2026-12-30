@@ -1130,6 +1130,8 @@ test('ma trận desktop chạy trong worker, xem chéo lệnh và tín hiệu',a
  await expect(region.getByText(/Ba lượt cuốn chiếu/)).toBeVisible();
  await noOverflow(page);
  await region.screenshot({path:info.outputPath('chien-thuat-1440.png')});
+ await region.getByText(/Chọn trước rồi kiểm tra/).click();
+ await expect(region.getByRole('table',{name:'So sánh cách chọn chiến thuật'}).locator('tbody tr')).toHaveCount(12);
 });
 
 test('luận điểm tích sản và so sánh dòng tiền trên desktop',async({page},info)=>{

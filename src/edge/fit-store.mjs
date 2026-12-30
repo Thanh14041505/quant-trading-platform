@@ -1,6 +1,6 @@
 import {readRecord,writeRecord} from '../hold/storage.mjs';
 
-export const VERSION='fit-1';
+export const VERSION='fit-2';
 const key=VERSION+':latest';
 export const order=['Chính (thử nghiệm)','Bổ trợ','Tham khảo','Thiếu mẫu','Loại'];
 export const sortRows=(a,b)=>order.indexOf(a.role)-order.indexOf(b.role)||(b.adjusted??-Infinity)-(a.adjusted??-Infinity)||b.n-a.n;

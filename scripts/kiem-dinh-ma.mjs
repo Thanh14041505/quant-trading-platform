@@ -13,3 +13,6 @@ for(const p of result.people)for(const r of p.rows){
  console.log([p.symbol,r.id,r.signals,r.full.n,r.full.net,r.n,r.net,r.excess,r.trimmed,r.heavy,r.late,r.role]
    .map(v=>typeof v==='number'&&!Number.isInteger(v)?v.toFixed(4):v).join(','));
 }
+if(process.argv.includes('--chon-truoc')){
+ for(const f of result.test)console.error(JSON.stringify({from:f.from,to:f.to,summary:f.summary,selections:f.selections}));
+}
