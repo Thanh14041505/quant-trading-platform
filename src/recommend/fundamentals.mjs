@@ -66,7 +66,7 @@ export function holdEvidence(companies, membership, feeds, day, missing = {}, ap
     const qualityFailures=legacy?legacyQuality(fund,val,policy):evidence.failures;
     if(limited)qualityFailures.push('Chỉ theo dõi multiple · thiếu EPS hoặc BVPS để kiểm tra giá');
     result[symbol] = {
-      quality: qualityFailures.length === 0, qualityFailures,
+      quality: qualityFailures.length === 0, qualityFailures, momentum:legacy?null:evidence.signal.m,
       sectorName:industry?.name??policy.name,cycle:evidence.cycle?.label,
       qualityText:legacy?'ROE và ROA từ bản lưu cũ':evidence.basis,
       receivedAt: bundle.fetchedAt, ratio: val[metric] / reference, metric, multiple: val[metric], reference,

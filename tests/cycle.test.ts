@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {business,decision,rolling,valuationGap,zone,validatePack} from '../src/cycle/valuation.mjs';
+import {screenedQuadrant,discountLabel,business,decision,rolling,valuationGap,zone,validatePack} from '../src/cycle/valuation.mjs';
 import {tapeAt} from '../src/cycle/monitor.mjs';
 import {evaluate} from '../src/cycle/simulation.mjs';
 import {examplePack} from '../src/cycle/example.mjs';
@@ -109,4 +109,15 @@ test('sector cycle discloses the specific missing date, volume, history and benc
  const noSession=tapeAt(feeds,null,{},scope);
  assert.equal(noSession.benchmark.reason,'session');
  assert.equal(noSession.market?.total,6);
+});
+
+test('Ma trận tách chất lượng chưa xác nhận và hiển thị đúng chiều chênh lệch',()=>{
+ assert.equal(screenedQuadrant(32,.14,true),'Accumulate');
+ assert.equal(screenedQuadrant(32,.14,false),'Chưa xác nhận');
+ assert.equal(screenedQuadrant(60,.14,false),'Chưa xác nhận');
+ assert.equal(screenedQuadrant(32,-.01,true),'Value trap?');
+ assert.equal(screenedQuadrant(32,null,true),'Thiếu dữ liệu');
+ assert.equal(discountLabel(-1.462),'Cao hơn trung vị 146,2%');
+ assert.equal(discountLabel(.155),'Thấp hơn trung vị 15,5%');
+ assert.equal(discountLabel(null),'—');
 });

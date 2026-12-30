@@ -20,6 +20,20 @@ export function quadrant(p,m){
  if(m===0)return 'Kinh doanh đi ngang';
  return p<50?(m>0?'Accumulate':'Value trap?'):(m>0?'Quality hold':'High risk');
 }
+// Tách nhóm nghiên cứu định giá khỏi tọa độ trên biểu đồ. Dữ liệu thiếu
+// hay chưa khớp không phải là bằng chứng doanh nghiệp gặp rủi ro.
+export function screenedQuadrant(p,m,verified){
+ const q=quadrant(p,m);
+ if((q==='Accumulate'||q==='Quality hold')&&!verified)return 'Chưa xác nhận';
+ return q;
+}
+
+export function discountLabel(discount){
+ if(!Number.isFinite(discount))return '—';
+ if(discount===0)return 'Bằng trung vị';
+ return (discount<0?'Cao hơn':'Thấp hơn')+' trung vị '+Math.abs(discount*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%';
+}
+
 export function business(profitGrowth,revenueGrowth){
  return [profitGrowth,revenueGrowth].every(Number.isFinite)?(profitGrowth+revenueGrowth)/2:null;
 }

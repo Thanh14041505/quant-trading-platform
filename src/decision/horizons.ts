@@ -1,3 +1,5 @@
+import {higherFrame} from '../recommend/pattern-history';
+export {investmentBook} from './action-plan';
 import type {Analysis, Feed} from '../model';
 import type {HoldEvidence,Pick} from '../recommend/engine';
 import type {Income} from '../recommend/income';
@@ -14,11 +16,20 @@ export interface HorizonRecord {
  evidence:{session:string|null;price:number|null;valuationRatio:number|null;quality:boolean|null;yieldPct:number|null;
   incomeRegular:boolean|null;financialObservedAt:number|null;incomeObservedAt:number|null};
  strictIncome:boolean;
+ // Chỉ lưu một lần trên dòng HOLD_VALUE. Các lần đọc lại dùng đúng căn cứ của revision.
+ study?:{
+  week:number|null;month:number|null;weekHeld:boolean;monthHeld:boolean;
+  position:number|null;holding:boolean|null;reference:[number,number]|null;
+  ceiling:number|null;resistance:number|null;room:string|null;
+  valuation:string;ratioDate:string;momentum:number|null;incomeWarning:boolean;
+  sector:string;qualityText:string;review?:string;
+ };
 }
 export interface HorizonRun {id:string;parentRevision:string;schema:1;records:(HorizonRecord&{id:string})[];observedAt:number}
 export interface HorizonInput {
  analyses:Analysis[];scope:readonly string[];feeds:Record<string,Feed>;day:string;clock:number;mode:'live'|'demo';
  technical:readonly Pick[];combined:readonly Pick[];nearValue:readonly Pick[];bases:readonly Pick[];
+ missing?:Record<string,string>;review?:ReadonlyMap<string,string>;
  financials:Record<string,HoldEvidence>;incomes?:Record<string,Income>;incomeObservedAt?:Record<string,number>;
 }
 // Every symbol has one observation per horizon, including missing data. Research
@@ -46,7 +57,8 @@ export function horizonResearch(input:HorizonInput):HorizonRecord[]{
   const acc=fromPick('ACCUMULATION',maps[0].get(symbol),'Accumulation / nền giá');
   const tech=fromPick('HOLD_TECHNICAL',maps[1].get(symbol),'W/M, Stage 2');
   const combined=maps[2].get(symbol);
-  const value=!e?make('HOLD_VALUE','UNKNOWN','Fundamental & Hold','Thiếu định giá/chất lượng cùng phiên.'):
+  const value=!e?make('HOLD_VALUE','UNKNOWN','Fundamental & Hold',mode==='demo'?'Demo chỉ có giá và khối lượng.':
+     input.missing?.[symbol]||'Chưa có định giá hợp lệ. Kiểm tra đồng bộ cơ bản.'):
    !valid?make('HOLD_VALUE','UNKNOWN','Fundamental & Hold','Thiếu cấu trúc giá cùng phiên.'):
    combined?{...fromPick('HOLD_VALUE',combined,'PTKT + cơ bản'),...(input.nearValue.some(p=>p.symbol===symbol)?{status:'WATCH' as const}:{} )}:
    e.quality&&e.ratio>0&&e.ratio<=1?make('HOLD_VALUE','WATCH','Fundamental & Hold','Định giá hấp dẫn, chờ ổn định / đủ vùng theo engine; không phải vé mua.'):
@@ -62,6 +74,21 @@ export function horizonResearch(input:HorizonInput):HorizonRecord[]{
      !valid?'Thiếu cấu trúc giá cùng phiên':!structure?'Thiếu biên 252 phiên':structure.holding?'Giữ đáy 20 phiên':'Chờ ổn định đáy',
      !e?'Thiếu chất lượng/định giá':!e.quality?'Chưa đạt chất lượng':null,strict?'Đạt incomePlan hiện hành':'Chưa đủ toàn bộ điều kiện incomePlan',income.coverage].filter(Boolean).join(' · '),
     strict?combined:undefined,strict);
+  if(valid&&e){
+   const frame=(key:'W'|'M')=>{
+    const closed=higherFrame(f,key).bars.slice(-20);
+    const ma=closed.length===20?closed.reduce((sum,b)=>sum+b.close,0)/20:null;
+    return {ma,held:ma!=null&&closed.at(-1)!.close>=ma&&a!.row.price>=ma};
+   };
+   const w=frame('W'),m=frame('M'),read=combined?.rangeEntry;
+   value.study={week:w.ma,month:m.ma,weekHeld:w.held,monthHeld:m.held,position:structure?.position??null,
+    holding:structure?.holding??null,reference:read?.reference??null,ceiling:e.valueCeiling,
+    resistance:read?.resistance?.price??null,room:read?.state??null,
+    review:!combined?input.review?.get(symbol):undefined,
+    valuation:(e.metric==='pe'?'P/E':'P/B')+' '+e.multiple.toFixed(2)+' / '+e.reference.toFixed(2)+' · '+e.basis,
+    ratioDate:e.ratioDate??session,momentum:e.momentum??null,incomeWarning:!!income?.warning,
+    sector:e.sectorName??'',qualityText:e.qualityText??''};
+  }
   return [acc,tech,value,incomeRow];
  });
 }
