@@ -1,3 +1,4 @@
+import {cutsFor,account,evaluation} from './selection.mjs';
 import {catalog,prepare,character,mean} from './signals.mjs';
 import {horizons,simulator} from './replay.mjs';
 import {regimeSeries} from '../overview/regime-lab';
@@ -13,7 +14,7 @@ const group=(rows,key)=>{
 };
 const avg=(a,k)=>mean(a.map(x=>x[k]));
 const sum=a=>a.reduce((x,y)=>x+y,0);
-const fresh=()=>({signals:0,miss:0,pending:0,forward:horizons.map(()=>[]),chosen:[],base:[],late:[],today:false});
+const fresh=()=>({tape:[],signals:0,miss:0,pending:0,forward:horizons.map(()=>[]),chosen:[],base:[],late:[],today:false});
 function distribution(rows){
  const returns=rows.map(t=>t.net),loss=-sum(returns.filter(x=>x<0));
  let wealth=1,peak=1,dd=0;
@@ -24,11 +25,13 @@ function distribution(rows){
 
 // Ba đoạn nối tiếp. Loại lệnh còn mở tại ranh giới khỏi cả tập huấn luyện lẫn kiểm tra của đoạn.
 export function validate(trades,length,trials){
- const cuts=[.5,2/3,5/6,1].map(p=>Math.floor(length*p));
+ const cuts=cutsFor(length);
  const folds=cuts.slice(0,-1).map((start,i)=>{
   const fit=trades.filter(t=>t.end<start);
   const test=trades.filter(t=>t.start>=start&&t.end<cuts[i+1]);
-  return {start,train:avg(fit,'net'),size:fit.length,test};
+  const values=fit.map(t=>t.net);
+  return {start,train:mean(values),trainExcess:avg(fit,'excess'),trainHeavy:avg(fit,'heavy'),
+   trainTrim:values.length>1?(sum(values)-Math.max(...values))/(values.length-1):null,size:fit.length,test};
  });
  const out=folds.flatMap(f=>f.test),s=distribution(out);
  const blocks=[...group(out,r=>Math.floor(r.start/20)).values()].map(a=>avg(a,'net'));
@@ -78,6 +81,7 @@ function peerChanges(parts,q,index){
 
 export function analyse(parts,index,settings,regimes,config,trials,peers){
  const all=new Map(catalog.map(r=>[r.id,fresh()]));
+ const scannerTape=[],cuts=cutsFor(index.length);
  let profile={},sample=0;
  for(const q of parts){
   if(q.sessions.length<61)continue;
@@ -85,15 +89,17 @@ export function analyse(parts,index,settings,regimes,config,trials,peers){
   const sim=simulator(data,index,q.symbol,settings);
   if(off+a.length===index.length&&q.active?.at(-1)!==false)profile=character(data,index,peers);
   for(let i=60;i<a.length;i++){
-   if(!regimes[i+off]||config.regime&&regimes[i+off]!==config.regime||q.active?.[i]===false||!(a[i].volume>0))continue;
+   if(config.restricted&&!q.allowed?.[i]||!regimes[i+off]||config.regime&&regimes[i+off]!==config.regime||q.active?.[i]===false||!(a[i].volume>0))continue;
    sample++;
    const fires=data.triggers(i);
-   if(!fires.length)continue;
+   if(!fires.length&&!config.restricted)continue;
    const forward=sim.forward(i);
    const cases=[['chosen',config.entry,config.exit,config.duration],['base','OPEN','BASE',10],['late','LATE',config.exit,config.duration]];
    const results=cases.map(([,entry,mode,duration])=>sim.trade(i,entry,mode,duration));
+   const test=results[0].state==='done'?results[0]:{...results[0],start:i+off};
+   if(config.restricted)scannerTape.push(test);
    for(const id of fires){
-    const acc=all.get(id);acc.signals++;
+    const acc=all.get(id);acc.signals++;acc.tape.push(test);
     if(i+off===index.length-1){acc.today=true;acc.plan=sim.plan(i,config.entry,config.exit);}
     forward.forEach((t,j)=>{if(t)acc.forward[j].push(t);});
     for(const [k,[name]] of cases.entries()){
@@ -110,13 +116,16 @@ export function analyse(parts,index,settings,regimes,config,trials,peers){
  }
  const rows=[...all].map(([id,v])=>{
   const {chosen,signals,miss,pending,plan,today}=v;
+  const validation=validate(chosen,index.length,trials);
+  validation.folds.forEach((f,j)=>{f.account=account(v.tape,f.start,cuts[j+1],settings,config);});
   return {id,signals,miss,pending,plan,today,full:distribution(chosen),base:distribution(v.base),
-   ...validate(chosen,index.length,trials),late:validate(v.late,index.length,trials).net,
+   ...validation,late:validate(v.late,index.length,trials).net,
    forward:v.forward.map((r,i)=>({h:horizons[i],n:r.length,net:avg(r,'net'),excess:avg(r,'excess')})),
    mae:avg(chosen,'mae'),mfe:avg(chosen,'mfe'),real:avg(chosen,'real'),breach:avg(chosen,'breach'),
    reasons:Object.fromEntries([...group(chosen,r=>r.reason)].map(([k,v])=>[k,v.length]))};
  });
- return {symbol:parts[0].symbol,industry:parts[0].industry,sample,profile,rows};
+ const scanner=cuts.slice(0,3).map((start,i)=>account(scannerTape,start,cuts[i+1],settings,config));
+ return {scanner,symbol:parts[0].symbol,industry:parts[0].industry,sample,profile,rows};
 }
 
 // Bộ nhớ đệm theo mã, bao gồm cả lịch, chế độ, cấu hình và ngành. Chỉ dùng lại khi khớp đầu vào.
@@ -140,5 +149,6 @@ export async function matrix({quotes,index,settings,config,demo},progress=()=>{}
   progress({done:people.length+failed.length,total:groups.size,reused});
  }
  const sectors=compare(people);
- return {version:VERSION,config,day:vnDateFromUnix(index.at(-1).time),current:regimes.at(-1),people,sectors,failed,trials};
+ const test=failed.length||index.length<210?[]:evaluation(people,index,config.restricted);
+ return {test,capital:settings.capital,version:VERSION,config,day:vnDateFromUnix(index.at(-1).time),current:regimes.at(-1),people,sectors,failed,trials};
 }

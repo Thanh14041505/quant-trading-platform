@@ -1,6 +1,6 @@
 # QuantLens: tài liệu cho AI agent
 
-> Xác minh lần cuối: 30/12/2026 ([ưu tiên và nhật ký cá nhân, tích sản và giải ngân, ma trận 80 chiến thuật, độ phủ, rổ đối chứng](docs/agent/kiem-chung.md)). Trước đó 30/12/2026 (hồ sơ T+ và tích sản theo phiên, lịch quyền và ngày định giá). Trước đó 30/12/2026 (cơ bản được trễ tối đa 2 phiên). Trước đó 30/12/2026 (mã lọc vì thanh khoản/giá không còn bị tính là thiếu dữ liệu). Trước đó 29/12/2026 (mốc D1 15:00, chuyển sàn theo QĐ 122, cách chấm mã không khớp của “Nên xem trước”; kết quả theo nguồn P0.1). Trước đó 28/12/2026, đối chiếu giao diện 7 workspace desktop trên nền `bd9247b`. Đã đối chiếu thêm cấu hình rổ 24/358 mã và rổ Backtest 204 mã khi bổ sung L14, THD, HTN và VCP.
+> Xác minh lần cuối: 30/12/2026 ([đối chứng chọn trước, ưu tiên và nhật ký cá nhân, tích sản và giải ngân, ma trận 80 chiến thuật, độ phủ, rổ đối chứng](docs/agent/kiem-chung.md)). Trước đó 30/12/2026 (hồ sơ T+ và tích sản theo phiên, lịch quyền và ngày định giá). Trước đó 30/12/2026 (cơ bản được trễ tối đa 2 phiên). Trước đó 30/12/2026 (mã lọc vì thanh khoản/giá không còn bị tính là thiếu dữ liệu). Trước đó 29/12/2026 (mốc D1 15:00, chuyển sàn theo QĐ 122, cách chấm mã không khớp của “Nên xem trước”; kết quả theo nguồn P0.1). Trước đó 28/12/2026, đối chiếu giao diện 7 workspace desktop trên nền `bd9247b`. Đã đối chiếu thêm cấu hình rổ 24/358 mã và rổ Backtest 204 mã khi bổ sung L14, THD, HTN và VCP.
 
 File này là cửa vào duy nhất. Đọc hết file này, rồi chỉ mở tài liệu trong `docs/agent/` đúng với việc đang làm.
 
