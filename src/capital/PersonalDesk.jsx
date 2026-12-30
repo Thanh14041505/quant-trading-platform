@@ -1,4 +1,4 @@
-import {Coach,Priorities} from './Coach';
+import {Coach,Priorities} from './Coach.jsx';
 import {useState,useEffect,useMemo} from 'react';
 import {readJournal,alerts,observation,concentration,nearPlans,rotation,drift} from './desk.mjs';
 import {modelLimits} from '../portfolio/desktop-risk';

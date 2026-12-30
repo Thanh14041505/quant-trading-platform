@@ -48,3 +48,7 @@ Gói chuyển qua tệp hoặc thư mục người dùng chọn. Bao gồm sổ,
 Thử thật ACB và FPT, 400 nến, đã kiểm tra ảnh và cảnh báo. Phát hiện cần đọc lại revision sau khi bổ sung giao dịch tổ chức, đã sửa ở closingRevision. Từ chối nếu khác giá, cấu hình, rổ hoặc phiên. Xem tests/routine.test.ts, tests/desktop-vault.test.ts, e2e/overview.spec.ts.
 
 Kiểm tra cơ sở giá trước ma trận cuối phiên và CLI. Báo cáo lưu trong repo phản ánh lần tải đầu, ALC chuyển sang VPS do VNDirect hết thời gian. Giá dự phòng không xác minh điều chỉnh có thể tạo tín hiệu giả. Từ bản này hai luồng tự động chỉ dùng ADJUSTED_OHLC cho cổ phiếu, báo tên mã bỏ qua trong unverified hoặc thông báo chốt. Không thay đổi rổ Scanner.
+
+## Build trên Windows
+
+PersonalDesk.jsx cần nhập từ `./Coach.jsx` với đầy đủ đuôi. Trên hệ thống tệp không phân biệt chữ hoa và chữ thường, Vite thử .mjs trước .jsx nên `./Coach` có thể trỏ vào coach.mjs chứa hàm tính toán. Chạy `node --import tsx --test tests/windows-imports.test.ts` để rà các import tương đối mơ hồ ngay cả trên Linux.
