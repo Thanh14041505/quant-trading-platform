@@ -1125,6 +1125,9 @@ test('ma trận desktop chạy trong worker, xem chéo lệnh và tín hiệu',a
  const region=page.getByRole('region',{name:'Ma trận chiến thuật'});
  await region.getByRole('button',{name:'Kiểm định chiến thuật'}).click();
  await expect(region.locator('tbody').first().locator('tr')).toHaveCount(80,{timeout:45000});
+ await region.getByText(/Kiểm tra tín hiệu và rủi ro T/).first().click();
+ await expect(region.getByText('Bất lợi 3 phiên · P95')).toBeVisible();
+ await region.getByText(/Kiểm tra tín hiệu và rủi ro T/).first().click();
  await region.getByLabel('Lọc phương pháp hoặc vai trò').fill('CLOUD52');
  await region.locator('tbody').first().locator('summary').first().click();
  await expect(region.getByText(/Ba lượt cuốn chiếu/)).toBeVisible();

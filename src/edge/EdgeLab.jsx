@@ -1,3 +1,4 @@
+import Probe from './Probe';
 import {permissions,policies} from './selection.mjs';
 import {vnDateFromUnix} from '../quant/dates';
 import {useState,useRef,useEffect,useMemo} from 'react';
@@ -84,6 +85,7 @@ export default function EdgeLab({index,quotes,history,feeds,demo,settings,parent
     <label>Lọc phương pháp hoặc vai trò<input value={filter} onChange={e=>find(e.target.value)}/></label>
     <label><input type="checkbox" checked={fired} onChange={e=>show(e.target.checked)}/> Có tín hiệu hôm nay</label>
     <button onClick={()=>onOpen(p.symbol)}>Mở {p.symbol}</button></div>
+   <Probe key={p.symbol} {...{p,quotes,index,settings,parent,demo,result}}/>
    <details><summary>Đặc tính giá · {p.industry??'Thiếu ngành'} · {p.sample} phiên được xét</summary>
     <div className="ql-metrics">{Object.entries(p.profile).map(([k,v])=><span key={k}>{k}<b>{num(v)}</b></span>)}</div></details>
    <div className="ql-scroll"><table aria-label="Kiểm định theo mã"><thead><tr>{['Phương pháp · mở để xem chi tiết','Vai trò','Tín hiệu','Lệnh ngoài mẫu','Ròng TB','Hơn chỉ số','Sau điều chỉnh','10 lệnh cuối'].map(k=><th key={k}>{k}</th>)}</tr></thead>

@@ -1,3 +1,4 @@
+import {diagnostic,candidate} from './diagnosis.mjs';
 import {cutsFor,account,evaluation} from './selection.mjs';
 import {catalog,prepare,character,mean} from './signals.mjs';
 import {horizons,simulator} from './replay.mjs';
@@ -82,6 +83,7 @@ function peerChanges(parts,q,index){
 export function analyse(parts,index,settings,regimes,config,trials,peers){
  const all=new Map(catalog.map(r=>[r.id,fresh()]));
  const scannerTape=[],cuts=cutsFor(index.length);
+ const probe=diagnostic(cuts,settings);
  let profile={},sample=0;
  for(const q of parts){
   if(q.sessions.length<61)continue;
@@ -92,6 +94,7 @@ export function analyse(parts,index,settings,regimes,config,trials,peers){
    if(config.restricted&&!q.allowed?.[i]||!regimes[i+off]||config.regime&&regimes[i+off]!==config.regime||q.active?.[i]===false||!(a[i].volume>0))continue;
    sample++;
    const fires=data.triggers(i);
+   probe.visit(data,index,i,fires,sim);
    if(!fires.length&&!config.restricted)continue;
    const forward=sim.forward(i);
    const cases=[['chosen',config.entry,config.exit,config.duration],['base','OPEN','BASE',10],['late','LATE',config.exit,config.duration]];
@@ -125,7 +128,7 @@ export function analyse(parts,index,settings,regimes,config,trials,peers){
    reasons:Object.fromEntries([...group(chosen,r=>r.reason)].map(([k,v])=>[k,v.length]))};
  });
  const scanner=cuts.slice(0,3).map((start,i)=>account(scannerTape,start,cuts[i+1],settings,config));
- return {scanner,symbol:parts[0].symbol,industry:parts[0].industry,sample,profile,rows};
+ return {diagnosis:probe.summary(),scanner,symbol:parts[0].symbol,industry:parts[0].industry,sample,profile,rows};
 }
 
 // Bộ nhớ đệm theo mã, bao gồm cả lịch, chế độ, cấu hình và ngành. Chỉ dùng lại khi khớp đầu vào.
@@ -149,6 +152,7 @@ export async function matrix({quotes,index,settings,config,demo},progress=()=>{}
   progress({done:people.length+failed.length,total:groups.size,reused});
  }
  const sectors=compare(people);
+ for(const p of people)p.candidate=candidate(p,config,regimes.at(-1));
  const test=failed.length||index.length<210?[]:evaluation(people,index,config.restricted);
  return {test,capital:settings.capital,version:VERSION,config,day:vnDateFromUnix(index.at(-1).time),current:regimes.at(-1),people,sectors,failed,trials};
 }

@@ -51,3 +51,34 @@ test('ma trận chạy thật, tách mã khỏi ngành và bỏ ngày ngoài r�
  const none=await matrix({quotes:[{...q,active:a.map(()=>false)}],index,settings:defaults,config,demo:true});
  assert.equal(none.people[0].sample,0);
 });
+
+import {candidate,shape,stress} from '../src/edge/diagnosis.mjs';
+import {freeze,settle} from '../src/edge/paper.mjs';
+test('Cấu trúc và mức bất lợi không đọc tương lai. Không chọn khi sai chế độ hoặc mất đáy',()=>{
+ assert.deepEqual(shape(a,200),shape(a.slice(0,201),200));
+ assert.deepEqual(stress(a,200,100,defaults),stress(a.slice(0,201),200,100,defaults));
+ const config={regime:'BULL'};
+ const p={industry:'A',diagnosis:{latest:{lost:false}},rows:[{id:'MA',today:true,plan:{stop:1},role:'Chính (thử nghiệm)',peer:1,adjusted:1}]};
+ assert.equal(candidate(p,config,'BULL'),'MA');
+ assert.equal(candidate(p,config,'BEAR'),null);
+ p.diagnosis.latest.lost=true;
+ assert.equal(candidate(p,config,'BULL'),null);
+});
+test('Mô phỏng mua hai phần, giới hạn gap và giá hỗ trợ',()=>{
+ const bars=a.map(b=>({...b,open:20000,high:20100,low:19900,close:20000,volume:20000}));
+ bars[201]={...bars[201],open:20500,low:20400,high:20600,close:20500};
+ const s=simulator(prepare({...q,sessions:bars},index,defaults),index,'FPT',defaults);
+ assert.equal(s.trade(200,'SPLIT').fraction,.5);
+ assert.equal(s.trade(200,'SUPPORT').state,'miss');
+ assert.equal(s.trade(200,'GAP').state,'miss');
+});
+test('Cặp thử ghi sau chốt. Đổi chi phí hoặc nến gốc không chấm lại',()=>{
+ const now=a[301].time*1000+9*3600000;
+ const props={p:{symbol:'FPT',rows:[{today:true,plan:{},id:'EMA20',n:10,net:1}]},settings:defaults,quotes:[{...q,sessions:a.slice(0,302)}],demo:false,parent:'id',
+  result:{failed:[],day:new Date(now).toISOString().slice(0,10),config:{entry:'OPEN',exit:'BASE',duration:10}}};
+ assert.equal(freeze({...props,demo:true},now),null);
+ const frame=freeze(props,now);
+ assert.ok(frame);
+ assert.equal(settle(frame,q,index,defaults)?.delta,0);
+ assert.equal(settle(frame,q,index,{...defaults,slippage:9}),null);
+});

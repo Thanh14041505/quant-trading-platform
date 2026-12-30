@@ -80,7 +80,9 @@ export function prepare(q,index,settings){
   hit('VOLUME',poc>0&&price>poc&&p.close<=poc);
   return hits;
  }
- return {a,f,off,triggers};
+ return {a,f,off,triggers,week:i=>{
+  const w=ctx.wIndex[i];return w>=19&&ctx.w.candles[w].close>ctx.w.ma[20][w];
+ }};
 }
 
 const changes=v=>v.slice(1).map((x,i)=>x/v[i]-1);

@@ -3,7 +3,7 @@ import {vnDateFromUnix} from '../quant/dates';
 import {fillPrice,lockedSide,firstTouch,tickSize} from '../quant/fills';
 import {tradingCosts} from '../trading-costs';
 
-export const entries={OPEN:'Mở phiên sau',BREAK:'Vượt đỉnh tín hiệu',RETEST:'Chờ kiểm định lại giá đóng',LATE:'Trễ một phiên'};
+export const entries={SUPPORT:'Hỗ trợ MA20',GAP:'Mở cửa không vượt 1 ATR',SPLIT:'Nửa mở cửa, nửa tại MA20',OPEN:'Mở phiên sau',BREAK:'Vượt đỉnh tín hiệu',RETEST:'Chờ kiểm định lại giá đóng',LATE:'Trễ một phiên'};
 export const exits={BASE:'SL 2 ATR',TIME:'Chỉ theo thời gian',SWING:'Đáy 10 / 2R',TRAIL:'Chandelier 3 ATR',MA:'Mất MA20',CAP:'Cản 60 phiên',HALF:'Bán nửa 1R + bám đỉnh'};
 export const horizons=[3,5,10,20,60];
 
@@ -19,8 +19,13 @@ export function simulator({a,f,off},index,symbol,settings){
   if(!(stop>0&&stop<p)||target!=null&&target<=p)return null;
   return {stop:mode==='TIME'?null:stop,target,risk:p-stop};
  }
+ function support(i){
+  const limit=Math.min(a[i].close,f.ma20[i]);
+  const tick=tickSize(limit,boards[i]);
+  return Math.floor(limit/tick)*tick;
+ }
  function plan(i,entry,mode){
-  const b=a[i],p=entry==='BREAK'?b.high+tickSize(b.high,boards[i]):b.close;
+  const b=a[i],p=entry==='BREAK'?b.high+tickSize(b.high,boards[i]):entry==='SUPPORT'?support(i):entry==='SPLIT'?(support(i)+b.close)/2:b.close;
   const l=levels(i,p,mode);
   return l?{entry:p,stop:l.stop,target:l.target}:null;
  }
@@ -42,11 +47,17 @@ export function simulator({a,f,off},index,symbol,settings){
   if(!b)return {state:'pending'};
   const trigger=a[i].high+tickSize(a[i].high,boards[j]);
   if(blocked(j,'BUY')||entry==='BREAK'&&b.high<trigger||entry==='RETEST'&&b.low>a[i].close)return {state:'miss'};
-  const p=entry==='BREAK'?Math.max(b.open,trigger):entry==='RETEST'?Math.min(b.open,a[i].close):b.open;
+  if(entry==='GAP'&&b.open>a[i].close+f.atr14[i])return {state:'miss'};
+  const limit=support(i),retest=entry==='SUPPORT'||entry==='SPLIT';
+  if(retest&&!(limit>0))return {state:'miss'};
+  if(entry==='SUPPORT'&&b.low>limit)return {state:'miss'};
+  const second=b.low<=limit?Math.min(b.open,limit):null;
+  const p=entry==='SUPPORT'?second:entry==='SPLIT'&&second?(b.open+second)/2:entry==='BREAK'?Math.max(b.open,trigger):entry==='RETEST'?Math.min(b.open,a[i].close):b.open;
   const l=levels(i,p,mode);
   if(!l)return {state:'miss'};
   let {stop,target}=l;
-  const debit=buy(p,j,normal),expensive=buy(p,j,stress);
+  const paid=c=>entry==='SPLIT'&&second?(buy(b.open,j,c)+buy(second,j,c))/2:buy(p,j,c);
+  const debit=paid(normal),expensive=paid(stress),fraction=entry==='SPLIT'&&!second ? .5 : 1;
   let weight=1,credit=0,heavy=0,mae=0,mfe=0,real=0,breach=false,queued=false,peak=p;
   const take=(x,k,size)=>{
    credit+=size*sell(x,k,normal);heavy+=size*sell(x,k,stress);weight-=size;
@@ -65,7 +76,7 @@ export function simulator({a,f,off},index,symbol,settings){
    // Không lấy cực trị sau khi bán. Với hai rào cùng nến ưu tiên lỗ.
    const mark=done?exit:bar.low;
    mae=Math.min(mae,100*(mark/p-1));
-   const top=done?exit:k===j&&['BREAK','RETEST'].includes(entry)?bar.close:bar.high;
+   const top=done?exit:k===j&&['BREAK','RETEST','SPLIT','SUPPORT'].includes(entry)?bar.close:bar.high;
    mfe=Math.max(mfe,100*(top/p-1));
    if(eligible&&!locked)real=Math.max(real,100*(top/p-1));
    if(eligible&&locked&&(openExit||hit?.barrier==='SL'))queued=true;
@@ -74,12 +85,12 @@ export function simulator({a,f,off},index,symbol,settings){
     else{
      take(exit,k,weight);
      const net=100*(credit/debit-1);
-     return {state:'done',debit,credit,risk:l.risk,start:i+off,end:k+off,net,heavy:100*(heavy/expensive-1),r:(credit-debit)/l.risk,
+     return {state:'done',debit,credit,fraction,risk:l.risk,start:i+off,end:k+off,net,heavy:100*(heavy/expensive-1),r:(credit-debit)/l.risk,
       excess:net-100*(index[k+off].open/index[j+off].open-1),mae,mfe,real,breach:+breach,
       reason:queued?'Hoãn bán':time?'Thời gian':ma?'MA20':hit.barrier};
     }
    }
-   peak=Math.max(peak,k===j&&entry==='RETEST'?bar.close:bar.high);
+   peak=Math.max(peak,k===j&&(retest||entry==='RETEST')?bar.close:bar.high);
    if(mode==='TRAIL'||mode==='HALF'&&weight<1)stop=Math.max(stop,peak-3*f.atr14[k]);
   }
   return {state:'pending'};

@@ -18,7 +18,7 @@ export default function FieldHealth({scope,day,research,feeds,choose,disabled}){
     <summary>{c.symbol} · {c.status} · {c.ready}/{rows.length} dùng được · {feeds[c.symbol]?.source} {feeds[c.symbol]?.sessionDate}</summary>
     {c.gaps.map(g=><div key={g.field}>{g.field} · {g.reason} · {g.date||'—'}</div>)}
    </details>)}</div>
-   <button className="button subtle" onClick={()=>loadRecords(warehouse).then(a=>show(a.reverse())).catch(()=>show(false))}>Kho dữ liệu cuối ngày</button>
+   <button className="button subtle" onClick={()=>loadRecords(warehouse).then(a=>show(a.filter(f=>!f.id.startsWith('paper|')).reverse())).catch(()=>show(false))}>Kho dữ liệu cuối ngày</button>
    {archive===false?'Không đọc được kho':archive?.length===0?'Chưa có phiên. Chọn Chốt và kiểm định sau 15h.':archive?.map(a=><details key={a.id}>
     <summary>{a.day} · {a.rows.length} mã · {new Date(a.observedAt).toLocaleTimeString('vi-VN')}</summary>
     <pre style={{maxHeight:260,overflow:'auto'}}>{JSON.stringify({...a,rows:a.rows.filter(r=>r.symbol.includes(filter))},null,2)}</pre>
