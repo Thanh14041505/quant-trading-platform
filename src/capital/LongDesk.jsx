@@ -1,3 +1,4 @@
+import {MonthPlan,ValuePanel} from './ValuePanel';
 import {useMemo,useState,useEffect} from 'react';
 import {thesis,tranches,structure,styles} from './thesis.mjs';
 import {loadRecords} from '../desk/storage';
@@ -11,13 +12,13 @@ import {longLabels} from '../decision/action-plan';
 import '../edge/lab.css';
 
 const pct=x=>Number.isFinite(x)?fmt(100*x):'—';
-const fields={roe:'ROE',roa:'ROA',roic:'ROIC',eps:'EPS',revenueGrowth:'DT YoY',profitGrowth:'LN YoY',margin:'Biên ròng',debtEquity:'Nợ/VCSH',cfoTTM:'CFO TTM (tỷ)',nim:'NIM',npl:'Nợ xấu',llr:'Bao phủ'};
-const display=(k,x)=>!Number.isFinite(x)?'—':k==='eps'?vnd(x):k==='debtEquity'?fmt(x,'×'):k==='cfoTTM'?fmt(x/1e9,''):pct(x);
+const fields={roe:'ROE',roa:'ROA',roic:'ROIC',eps:'EPS',revenueGrowth:'DT YoY',profitGrowth:'LN YoY',margin:'Biên ròng',debtEquity:'Nợ/VCSH',cfoTTM:'CFO / DT TTM',nim:'NIM',npl:'Nợ xấu',llr:'Bao phủ'};
+const display=(k,x)=>!Number.isFinite(x)?'—':k==='eps'?vnd(x):k==='debtEquity'?fmt(x,'×'):pct(x);
 function Metric({label,value}){return <span>{label}<b>{value}</b></span>;}
-function Simulation({q,index,settings,budget,demo,feed}){
+function Simulation({q,peers,index,settings,budget,demo,feed}){
  const [runs,store]=useState(null),[message,say]=useState(''),[months,pick]=useState(12);
  const adjusted=feed?.priceBasis==='ADJUSTED_OHLC'||demo;
- const sim=useMemo(()=>runs&&adjusted?backtest({a:q.sessions,index,symbol:q.symbol,settings,runs,budget,months}):null,[runs,adjusted,q,index,settings,budget,months]);
+ const sim=useMemo(()=>runs&&adjusted?backtest({a:q.sessions,peers,index,symbol:q.symbol,settings,runs,budget,months}):null,[runs,adjusted,q,peers,index,settings,budget,months]);
  const run=async()=>{
   try{store(demo?[]:await loadRecords('tplus-horizon-runs-v1'));say('');}
   catch{say('Không đọc được lịch sử nghiên cứu trong trình duyệt.');}
@@ -25,18 +26,18 @@ function Simulation({q,index,settings,budget,demo,feed}){
  return <details><summary>So sánh giải ngân · một lần, định kỳ, có điều kiện</summary>
   <div className="ql-line"><label>Số tháng<select value={months} onChange={e=>pick(+e.target.value)}>{spans.map(n=><option key={n}>{n}</option>)}</select></label>
   <button className="button subtle" disabled={!adjusted||!budget} onClick={run}>Mô phỏng giải ngân</button></div>
-  <p>Vốn có từ đầu · mua mở phiên đầu tháng, lô 100, tháng chưa đạt giữ tiền mặt không lãi. Định giá cuối kỳ sau phí giả định, có thể chưa bán được. VNINDEX theo đúng dòng tiền giải ngân. Nến điều chỉnh không cộng cổ tức lần hai. Thiếu điều kiện tại một kỳ thì ẩn kết quả cả chiến lược.</p>
+  <p>Vốn có từ đầu · mua mở phiên đầu tháng, lô 100, tháng chưa đạt giữ tiền mặt không lãi. Định giá cuối kỳ sau phí giả định, có thể chưa bán được. VNINDEX theo đúng dòng tiền giải ngân. Chuẩn ngành chia đều mỗi khoản vào ≥3 mã khác cùng ngành hiện tại khớp lịch, có thiên lệch sống sót. XIRR chỉ tính phần tiền đã mua, CAGR trên toàn vốn. Nến điều chỉnh không cộng cổ tức lần hai. Thiếu điều kiện tại một kỳ thì ẩn kết quả cả chiến lược.</p>
   {!adjusted&&<p>Cần chuỗi giá đã xác nhận điều chỉnh.</p>}
   {message&&<p role="alert">{message}</p>}
   {runs&&!sim&&<p>Chưa đủ lịch khớp VNINDEX hoặc ngân sách.</p>}
   {sim&&<><p>{sim[0].start} → {sim[0].end} · {demo?'Demo, không dùng báo cáo thật':'Chỉ dùng báo cáo đã lưu trước phiên mua'}</p>
-   <div className="ql-scroll"><table aria-label="Kết quả giải ngân"><thead><tr>{['Cách mua','Kỳ đủ dữ liệu','Số lệnh','Khóa trần','Tiền còn','Ròng','Hơn chỉ số','Sụt vốn'].map(k=><th key={k}>{k}</th>)}</tr></thead>
+   <div className="ql-scroll"><table aria-label="Kết quả giải ngân"><thead><tr>{['Cách mua','Kỳ đủ dữ liệu','Số lệnh','Khóa trần','Tiền còn','Ròng','Hơn chỉ số','Hơn ngành','Sụt vốn','CAGR','XIRR phần mua','Dưới đỉnh lâu nhất'].map(k=><th key={k}>{k}</th>)}</tr></thead>
    <tbody>{sim.map(x=><tr key={x.label}><td>{x.label}</td><td>{x.available}/{x.expected}</td><td>{x.orders}</td><td>{x.blocked}</td><td>{vnd(x.cash)}</td>
-    <td>{fmt(x.net)}</td><td>{fmt(x.excess)}</td><td>{fmt(x.dd)}</td></tr>)}</tbody></table></div></>}
+    <td>{fmt(x.net)}</td><td>{fmt(x.excess)}</td><td>{fmt(x.vsPeers)} ({x.peers})</td><td>{fmt(x.dd)}</td><td>{fmt(x.cagr)}</td><td>{fmt(x.xirr)}</td><td>{x.under??"—"}</td></tr>)}</tbody></table></div></>}
  </details>;
 }
 
-function Details({t,q,apiKey,demo,plan,feed,settings,budget,index,load}){
+function Details({t,q,peers,day,apiKey,demo,plan,feed,settings,budget,index,load}){
  const [busy,set]=useState(false),[message,say]=useState('');
  const cancel=useMemo(()=>new AbortController(),[]);
  useEffect(()=>()=>cancel.abort(),[cancel]);
@@ -65,6 +66,7 @@ function Details({t,q,apiKey,demo,plan,feed,settings,budget,index,load}){
   <p>{plan?longLabels[plan.tier]+' · '+plan.reason:'Chưa vào danh sách tích sản'} · {t.policy||'Thiếu ngành'} · {t.study?.qualityText||'Chưa xác nhận chất lượng'} · {t.study?.valuation||'Thiếu tham chiếu'} {t.cycle&&' · '+t.cycle.label}</p>
   {fair?<p>{fair.metric==='pb'?'BVPS':'EPS chuẩn hóa'} {vnd(fair.base)} × P25 / trung vị / P75 của {fair.metric.toUpperCase()} trong {fair.years} năm ({fair.n} mẫu, {fair.date}) · {fair.prices.map(vnd).join(' / ')} đ. Kịch bản nghiên cứu dài hạn, không thay đổi vùng gom chung.</p>:
    <p>Chưa đủ lịch sử multiple, giá gốc và chỉ tiêu cùng cơ sở. Đồng bộ cơ bản và lịch sử P/E, P/B trong Fundamental &amp; Hold.</p>}
+  <ValuePanel {...{t,plan,demo,day}}/>
   <details><summary>Chất lượng qua {t.series.length} quý · tăng trưởng và nguồn trả cổ tức</summary>
    <p>Kỳ công bố thiếu ngày được trễ 60 ngày. Các chỉ tiêu 12 tháng chồng lấn, số liệu mới nhất có thể đã điều chỉnh. EPS chuẩn hóa lấy mức thấp hơn giữa kỳ mới nhất và trung vị tối thiểu 4, tối đa 12 quý gần nhất.</p>
    {!demo&&<button className="button subtle" onClick={extend} disabled={busy}>{busy?'Đang tải…':'Tải 5 năm báo cáo cho '+q.symbol}</button>} {message}
@@ -82,7 +84,7 @@ function Details({t,q,apiKey,demo,plan,feed,settings,budget,index,load}){
    <p>{holds.join(' · ')||'Rà soát lại từng điều kiện trước mỗi đợt. Dừng khi mất hỗ trợ hoặc thay đổi luận điểm.'}</p>
    {parts.map((x,i)=><p key={i}>{i+1}. {x.when} · dự trù {vnd(x.cash)} đ {!holds.length&&' · tối đa '+x.lots+' lô 100 trước phí'}</p>)}
   </details>
-  <Simulation {...{q,index,settings,budget,demo,feed}}/>
+  <Simulation {...{q,peers,index,settings,budget,demo,feed}}/>
  </>;
 }
 
@@ -111,8 +113,9 @@ export default function LongDesk({quotes,index,day,research,report,feeds,setting
    <label>Mã tích sản<select value={item?.q.symbol??''} onChange={e=>select(e.target.value)}>{matches.map(({q})=><option key={q.symbol}>{q.symbol}</option>)}</select></label>
    {input('Biên an toàn %',margin,m,0,80)}{input('Yield mục tiêu %',target,y,.1,100)}{input('Ngân sách thử (đ)',budget,b,0,1e13)}
   </div>
+  <MonthPlan rows={rows}/>
   {item?<><p><button onClick={()=>onOpen(item.q.symbol)}>Hồ sơ {item.q.symbol}</button> {item.t.group.join(' · ')||'Chưa đạt phong cách nào'}</p>
-  <Details key={item.q.symbol} {...item} {...{index,budget,demo,apiKey,settings}} feed={feeds[item.q.symbol]} load={series=>expand(old=>({...old,[item.q.symbol]:series}))}/></>:
+  <Details peers={quotes.filter(v=>v.industry&&v.industry===item.q.industry&&(demo||feeds[v.symbol]?.priceBasis==='ADJUSTED_OHLC'))} key={item.q.symbol} {...item} {...{index,budget,demo,apiKey,settings,day}} feed={feeds[item.q.symbol]} load={series=>expand(old=>({...old,[item.q.symbol]:series}))}/></>:
   <p>Chưa có mã đạt nhóm này. Kiểm tra chất lượng, động lượng và độ phủ báo cáo.</p>}
  </section>;
 }

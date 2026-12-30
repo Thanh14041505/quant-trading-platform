@@ -49,3 +49,22 @@ test('không ghép hai phần lịch khi thiếu nguyên một tháng',()=>{
  const a=c.filter(r=>new Date((r.time+7*3600)*1000).toISOString().slice(0,7)!=='2026-09');
  assert.equal(backtest({a,index:a,symbol:'FPT',settings:defaults,runs:[],budget:1e8,months:6}),null);
 });
+
+import {annualized} from '../src/capital/dca.mjs';
+import {monthly,intrinsic,business,returns,presets} from '../src/capital/value.mjs';
+test('Dùng CFO/DT cùng kỳ, không coi tỷ lệ là đồng',()=>{
+ const income={cash12:1000,recurring:true,yieldPct:5};
+ assert.equal(dividendSafety(income,{eps:2000,cfoTTM:.1,revenue:1200,profit:100},false,5)?.cover,1.2);
+ assert.equal(dividendSafety(income,{eps:2000,cfoTTM:.1,profit:100},false,5)?.cover,null);
+});
+test('Dòng tiền, pha loãng, cảnh báo và trần tiền mới',()=>{
+ const t={quality:true,price:10000,series:[{date:'2026-06-30',roe:.15,profitGrowth:.2}],fair:{prices:[11000,15000,18000],cap:12000,base:9000,metric:'pb'}};
+ assert.ok(!intrinsic(t,{...presets,terminal:15,fcfe:3000}).FCFE);
+ assert.ok(intrinsic(t,{...presets,fcfe:3000}).FCFE>0);
+ assert.ok(returns(t,presets)[1].five.cagr>returns(t,{...presets,dilution:10})[1].five.cagr);
+ assert.equal(business(t,{exception:25}).warnings.length,1);
+ const rows=['AAA','BBB'].map(symbol=>({t,q:{industry:'A',symbol},plan:{tier:'GOM',zone:[9000,11000]}}));
+ const out=monthly(rows,{amount:1e7,stock:30,sector:40,min:5,yieldMin:0})!;
+ assert.equal(out.cash,6e6);
+ assert.ok(Math.abs(annualized([{day:'2025-01-01',cash:100}],110,'2026-01-01')!-10)<.02);
+});
