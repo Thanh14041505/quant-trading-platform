@@ -1,3 +1,4 @@
+import FieldHealth from './FieldHealth';
 import {hasDividendCalendar,hasFundamentals} from './close-coverage';
 import {useEffect,useRef,useState} from 'react';
 import type {useReport} from '../recommend/use-report';
@@ -19,6 +20,7 @@ export function DailySources({scope,day,apiKey,feeds,research,membership,partici
  scope:readonly string[];day:string;apiKey:string;feeds:Record<string,Feed>;research:DailyResearch;
  membership:import('../workspace/sector-context').TradingMembership;participants:ParticipantHistoryClient;locked:boolean;
 }){
+ const [force,refresh]=useState(false);
  const [input,setInput]=useState(''),[jobs,setJobs]=useState<Partial<Record<Kind,Job>>>({});
  const [running,setRunning]=useState<Kind|null>(null),[clock,setClock]=useState(Date.now);
  const controller=useRef<AbortController|null>(null);
@@ -48,7 +50,7 @@ export function DailySources({scope,day,apiKey,feeds,research,membership,partici
    const options={apiKey,signal:task.signal,retryRateLimit:true};
    if(kind==='fundamental'){
     const {syncFundamentalBoard}=await import('../hold/fundamental-batch.mjs');
-    const pending=missingFund;
+    const pending=force?codes:missingFund;
     const reused=total-pending.length;
     done=reused;
     if(pending.length)await syncFundamentalBoard(pending,research.companies,{...options,feeds,membership},(n,_total,completed)=>{
@@ -61,7 +63,7 @@ export function DailySources({scope,day,apiKey,feeds,research,membership,partici
    }else{
     const stamp=today();
     const saved=await Promise.all(codes.map(async s=>[s,await readRecord('income:'+s) as Pack|undefined] as const));
-    const pending=saved.filter(([,p])=>!hasDividendCalendar(p,day,stamp)).map(([s])=>s);
+    const pending=force?codes:saved.filter(([,p])=>!hasDividendCalendar(p,day,stamp)).map(([s])=>s);
     done=total-pending.length;
     const {loadDividends}=await import('../hold/dividends.mjs');
     task.signal.throwIfAborted();
@@ -88,6 +90,8 @@ export function DailySources({scope,day,apiKey,feeds,research,membership,partici
  const actorDone=participants.progress?.done??0;
  const actorTotal=participants.progress?.total??0;
  return <div>
+  {available&&<FieldHealth {...{scope,day,research,feeds}} disabled={locked||!!running||participants.loading} choose={(list:string[])=>{setInput(list.join(', '));refresh(true);}}/>}
+  <label><input type="checkbox" checked={force} onChange={e=>refresh(e.target.checked)} disabled={!!running}/> Tải lại kể cả khi đã có gói cơ bản hoặc lịch quyền</label>
   <label>Mã cần bổ sung <input value={input} onChange={e=>setInput(e.target.value)} disabled={running!==null||participants.loading} placeholder="Ví dụ SSI, VNM"/></label>
   <p>Chọn trong rổ phiên {day}. Tải theo từng nguồn và lưu từng lô để tiếp tục khi gián đoạn.</p>
   {error&&<p role="alert">{error}</p>}
@@ -95,7 +99,7 @@ export function DailySources({scope,day,apiKey,feeds,research,membership,partici
    {(['fundamental','dividends'] as const).map(kind=>{
     const j=jobs[kind],cooling=(j?.retryAt??0)>clock;
     return <section key={kind} className="daily-task" aria-label={labels[kind]}><h4>{labels[kind]}</h4>
-     <p>VNDirect Finfo · {kind==='fundamental'&&codes.length&&available?missingFund.length+'/'+codes.length+' mã cần bổ sung':'Theo mã đã chọn'}</p>
+     <p>VNDirect Finfo · {kind==='fundamental'&&codes.length&&available?(force?codes:missingFund).length+'/'+codes.length+' mã cần bổ sung':'Theo mã đã chọn'}</p>
      <button type="button" className="button subtle" disabled={blocked||cooling||(kind==='fundamental'&&!available)} onClick={()=>void run(kind)}>
       {j?.state==='partial'||j?.state==='error'||j?.state==='paused'?'Tiếp tục '+labels[kind].toLowerCase():'Tải '+labels[kind].toLowerCase()}</button>
      {running===kind&&<button type="button" className="button stop" onClick={()=>controller.current?.abort()}>Dừng tải</button>}

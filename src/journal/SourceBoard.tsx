@@ -30,7 +30,7 @@ export default function SourceBoard({saved,feeds,settings}:{saved:DecisionRun[];
     const all:SourceRow[]=[
       ...observations(saved).filter(e=>e.group==='buy').map(e=>({source:'SCANNER' as const,symbol:e.symbol,session:e.session,costs:settings})),
       ...stored.tickets.map(t=>({source:'FORWARD' as const,symbol:t.symbol,session:t.session,gate:t.regime,costs:t.costs})),
-      ...stored.picks.map(p=>({source:p.source,symbol:p.symbol,session:p.session,gate:p.market.gate,costs:p.costs})),
+      ...stored.picks.map(p=>({source:p.source,symbol:p.symbol,session:p.session,gate:p.market.gate,costs:p.costs,board:p.board,bucket:p.bucket})),
     ];
     return scoreSources(all,feeds,h);
   },[open,saved,stored,feeds,settings,h]);
@@ -47,6 +47,7 @@ export default function SourceBoard({saved,feeds,settings}:{saved:DecisionRun[];
   return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>Kết quả theo nguồn gợi ý</summary>
     <p>Mua giá mở phiên sau tín hiệu, tính tới giá đóng phiên thứ {h}, trừ phí, thuế, trượt giá; không xét SL/TP. VNINDEX đo cùng khoảng. Dưới 30 mẫu thì chưa nên kết luận.</p>
     <p>Nên xem trước và rổ dài hạn chỉ được ghi khi mở Tổng quan sau 15:00 và quét xong; Family Lab ghi khi chạy sau 15:00. Phiên bỏ lỡ không ghi bù.</p>
+    <p>Rổ đối chứng giữ nguyên lần đầu chốt giá và chia theo kế hoạch T+ khi đó. Mỗi mã một phiếu mỗi phiên. Trần lúc mua bỏ qua, sàn khi bán dời cả mốc VNINDEX. Bước giá chỉ áp dụng cho bản có sàn, tính gần đúng trên nến điều chỉnh. Scanner cũ dùng phí hiện tại.</p>
     <label>Sau <select value={h} onChange={e=>setH(Number(e.target.value))}>{PICK_HORIZONS.map(x=><option key={x} value={x}>{x} phiên</option>)}</select></label>{' '}
     <button onClick={download} disabled={!stored.picks.length}>Xuất JSON</button>{' '}
     <label>Nhập JSON <input type="file" accept=".json" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void restore(file);}}/></label>

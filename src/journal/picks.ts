@@ -3,26 +3,28 @@ import {sessionClose} from '../session-clock.mjs';
  * P0.1: kết quả gợi ý theo nguồn.
  *
  * Vì sao không tạo sổ thứ ba: Scanner đọc từ Sổ theo dõi (revision quyết định), vé đọc từ Sổ Forward.
- * Chỉ ba nguồn chưa sổ nào giữ (Nên xem trước, Family Lab, rổ dài hạn) mới được ghi, vào khoá
+ * Các nguồn bổ sung và rổ đối chứng cùng dùng khoá
  * JOURNAL đã khai sẵn cho Sổ theo dõi. Bản ghi đầu tiên được giữ, không bao giờ ghi đè.
  */
+import {fillPrice,lockedSide,type Exchange} from '../quant/fills';
+import {transferBoard} from '../quant/hnx-transfer';
 import type {Feed} from '../model';
 import type {Candle} from '../quant/types';
 import {detectRegime} from '../quant/regime';
 import {sessionIndex,vnDateFromUnix} from '../quant/dates';
 import {tradingCosts,type TransactionCosts} from '../trading-costs';
-import {appendRecords,loadRecords} from '../desk/storage';
+import {appendFirstBatch,appendRecords,loadRecords} from '../desk/storage';
 import {JOURNAL} from './journal';
 
 export const PICK_SOURCES={SCANNER:'Scanner (Có thể mua / Thăm dò)',FORWARD:'Vé đã phát (Forward)',
-  PREVIEW:'Nên xem trước',FAMILY:'Family Lab',LONG:'Rổ dài hạn'} as const;
+  PREVIEW:'Nên xem trước',FAMILY:'Family Lab',LONG:'Rổ dài hạn',COHORT:'Toàn rổ chốt',PASS:'Được mua lúc chốt',NEAR:'Chờ giá / tín hiệu',REJECT:'Còn lại'} as const;
 export type PickSource=keyof typeof PICK_SOURCES;
-export type StoredSource='PREVIEW'|'FAMILY'|'LONG';
-export const PICK_HORIZONS=[3,10,20] as const;
+export type StoredSource='PREVIEW'|'FAMILY'|'LONG'|'COHORT';
+export const PICK_HORIZONS=[3,5,10,20,60,126,252,504] as const;
 
 /** Ba định nghĩa trạng thái được lưu cùng nhau; bảng nhóm theo `gate` (cái đang làm cổng mua). */
 export interface MarketState{gate:string;stance:string;series:string|null}
-export interface Pick{id:string;source:StoredSource;symbol:string;session:string;observedAt:number;market:MarketState;costs:TransactionCosts}
+export interface Pick{id:string;source:StoredSource;symbol:string;session:string;observedAt:number;market:MarketState;costs:TransactionCosts;board?:Exchange;bucket?:'PASS'|'NEAR'|'REJECT'}
 
 const closeOf=(session:string)=>sessionClose(session);
 /** Chỉ tin feed thật, của đúng phiên, tải sau 15:00 (nến đã chốt). */
@@ -48,8 +50,8 @@ export const loadPicks=async()=>(await loadRecords<Pick>(JOURNAL)).filter(row=>r
 export async function savePicks(picks:Pick[]):Promise<number>{
   if(!picks.length)return 0;
   const {source,session}=picks[0];
-  if(source!=='LONG'&&(await loadPicks()).some(row=>row.source===source&&row.session===session))return 0;
-  const added=await appendRecords(JOURNAL,picks);
+  if(source!=='COHORT'&&source!=='LONG'&&(await loadPicks()).some(row=>row.source===source&&row.session===session))return 0;
+  const added=source==='COHORT'?await appendFirstBatch(JOURNAL,'COHORT|'+session+'|',picks):await appendRecords(JOURNAL,picks);
   if(added&&typeof window!=='undefined')window.dispatchEvent(new Event('quantlens.picks'));
   return added;
 }
@@ -57,14 +59,15 @@ export async function savePicks(picks:Pick[]):Promise<number>{
 /** Đọc tệp JSON đã xuất; dòng hỏng thì từ chối cả tệp để không nhập nửa vời. */
 export function parsePicks(raw:string):Pick[]{
   const rows=JSON.parse(raw) as Pick[];
-  if(!Array.isArray(rows)||!rows.every(r=>r&&['PREVIEW','FAMILY','LONG'].includes(r.source)&&typeof r.symbol==='string'&&
+  if(!Array.isArray(rows)||!rows.every(r=>r&&['PREVIEW','FAMILY','LONG','COHORT'].includes(r.source)&&
+    (r.source!=='COHORT'||(['PASS','NEAR','REJECT'].includes(r.bucket!)&&['HOSE','HNX','UPCOM'].includes(r.board!)))&&typeof r.symbol==='string'&&
     /^\d{4}-\d{2}-\d{2}$/.test(r.session)&&r.id===[r.source,r.session,r.symbol].join('|')&&Number.isFinite(r.observedAt)&&
     typeof r.market?.gate==='string'&&[r.costs?.buyFee,r.costs?.sellFee,r.costs?.sellTax,r.costs?.slippage].every(Number.isFinite)))
     throw Error('Tệp không đúng định dạng gợi ý theo nguồn.');
   return rows;
 }
 
-export interface SourceRow{source:PickSource;symbol:string;session:string;gate?:string;costs:TransactionCosts}
+export interface SourceRow{source:PickSource;symbol:string;session:string;gate?:string;costs:TransactionCosts;board?:Exchange;bucket?:'PASS'|'NEAR'|'REJECT'}
 export type PickOutcome={state:'PENDING'|'MISSING'|'NO_FILL'}|{state:'DONE';net:number;excess:number};
 
 /**
@@ -75,24 +78,29 @@ export type PickOutcome={state:'PENDING'|'MISSING'|'NO_FILL'}|{state:'DONE';net:
 export function scorePick(row:SourceRow,feeds:Record<string,Feed>,h:number):PickOutcome{
   const index=feeds.VNINDEX?.candles??[],feed=feeds[row.symbol];
   const at=sessionIndex(index,row.session);
-  if(at<0||!feed||/demo/i.test(feed.source))return {state:'MISSING'};
+  if(h<3||at<0||!feed||/demo/i.test(feed.source))return {state:'MISSING'};
   // Nến hôm nay chưa chốt thì không được dùng.
   const closed=(bar:Candle)=>feeds.VNINDEX.fetchedAt>=closeOf(vnDateFromUnix(bar.time))&&feed.fetchedAt>=closeOf(vnDateFromUnix(bar.time));
   const barAt=(i:number)=>feed.candles[sessionIndex(feed.candles,vnDateFromUnix(index[i].time))];
   if(!index[at+h]||!closed(index[at+h]))return {state:'PENDING'};
   const entry=barAt(at+1);
   if(!entry)return {state:'MISSING'};
-  if(entry.volume===0)return {state:'NO_FILL'};
+  const board=(i:number)=>transferBoard(row.symbol,vnDateFromUnix(index[i].time))??row.board;
+  const locked=(bar:Candle,i:number,buy:boolean)=>!bar.volume||lockedSide(bar,barAt(i-1)?.close,board(i),buy?'BUY':'SELL');
+  if(locked(entry,at+1,true))return {state:'NO_FILL'};
   let end=at+h,exit=barAt(end);
-  while(exit?.volume===0){
+  while(exit&&locked(exit,end,false)){
     end++;
     if(!index[end]||!closed(index[end]))return {state:'PENDING'};
     exit=barAt(end);
   }
   if(!exit||!(entry.volume>0&&entry.open>0&&exit.volume>0&&exit.close>0&&index[at+1].open>0))return {state:'MISSING'};
-  const {buyFactor,sellFactor}=tradingCosts(row.costs);
-  const net=(exit.close*sellFactor/(entry.open*buyFactor)-1)*100;
-  return {state:'DONE',net,excess:net-(index[at+h].close/index[at+1].open-1)*100};
+  const {buyFactor,sellFactor,slip,buyFeeRate,sellFeeRate}=tradingCosts(row.costs);
+  // Bản cũ thiếu sàn nên giữ cách tính liên tục. Nến điều chỉnh chỉ xấp xỉ bước giá và trần sàn.
+  const debit=row.board?fillPrice(entry.open,'BUY',slip,board(at+1))*(1+buyFeeRate):entry.open*buyFactor;
+  const credit=row.board?fillPrice(exit.close,'SELL',slip,board(end))*(1-sellFeeRate):exit.close*sellFactor;
+  const net=(credit/debit-1)*100;
+  return {state:'DONE',net,excess:net-(index[end].close/index[at+1].open-1)*100};
 }
 
 export function scoreSources(rows:readonly SourceRow[],feeds:Record<string,Feed>,h:number){
@@ -108,7 +116,7 @@ export function scoreSources(rows:readonly SourceRow[],feeds:Record<string,Feed>
   };
   type Group={source:PickSource;gate:string|null;total:number;pending:number;missing:number;noFill:number;net:number[];excess:number[]};
   const groups=new Map<string,Group>(),seen=new Set<string>();
-  for(const row of rows){
+  for(const row of rows.flatMap(r=>r.source==='COHORT'&&r.bucket?[r,{...r,source:r.bucket}]:[r])){
     // Một mã chỉ tính một lần mỗi nguồn mỗi phiên, dù sổ gốc có nhiều dòng (đổi cấu hình rồi quét lại).
     const key=[row.source,row.session,row.symbol].join('|');
     if(seen.has(key))continue;
