@@ -1,6 +1,7 @@
 // Only codes observed in VNDirect's live ratios response (2026-10-25).
 // Values stay in provider units; percentages are fractions, multiplied only in display.
 export const METRICS = {
+ operatingEbitda:['OPERATING_EBITDA_TR','EBITDA hoạt động TTM','VND','quarter'],
  cfoTTM:['CFO_TO_SALES_TR','CFO / doanh thu TTM','fraction','quarter'],
  inventoryTurnover:['INVENTORY_TURNOVER_TR_AVG5Q','Vòng quay tồn kho TTM','x','quarter'],
  nim:['NET_INTEREST_MARGIN_TR_AVG5Q','NIM TTM','fraction','quarter'],npl:['BAD_LOANS_RATIO_AQ','Nợ xấu / dư nợ','fraction','quarter'],llr:['PROVISION_BAD_LOANS_AQ','Bao phủ nợ xấu','fraction','quarter'],
@@ -18,4 +19,5 @@ export function isIsoDay(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.te
 // Fixed, audited metric groups for the batch endpoint. No caller-provided ratio expression.
 export const DAILY_FIELDS=['pe','pb','bvps'];
 export const FISCAL_FIELDS=['eps','roe','roe4','roa','roa4','roic','margin','debtEquity','profitGrowth','revenueGrowth',
- 'ebitdaGrowth','nim','llr','npl','cfoSales','cfoTTM','inventoryTurnover','profit','revenue','cfo'];
+ 'ebitdaGrowth','nim','llr','npl','cfoSales','cfoTTM','inventoryTurnover','profit','revenue','cfo',
+ 'operatingEbitda','shares','equity','netCashEquity','epsGrowth'];

@@ -24,6 +24,7 @@ const ShortlistReplay=lazy(()=>import('./ShortlistReplay'));
 const PositionAlerts=lazy(()=>import('./PositionAlerts'));
 const HorizonBoard=lazy(()=>import('./HorizonBoard'));
 const PersonalDesk=lazy(()=>import('../capital/PersonalDesk'));
+const AutoResearch=lazy(()=>import('../capital/AutoResearch.jsx'));
 const LongDesk=lazy(()=>import('../capital/LongDesk'));
 const Radar=lazy(()=>import('../edge/Radar.jsx'));
 const EdgeLab=lazy(()=>import('../edge/EdgeLab'));
@@ -195,6 +196,9 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
       <PersonalDesk history={daily.book.saved} key={String(demo)+market.asOf} {...{quotes,settings,demo,feeds,onOpen}} index={benchmark} book={report.investment}/>
     </Suspense></ScreenBoundary>}
     <DailyControl {...frame}/>
+    {active&&!demo&&!stale&&!working&&!job.running&&!!quotes.length&&<ScreenBoundary><Suspense fallback={null}>
+      <AutoResearch day={market.asOf} research={daily.research} {...{quotes,feeds,membership,apiKey}}/>
+    </Suspense></ScreenBoundary>}
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}>
       <PositionAlerts {...{demo,feeds,settings,participants,report,membership}} asOf={market.asOf}/>
     </Suspense></ScreenBoundary>}
@@ -205,7 +209,7 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
       <SessionDigest run={daily.run} report={report} analyses={analyses} participants={daily.participants} onOpen={onOpen}/>
     </Suspense></ScreenBoundary>}
     {section==='radar'&&!working&&<ScreenBoundary><Suspense fallback={null}>
-      <Radar index={benchmark} {...{quotes,feeds,settings,demo,report,ready,onOpen,stale}}/>
+      <Radar research={daily.research} index={benchmark} {...{quotes,feeds,settings,demo,report,ready,onOpen,stale}}/>
     </Suspense></ScreenBoundary>}
     {section==='research'&&<section className="ov-card"><h2>Đối chiếu quyết định</h2><p>{daily.book.status} · {daily.book.saved.length} phiên bản</p><a href="#scanner-list">Phễu Scanner</a> · <a href="#strategy-lab">Strategy Lab</a> · <a href="#desk">Nhật ký quyết định</a></section>}
     {charts&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}

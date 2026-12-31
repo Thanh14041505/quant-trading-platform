@@ -82,6 +82,14 @@ export function validateFinfoPayload(payload,query){
  const {expected,action}=query;const now=today();let rejected=0;
  const rows=payload.data.filter(r=>{
   if(!r||typeof r!=='object'){rejected++;return false;}
+  // company_profiles đôi khi kèm “ALC II” hoặc “PPH JSC” cạnh mã niêm yết.
+  // Chỉ bỏ dòng có hậu tố khi cùng trang có đúng mã gốc được hỏi. Không gộp hai hồ sơ.
+  if(action==='profiles'&&typeof r.code==='string'&&r.code.includes(' ')){
+   const prefix=r.code.split(' ')[0];
+   if(expected.symbols?.includes(prefix)&&payload.data.some(x=>x?.code===prefix)){
+    rejected++;return false;
+   }
+  }
   // A wrong filter is an error, not an apparently successful empty answer.
   if(expected.symbols&&!expected.symbols.includes(r.code))throw Error('Provider trả sai mã so với query.');
   if(action==='dividends'&&(r.locale!=='VN'||r.group!=='investorRight'||

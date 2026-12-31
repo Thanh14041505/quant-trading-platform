@@ -53,7 +53,7 @@ export function DailySources({scope,day,apiKey,feeds,research,membership,partici
     const pending=force?codes:missingFund;
     const reused=total-pending.length;
     done=reused;
-    if(pending.length)await syncFundamentalBoard(pending,research.companies,{...options,feeds,membership},(n,_total,completed)=>{
+    if(pending.length)await syncFundamentalBoard(pending,research.companies,{...options,feeds,membership,priceDay:day},(n,_total,completed)=>{
      if(task.signal.aborted)return;
      research.setCompanies(old=>({...old,...completed}));
      done=reused+n;

@@ -1,6 +1,6 @@
 import {archiveFiscal} from './point-in-time.mjs';
 import {publicationOf,released} from './publication.mjs';
-import {DAILY_FIELDS,FISCAL_FIELDS,METRICS,today} from './catalog.mjs';
+import {DAILY_FIELDS,FISCAL_FIELDS,METRICS,today,isIsoDay} from './catalog.mjs';
 import {historyStats,valuationWindows} from './history.mjs';
 import {evidence,pages,ratioRead,syncFundamentals} from './client.mjs';
 import {readRecord,writeRecord} from './storage.mjs';
@@ -18,7 +18,8 @@ async function batch(input,options){
     if(result.truncated)throw Error('Thiếu trang dữ liệu.');
     return result;
   }catch(err){
-    if(fatal(err,options))throw err;
+    // Tải nền phải dừng ngay khi nguồn hỏng để không ghi dữ liệu khuyết đè bản đang dùng.
+    if(options.background||fatal(err,options))throw err;
     if(err.status===400&&/action không hợp lệ/i.test(err.message))throw err;
     return {...empty,truncated:true,error:err.message};
   }
@@ -84,21 +85,27 @@ async function references(bundles,membership,asOf,options){
 
 /** @param {string[]} symbols
  * @param {Record<string,any>} existing
- * @param {{signal?:AbortSignal,apiKey?:string,feeds?:Record<string,any>,membership?:Record<string,any>}} options
+ * @param {{signal?:AbortSignal,apiKey?:string,feeds?:Record<string,any>,background?:boolean,priceDay?:string,membership?:Record<string,any>}} options
  * @param {(done:number,total:number,companies:Record<string,any>)=>void} [onProgress]
  */
 export async function syncFundamentalBoard(symbols,existing,options,onProgress=()=>{}){
   const out={...existing},asOf=today(),ids=[...new Set(symbols)],membership=options.membership??{};
+  // VNDirect có thể đã tạo dòng giá sáng nay khi VNINDEX mới chốt phiên hôm qua.
+  // Ngày kiểm tra nguồn vẫn là hôm nay. Chỉ ghép giá và tỷ số có sẵn tới phiên đã đóng.
+  const priceDay=options.priceDay??asOf;
+  if(!isIsoDay(priceDay)||priceDay>asOf)throw Error('Phiên chốt giá không hợp lệ.');
+  const asOfPrice=Date.parse(asOf)-Date.parse(priceDay)<=10*864e5?priceDay:asOf;
   for(let offset=0;offset<ids.length;offset+=20){
     options.signal?.throwIfAborted();
     const group=ids.slice(offset,offset+20),codes=group.join(',');
     let daily;
-    try{daily=await batch({action:'fundamentals',group:'daily',symbols:codes,asOf},options);}
+    try{daily=await batch({action:'fundamentals',group:'daily',symbols:codes,asOf:asOfPrice},options);}
     catch(e){
-      if(offset===0&&e.status===400&&/action không hợp lệ/i.test(e.message))
+      if(!options.background&&offset===0&&e.status===400&&/action không hợp lệ/i.test(e.message))
         return syncFundamentals(ids,existing,{...options,retryRateLimit:true},onProgress);
       throw e;
     }
+    daily={...daily,rows:daily.rows.filter(r=>r.reportDate<=priceDay)};
     const quarter=await batch({action:'fundamentals',group:'quarter',symbols:codes,asOf},options);
     const profiles=await batch({action:'profiles',symbols:codes},options);
     const reused=new Map(group.map(s=>{
@@ -106,14 +113,15 @@ export async function syncFundamentalBoard(symbols,existing,options,onProgress=(
       return [s,scannerQuote(options.feeds?.[s],day)];
     }));
     const missing=group.filter(s=>!reused.get(s));
-    const quotes=missing.length?await batch({action:'quote',asOf,symbols:missing.join(',')},options):empty;
+    const packet=missing.length?await batch({action:'quote',asOf:asOfPrice,symbols:missing.join(',')},options):empty;
+    const quotes={...packet,rows:packet.rows.filter(r=>r.date<=priceDay)};
     const bundles=[];
     for(const symbol of group){
       const old=out[symbol]??await readRecord('company:'+symbol);
       const warnings=[daily,quarter,profiles,...(reused.get(symbol)?[]:[quotes])].flatMap(b=>b.error?[b.error]:[]);
       const quarterRows=quarter.rows.filter(r=>r.code===symbol);
       const periods=quarterlyPeriods(quarterRows);
-      const cutoff=reused.get(symbol)?.date??quotes.rows.filter(r=>r.code===symbol).map(r=>r.date).sort().at(-1)??asOf;
+      const cutoff=reused.get(symbol)?.date??quotes.rows.filter(r=>r.code===symbol).map(r=>r.date).sort().at(-1)??priceDay;
       const eligible=periods.find(p=>released(p,cutoff));
       const fiscalDate=eligible?.date??null;
       if(periods.length&&eligible!==periods[0])warnings.push('Kỳ mới nhất chưa tới ngày được dùng. Áp dụng ngày công bố hoặc độ trễ 60 ngày.');
@@ -144,7 +152,16 @@ export async function syncFundamentalBoard(symbols,existing,options,onProgress=(
       const matches=profiles.rows.filter(r=>r.code===symbol);
       const profile=matches.length===1?matches[0]:profiles.error?old?.profile:null;
       const fiscalDetails=eligible?{schema:2,...eligible,provenance:provenance.quarter}:quarter.error?old?.fiscalDetails:null;
-      bundles.push({...old,schema:1,symbol,profile,quote,asOf,ratios,ratioAudit,provenance:{...provenance,seed:provenance.quarter},
+      // HTTP 200 vẫn có thể thiếu một mã hoặc trả trang rỗng.
+      if(options.background&&old&&(
+        (old.quote?.date&&old.quote.date<=priceDay&&(!quote||quote.date<old.quote.date))||
+        (old.fiscalDate&&(!fiscalDate||fiscalDate<old.fiscalDate))||
+        (old.ratios?.pb&&!ratios.pb)||(old.ratios?.pe&&!ratios.pe)
+      )){
+        out[symbol]=old;
+        continue;
+      }
+      bundles.push({...old,schema:1,batchVersion:2,industryName:membership[symbol]?.name??null,symbol,profile,quote,asOf,ratios,ratioAudit,provenance:{...provenance,seed:provenance.quarter},
         fiscalDate:fiscalDate??fiscalDetails?.date??null,fiscalDetails,fiscalPeriods:quarter.error?old?.fiscalPeriods:periods,
         fetchedAt:Date.now(),pointInTime:false,warnings,partial:Boolean(quarter.error||daily.error||(!reused.get(symbol)&&quotes.error))});
     }

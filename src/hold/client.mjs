@@ -8,7 +8,7 @@ import {readRecord,writeRecord} from './storage.mjs';
  * @param {{signal?: AbortSignal, apiKey?: string, persist?: boolean, retryRateLimit?: boolean}} [options]
  */
 export async function resource(input,{signal,apiKey='',persist=true,retryRateLimit=false}={}){
- signal?.throwIfAborted();const q=new URLSearchParams(Object.entries(input).sort(([a],[b])=>a.localeCompare(b))),key='raw:'+q;
+ signal?.throwIfAborted();const q=new URLSearchParams(Object.entries(input).sort(([a],[b])=>a.localeCompare(b))),key=(input.action==='fundamentals'&&['quarter','longquarter'].includes(input.group)?'raw:fiscal2:':'raw:')+q;
  const hit=persist?await readRecord(key):null;if(hit?.schema===1&&hit.expiresAt>Date.now()&&hit.fetchedAt<=Date.now())return {...hit,clientCached:true};
  for(let attempt=0;;attempt++){
   signal?.throwIfAborted();
@@ -190,7 +190,7 @@ export async function loadHoldFeeds(symbols,bars,options,onProgress=()=>{}){
  return all;
 }
 
-export const fiscalFields=['inventoryTurnover','cfoTTM','nim','npl','llr','roic','ebitdaGrowth','revenue','profit','revenueGrowth','profitGrowth','margin','debtEquity','cfo','cfoSales'];
+export const fiscalFields=['operatingEbitda','equity','shares','netCashEquity','epsGrowth','inventoryTurnover','cfoTTM','nim','npl','llr','roic','ebitdaGrowth','revenue','profit','revenueGrowth','profitGrowth','margin','debtEquity','cfo','cfoSales'];
 export async function loadFiscalDetails(bundle,options){
  if(!bundle.fiscalDate)throw Error('Chưa có ngày kỳ tài chính để đối chiếu.');
  const result=await pages({action:'ratios',symbols:bundle.symbol,date:bundle.fiscalDate},options,8);

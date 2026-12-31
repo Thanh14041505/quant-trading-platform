@@ -1215,3 +1215,45 @@ test('tín hiệu desktop gộp theo mã, so ngành và năm trạng thái',asyn
  await noOverflow(page);
  await region.screenshot({path:info.outputPath('tin-hieu-1440.png')});
 });
+
+test('Tổng quan tự đọc chỉ tiêu, ngành và báo cáo của mã đang xem',async({page})=>{
+ const {demoSeries}=await import('../src/quant/demo-data');
+ const day='2026-12-11',fetchedAt=Date.parse(day+'T16:15:00+07:00');
+ const seen=new Set<string>();
+ await page.route(/\/api\/market\?/,route=>{
+  const ids=new URL(route.request().url()).searchParams.get('symbols')!.split(',');
+  return route.fulfill({json:{series:Object.fromEntries(ids.map(s=>[s,{
+   source:'VNDirect',sessionDate:day,fetchedAt,cached:false,
+   priceBasis:s==='VNINDEX'?'INDEX_RAW':'ADJUSTED_OHLC',candles:demoSeries(s,400,fetchedAt)
+  }]))}});
+ });
+ await page.route(/\/api\/finfo\?/,route=>{
+  const q=new URL(route.request().url()).searchParams,kind=q.get('group')??q.get('action')!;
+  seen.add(kind);
+  const packet=(data:object[])=>route.fulfill({json:{schema:1,complete:true,currentPage:1,data,fetchedAt,expiresAt:fetchedAt+3600000}});
+  const symbols=(q.get('symbols')??'').split(',');
+  if(kind==='industries')return packet([{industryLevel:2,industryCode:'1700',vietnameseName:'Tài nguyên',codeList:'HPG'},
+   {industryLevel:4,industryCode:'1757',vietnameseName:'Thép',codeList:'HPG'}]);
+  if(kind==='quote')return packet(symbols.map(code=>({code,date:day,close:demoSeries(code,400,fetchedAt).at(-1)!.close/1000})));
+  if(kind==='daily')return packet(symbols.map(code=>({code,reportDate:day,ratioCode:'PRICE_TO_BOOK',value:1.2})));
+  if(['quarter','longquarter'].includes(kind))return packet(symbols.flatMap(code=>Object.entries({
+   EPS_TR:4000,ROAE_TR_AVG5Q:.15,OWNERS_EQUITY_AQ:50000000,OUTSTANDING_SHARES:1000,NET_CASH_TO_EQUITY_AQ:.1,OPERATING_EBITDA_TR:1500000,
+  }).map(([ratioCode,value])=>({code,reportDate:'2026-09-30',ratioCode,value}))));
+  return packet([]);
+ });
+ await page.goto('/');
+ await page.getByRole('button',{name:'Quét 8 mã',exact:true}).click();
+ await expect(page.getByText(/mã có ngành ·/).filter({hasText:/cơ bản/i}).first()).toBeVisible({timeout:30000});
+ await page.getByRole('button',{name:'Nghiên cứu',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Luận điểm tích sản'});
+ await panel.getByLabel('Mã tích sản').selectOption('HPG');
+ await panel.getByText(/Định giá nội tại và kiểm tra luận điểm/).click();
+ await expect(panel.getByLabel('EBITDA / CP',{exact:true})).toHaveValue('1500');
+ await expect(panel.getByLabel('Nợ ròng / CP',{exact:true})).toHaveValue('-5000');
+ await expect(panel.locator('p').filter({hasText:'Đã kiểm tra báo cáo đến kỳ'}).first()).toBeVisible();
+ await panel.getByLabel('Nợ ròng / CP',{exact:true}).fill('125');
+ await panel.getByRole('button',{name:'Khôi phục số tự tính'}).click();
+ await expect(panel.getByLabel('Nợ ròng / CP',{exact:true})).toHaveValue('-5000');
+ expect([...seen]).toEqual(expect.arrayContaining(['industries','quarter','longquarter','statements']));
+ await noOverflow(page);
+});

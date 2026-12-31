@@ -33,7 +33,7 @@ export async function supplement({run,research,participants}:DailyState,feeds:Re
   const {syncFundamentalBoard}=await import('../hold/fundamental-batch.mjs');
   for(let i=0;i<codes.length;i+=50){
    check();
-   await syncFundamentalBoard(codes.slice(i,i+50),companies,{...options,feeds,membership},(n,_total,done)=>{
+   await syncFundamentalBoard(codes.slice(i,i+50),companies,{...options,feeds,membership,priceDay:day},(n,_total,done)=>{
     check();
     companies={...companies,...done};
     research.setCompanies(old=>({...old,...done}));

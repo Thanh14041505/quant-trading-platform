@@ -1,4 +1,5 @@
 import {useState,useMemo,useEffect} from 'react';
+import {sectorFacts} from '../capital/automatic.mjs';
 import {REGIMES} from '../overview/regime-lab';
 import {verifiedQuotes} from '../overview/vault.mjs';
 import {methods} from './radar-rules.mjs';
@@ -42,7 +43,18 @@ function Study({stock,rows,report,state}){
  </details>;
 }
 
-function Stocks({report,state,mode,ids,industry,query,onOpen,book,ready}){
+function Fundamentals({fact}){
+ if(!fact)return <small>Chưa có kỳ hợp lệ</small>;
+ const roe=Number.isFinite(fact.roe)?fact.roe*100:null;
+ const ref=fact.reference.roe;
+ return <details><summary>ROE {pct(roe)}</summary>
+ <small>{fact.date} · ROE ngành {pct(ref.median==null?null:100*ref.median)} ({ref.n} mã khác)</small>
+ <small>LN TTM so cùng kỳ {pct(Number.isFinite(fact.profitGrowth)?fact.profitGrowth*100:null)}</small>
+ <small>P/E {pct(fact.pe,'×')} · P/B {pct(fact.pb,'×')} · tính lại từ giá gốc và số liệu cuối quý</small>
+ </details>;
+}
+
+function Stocks({report,state,mode,ids,industry,query,onOpen,book,ready,facts}){
  const rows=matches(report,state,ids,industry,query,mode);
  const fit=mode==='fit';
  return <>
@@ -54,7 +66,7 @@ function Stocks({report,state,mode,ids,industry,query,onOpen,book,ready}){
   const top=choices[0],s=top?.s;
   return <tr key={stock.symbol}>
    <td><button disabled={!ready.has(stock.symbol)} onClick={e=>onOpen(stock.symbol,e.currentTarget)}>{stock.symbol}</button> {money(stock.price)}
-    <small>{stock.industry||'Chưa có ngành'}</small></td>
+    <small>{stock.industry||'Chưa có ngành'}</small>{facts&&<Fundamentals fact={facts[stock.symbol]}/>}</td>
    <td>{top&&<b>{rules[top.id].label}</b>}
     {!!stock.latest.warnings.length&&<small className="risk">{stock.latest.warnings.join(' · ')}</small>}
     {top&&!report.pending&&<small className={top.pass?'good':''}>{top.pass?'Đủ căn cứ theo dõi':top.reasons[0]}{top.picked&&' · Ứng viên kỳ tới'}{top.scope&&' · Qua lọc nhóm '+top.scope}</small>}
@@ -119,7 +131,7 @@ function Selection({report}){
  })}</div></div>)}</details>;
 }
 
-function Board({report,book,ready,onOpen}){
+function Board({report,book,ready,onOpen,facts}){
  const [mode,tab]=useState('live'),[state,select]=useState(report.current),[industry,group]=useState(''),[family,set]=useState(''),[query,search]=useState(''),[rule,filter]=useState('');
  const live=['live','risk'].includes(mode);
  const rows=report.stocks,triggered=rows.filter(s=>s.latest.ids.length);
@@ -143,7 +155,7 @@ function Board({report,book,ready,onOpen}){
   {mode!=='sectors'&&<label>Mã cổ phiếu<input placeholder="Ví dụ ACB" value={query} onChange={e=>{search(e.target.value);if(mode==='compare')group('');}}/></label>}
  </div>
  {mode==='sectors'?<Industries {...{sectors,ids,state,report}} inspect={(name,k)=>{group(name);select(k);search('');tab('compare');}}/>:
- mode==='compare'?<Comparison {...basic} select={select}/>:<Stocks {...basic} {...{mode,book,ready,onOpen}}/>}
+ mode==='compare'?<Comparison {...basic} select={select}/>:<Stocks {...basic} {...{mode,book,ready,onOpen,facts}}/>}
  {!report.pending&&<Selection report={report}/>}
  <details><summary>Đọc kết quả và giới hạn</summary>
  <p>Ba đoạn kiểm tra liên tiếp ở nửa sau lịch. Cột ròng dùng giá mở cửa kế tiếp, SL 2 ATR, bán sớm nhất T+3, thoát sau 10 phiên hoặc hoãn khi khóa sàn. Chốt nửa là phương án đối chứng cùng điểm vào. Có tính bước giá, phí, thuế và trượt giá theo cấu hình.</p>
@@ -153,7 +165,7 @@ function Board({report,book,ready,onOpen}){
  </>;
 }
 
-export default function Radar({index,quotes,feeds,settings,demo,report,ready,onOpen,stale}){
+export default function Radar({index,quotes,feeds,settings,demo,report,ready,onOpen,stale,research}){
  const input=useMemo(()=>demo?{included:quotes,unverified:[]}:verifiedQuotes(quotes,feeds),[demo,quotes,feeds]);
  const [run,restart]=useState(0),[job,update]=useState({});
  useEffect(()=>{
@@ -167,6 +179,9 @@ export default function Radar({index,quotes,feeds,settings,demo,report,ready,onO
  },[input,index,settings,demo,run]);
  const current=job.input===input&&job.index===index&&job.settings===settings;
  const result=current&&(job.result??job.preview);
+ const day=result?.day;
+ const facts=useMemo(()=>day&&!demo&&!stale&&research.scope===research.hydrated?
+  sectorFacts(input.included,research.companies,feeds,day):null,[day,demo,stale,research.scope,research.hydrated,research.companies,input,feeds]);
  const book=!stale&&report?.investment?.day===result?.day?report?.investment:null;
  return <section className="ov-card hz ql-lab radar" aria-label="Tín hiệu theo thị trường">
  <h2>Tín hiệu theo thị trường · {methods.length} quy tắc</h2>
@@ -178,7 +193,7 @@ export default function Radar({index,quotes,feeds,settings,demo,report,ready,onO
   {result.pending&&<p role="status">Đang kiểm định lịch sử · {job.progress?.done??0}/{input.included.length} mã</p>}
   {!!result.short.length&&<p>Chưa có 61 nến liên tục · {result.short.join(', ')}</p>}
   {!!result.failed.length&&<p role="alert">Lỗi · {result.failed.join(' · ')}</p>}
-  {!result.current?<p>Chưa đủ dữ liệu phân loại thị trường.</p>:<Board key={result.day} report={result} {...{book,ready,onOpen}}/>}
+  {!result.current?<p>Chưa đủ dữ liệu phân loại thị trường.</p>:<Board key={result.day} report={result} {...{book,ready,onOpen,facts}}/>}
  </>}
  </section>;
 }

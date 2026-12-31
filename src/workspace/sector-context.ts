@@ -87,6 +87,7 @@ export function useSectorContext({feeds,symbols,mode,apiKey,scanning}: {
   feeds:Record<string,Feed>;symbols:readonly string[];mode:'live'|'demo';apiKey:string;scanning:boolean;
 }):SectorContext {
   const [catalog,setCatalog]=useState<IndustryCatalogRow[]>([]),[catalogReady,setCatalogReady]=useState(false);
+  const catalogExpiry=useRef(0);
   const [industryError,setIndustryError]=useState(''),[loadingIndustries,setLoadingIndustries]=useState(false);
   const [capResponse,setCapResponse]=useState<{key:string;observations:MarketCapObservation[];issues:string[]}>();
   const [capRequestKey,setCapRequestKey]=useState<string>();
@@ -95,7 +96,7 @@ export function useSectorContext({feeds,symbols,mode,apiKey,scanning}: {
   useEffect(()=>{
     let active=true;
     void readRecord('industry-catalog').then(record=>{
-      if(active){if(Array.isArray(record?.rows))setCatalog(record.rows);setCatalogReady(true);}
+      if(active){if(Array.isArray(record?.rows)){setCatalog(record.rows);catalogExpiry.current=record.responses?.[0]?.expiresAt??0;}setCatalogReady(true);}
     });
     return()=>{active=false;industryRequest.current?.abort();};
   },[]);
@@ -106,7 +107,8 @@ export function useSectorContext({feeds,symbols,mode,apiKey,scanning}: {
     industryRequest.current=controller;setLoadingIndustries(true);setIndustryError('');
     try {
       const packet=await loadIndustries({apiKey,signal:controller.signal});
-      if(!controller.signal.aborted){setCatalog(packet.rows);await writeRecord('industry-catalog',packet);}
+      if(!packet.rows.length)throw Error('Phân ngành trả về trống, giữ bản đã lưu.');
+      if(!controller.signal.aborted){catalogExpiry.current=packet.responses[0]?.expiresAt??0;setCatalog(packet.rows);await writeRecord('industry-catalog',packet);}
     } catch(error){
       if(!controller.signal.aborted)setIndustryError(error instanceof Error?error.message:String(error));
     } finally{industryRequest.current=undefined;if(!controller.signal.aborted)setLoadingIndustries(false);}
@@ -114,8 +116,9 @@ export function useSectorContext({feeds,symbols,mode,apiKey,scanning}: {
 
   const marketDay=useMemo(()=>benchmarkDay(feeds.VNINDEX,mode),[feeds.VNINDEX,mode]);
   useEffect(()=>{
-    if(!catalogReady||catalog.length||mode!=='live'||!marketDay||triedCatalogKey.current===apiKey)return;
-    triedCatalogKey.current=apiKey;
+    const attempt=marketDay+'|'+apiKey;
+    if(!catalogReady||(catalog.length&&catalogExpiry.current>Date.now())||mode!=='live'||!marketDay||triedCatalogKey.current===attempt)return;
+    triedCatalogKey.current=attempt;
     void syncIndustries();
   },[catalogReady,catalog.length,mode,marketDay,apiKey,syncIndustries]);
 
