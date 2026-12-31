@@ -2,6 +2,7 @@
 
 Xác minh lần cuối 31/12/2026. Tại Tổng quan Live, sau khi quét xong, có phiên chốt còn hiệu lực và đã đọc kho, AutoResearch cập nhật mã thiếu hoặc cần làm mới từ VNDirect Finfo. Chạy trên các mã khớp phiên, không chạy trong Demo, khi đang quét hoặc khi tác vụ chốt chủ động đang làm việc. Đổi workspace sẽ dừng phần tải nền. Có nút dừng và kiểm tra phần thiếu. Khi API lỗi, tải nền dừng ngay. Nếu HTTP 200 thiếu báo cáo, hệ số đã có hoặc lùi ngày giá thì giữ bản cũ của mã đó. Lô đã ghi giữ trong kho, không cần nhập số để xem. Chỉ gọi proxy và cơ chế xác thực sẵn có, không thêm đồng bộ tài khoản hay dữ liệu lịch sử thành phần.
 
+- Khi P/E hoặc P/B về chậm, tải lịch sử tham chiếu nếu có một giá gốc duy nhất đúng ngày hệ số trên chuỗi VNDirect và còn hạn như Hold. Giữ nguyên giá mới nhất của hồ sơ. Không thay bằng giá điều chỉnh.
 - sector-context tự kiểm tra hạn của danh mục ngành, trước đây chỉ gọi nếu trống. Nếu tải lỗi hoặc trống thì giữ bản đã có. Thử tự động một lần theo phiên và khóa API. Phân loại là hiện tại.
 - VNDirect company_profiles có thể trả thêm “ALC II” và “PPH JSC”. Loại và đếm dòng có hậu tố cách bằng khoảng trắng khi cùng trang đã có đúng mã gốc được yêu cầu. Không đổi tên, không lấy dữ liệu của hồ sơ thừa và vẫn từ chối mã ngoài truy vấn khác.
 - Tách ngày gọi API và phiên giá đã đóng. Cả tải nền, bổ sung và chốt đều chặn giá, P/E, P/B và BVPS sau phiên VNINDEX. Ngày 31/12 nguồn đã có giá trong ngày trước khi có chỉ tiêu tương ứng.
