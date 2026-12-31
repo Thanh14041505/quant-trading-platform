@@ -172,3 +172,9 @@
 @media (prefers-reduced-motion:reduce) {
   .app :is(button,a,summary) {transition:none}
 }
+
+/* Giữ thanh công cụ hẹp hiện có khi không đủ chỗ cho khung desktop. */
+@media (width < 1000px) {
+  .app :is(.market-strip,.scan-progress,.jump-open,.source-tag,.settings-index),
+  .app .topbar :is([aria-pressed],[aria-haspopup=dialog]) {display:none}
+}
