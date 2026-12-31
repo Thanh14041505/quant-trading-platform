@@ -25,6 +25,7 @@ const PositionAlerts=lazy(()=>import('./PositionAlerts'));
 const HorizonBoard=lazy(()=>import('./HorizonBoard'));
 const PersonalDesk=lazy(()=>import('../capital/PersonalDesk'));
 const LongDesk=lazy(()=>import('../capital/LongDesk'));
+const Radar=lazy(()=>import('../edge/Radar.jsx'));
 const EdgeLab=lazy(()=>import('../edge/EdgeLab'));
 const FamilyLab=lazy(()=>import('./FamilyLab'));
 const PickRecorder=lazy(()=>import('./PickRecorder'));
@@ -198,16 +199,20 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
       <PositionAlerts {...{demo,feeds,settings,participants,report,membership}} asOf={market.asOf}/>
     </Suspense></ScreenBoundary>}
     <div className="tabs daily-tabs" role="group" aria-label="Góc nhìn cuối phiên">
-      {Object.entries({today:'Hôm nay làm gì',market:'Thị trường',research:'Nghiên cứu',all:'Xem toàn bộ'}).map(([k,label])=><button key={k} aria-pressed={section===k} onClick={()=>switchTo(k)}>{label}</button>)}
+      {Object.entries({today:'Hôm nay làm gì',market:'Thị trường',radar:'Tín hiệu theo thị trường',research:'Nghiên cứu',all:'Xem toàn bộ'}).map(([k,label])=><button key={k} aria-pressed={section===k} onClick={()=>switchTo(k)}>{label}</button>)}
     </div>
     {today&&!demo&&!working&&<ScreenBoundary><Suspense fallback={null}>
       <SessionDigest run={daily.run} report={report} analyses={analyses} participants={daily.participants} onOpen={onOpen}/>
+    </Suspense></ScreenBoundary>}
+    {section==='radar'&&!working&&<ScreenBoundary><Suspense fallback={null}>
+      <Radar index={benchmark} {...{quotes,feeds,settings,demo,report,ready,onOpen,stale}}/>
     </Suspense></ScreenBoundary>}
     {section==='research'&&<section className="ov-card"><h2>Đối chiếu quyết định</h2><p>{daily.book.status} · {daily.book.saved.length} phiên bản</p><a href="#scanner-list">Phễu Scanner</a> · <a href="#strategy-lab">Strategy Lab</a> · <a href="#desk">Nhật ký quyết định</a></section>}
     {charts&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
     {studies&&!working&&<ScreenBoundary><Suspense fallback={null}>
       {!stale&&<LongDesk key={market.asOf+String(demo)} {...{quotes,feeds,demo,settings,apiKey,report,onOpen}} day={market.asOf} index={benchmark} research={daily.research}/>}
       <EdgeLab {...{quotes,feeds,demo,settings,onOpen}} index={benchmark} history={daily.book.saved} parent={report?.investment?.parent}/>
+      <section className="ov-card"><button className="button ghost" onClick={()=>{switchTo('radar');window.scrollTo(0,0);}}>Xem tín hiệu theo mã và ngành ↗</button> · So sánh 88 quy tắc qua năm trạng thái, kể cả mã thiếu mẫu.</section>
       <FamilyLab onBacktest={onFamilyBacktest} feeds={feeds} history={daily.book.saved}
         demo={demo} onOpen={onOpen} index={benchmark} quotes={quotes} settings={settings}
         breadth50={market.breadth50}/>

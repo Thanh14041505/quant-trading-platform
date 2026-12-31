@@ -26,7 +26,7 @@ for(let i=0;i<codes.length;i+=3){
  if(!process.argv.includes('--offline'))await new Promise(r=>setTimeout(r,450));
 }
 let groups={};
-if(process.argv.includes('--industry')){
+if(process.argv.includes('--industry')||process.argv.includes('--radar')){
  const path=dir+'/industries.json';
  if(!process.argv.includes('--offline')){
   const catalog=await loadFinfo({action:'industries'});
@@ -38,6 +38,15 @@ if(process.argv.includes('--industry')){
 const {quotes:matchedRows,benchmark:index,asOf}=overviewMarket(feeds,FULL_WATCHLIST,groups,false);
 const {included:quotes,unverified}=verifiedQuotes(matchedRows,feeds);
 if(!index.length)throw Error('Thiếu VNINDEX');
+if(process.argv.includes('--radar')){
+ const {radar}=await import('../src/edge/radar.mjs');
+ const result=await radar({index,quotes,settings:defaults},({done})=>{if(done%20===0)console.error('Tín hiệu',done);});
+ const excluded=FULL_WATCHLIST.filter(s=>!quotes.some(q=>q.symbol===s));
+ writeFileSync(dir+'/radar.json',JSON.stringify({...result,unverified,excluded,failures}));
+ console.log({asOf,current:result.current,processed:result.stocks.length,triggers:result.stocks.filter(p=>p.latest.ids.length).length,
+  warnings:result.stocks.filter(p=>p.latest.warnings.length).length,excluded,failed:result.failed,short:result.short});
+ if(result.failed.length)process.exitCode=1;
+}else{
 const result=await matrix({index,quotes,settings:defaults,demo:false,config:{entry:'OPEN',exit:'BASE',duration:10}},({done})=>{if(done%20===0)console.error('Ma trận',done);});
 const excluded=FULL_WATCHLIST.filter(s=>!quotes.some(q=>q.symbol===s));
 writeFileSync(dir+'/nganh.json',JSON.stringify(result.sectors));
@@ -50,3 +59,4 @@ const report={asOf,unverified,requested:FULL_WATCHLIST.length,byIndustry:quotes.
 writeFileSync(dir+'/ket-qua.json',JSON.stringify(report,null,2));
 writeFileSync(dir+'/ma-tran.csv',['Mã,Quy tắc,Số lệnh OOS,Ròng %,Hơn chỉ số %,Vai trò',...rows].join('\n'));
 console.log(JSON.stringify(report));
+}
