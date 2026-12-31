@@ -6,6 +6,7 @@ import {evidence,pages,ratioRead,syncFundamentals} from './client.mjs';
 import {readRecord,writeRecord} from './storage.mjs';
 import {livePolicy} from './sector-evidence.mjs';
 import {classifyForm} from './engine.mjs';
+import {atRatioDate} from './fresh.mjs';
 import {needsCloseRefresh} from '../session-clock.mjs';
 
 const empty={rows:[],responses:[],truncated:false};
@@ -66,7 +67,13 @@ async function references(bundles,membership,asOf,options){
         valuationWindows(saved,b.symbol,metric,current.value,current.date)[3].ready)return false;
       const age=Date.now()-ref?.fetchedAt;
       if(ref?.ready&&ref.asOf===current?.date&&ref.current===current?.value&&age>=0&&age<6*3600000)return false;
-      return policy?.metric===metric&&current?.value>0&&current.date===b.quote?.date;
+      if(policy?.metric!==metric||!(current?.value>0))return false;
+      // P/E, P/B có thể về chậm. Tìm giá gốc cùng ngày hệ số như màn Hold
+      // để tải phân phối tham chiếu, vẫn giữ giá mới nhất cho các màn khác.
+      const feed=options.feeds?.[b.symbol];
+      const aligned=Array.isArray(feed?.activity?.rows)?
+        atRatioDate(b,feed,options.priceDay??asOf,metric):b;
+      return !!current.date&&current.date===aligned.quote?.date;
     });
     for(let i=0;i<group.length;i+=10){
       const part=group.slice(i,i+10);

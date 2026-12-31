@@ -133,3 +133,31 @@ test('hồ sơ kèm hậu tố bị loại khi đã có mã chuẩn, không mấ
  assert.throws(()=>read(['ALC','PPH','HPG']),/sai mã/);
  assert.throws(()=>read(['ALC','PPH','ALCX']),/sai mã/);
 });
+
+test('tải lịch sử khi P/B về chậm có giá gốc đúng ngày, không đổi giá hiện tại',async()=>{
+ const original=globalThis.fetch,codes=['HPG','HSG','NKG'],calls:string[]=[];
+ const date=prior(1);
+ const feeds=Object.fromEntries(codes.map((code,i)=>[code,{source:'VNDirect',sessionDate:day,fetchedAt:Date.now(),
+  activity:{source:'VNDirect stock_prices',rows:Array.from({length:[1,0,2][i]},()=>({date,rawCloseVnd:20000}))}}]));
+ globalThis.fetch=async url=>{
+  const params=new URL(String(url),'https://example.test').searchParams;
+  const group=params.get('group')||params.get('action');
+  if(group==='pb')calls.push(params.get('symbols')!);
+  const data=codes.flatMap((code):object[]=>{
+   if(group==='profiles')return [{code}];
+   if(group==='quote')return [{code,date:day,close:23}];
+   if(group==='daily')return [{code,ratioCode:METRICS.pb[0],value:1,reportDate:date}];
+   if(group==='pb'&&code==='HPG')return Array.from({length:1095},(_,i)=>({code,ratioCode:METRICS.pb[0],value:2,reportDate:prior(i+2)}));
+   return [];
+  });
+  return Response.json({schema:1,complete:true,currentPage:1,source:'VNDirect Finfo',data});
+ };
+ try{
+  const out=await syncFundamentalBoard(codes,Object.fromEntries(codes.map(code=>[code,{}])),
+   {feeds,priceDay:day,membership:Object.fromEntries(codes.map(s=>[s,{name:'Thép'}]))});
+  assert.deepEqual(calls,['HPG']);
+  assert.equal(out.HPG.quote.price,23000);
+  assert.equal(out.HPG.referenceStats.pb.asOf,date);
+  assert.equal(out.HPG.referenceStats.pb.p25,2);
+ }finally{globalThis.fetch=original;}
+});

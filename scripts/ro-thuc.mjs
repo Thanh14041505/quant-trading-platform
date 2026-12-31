@@ -27,8 +27,9 @@ for(let i=0;i<codes.length;i+=3){
  if(i%15===0)console.error(i,Object.keys(failures).length);
  if(!process.argv.includes('--offline'))await new Promise(r=>setTimeout(r,450));
 }
+const byPhase=process.argv.includes('--phase');
 let groups={};
-if(process.argv.includes('--industry')||process.argv.includes('--radar')){
+if(byPhase||process.argv.includes('--industry')||process.argv.includes('--radar')){
  const path=dir+'/industries.json';
  if(!process.argv.includes('--offline')){
   const catalog=await loadFinfo({action:'industries'});
@@ -40,7 +41,16 @@ if(process.argv.includes('--industry')||process.argv.includes('--radar')){
 const {quotes:matchedRows,benchmark:index,asOf}=overviewMarket(feeds,FULL_WATCHLIST,groups,false);
 const {included:quotes,unverified}=verifiedQuotes(matchedRows,feeds);
 if(!index.length)throw Error('Thiếu VNINDEX');
-if(process.argv.includes('--radar')){
+if(byPhase){
+ const {phaseLeaders}=await import('../src/edge/phase-leaders.mjs');
+ const result=phaseLeaders({index,quotes,settings:defaults});
+ writeFileSync(dir+'/phase.json',JSON.stringify(result));
+ console.log({asOf,current:result.current,since:result.since,unverified,failures});
+ for(const [state,r] of Object.entries(result.horizons[10])){
+  console.log(state,r.sectors.filter(s=>s.stats?.pass).slice(0,3).map(t=>t.name),r.stocks.filter(s=>s.stats?.pass).slice(0,5).map(t=>t.name));
+ }
+ if(Object.keys(failures).length)process.exitCode=1;
+}else if(process.argv.includes('--radar')){
  const {radar}=await import('../src/edge/radar.mjs');
  const result=await radar({index,quotes,settings:defaults},({done})=>{if(done%20===0)console.error('Tín hiệu',done);});
  const {matches}=await import('../src/edge/radar-view.mjs');

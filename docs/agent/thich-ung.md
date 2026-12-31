@@ -1,6 +1,6 @@
 # Kiểm định phương pháp theo mã và trạng thái thị trường
 
-Xác minh lần cuối 31/12/2026 trên desktop. Mở **Tổng quan → Tín hiệu theo thị trường → Kiểm định**. Xem [tín hiệu gốc](tin-hieu.md) để biết cách gom 88 quy tắc, năm trạng thái, cụm thời gian và rổ hiện tại. Các bảng mới dùng chung nến đã chốt, mô phỏng và cache radar phiên bản 3. Chỉ mở sau khi worker xử lý hết rổ. Nếu có lỗi ở mã, dừng xếp hạng nghiên cứu. Mã thiếu 61 nến liên tục được báo riêng.
+Xác minh lần cuối 31/12/2026 trên desktop. Mở **Tổng quan → Tín hiệu theo thị trường → Kiểm định**. Xem [tín hiệu gốc](tin-hieu.md) để biết cách gom 88 quy tắc, năm trạng thái, cụm thời gian và rổ hiện tại. Các bảng mới dùng chung nến đã chốt, mô phỏng và cache radar phiên bản 4 cùng [bảng ngành và mã theo pha](nganh-theo-pha.md). Chỉ mở sau khi worker xử lý hết rổ. Nếu có lỗi ở mã, dừng xếp hạng nghiên cứu. Mã thiếu 61 nến liên tục được báo riêng.
 
 ## Từ tín hiệu đến phương pháp
 

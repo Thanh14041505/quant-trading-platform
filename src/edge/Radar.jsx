@@ -1,5 +1,6 @@
 import {useState,useMemo,useEffect,useRef} from 'react';
 import {qualityFacts} from './quality-timing.mjs';
+import PhaseBoard from './PhaseBoard.jsx';
 import AdaptivePanel,{tabs} from './AdaptivePanel.jsx';
 import {compareDays} from './adaptive.mjs';
 import {REGIMES} from '../overview/regime-lab';
@@ -126,7 +127,7 @@ function Board({report,book,ready,onOpen,facts,settings,stale}){
   requestAnimationFrame(()=>anchor.current?.scrollIntoView({block:'start'}));
  }
  const [mode,tab]=useState('live'),[state,select]=useState(report.current),[industry,group]=useState(''),[family,set]=useState(''),[query,search]=useState(''),[rule,filter]=useState('');
- const study=Object.hasOwn(tabs,mode);
+ const study=Object.hasOwn(tabs,mode)||mode==='phase';
  const live=['live','risk','current','active'].includes(mode);
  const rows=report.stocks,triggered=rows.filter(s=>s.latest.ids.length);
  const sectors=[...new Set(rows.map(s=>s.industry).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
@@ -141,9 +142,10 @@ function Board({report,book,ready,onOpen,facts,settings,stale}){
  </div>
  <div className="hz-switch">{Object.entries({live:'Tín hiệu vào',current:'Mã phù hợp hiện tại',active:'Phù hợp và đang báo',risk:'Cảnh báo vị thế',fit:'Lịch sử từng mã',compare:'So mã, ngành và thị trường',sectors:'Dẫn đầu từng ngành'}).map(([k,label])=>
   <button key={k} aria-pressed={mode===k} disabled={report.pending&&!['live','risk'].includes(k)} onClick={()=>{pin(null);if(k==='compare'&&query.trim())group('');tab(k);}}>{label}</button>)}</div>
- <div className="hz-switch rd-deep"><b>Kiểm định</b>{Object.entries(tabs).map(([k,label])=>
+ <div className="hz-switch rd-deep"><b>Kiểm định</b>
+  <button aria-pressed={mode==='phase'} onClick={()=>{pin(null);tab('phase');}}>Ngành và mã theo pha</button>{Object.entries(tabs).map(([k,label])=>
   <button key={k} aria-pressed={mode===k} disabled={!!report.pending} onClick={()=>{pin(null);tab(k);}}>{label}</button>)}</div>
- {study?<AdaptivePanel key={mode} {...{report,facts,settings,mode,choose}} reset={()=>pin(null)}/>:<>
+ {mode==='phase'?(report.phase?<PhaseBoard {...{report,choose,book,stale}}/>:<p role="status">{report.pending?'Đang đo sức mạnh theo pha…':'Thiếu dữ liệu để đo sức mạnh theo pha.'}</p>):study?<AdaptivePanel key={mode} {...{report,facts,settings,mode,choose}} reset={()=>pin(null)}/>:<>
  <div className="ql-line" onChange={()=>pin(null)}>
   {!live&&<label>Trạng thái<select value={state} onChange={e=>select(e.target.value)}>{phases.map(k=><option key={k} value={k}>{REGIMES[k]}</option>)}</select></label>}
   {mode!=='sectors'&&<label>Ngành<select value={industry} onChange={e=>{group(e.target.value);search('');}}><option value="">Toàn rổ</option>{sectors.map(s=><option key={s}>{s}</option>)}</select></label>}
@@ -157,7 +159,7 @@ function Board({report,book,ready,onOpen,facts,settings,stale}){
  mode==='compare'?<Comparison {...basic} {...{select,measure,change}}/>:<Stocks key={mode} {...basic} {...{mode,book,ready,onOpen,facts,choose,selected,settings,stale}}/>}
  </>}
  {!report.pending&&<div ref={anchor}><Selection report={report} stock={selected} state={study?pinnedState||report.current:basic.state} clear={()=>pin(null)}/></div>}
- <details><summary>Đọc kết quả và giới hạn</summary>
+ <details><summary>Đọc kết quả tín hiệu và giới hạn của 88 quy tắc</summary>
  <p>Ba đoạn kiểm tra liên tiếp ở nửa sau lịch. Cột ròng dùng giá mở cửa kế tiếp, SL 2 ATR, bán sớm nhất T+3, thoát sau 10 phiên hoặc hoãn khi khóa sàn. Chốt nửa là phương án đối chứng cùng điểm vào. Có tính bước giá, phí, thuế và trượt giá theo cấu hình.</p>
  <p>Quan sát mẫu mỏng cần ít nhất 3 lệnh ở 3 cụm, ròng dương cả khi phí gấp đôi và ít nhất hai điều kiện trong ba điều kiện sau. Vượt chỉ số, ngành trừ mã dương, bỏ lệnh tốt nhất vẫn lãi. Không tính số quy tắc cùng báo thành điểm.</p>
  <p>Đạt bộ lọc mã cần 10 lệnh ngoài mẫu trong ít nhất 5 cụm 20 phiên, 2 đoạn dương, hơn VNINDEX, chịu được phí gấp đôi và bỏ lệnh tốt nhất, bình quân ≥3 mã ngành khác dương. Bộ lọc nhóm chỉ là bối cảnh, có tính cả mã đang xem. So nhiều quy tắc có thể trúng ngẫu nhiên. Rổ và phân ngành hiện tại có thiên lệch.</p>

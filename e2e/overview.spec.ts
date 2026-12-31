@@ -1265,6 +1265,33 @@ test('tín hiệu desktop gộp theo mã, so ngành và năm trạng thái',asyn
  await noOverflow(page);
 });
 
+test('desktop ngành và mã theo 5 pha, chuyển kỳ giữ và xem từng ngành',async({page},info)=>{
+ await demo(page,false);
+ await page.getByRole('button',{name:'Tín hiệu theo thị trường',exact:true}).click();
+ await page.getByRole('button',{name:'Ngành và mã theo pha',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Ngành và mã theo pha',exact:true});
+ await expect(panel.locator('.ph-map button')).toHaveCount(5);
+ await panel.getByRole('button',{name:'Giữ 20 phiên'}).click();
+ await panel.locator('[data-phase="BULL"]').click();
+ await panel.getByLabel('Tiêu chí xếp').selectOption('prob');
+ const groups=panel.getByRole('table',{name:'Sức mạnh ngành'});
+ await expect(groups).toBeVisible();
+ await panel.screenshot({path:info.outputPath('nganh-theo-pha-1440.png')});
+ await groups.getByRole('button').first().click();
+ await expect(panel.getByRole('table',{name:'Sức mạnh từng mã'})).toBeVisible();
+ await panel.getByRole('button',{name:'Xếp mã'}).click();
+ await panel.getByLabel('Tìm mã trong pha').fill('FPT');
+ await expect(panel.locator('tbody tr')).toHaveCount(1);
+ await panel.getByRole('button',{name:'So đồng thời 5 pha'}).click();
+ const matrix=panel.getByRole('table',{name:'Đối chiếu 5 pha'});
+ await expect(matrix.locator('tbody tr td')).toHaveCount(6);
+ await matrix.getByRole('button',{name:'Bear mạnh'}).click();
+ await expect(matrix.locator('tbody tr')).toHaveCount(1);
+ await panel.locator('.ph-audit summary').click();
+ await expect(panel.getByText(/Đầu mỗi đoạn, khóa tối đa/)).toBeVisible();
+ await noOverflow(page);
+});
+
 test('Tổng quan tự đọc chỉ tiêu, ngành và báo cáo của mã đang xem',async({page})=>{
  const {demoSeries}=await import('../src/quant/demo-data');
  const day='2026-12-11',fetchedAt=Date.parse(day+'T16:15:00+07:00');
