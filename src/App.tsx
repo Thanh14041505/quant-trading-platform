@@ -10,6 +10,7 @@ import { useReport } from './recommend/use-report';
 import './validation/study.css';
 import './recommend/decision-trace.css';
 import { sessionKey } from './session-clock.mjs';
+import { DesktopFrame, destinations } from './workspace/DesktopFrame';
 import { version as appVersion } from '../package.json';
 import { participantRetryAt, useParticipantHistory } from './institutional/client';
 import type { StructureConfluenceRow } from './recommend/structure-confluence';
@@ -70,25 +71,20 @@ import { BASE_VIEWS, VIEWS, isBaseView, matchesView } from './views';
 import { DECISIONS } from './execution';
 import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  PanelsTopLeft,
   Activity,
   ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
   BarChart3,
-  Boxes,
   Check,
   ChevronRight,
   CircleHelp,
   Database,
   FlaskConical,
-  LayoutDashboard,
   ListFilter,
   Play,
   Search,
   Settings2,
-  ShieldCheck,
-  Sparkles,
   Square,
   X,
 } from 'lucide-react';
@@ -1143,7 +1139,7 @@ export function App() {
       </div>
       <small>
         Lưu theo địa chỉ đang mở. Đổi cổng localhost / trình duyệt: dùng bản sao JSON. Không tự xóa dữ liệu cũ
-        chỉ vì hết TTL90 giây của nguồn giá.
+        chỉ vì hết TTL 90 giây của nguồn giá.
       </small>
     </div>
   );
@@ -1171,186 +1167,42 @@ export function App() {
       )}
     </section>
   );
+  const previousPage = chartReturn.current && screenFromHash(chartReturn.current.hash);
+  const route = (id: string) =>
+    id === 'flow' ? 'money-flow' : id === 'map' ? 'market-map' : id === 'scanner' ? 'scanner-' + savedScannerTab() : id;
+  const openFromSearch = (symbol: string) => {
+    if (selected && location.hash.startsWith('#stock-')) {
+      // Đổi mã trong cùng lượt xem, giữ một lần quay lại trang gốc.
+      window.history.replaceState(window.history.state, '', '#stock-' + symbol);
+    } else {
+      if (!location.hash) window.history.replaceState(window.history.state, '', '#' + route(screen));
+      chartReturn.current = { hash: location.hash, y: window.scrollY };
+    }
+    select(symbol);
+  };
+  const navigate = (destination: string) => {
+    if (destination === 'overview') return goHome();
+    if (destination === 'scanner') return select(null);
+    if (destination === 'backtest') return openBacktest();
+    if (destination === 'map' && mapStudyOpen) return backToMap();
+    if (destination === 'settings') return setOpenSettings(true);
+    setScreen(destination);
+    setSelected(null);
+    location.hash = route(destination);
+    window.scrollTo(0, 0);
+  };
   return (
-    <div className="app" data-screen={screen}>
-      <aside className="sidebar">
-        <a className="brand" href="#overview" aria-label="QuantLens · Tổng quan" onClick={goHome}>
-          <span className="brand-mark">
-            <Activity size={23} />
-          </span>
-          <span>
-            Quant<b style={{ color: '#55e2c3' }}>Lens</b>
-            <small>VIETNAM TRADING DESK</small>
-          </span>
-        </a>
-        <div className="nav-label">PHIÊN & T+</div>
-        <button
-          className={overview ? 'nav active' : 'nav'}
-          onClick={goHome}
-          aria-current={overview ? 'page' : undefined}
-        >
-          <PanelsTopLeft size={18} /> Tổng quan
-        </button>
-        <button
-          className={screen === 'recommend' ? 'nav active nav-highlight' : 'nav nav-highlight'}
-          onClick={() => {
-            setScreen('recommend');
-            setSelected(null);
-            location.hash = 'recommend';
-            window.scrollTo(0, 0);
-          }}
-        >
-          <Sparkles size={18} /> Khuyến nghị tổng hợp
-        </button>
-        <button
-          className={screen === 'scanner' && !selected ? 'nav active' : 'nav'}
-          onClick={() => select(null)}
-        >
-          <LayoutDashboard size={18} /> T+ Scanner <span className="nav-count">{symbols.length}</span>
-        </button>
-        <button
-          className={screen === 'structure' ? 'nav active' : 'nav'}
-          onClick={() => {
-            setScreen('structure');
-            setSelected(null);
-            location.hash = 'structure';
-            window.scrollTo(0, 0);
-          }}
-        >
-          <Boxes size={18} /> Hộp · Kênh · Mẫu hình
-        </button>
-        <div className="nav-label desk-group">Danh mục</div>
-        <button
-          className={screen === 'desk' ? 'nav active' : 'nav'}
-          onClick={() => {
-            setScreen('desk');
-            setSelected(null);
-            location.hash = 'desk';
-          }}
-        >
-          <ShieldCheck size={18} /> Bàn giao dịch
-        </button>
-        <div className="nav-label desk-group">Thị trường</div>
-        <button
-          className={screen === 'institutional' ? 'nav active' : 'nav'}
-          onClick={() => {
-            setScreen('institutional');
-            setSelected(null);
-            location.hash = 'institutional';
-          }}
-        >
-          <Activity size={18} /> Ngoại & tự doanh
-        </button>
-        <button
-          className={screen === 'flow' ? 'nav active' : 'nav'}
-          onClick={() => {
-            setScreen('flow');
-            setSelected(null);
-            location.hash = 'money-flow';
-            window.scrollTo(0, 0);
-          }}
-        >
-          <Activity size={18} /> Money Flow
-        </button>
-        <button
-          className={screen === 'map' ? 'nav active' : 'nav'}
-          onClick={() => {
-            if (mapStudyOpen) {
-              backToMap();
-              return;
-            }
-            setScreen('map');
-            setSelected(null);
-            location.hash = 'market-map';
-            window.scrollTo(0, 0);
-          }}
-        >
-          <BarChart3 size={18} /> T+ Market Map
-        </button>
-        <div className="nav-label desk-group">Nghiên cứu & tích sản</div>
-        <button className={screen === 'backtest' ? 'nav active' : 'nav'} onClick={() => openBacktest()}>
-          <FlaskConical size={18} /> Backtest Lab
-        </button>
-        <button
-          className={screen === 'hold' ? 'nav active' : 'nav'}
-          onClick={() => {
-            setScreen('hold');
-            setSelected(null);
-            location.hash = 'hold';
-            window.scrollTo(0, 0);
-          }}
-        >
-          <Database size={18} /> Fundamental & Hold
-        </button>
-        <button className="nav" onClick={() => setOpenSettings(true)}>
-          <Settings2 size={18} /> Cài đặt & danh sách
-        </button>
-        <div className="sidebar-note">
-          <div className="mini-label">
-            <ShieldCheck size={16} /> STRUCTURE FIRST
-          </div>
-          <p>
-            Tìm vùng giá.
-            <br />
-            Chờ xác nhận.
-            <br />
-            Lập kế hoạch trước khi vào.
-          </p>
-          <div className="side-rule" />
-          <span>TA + Fundamental research</span>
-          <small>
-            S1–S6 · Tape · SMC
-            <br />
-            Không có chiến thuật S7
-          </small>
-        </div>
-        <div className="sidebar-bottom">
-          <span className="status-dot" /> Local / Vercel ready<small>QuantLens · v{appVersion}</small>
-        </div>
-      </aside>
-      <main>
-        <header className="topbar">
-          <div className="breadcrumb">
-            Workspace <ChevronRight size={13} />{' '}
-            <strong>
-              {overview
-                ? 'Tổng quan'
-                : screen === 'recommend'
-                  ? 'Khuyến nghị tổng hợp'
-                  : screen === 'structure'
-                    ? 'Hộp · Kênh · Mẫu hình'
-                    : screen === 'desk'
-                      ? 'Bàn giao dịch'
-                      : screen === 'institutional'
-                        ? 'Ngoại & tự doanh'
-                        : screen === 'flow'
-                          ? 'Money Flow Intelligence'
-                          : screen === 'map'
-                            ? 'T+ Market Map'
-                            : screen === 'hold'
-                              ? 'Fundamental & Hold'
-                              : screen === 'backtest'
-                                ? 'Backtest Lab'
-                                : active
-                                  ? active.row.symbol
-                                  : 'T+ Scanner'}
-            </strong>
-          </div>
-          <div className="top-actions">
-            <span className="market-session">HOSE · UPCOM</span>
-            <button className="icon-button" aria-label="Mở cài đặt" onClick={() => setOpenSettings(true)}>
-              <Settings2 size={18} />
-            </button>
-          </div>
-        </header>
+    <DesktopFrame
+      screen={screen} symbol={active?.row.symbol} navigate={navigate}
+      openStock={openFromSearch}
+      charts={availableCharts} total={scanScope.length} demo={mode === 'demo'}
+      busy={busy || analysis.working} modal={openSettings}
+    >
         <div className="content">
           {!mapStudyOpen && (
             <>
               <div className="page-heading">
                 <div>
-                  <div className="eyebrow">
-                    {overview ? 'MARKET DASHBOARD' : active ? 'STOCK INTELLIGENCE' : 'YOUR DAILY EDGE'}
-                  </div>
                   <h1>
                     {overview ? (
                       'Tổng quan thị trường'
@@ -1359,15 +1211,9 @@ export function App() {
                         <button
                           className="back"
                           onClick={returnFromChart}
-                          aria-label={
-                            chartReturn.current?.hash === '#overview'
-                              ? 'Về Tổng quan'
-                              : chartReturn.current?.hash === '#money-flow'
-                                ? 'Về Money Flow'
-                                : chartReturn.current
-                                  ? 'Về Khuyến nghị tổng hợp'
-                                  : 'Về bảng scan'
-                          }
+                          aria-label={previousPage
+                            ? 'Về ' + (destinations.find(d => d.id === previousPage)?.label ?? 'trang trước')
+                            : 'Về bảng scan'}
                         >
                           <ArrowLeft size={22} />
                         </button>
@@ -1399,19 +1245,6 @@ export function App() {
                     ) : (
                       'T+ Scanner'
                     )}
-                    {!active && !overview && (
-                      <span className="beta">
-                        {screen === 'hold'
-                          ? 'RESEARCH'
-                          : screen === 'backtest'
-                            ? 'RESEARCH'
-                            : screen === 'recommend'
-                              ? 'DECISION'
-                              : screen === 'structure'
-                                ? 'STRUCTURE'
-                                : 'PRICE ACTION'}
-                      </span>
-                    )}
                   </h1>
                   {!overview && (
                     <p>
@@ -1427,7 +1260,11 @@ export function App() {
                                 ? 'Định giá có nguồn. Xếp hạng có lý do. Nắm giữ có luận điểm.'
                                 : screen === 'backtest'
                                   ? 'Kiểm chứng quy tắc giao dịch trên từng mã và từng khung.'
-                                  : active
+                                  : screen === 'institutional'
+                                    ? 'Đối chiếu giao dịch ròng, độ phủ và thay đổi vị thế của hai nhóm.'
+                                    : screen === 'desk'
+                                      ? 'Theo dõi vị thế, rủi ro và kết quả sau mỗi quyết định.'
+                                      : active
                                     ? 'Cấu trúc lớn dẫn đường. Vùng vào lệnh và rủi ro hiển thị trước.'
                                     : 'Từ cấu trúc thị trường đến kế hoạch giao dịch rõ ràng.'}
                     </p>
@@ -1459,7 +1296,6 @@ export function App() {
                   )}
                 </div>
               </div>
-              {!overview && screen !== 'recommend' && snapshotControls}
               {mode === 'demo' && (
                 <div className="notice demo">
                   <FlaskConical size={17} />
@@ -1478,11 +1314,7 @@ export function App() {
                 </div>
               )}
               {message &&
-                !(
-                  (overview || screen === 'recommend') &&
-                  mode === 'demo' &&
-                  message.startsWith('DEMO ·')
-                ) && (
+                !(mode === 'demo' && message.startsWith('DEMO ·')) && (
                   <div className="notice">
                     <Activity size={16} />
                     {message}
@@ -1501,22 +1333,18 @@ export function App() {
                     Giá trước 15 giờ chưa xác nhận đóng phiên. Quét lại để cập nhật cổ phiếu và VNINDEX.
                   </div>
                 )}
-              {overview || screen === 'recommend' ? (
-                <details
-                  className={overview ? 'ov-storage' : 'ql-storage'}
-                  open={analysis.failure ? true : undefined}
-                >
-                  <summary>
-                    <Database size={14} /> Dữ liệu &amp; bản lưu · Đã phân tích {analyses.length}/
-                    {scanScope.length} mã{analysis.failure ? ' · Lỗi phân tích' : ''}
-                    {mayRetry ? ' · Có thể tải lại mã thiếu' : ''}
-                  </summary>
-                  {snapshotControls}
-                  {analysisStatus}
-                </details>
-              ) : (
-                analysisStatus
-              )}
+              <details
+                className={overview ? 'ov-storage' : 'ql-storage'}
+                open={analysis.failure || snapshotStatus.startsWith('Không ') ? true : undefined}
+              >
+                <summary>
+                  <Database size={14} /> Dữ liệu &amp; bản lưu · Đã phân tích {analyses.length}/
+                  {scanScope.length} mã{analysis.failure ? ' · Lỗi phân tích' : ''}
+                  {mayRetry ? ' · Có thể tải lại mã thiếu' : ''}
+                </summary>
+                {snapshotControls}
+                {analysisStatus}
+              </details>
               {Object.keys({ ...errors, ...analysisErrors }).length > 0 && (
                 <details className="error-list" open>
                   <summary>
@@ -2245,7 +2073,7 @@ export function App() {
                       `· Phiên ${sessions[0]}${sessions.length > 1 ? ' → ' + sessions.at(-1) : ''}`}
                   </span>
                   <span>
-                    Click mã để mở chart & kế hoạch <ChevronRight size={12} />
+                    Chọn mã để mở biểu đồ và kế hoạch <ChevronRight size={12} />
                   </span>
                 </div>
               </section>
@@ -2322,11 +2150,10 @@ export function App() {
               </section>
             ))}
           <footer className="app-footer">
-            QuantLens <span>Price. Structure. Discipline.</span>
-            <span>T+ · Valuation · Hold research</span>
+            QuantLens <span>v{appVersion}</span>
+            <span>T+ · Định giá · Tích sản</span>
           </footer>
         </div>
-      </main>
       {openSettings && (
         <ScreenBoundary>
           <SettingsModal
@@ -2342,6 +2169,6 @@ export function App() {
           />
         </ScreenBoundary>
       )}
-    </div>
+    </DesktopFrame>
   );
 }

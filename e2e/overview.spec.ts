@@ -1333,3 +1333,59 @@ test('Tổng quan tự đọc chỉ tiêu, ngành và báo cáo của mã đang 
  expect([...seen]).toEqual(expect.arrayContaining(['industries','quarter','longquarter','statements']));
  await noOverflow(page);
 });
+
+test('Khung desktop giữ tùy chọn, đi nhanh tới mục, trang và biểu đồ theo mã',async({page})=>{
+  await page.setViewportSize({width:1366,height:768});
+  await demo(page,false);
+  const sidebar=page.locator('.sidebar');
+  await expect(page.getByRole('region',{name:'Tóm tắt phiên'})).toContainText('VNINDEX');
+  for(const size of [{width:1280,height:720},{width:1366,height:768}]){
+    await page.setViewportSize(size);
+    await noOverflow(page);
+    expect(await sidebar.evaluate(e=>e.scrollHeight<=e.clientHeight)).toBeTruthy();
+  }
+  for(const name of ['Thu gọn thanh bên','Bảng gọn']){
+    await page.getByRole('button',{name}).click();
+  }
+  await noOverflow(page);
+  const search=page.getByRole('combobox',{name:'Tìm nhanh'});
+  await page.keyboard.press('Control+k');
+  await expect(search).toBeFocused();
+  await search.fill('fpt');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#stock-FPT$/);
+  await page.getByRole('button',{name:'Về Tổng quan'}).click();
+  await page.getByRole('button',{name:'Tìm mã, trang, mục'}).click();
+  await search.fill('chuan bi phien dau tu');
+  await search.press('Enter');
+  await expect(page.getByRole('heading',{name:'Chuẩn bị phiên đầu tư'})).toBeFocused();
+  await page.keyboard.press('Control+k');
+  await search.press('ArrowDown');
+  await expect(search).toHaveAttribute('aria-activedescendant','jump-1');
+  await search.fill('ban giao dich');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#desk$/);
+  await page.getByRole('button',{name:'Mục lục trang'}).click();
+  await expect(page.getByRole('button',{name:'Mục trên trang'})).toHaveAttribute('aria-pressed','true');
+  await search.press('Escape');
+  for (const code of ['FPT','VCB']) {
+    await page.keyboard.press('Control+k');
+    await search.fill(code);
+    await search.press('Enter');
+    await expect(page).toHaveURL(new RegExp('#stock-'+code+'$'));
+  }
+  await page.getByRole('button',{name:'Về Bàn giao dịch'}).click();
+  await expect(page).toHaveURL(/#desk$/);
+  await page.reload();
+  for(const name of ['Thu gọn thanh bên','Bảng gọn']){
+    await expect(page.getByRole('button',{name})).toHaveAttribute('aria-pressed','true');
+  }
+  await expect(sidebar.getByRole('button',{name:'Bàn giao dịch'})).toHaveAttribute('aria-current','page');
+  await page.keyboard.press('Control+k');
+  await search.press('Escape');
+  await expect(search).not.toBeVisible();
+  await page.getByRole('button',{name:'Mở cài đặt'}).click();
+  await page.getByRole('navigation',{name:'Nhóm cài đặt'}).getByRole('button',{name:'Rủi ro'}).click();
+  await expect(page.getByRole('heading',{name:/Rủi ro & chi phí/})).toBeFocused();
+  await noOverflow(page);
+});

@@ -2,6 +2,13 @@
 
 Mỗi file một dòng ngắn để tìm đúng chỗ. Mô tả được lập từ tên, comment đầu và export; **chưa đọc kỹ từng file**, nên mở file ra xác nhận trước khi dựa vào. `tests/<tên>.test.ts` thường ứng với module cùng tên.
 
+## Khung desktop trong `src/workspace/`
+
+- `DesktopFrame.tsx` dựng thanh bên và thanh công cụ, lưu tùy chọn hiển thị.
+- `Jump.tsx` tìm trang, tiêu đề và mã có biểu đồ bằng bàn phím.
+- `desktop.css` áp dụng kiểu chung cho các workspace, bảng và Cài đặt.
+- `jump.css` nạp theo hộp tìm kiếm. Xem [giao diện](giao-dien.md).
+
 ## `src/`
 
 - `AccumulationPanel.tsx`: panel nền
