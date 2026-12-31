@@ -10,4 +10,5 @@ import './strategy-lab/wyckoff-phase.css';
 import './overview/overview.css';
 import './research/research.css';
 import './decision/compact.css';
+import './workspace/desktop.css';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);

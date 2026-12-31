@@ -1,3 +1,4 @@
+import {Spark} from '../Spark';
 import {useCloseJob} from './use-close-job';
 import {lazy,Suspense,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowUpRight,CalendarDays,ChartNoAxesCombined,ChevronRight,Layers3,Radio,Search,Settings2} from 'lucide-react';
@@ -165,7 +166,7 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
   });
   const frame={job,daily,report,scope,feeds,membership,day:last?market.asOf:'',demo,working,ready,apiKey};
   const stale=!demo&&(!last||isStaleSession(last.time)||!!report?.provisional);
-  if (!last||benchmark.length<2) return <><DailyControl {...frame}/><section className="ov-start">
+  if (!last||benchmark.length<2) return <><section className="ov-start">
     <div className="ov-illustration" aria-hidden="true">
       <svg viewBox="0 0 480 260" fill="none">
         {[56,85,68,106,123,94,76,117,135,164,146,167,187,159,138,165,204,219].map((v,i,all)=>{
@@ -185,11 +186,47 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
       <p>Quét danh sách để xem VNINDEX, độ rộng và biến động từng ngành. Chọn <b>Thử Demo</b> để khám phá bằng dữ liệu tổng hợp.</p>
       <button className="button ghost" onClick={onSettings}><Settings2 size={16}/> Chỉnh danh sách</button>
     </div>
-  </section><DailyPlan {...frame} {...{settings,onOpen,stale}}/></>;
+  </section><DailyControl {...frame}/><DailyPlan {...frame} {...{settings,onOpen,stale}}/></>;
+  const prior=benchmark.at(-2)!;
+  const change=prior.close>0?100*(last.close/prior.close-1):null;
+  const {covered,above}=market.breadth50;
   return <div className="overview" onClick={e=>{
     if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&
       e.target instanceof Element&&e.target.closest('a[href^="#"]'))window.scrollTo(0,0);
   }}>
+    <div className="ov-meta">
+      <span><CalendarDays size={15}/> Phiên chốt <b>{formatVnSession(last.time)}</b></span>
+      <span>{demo?'DEMO':feeds.VNINDEX.source} · {total}/{requested} mã khớp phiên</span>
+      {!demo&&isStaleSession(last.time)&&<strong className="amber-text">Dữ liệu cũ · Quét lại trước khi sử dụng</strong>}
+      {working&&<span role="status">Đang cập nhật…</span>}
+      <a href="#scanner-summary">Tới Scanner <ArrowUpRight size={15}/></a>
+    </div>
+    <section className="market-strip" aria-label="Tóm tắt phiên">
+      <div>
+        <small>VNINDEX</small>
+        <strong>{fmt(last.close,2)}</strong>
+        {change!==null&&<span className={tint(change)}>{signed(change)}%</span>}
+        {benchmark.length>=20&&<Spark values={benchmark.slice(-20).map(b=>b.close)}/>}
+      </div>
+      <div>
+        <small>Xu hướng chỉ số</small>
+        <strong>{regime?regimes[regime.regime]:'Thiếu mẫu'}</strong>
+        {regime&&<span>{regime.score}/100</span>}
+      </div>
+      <div>
+        <small>Độ rộng · {total} mã</small>
+        <strong className="rise">↑ {up}</strong><span className="flat">→ {flat}</span><strong className="fall">↓ {down}</strong>
+        {!!total&&<Split up={up} down={down} count={total}/>}
+      </div>
+      <div>
+        <small>Trên MA50 · cùng lịch</small>
+        <strong>{covered?fmt(100*above/covered,1)+'%':'—'}</strong>
+        <span>{above}/{covered} mã</span>
+      </div>
+    </section>
+    <div className="tabs daily-tabs" role="group" aria-label="Góc nhìn cuối phiên">
+      {Object.entries({today:'Hôm nay làm gì',market:'Thị trường',radar:'Tín hiệu theo thị trường',research:'Nghiên cứu',all:'Xem toàn bộ'}).map(([k,label])=><button key={k} aria-pressed={section===k} onClick={()=>switchTo(k)}>{label}</button>)}
+    </div>
     {!demo&&!working&&<ScreenBoundary><Suspense fallback={null}><PickRecorder index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} {...{report,feeds,settings,demo}}/></Suspense></ScreenBoundary>}
     {section==='today'&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard brief stale={stale} index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
     {today&&!working&&!stale&&report?.investment?.day===market.asOf&&<ScreenBoundary><Suspense fallback={null}>
@@ -202,9 +239,6 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}>
       <PositionAlerts {...{demo,feeds,settings,participants,report,membership}} asOf={market.asOf}/>
     </Suspense></ScreenBoundary>}
-    <div className="tabs daily-tabs" role="group" aria-label="Góc nhìn cuối phiên">
-      {Object.entries({today:'Hôm nay làm gì',market:'Thị trường',radar:'Tín hiệu theo thị trường',research:'Nghiên cứu',all:'Xem toàn bộ'}).map(([k,label])=><button key={k} aria-pressed={section===k} onClick={()=>switchTo(k)}>{label}</button>)}
-    </div>
     {today&&!demo&&!working&&<ScreenBoundary><Suspense fallback={null}>
       <SessionDigest run={daily.run} report={report} analyses={analyses} participants={daily.participants} onOpen={onOpen}/>
     </Suspense></ScreenBoundary>}
@@ -229,13 +263,6 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
       <ShortlistReplay index={benchmark} quotes={quotes} options={{floor:minimum(liquidity),history:daily.book.saved,scanHistory,costs:settings,demo}}/>
     </Suspense></ScreenBoundary>}
     {today&&!working&&<ScreenBoundary><Suspense fallback={null}><DailyConclusion book={daily.book} run={daily.run} {...{report,analyses,participants:daily.participants.rows,display:daily.participants.display,scope,finals,focus,feeds,settings,demo,onOpen}} asOf={market.asOf}/></Suspense></ScreenBoundary>}
-    <div className="ov-meta">
-      <span><CalendarDays size={15}/> Phiên chốt <b>{formatVnSession(last.time)}</b></span>
-      <span>{demo?'DEMO':feeds.VNINDEX.source} · {total}/{requested} mã khớp phiên</span>
-      {!demo&&isStaleSession(last.time)&&<strong className="amber-text">Dữ liệu cũ · Quét lại trước khi sử dụng</strong>}
-      {working&&<span role="status">Đang cập nhật…</span>}
-      <a href="#scanner-summary">Tới Scanner <ArrowUpRight size={15}/></a>
-    </div>
     <div className="ov-grid">
       {charts&&<>
       <IndexChart key={last.time} bars={benchmark}/>
