@@ -1339,7 +1339,11 @@ test('Khung desktop giữ tùy chọn, đi nhanh tới mục, trang và biểu �
   await demo(page,false);
   const sidebar=page.locator('.sidebar');
   await expect(page.getByRole('region',{name:'Tóm tắt phiên'})).toContainText('VNINDEX');
-  expect(await sidebar.evaluate(e=>e.scrollHeight<=e.clientHeight)).toBeTruthy();
+  for(const size of [{width:1280,height:720},{width:1366,height:768}]){
+    await page.setViewportSize(size);
+    await noOverflow(page);
+    expect(await sidebar.evaluate(e=>e.scrollHeight<=e.clientHeight)).toBeTruthy();
+  }
   for(const name of ['Thu gọn thanh bên','Bảng gọn']){
     await page.getByRole('button',{name}).click();
   }

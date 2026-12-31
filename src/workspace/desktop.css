@@ -157,7 +157,7 @@
   .app .sidebar {padding-block:12px}
   .app .brand {margin-bottom:4px}
   .app .nav-label {margin-block:12px 4px}
-  .app .nav {height:36px}
+  .app .nav {height:36px;min-height:36px}
   .app .scan-progress {padding-top:8px}
 }
 @media (min-width:1000px) and (max-width:1260px) {

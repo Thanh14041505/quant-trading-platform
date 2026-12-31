@@ -11,7 +11,7 @@ Cây lập tự động từ các lệnh `import` (cả nạp lười), chỉ g�
 - Nút thu gọn bên trái và nút bảng gọn cạnh cài đặt lưu riêng `tplus.ui.rail`, `tplus.ui.dense` qua ui-state. Không đổi cấu hình phân tích. Màu nhấn xanh ngọc cho phiên và danh mục, xanh lam cho thị trường, tím cho nghiên cứu. Chỉ số lãi/lỗ giữ màu riêng. Chỉnh lớp chung ở `workspace/desktop.css`, CSS hộp tìm ở `workspace/jump.css`.
 - Trong Tổng quan, kiểm tra nguồn và ngày trên dải tóm tắt. Biểu đồ nhỏ dùng 20 giá đóng VNINDEX khi đủ mẫu. Xu hướng chỉ số lấy từ overviewMarket, có thể khác pha theo độ rộng ở Family Lab. Số tăng, đứng và giảm lấy trên mã khớp phiên. Tỷ lệ trên MA50 chia cho số mã có lịch hợp lệ. Không dùng dải này để mở quyền mua.
 - Bấm **Dữ liệu & bản lưu** để xem tiến độ chi tiết, thử lại phần thiếu hoặc khôi phục snapshot. Trong Cài đặt, nhảy tới một trong 7 nhóm ngay phía trên biểu mẫu. Đổi thứ tự nhóm cần đổi cả điều hướng.
-- Kiểm thử desktop trong `e2e/overview.spec.ts`. Dùng Demo, 8 mã, tắt mạng, kiểm tra thu gọn, tải lại, tìm không dấu, chuyển trang, nhảy tiêu đề, mở mã và quay lại. Kiểm tra cả 10 workspace ở 1366 và 1440 px.
+- Kiểm thử desktop trong `e2e/overview.spec.ts`. Dùng Demo, 8 mã, tắt mạng, kiểm tra thu gọn, tải lại, tìm không dấu, chuyển trang, nhảy tiêu đề, mở mã và quay lại. Kiểm tra cả 10 workspace ở 1280, 1366 và 1440 px.
 
 ## Tổng quan
 
