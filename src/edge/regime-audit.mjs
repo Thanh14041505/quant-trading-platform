@@ -26,11 +26,18 @@ export function audit(rows){
 
 // Các lối thoát chỉ dùng để đối chiếu. Không làm đổi tập lệnh gốc hay quyết định chọn trước.
 // Dùng chính mô phỏng T+ và trần sàn của ma trận, đo ở mở cửa T+h sau ngày mua.
-export function pairedExits(sim,i,cut){
+export function pairedExits(sim,i,cut,details=false){
  const cases=[['TIME',5],['TIME',10],['TIME',20],['MA',10]].map(([mode,h])=>sim.trade(i,'OPEN',mode,h));
  if(!cases.every(t=>t.state==='done'&&t.end<cut))return null;
  const [five,ten,twenty,ma]=cases;
- return {five:five.net,ten:ten.net,twenty:twenty.net,ma:ma.net,index:ten.net-ten.excess};
+ const pair={five:five.net,ten:ten.net,twenty:twenty.net,ma:ma.net,index:ten.net-ten.excess};
+ if(details){
+  for(const [key,t] of Object.entries({five,ten,twenty,ma})){
+   pair[key+'Excess']=t.excess;
+   pair[key+'Heavy']=t.heavy;
+  }
+ }
+ return pair;
 }
 
 export function resilient(cell){

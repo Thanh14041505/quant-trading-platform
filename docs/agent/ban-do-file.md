@@ -677,6 +677,7 @@ Mỗi file re-export một handler: `attention-news.mjs`, `corporate-disclosures
 
 ## Tín hiệu theo thị trường · desktop
 - `src/edge/Radar.jsx` và `radar.css` hiển thị tín hiệu, bộ lọc, kết quả và vé Scanner.
+- `src/edge/AdaptivePanel.jsx`, `WalkStudy.jsx`, `adaptive.mjs`, `family-exits.mjs`, `price-style.mjs` và `quality-timing.mjs` kiểm định theo đoạn, chọn quy tắc, cảnh báo suy giảm, đo cách bán và lọc tích sản. Xem [kiểm định](thich-ung.md).
 - `src/edge/radar-rules.mjs` mở rộng 80 quy tắc bằng 8 biến thể và tính độ rộng ngành trừ mã.
 - `src/edge/radar.mjs`, `radar-view.mjs`, `radar.worker.js` phát lại, chọn trước, xếp nhóm, lưu kết quả. Xem [phương pháp](tin-hieu.md).
 

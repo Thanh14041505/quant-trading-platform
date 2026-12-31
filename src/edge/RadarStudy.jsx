@@ -13,7 +13,7 @@ export function Selection({report,stock,clear,state}){
  return <details key={stock?.symbol||'all'} open={stock?true:undefined} className="rd-validation">
  <summary>Chọn trước rồi mới đo · {stock?stock.symbol+' / '+(stock.industry||'Chưa có ngành'):'Kết quả trên cả rổ'}</summary>
  {stock&&<div className="rd-tools"><button onClick={clear}>Về cả rổ</button>
-  <span>{REGIMES[state]} · quy tắc riêng kỳ tới {stock.picks[state]||'chưa chọn'}</span>
+  <span>{REGIMES[state]} · quy tắc riêng kỳ tới (đối chứng chỉ theo mã) {stock.picks[state]||'chưa chọn'}</span>
   {state===report.current&&<span>Báo phiên chốt · {stock.latest.ids.join(', ')||'không có'}</span>}</div>}
  <p>Trước mỗi đoạn, chọn độc lập theo mã và theo ngành từ các lệnh đã đóng. Đo từ {report.dates.join(' · ')}. Mỗi lệnh có trọng số bằng nhau. Bộ lọc tín hiệu phía trên không thay đổi lựa chọn đã chốt.</p>
  {stock&&<p>Ba dòng trong mỗi ô tương ứng ba đoạn. Dấu — là bỏ qua. {stock.industry?'Dòng ngành tính cả nhóm, dòng cuối áp dụng quy tắc ngành riêng cho '+stock.symbol+'.':'Thiếu phân ngành nên chỉ xét riêng mã.'}</p>}
