@@ -13,3 +13,37 @@
 .ql-scroll th {position:sticky;top:0;background:#0c1524;z-index:1}
 .ql-scroll td:first-child {white-space:normal;min-width:280px}
 .ql-scroll details[open] {min-width:480px}
+
+.ql-lab .rd-summary > span {
+  --accent:#8fd6ff;
+  border:1px solid #29405a;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 10%,#0a1525),#0b1728);
+  border-left:3px solid var(--accent);
+  border-radius:9px;
+  padding:12px 16px;
+}
+.ql-lab .rd-summary > span:nth-child(2) {--accent:#69ead1}
+.ql-lab .rd-summary > span:nth-child(3) {--accent:#ffc880}
+.ql-lab .rd-summary > span:nth-child(4) {--accent:#c6aaff}
+.ql-lab .rd-summary b {color:var(--accent);font-size:19px;margin-top:4px}
+.bm button,.bm-tabs button {cursor:pointer;color:#c8def1;background:#102237;border:1px solid #304860;border-radius:8px;padding:7px 12px}
+.bm-tabs {display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.bm-tabs button[aria-pressed=true],.bm button:hover {color:#86f6e3;border-color:#4acbbd;background:#15373e}
+.bm .bm-choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px;max-height:212px;overflow:auto}
+.bm-choices label {cursor:pointer;background:#0e1b2b;padding:7px;border-radius:6px}
+.bm :is(b,strong) {color:#88dcfa}
+.bm .ql-scroll {border:1px solid #263e54;border-radius:12px;max-height:590px}
+.bm .ql-scroll :is(th,td) {padding:7px 10px;vertical-align:middle}
+.bm .ql-scroll :is(th,td):first-child {position:sticky;left:0;min-width:170px;max-width:275px;background:#101e30;z-index:1}
+.bm .ql-scroll th:first-child {z-index:2}
+.bm .ql-scroll tr:hover td {background-color:#15273a}
+.bm small {display:block;color:#b2c6df;font-size:12px}
+.bm .bm-cell {text-align:left;padding:7px 12px;width:100%;font-size:12px}
+.bm-cell strong {margin-right:8px}
+.bm .bm-pass {background:#10382f;border-color:#216959}
+.bm .bm-pass strong {color:#6ef1cb}
+.bm .bm-fail {background:#2b202f;border-color:#503043}
+.bm .bm-fail strong {color:#ff9eae}
+.bm .bm-thin {background:#151f2c;border-color:#243244;color:#a0b2c4}
+.bm .bm-thin strong {color:#c1cfe1}
+.bm .bm-study {background:#10283e}

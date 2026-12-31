@@ -14,3 +14,41 @@
 .radar-scroll .chosen,.radar-scroll tr:hover {background:#193044}
 .radar-scroll article {padding:10px 0;border-top:1px solid #33465e}
 .radar button[aria-pressed=true] {background:#193d40;border-color:#5ce1cb;color:#80f1db}
+
+.radar .hz-switch {display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.radar .hz-switch button {font-size:13px;padding:8px 10px}
+.radar .ql-line {margin:6px 0 10px}
+.radar .rd-focus {padding:16px;background:linear-gradient(115deg,#102932,#101e32 70%);border-radius:12px;border:1px solid #294758}
+.radar .rd-focus p {margin:6px 0 12px}
+.rd-tools,.rd-reasons {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.rd-tools h3 {font-size:16px}
+.rd-tools label {margin-left:auto}
+.rd-tools select {color:#d3e8fc;background:#102138;border:1px solid #355671;padding:7px;border-radius:7px}
+.rd-tools span,.rd-reasons span {font-size:12px;background:#173549;color:#99dff8;padding:4px 9px;border-radius:6px;font-weight:500}
+.rd-reasons span {margin-top:10px;color:#c3d3e6;background:#182c41}
+.rd-watch {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.radar .rd-watch button {
+ background:linear-gradient(140deg,#102937,#0c1829);border:1px solid #305566;
+ text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:4px;
+ border-radius:10px;font-size:13px;line-height:1.45;
+}
+.rd-watch button span {display:flex;justify-content:space-between;align-items:baseline;width:100%}
+.rd-watch button strong {display:block;margin:5px 0 auto;padding-bottom:6px}
+.rd-watch button b {color:#75efd4;font-size:18px}
+.rd-watch button em {color:#90bad5;font-style:normal;font-variant-numeric:tabular-nums}
+.rd-watch small {color:#b5cee4;font-size:12px}
+.radar button:hover:not(:disabled) {background:#1a3b47;border-color:#72d8cc}
+.radar button:focus-visible,.bm button:focus-visible {outline:2px solid #80ecdc;outline-offset:2px}
+.radar .rd-link {color:#8cd6fb;font-size:12px;border:0;padding:6px 0;display:block}
+.radar .rd-leader {display:block;width:100%;text-align:left;margin-top:5px;background:#132d43;color:#c2dcf5;font-size:12px}
+.radar .rd-leader b {color:#84e8f4}
+.radar .rd-validation {scroll-margin-top:22px;border-top:1px solid #2c4056}
+.rd-validation .ql-metrics span.chosen {outline:1px solid #448a99;background:#113142}
+.rd-validation small {display:block;color:#bbcde6;font-size:12px;margin-top:4px}
+.radar .radar-scroll {border:1px solid #2a4058;border-radius:10px}
+.radar .radar-scroll :is(td,th) {padding:11px;text-align:left}
+.radar-scroll tr:nth-child(even) {background:#102034}
+.radar-scroll table[aria-label="Đối chiếu tín hiệu theo mã"] tbody tr {cursor:pointer}
+.radar-scroll table[aria-label="Dẫn đầu từng ngành"] {min-width:1130px}
+.radar-scroll tr.chosen {box-shadow:inset 3px 0 #65dac4}
+.radar-scroll .chosen {background-color:#153347}
