@@ -1192,3 +1192,26 @@ test('desktop lưu quy tắc và xem trước gói cục bộ',async({page},info
  await expect(page.getByText(/Đã nhập. Tải lại trang/)).toBeVisible();
  await noOverflow(page);
 });
+
+test('tín hiệu desktop gộp theo mã, so ngành và năm trạng thái',async({page},info)=>{
+ await demo(page,false);
+ await page.getByRole('button',{name:'Tín hiệu theo thị trường',exact:true}).click();
+ const region=page.getByRole('region',{name:'Tín hiệu theo thị trường',exact:true});
+ const compare=region.getByRole('button',{name:'So mã, ngành và thị trường'});
+ await expect(compare).toBeEnabled({timeout:40000});
+ await region.getByRole('button',{name:'Cảnh báo vị thế'}).click();
+ await region.getByRole('button',{name:'Lịch sử từng mã'}).click();
+ await region.getByRole('combobox',{name:'Trạng thái',exact:true}).selectOption('BULL');
+ await region.getByRole('button',{name:'Dẫn đầu từng ngành'}).click();
+ await expect(region.getByRole('table',{name:'Dẫn đầu từng ngành'})).toBeVisible();
+ await compare.click();
+ const table=region.getByRole('table',{name:'Quy tắc theo năm trạng thái'});
+ await expect(table.locator('tbody tr')).toHaveCount(88);
+ await region.getByRole('combobox',{name:'Quy tắc vào'}).selectOption('KC_DI');
+ await expect(table.locator('tbody tr')).toHaveCount(1);
+ await table.locator('summary').click();
+ await expect(table).toContainText('ADX14');
+ await expect(table.locator('thead button')).toHaveCount(5);
+ await noOverflow(page);
+ await region.screenshot({path:info.outputPath('tin-hieu-1440.png')});
+});

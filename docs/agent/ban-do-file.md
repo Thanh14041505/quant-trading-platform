@@ -674,3 +674,8 @@ Mỗi file re-export một handler: `attention-news.mjs`, `corporate-disclosures
 
 - `journal/picks.ts`: ghi và chấm gợi ý; `journal/market-state.ts`: chụp 3 định nghĩa trạng thái.
 - `journal/SourceBoard.tsx`: bảng theo nguồn; `overview/PickRecorder.tsx`: ghi “Nên xem trước” và rổ dài hạn.
+
+## Tín hiệu theo thị trường · desktop
+- `src/edge/Radar.jsx` và `radar.css` hiển thị tín hiệu, bộ lọc, kết quả và vé Scanner.
+- `src/edge/radar-rules.mjs` mở rộng 80 quy tắc bằng 8 biến thể và tính độ rộng ngành trừ mã.
+- `src/edge/radar.mjs`, `radar-view.mjs`, `radar.worker.js` phát lại, chọn trước, xếp nhóm, lưu kết quả. Xem [phương pháp](tin-hieu.md).
