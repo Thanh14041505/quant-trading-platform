@@ -122,3 +122,14 @@ test('week and month use closed prices, require value overlap, respect failed qu
   assert.equal(positionPlan({...feed,fetchedAt:clock-4*3600000},e,day).W,undefined);
   assert.equal(positionPlan(feed,e,'2027-01-03').M,undefined);
 });
+
+test('hồ sơ kèm hậu tố bị loại khi đã có mã chuẩn, không mất cả lô hoặc nhận nhầm mã',()=>{
+ const query=buildFinfoQuery({action:'profiles',symbols:'ALC,PPH'});
+ const read=(codes:string[])=>validateFinfoPayload({data:codes.map(code=>({code})),currentPage:1,totalPages:1},query);
+ const result=read(['ALC II','PPH','ALC','PPH JSC']);
+ assert.deepEqual(result.data,[{code:'PPH'},{code:'ALC'}]);
+ assert.equal(result.rejected,2);
+ assert.throws(()=>read(['ALC II','PPH']),/sai mã/);
+ assert.throws(()=>read(['ALC','PPH','HPG']),/sai mã/);
+ assert.throws(()=>read(['ALC','PPH','ALCX']),/sai mã/);
+});
