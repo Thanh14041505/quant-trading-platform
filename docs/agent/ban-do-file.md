@@ -679,3 +679,7 @@ Mỗi file re-export một handler: `attention-news.mjs`, `corporate-disclosures
 - `src/edge/Radar.jsx` và `radar.css` hiển thị tín hiệu, bộ lọc, kết quả và vé Scanner.
 - `src/edge/radar-rules.mjs` mở rộng 80 quy tắc bằng 8 biến thể và tính độ rộng ngành trừ mã.
 - `src/edge/radar.mjs`, `radar-view.mjs`, `radar.worker.js` phát lại, chọn trước, xếp nhóm, lưu kết quả. Xem [phương pháp](tin-hieu.md).
+
+## Cơ bản tự động
+- `src/capital/AutoResearch.jsx` điều phối cập nhật lô API ở Tổng quan.
+- `src/capital/automatic.mjs` tính chỉ tiêu theo ngành và từ báo cáo quý, cấp số cho Radar và ValuePanel. Xem [cách đối chiếu](tu-dong-co-ban.md).

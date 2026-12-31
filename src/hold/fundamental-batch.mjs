@@ -144,7 +144,7 @@ export async function syncFundamentalBoard(symbols,existing,options,onProgress=(
       const matches=profiles.rows.filter(r=>r.code===symbol);
       const profile=matches.length===1?matches[0]:profiles.error?old?.profile:null;
       const fiscalDetails=eligible?{schema:2,...eligible,provenance:provenance.quarter}:quarter.error?old?.fiscalDetails:null;
-      bundles.push({...old,schema:1,symbol,profile,quote,asOf,ratios,ratioAudit,provenance:{...provenance,seed:provenance.quarter},
+      bundles.push({...old,schema:1,batchVersion:2,industryName:membership[symbol]?.name??null,symbol,profile,quote,asOf,ratios,ratioAudit,provenance:{...provenance,seed:provenance.quarter},
         fiscalDate:fiscalDate??fiscalDetails?.date??null,fiscalDetails,fiscalPeriods:quarter.error?old?.fiscalPeriods:periods,
         fetchedAt:Date.now(),pointInTime:false,warnings,partial:Boolean(quarter.error||daily.error||(!reused.get(symbol)&&quotes.error))});
     }

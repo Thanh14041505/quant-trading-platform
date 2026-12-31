@@ -2,9 +2,7 @@ import {MonthPlan,ValuePanel} from './ValuePanel';
 import {useMemo,useState,useEffect} from 'react';
 import {thesis,tranches,structure,styles} from './thesis.mjs';
 import {loadRecords} from '../desk/storage';
-import {pages} from '../hold/client.mjs';
-import {quarterlyPeriods} from '../hold/fundamental-batch.mjs';
-import {today} from '../hold/catalog.mjs';
+import {loadModel,sectorFacts} from './automatic.mjs';
 import {backtest,spans} from './dca.mjs';
 import {fmt} from '../edge/fit-store.mjs';
 import {vnd,band} from '../decision/InvestmentRead';
@@ -37,19 +35,20 @@ function Simulation({q,peers,index,settings,budget,demo,feed}){
  </details>;
 }
 
-function Details({t,q,peers,day,apiKey,demo,plan,feed,settings,budget,index,load}){
- const [busy,set]=useState(false),[message,say]=useState('');
- const cancel=useMemo(()=>new AbortController(),[]);
- useEffect(()=>()=>cancel.abort(),[cancel]);
- const extend=async()=>{
-  set(true);
-  try{
-   const data=await pages({action:'fundamentals',group:'longquarter',symbols:q.symbol,asOf:today()},{apiKey,signal:cancel.signal},4);
-   const series=quarterlyPeriods(data.rows.filter(r=>r.code===q.symbol));
-   if(!series.length||data.truncated)throw Error('Không đủ dữ liệu quý từ nguồn.');
-   load(series);say('Đã tải lịch sử mở rộng cho '+q.symbol);
-  }catch(error){say(String(error));}finally{set(false);}
- };
+function Details({t,q,peers,day,apiKey,demo,plan,feed,settings,budget,index,expand,fact,model,active}){
+ const [busy,set]=useState(false),[message,say]=useState(''),[retry,again]=useState(0);
+ const skip=t.financial||!q.industry;
+ useEffect(()=>{
+  if(!active)return;
+  const task=new AbortController(),signal=task.signal;
+  set(true);say('Đang đọc báo cáo VNDirect…');
+  loadModel(q.symbol,day,skip,{apiKey,signal}).then(value=>{
+   if(signal.aborted)return;
+   expand(old=>({...old,[q.symbol]:value}));
+   say('Đã kiểm tra báo cáo đến kỳ '+value.date);
+  }).catch(e=>{if(!signal.aborted)say(String(e));}).finally(()=>{if(!signal.aborted)set(false);});
+  return ()=>task.abort();
+ },[active,apiKey,day,q.symbol,skip,expand,retry]);
  const {levels,ranges}=useMemo(()=>structure(q.sessions),[q]);
  const {holds,parts}=tranches(t,plan,budget);
  const {fair,safe}=t;
@@ -66,10 +65,10 @@ function Details({t,q,peers,day,apiKey,demo,plan,feed,settings,budget,index,load
   <p>{plan?longLabels[plan.tier]+' · '+plan.reason:'Chưa vào danh sách tích sản'} · {t.policy||'Thiếu ngành'} · {t.study?.qualityText||'Chưa xác nhận chất lượng'} · {t.study?.valuation||'Thiếu tham chiếu'} {t.cycle&&' · '+t.cycle.label}</p>
   {fair?<p>{fair.metric==='pb'?'BVPS':'EPS chuẩn hóa'} {vnd(fair.base)} × P25 / trung vị / P75 của {fair.metric.toUpperCase()} trong {fair.years} năm ({fair.n} mẫu, {fair.date}) · {fair.prices.map(vnd).join(' / ')} đ. Kịch bản nghiên cứu dài hạn, không thay đổi vùng gom chung.</p>:
    <p>Chưa đủ lịch sử multiple, giá gốc và chỉ tiêu cùng cơ sở. Đồng bộ cơ bản và lịch sử P/E, P/B trong Fundamental &amp; Hold.</p>}
-  <ValuePanel {...{t,plan,demo,day}}/>
+  <ValuePanel {...{t,plan,demo,day,fact,model,message}}/>
   <details><summary>Chất lượng qua {t.series.length} quý · tăng trưởng và nguồn trả cổ tức</summary>
    <p>Kỳ công bố thiếu ngày được trễ 60 ngày. Các chỉ tiêu 12 tháng chồng lấn, số liệu mới nhất có thể đã điều chỉnh. EPS chuẩn hóa lấy mức thấp hơn giữa kỳ mới nhất và trung vị tối thiểu 4, tối đa 12 quý gần nhất.</p>
-   {!demo&&<button className="button subtle" onClick={extend} disabled={busy}>{busy?'Đang tải…':'Tải 5 năm báo cáo cho '+q.symbol}</button>} {message}
+   {!demo&&<button className="button subtle" onClick={()=>again(n=>n+1)} disabled={busy}>{busy?'Đang tải…':'Kiểm tra lại 5 năm báo cáo cho '+q.symbol}</button>} {message}
    <div className="ql-scroll"><table><thead><tr><th>Ngày kỳ</th>{Object.values(fields).map(n=><th key={n}>{n}</th>)}</tr></thead>
     <tbody>{t.series.map(p=><tr key={p.date}><td>{p.date}</td>{Object.keys(fields).map(k=><td key={k}>{display(k,p[k])}</td>)}</tr>)}</tbody></table></div>
    <p>Yield 12 tháng {fmt(t.income?.yieldPct)} · đặc biệt {vnd(t.income?.special12)} đ/CP · chi trả / EPS {fmt(safe?.payout)} · CFO / lợi nhuận {t.financial?'không áp dụng':fmt(safe?.cover,'×')}</p>
@@ -92,13 +91,14 @@ export default function LongDesk({quotes,index,day,research,report,feeds,setting
  const [margin,m]=useState(20),[target,y]=useState(5),[budget,b]=useState(settings.capital);
  const [style,filter]=useState(''),[symbol,select]=useState(''),[more,expand]=useState({});
  const book=report?.investment;
- const active=!demo&&research.scope===research.hydrated;
+ const active=!demo&&!!research.scope&&research.scope===research.hydrated;
+ const facts=useMemo(()=>active?sectorFacts(quotes,research.companies,feeds,day):{},[quotes,research.companies,feeds,day,active]);
  const rows=useMemo(()=>{
   const records=new Map(report?.horizonRun?.records.filter(r=>r.horizon==='HOLD_VALUE').map(r=>[r.symbol,r]));
   return quotes.map(q=>{
    const key=q.symbol;
    const t=thesis({q,record:active?records.get(key):null,b:active?research.companies[key]:null,packet:active?research.packets[key]:null,
-    feed:feeds[key],day,margin,target,extended:more[key]});
+    feed:feeds[key],day,margin,target,extended:more[key]&&(!research.companies[key]?.fiscalDate||more[key].date>=research.companies[key].fiscalDate)?more[key].series:undefined});
    return {t,q,plan:book?.profiles.get(key)?.long};
   }).sort((a,b)=>Number(b.plan?.tier==='GOM')-Number(a.plan?.tier==='GOM')||b.t.group.length-a.t.group.length||a.q.symbol.localeCompare(b.q.symbol));
  },[active,quotes,book,report?.horizonRun,research.companies,research.packets,feeds,day,margin,target,more]);
@@ -115,7 +115,7 @@ export default function LongDesk({quotes,index,day,research,report,feeds,setting
   </div>
   <MonthPlan rows={rows}/>
   {item?<><p><button onClick={()=>onOpen(item.q.symbol)}>Hồ sơ {item.q.symbol}</button> {item.t.group.join(' · ')||'Chưa đạt phong cách nào'}</p>
-  <Details peers={quotes.filter(v=>v.industry&&v.industry===item.q.industry&&(demo||feeds[v.symbol]?.priceBasis==='ADJUSTED_OHLC'))} key={item.q.symbol} {...item} {...{index,budget,demo,apiKey,settings,day}} feed={feeds[item.q.symbol]} load={series=>expand(old=>({...old,[item.q.symbol]:series}))}/></>:
+  <Details peers={quotes.filter(v=>v.industry&&v.industry===item.q.industry&&(demo||feeds[v.symbol]?.priceBasis==='ADJUSTED_OHLC'))} key={item.q.symbol} {...item} {...{index,budget,demo,apiKey,settings,day}} feed={feeds[item.q.symbol]} fact={facts[item.q.symbol]} model={more[item.q.symbol]} {...{expand,active}}/></>:
   <p>Chưa có mã đạt nhóm này. Kiểm tra chất lượng, động lượng và độ phủ báo cáo.</p>}
  </section>;
 }
