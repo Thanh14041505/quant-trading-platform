@@ -91,12 +91,14 @@ test('daily optional sources stop on auth failure and retry dividends without re
  const plan=page.getByRole('region',{name:'Kế hoạch đầu tư phiên'});
  await expect(plan.getByText(/Hồ sơ nghiên cứu revision/)).toBeVisible();
  const id=await plan.locator('code').textContent();
- expect([financial,dividends]).toEqual([0,0]);
+ // Sau khi phân tích, Tổng quan tự tải cơ bản một lần. Lịch quyền vẫn chỉ tải khi yêu cầu.
+ await expect(page.getByText(/Giữ dữ liệu đã lưu · Nguồn từ chối xác thực/)).toBeVisible();
+ expect([financial,dividends]).toEqual([1,0]);
  await page.getByText('Bổ sung cơ bản, cổ tức và giao dịch',{exact:true}).click();
  await page.getByLabel('Mã cần bổ sung').fill('FPT');
  await page.getByRole('button',{name:'Tải dữ liệu cơ bản',exact:true}).click();
  await expect(page.getByRole('region',{name:'Dữ liệu cơ bản'})).toContainText('Nguồn từ chối xác thực');
- expect(financial).toBe(1);
+ expect(financial).toBe(2);
  await page.getByRole('button',{name:'Tải lịch cổ tức',exact:true}).click();
  await expect(page.getByRole('region',{name:'Lịch cổ tức'})).toContainText('Đã tải · 1/1');
  expect(dividends).toBe(2);
@@ -162,6 +164,7 @@ test('Mở sáng hôm sau dùng lịch mới, giá phiên trước và cùng h�
  await expect(brief).toContainText('kiểm tra cổ tức đặc biệt');
  await expect(brief).toContainText('11.7%');
  await brief.screenshot({path:test.info().outputPath("tom-tat-1440.png")});
+ await expect(page.getByText(/Giữ dữ liệu đã lưu · .*offline source/)).toBeVisible();
  await expect(page.getByRole('region',{name:'kế hoạch dài hạn'})).toContainText('Rà soát cổ tức');
  await page.setViewportSize({width:390,height:844});
  await brief.screenshot({path:test.info().outputPath("tom-tat-390.png")});

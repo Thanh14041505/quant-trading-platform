@@ -58,3 +58,21 @@ test('tự đọc BCTC khi mở mã, tài chính chỉ tải chỉ tiêu',async 
  assert.deepEqual(b.inputs,{});
  assert.deepEqual(hits,['fundamentals','statements','fundamentals']);
 });
+test('tải nền dừng ở lỗi nguồn và không ghi đè công ty bằng phản hồi rỗng',async t=>{
+ const {syncFundamentalBoard}=await import('../src/hold/fundamental-batch.mjs');
+ const {readRecord,writeRecord}=await import('../src/hold/storage.mjs');
+ const old={symbol:'XYZ',fiscalDate:p.date,quote:{date:day,price:10000},ratios:{pb:{value:1,date:day}}};
+ await writeRecord('company:XYZ',old);
+ let status=503,count=0;
+ t.mock.method(globalThis,'fetch',async()=>{
+  count++;
+  return Response.json({schema:1,complete:true,data:[],error:'Nguồn lỗi'},{status});
+ });
+ const options={background:true};
+ await assert.rejects(syncFundamentalBoard(['XYZ'],{XYZ:old},options),/Nguồn lỗi/);
+ assert.equal(count,1);
+ status=200;
+ const result=await syncFundamentalBoard(['XYZ'],{XYZ:old},options);
+ assert.equal(result.XYZ,old);
+ assert.deepEqual(await readRecord('company:XYZ'),old);
+});

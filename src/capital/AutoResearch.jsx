@@ -24,15 +24,17 @@ export default function AutoResearch({research,quotes,feeds,membership,day,apiKe
   let done=0;
   async function fill(){
    try{
-    await syncFundamentalBoard(symbols,companies,{apiKey,signal,feeds,membership},(n,total,data)=>{
+    await syncFundamentalBoard(symbols,companies,{apiKey,signal,feeds,membership,background:true},(n,total,data)=>{
      signal.throwIfAborted();
      for(const s of symbols.slice(done,n))patch[s]=data[s];
      done=n;
      say('Cơ bản tự động · '+n+'/'+total+' mã');
     });
-    const missing=symbols.filter(s=>!hasFundamentals(patch[s],day));
+    const missing=symbols.filter(s=>patch[s]===companies[s]||!hasFundamentals(patch[s],day));
     say('Đã cập nhật cơ bản · '+(symbols.length-missing.length)+'/'+symbols.length+' mã cần tải có kỳ, giá và P/E hoặc P/B hợp lệ.'+(missing.length?' Còn thiếu '+missing.length+' mã.':''));
-   }catch(e){if(!signal.aborted)say('Tạm dừng cập nhật · '+String(e));}
+   }catch(e){
+    if(!signal.aborted)say('Tạm dừng cập nhật · Giữ dữ liệu đã lưu · '+([401,403].includes(e.status)?'Nguồn từ chối xác thực':String(e)));
+   }
    finally{
     if(request.current===task){
      if(Object.keys(patch).length)setCompanies(prev=>({...prev,...patch}));

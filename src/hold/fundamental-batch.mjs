@@ -18,7 +18,8 @@ async function batch(input,options){
     if(result.truncated)throw Error('Thiếu trang dữ liệu.');
     return result;
   }catch(err){
-    if(fatal(err,options))throw err;
+    // Tải nền phải dừng ngay khi nguồn hỏng để không ghi dữ liệu khuyết đè bản đang dùng.
+    if(options.background||fatal(err,options))throw err;
     if(err.status===400&&/action không hợp lệ/i.test(err.message))throw err;
     return {...empty,truncated:true,error:err.message};
   }
@@ -84,7 +85,7 @@ async function references(bundles,membership,asOf,options){
 
 /** @param {string[]} symbols
  * @param {Record<string,any>} existing
- * @param {{signal?:AbortSignal,apiKey?:string,feeds?:Record<string,any>,membership?:Record<string,any>}} options
+ * @param {{signal?:AbortSignal,apiKey?:string,feeds?:Record<string,any>,background?:boolean,membership?:Record<string,any>}} options
  * @param {(done:number,total:number,companies:Record<string,any>)=>void} [onProgress]
  */
 export async function syncFundamentalBoard(symbols,existing,options,onProgress=()=>{}){
@@ -95,7 +96,7 @@ export async function syncFundamentalBoard(symbols,existing,options,onProgress=(
     let daily;
     try{daily=await batch({action:'fundamentals',group:'daily',symbols:codes,asOf},options);}
     catch(e){
-      if(offset===0&&e.status===400&&/action không hợp lệ/i.test(e.message))
+      if(!options.background&&offset===0&&e.status===400&&/action không hợp lệ/i.test(e.message))
         return syncFundamentals(ids,existing,{...options,retryRateLimit:true},onProgress);
       throw e;
     }
@@ -144,6 +145,15 @@ export async function syncFundamentalBoard(symbols,existing,options,onProgress=(
       const matches=profiles.rows.filter(r=>r.code===symbol);
       const profile=matches.length===1?matches[0]:profiles.error?old?.profile:null;
       const fiscalDetails=eligible?{schema:2,...eligible,provenance:provenance.quarter}:quarter.error?old?.fiscalDetails:null;
+      // HTTP 200 vẫn có thể thiếu một mã hoặc trả trang rỗng.
+      if(options.background&&old&&(
+        (old.quote?.date&&(!quote||quote.date<old.quote.date))||
+        (old.fiscalDate&&(!fiscalDate||fiscalDate<old.fiscalDate))||
+        (old.ratios?.pb&&!ratios.pb)||(old.ratios?.pe&&!ratios.pe)
+      )){
+        out[symbol]=old;
+        continue;
+      }
       bundles.push({...old,schema:1,batchVersion:2,industryName:membership[symbol]?.name??null,symbol,profile,quote,asOf,ratios,ratioAudit,provenance:{...provenance,seed:provenance.quarter},
         fiscalDate:fiscalDate??fiscalDetails?.date??null,fiscalDetails,fiscalPeriods:quarter.error?old?.fiscalPeriods:periods,
         fetchedAt:Date.now(),pointInTime:false,warnings,partial:Boolean(quarter.error||daily.error||(!reused.get(symbol)&&quotes.error))});
