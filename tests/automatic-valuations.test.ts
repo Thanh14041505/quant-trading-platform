@@ -76,3 +76,24 @@ test('tải nền dừng ở lỗi nguồn và không ghi đè công ty bằng p
  assert.equal(result.XYZ,old);
  assert.deepEqual(await readRecord('company:XYZ'),old);
 });
+test('bản giá trong phiên sau không làm lệch phiên P/E, P/B và giá đóng hôm qua',async t=>{
+ const {syncFundamentalBoard}=await import('../src/hold/fundamental-batch.mjs');
+ const {today}=await import('../src/hold/catalog.mjs');
+ const morning=today(),closed=new Date(Date.parse(morning)-86400000).toISOString().slice(0,10);
+ const asOfs:string[]=[];
+ t.mock.method(globalThis,'fetch',async (url:string)=>{
+  const params=new URL(url,'http://localhost').searchParams;
+  const kind=params.get('group')??params.get('action');
+  if(kind==='daily'||kind==='quote')asOfs.push(params.get('asOf')!);
+  const data=kind==='daily'?[{code:'QTT',reportDate:morning,value:90,ratioCode:'PRICE_TO_BOOK'},
+   {code:'QTT',reportDate:closed,value:1.2,ratioCode:'PRICE_TO_BOOK'}]:
+   kind==='quote'?[{code:'QTT',date:morning,close:32},{code:'QTT',date:closed,close:30}]:[];
+  return Response.json({schema:1,complete:true,data});
+ });
+ const result=await syncFundamentalBoard(['QTT'],{},{priceDay:closed,background:true});
+ assert.deepEqual(asOfs,[closed,closed]);
+ assert.equal(result.QTT.asOf,morning);
+ assert.equal(result.QTT.ratios.pb.value,1.2);
+ assert.equal(result.QTT.quote.date,closed);
+ assert.equal(result.QTT.quote.price,30000);
+});

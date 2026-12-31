@@ -24,7 +24,7 @@ export default function AutoResearch({research,quotes,feeds,membership,day,apiKe
   let done=0;
   async function fill(){
    try{
-    await syncFundamentalBoard(symbols,companies,{apiKey,signal,feeds,membership,background:true},(n,total,data)=>{
+    await syncFundamentalBoard(symbols,companies,{apiKey,signal,feeds,membership,priceDay:day,background:true},(n,total,data)=>{
      signal.throwIfAborted();
      for(const s of symbols.slice(done,n))patch[s]=data[s];
      done=n;
