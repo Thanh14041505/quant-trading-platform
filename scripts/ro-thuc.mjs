@@ -11,13 +11,15 @@ import {matrix} from '../src/edge/matrix.mjs';
 const dir=process.argv[2];
 if(!dir)throw Error('Cần thư mục riêng để ghi báo cáo');
 mkdirSync(dir,{recursive:true});
+const bars=Number(process.argv.find(x=>x.startsWith('--bars='))?.slice(7)??1200);
+if(![400,800,1000,1200,2000,3000].includes(bars))throw Error('Số nến không hợp lệ');
 const feeds={},failures={};
 const codes=['VNINDEX',...FULL_WATCHLIST];
 for(let i=0;i<codes.length;i+=3){
  await Promise.all(codes.slice(i,i+3).map(async s=>{
   const file=dir+'/'+s+'.json';
   try{
-   const feed=process.argv.includes('--offline')?JSON.parse(readFileSync(file,'utf8')):await loadOne(s,1200);
+   const feed=process.argv.includes('--offline')?JSON.parse(readFileSync(file,'utf8')):await loadOne(s,bars);
    if(!process.argv.includes('--offline'))writeFileSync(file,JSON.stringify(feed));
    feeds[s]=feed;
   }catch(e){failures[s]=String(e);}
@@ -41,6 +43,13 @@ if(!index.length)throw Error('Thiếu VNINDEX');
 if(process.argv.includes('--radar')){
  const {radar}=await import('../src/edge/radar.mjs');
  const result=await radar({index,quotes,settings:defaults},({done})=>{if(done%20===0)console.error('Tín hiệu',done);});
+ const {matches}=await import('../src/edge/radar-view.mjs');
+ const {watchlist,currentFits}=await import('../src/edge/priorities.mjs');
+ const {methods}=await import('../src/edge/radar-rules.mjs');
+ const signals=matches(result,result.current,new Set(methods.map(m=>m.id)),'','','live');
+ const {shortlist}=watchlist(signals,defaults,null);
+ const describe=({stock,rows:[r]})=>({symbol:stock.symbol,id:r.id,n:r.s?.n,net:r.s?.net,peer:r.peer});
+ if(!result.failed.length&&!Object.keys(failures).length)console.log({uuTienChuaCoScanner:shortlist.map(describe),phuHopDangBao:currentFits(signals,true).map(describe)});
  const excluded=FULL_WATCHLIST.filter(s=>!quotes.some(q=>q.symbol===s));
  writeFileSync(dir+'/radar.json',JSON.stringify({...result,unverified,excluded,failures}));
  console.log({asOf,current:result.current,processed:result.stocks.length,triggers:result.stocks.filter(p=>p.latest.ids.length).length,

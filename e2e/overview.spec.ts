@@ -1135,6 +1135,24 @@ test('ma trận desktop chạy trong worker, xem chéo lệnh và tín hiệu',a
  await region.screenshot({path:info.outputPath('chien-thuat-1440.png')});
  await region.getByText(/Chọn trước rồi kiểm tra/).click();
  await expect(region.getByRole('table',{name:'So sánh cách chọn chiến thuật'}).locator('tbody tr')).toHaveCount(12);
+ await region.getByRole('button',{name:'Cả rổ theo mã'}).click();
+ const basket=region.getByRole('table',{name:'Cả rổ theo mã'});
+ await expect(basket.locator('tbody tr')).toHaveCount(8);
+ await region.getByLabel('Rổ mã tùy chọn').fill('FPT, SSI');
+ await expect(basket.locator('tbody tr')).toHaveCount(2);
+ await region.getByText(/Chọn nhiều phương pháp/).click();
+ await region.getByRole('checkbox',{name:/CLOUD52/}).check();
+ await region.getByRole('checkbox',{name:/CLOUD26/}).check();
+ await region.getByText(/Chọn nhiều phương pháp/).click();
+ await region.getByRole('button',{name:'Mã theo phương pháp'}).click();
+ await expect(region.getByRole('table',{name:'Mã theo phương pháp'}).locator('tbody tr')).toHaveCount(2);
+ await region.getByRole('button',{name:'So nhiều phương pháp'}).click();
+ const grid=region.getByRole('table',{name:'So nhiều phương pháp'});
+ await expect(grid.locator('tbody td button.bm-cell')).toHaveCount(4);
+ await noOverflow(page);
+ await region.screenshot({path:info.outputPath('ro-ma-1440.png')});
+ await grid.locator('tbody td button.bm-cell').first().click();
+ await expect(region.getByRole('table',{name:'Kiểm định theo mã'}).locator('tbody tr')).toHaveCount(1);
 });
 
 test('luận điểm tích sản và so sánh dòng tiền trên desktop',async({page},info)=>{
@@ -1199,8 +1217,17 @@ test('tín hiệu desktop gộp theo mã, so ngành và năm trạng thái',asyn
  const region=page.getByRole('region',{name:'Tín hiệu theo thị trường',exact:true});
  const compare=region.getByRole('button',{name:'So mã, ngành và thị trường'});
  await expect(compare).toBeEnabled({timeout:40000});
+ await expect(region.getByRole('region',{name:'Ưu tiên theo dõi'})).toBeVisible();
+ await region.getByRole('button',{name:'Mã phù hợp hiện tại'}).click();
+ await region.getByRole('button',{name:'Phù hợp và đang báo'}).click();
+ await expect(region.getByText(/Chỉ giữ quy tắc phù hợp đang báo/)).toBeVisible();
  await region.getByRole('button',{name:'Cảnh báo vị thế'}).click();
  await region.getByRole('button',{name:'Lịch sử từng mã'}).click();
+ await region.getByLabel('Mã cổ phiếu',{exact:true}).fill('FPT');
+ await region.getByRole('button',{name:'Đối chiếu FPT'}).click();
+ await expect(region.getByText('Riêng FPT',{exact:true})).toBeVisible();
+ await region.getByRole('button',{name:'Về cả rổ'}).click();
+ await region.getByRole('button',{name:'Xóa bộ lọc'}).click();
  await region.getByRole('combobox',{name:'Trạng thái',exact:true}).selectOption('BULL');
  await region.getByRole('button',{name:'Dẫn đầu từng ngành'}).click();
  await expect(region.getByRole('table',{name:'Dẫn đầu từng ngành'})).toBeVisible();
@@ -1212,6 +1239,8 @@ test('tín hiệu desktop gộp theo mã, so ngành và năm trạng thái',asyn
  await table.locator('summary').click();
  await expect(table).toContainText('ADX14');
  await expect(table.locator('thead button')).toHaveCount(5);
+ await region.getByLabel('Xếp theo').selectOption('twenty');
+ await expect(region.getByText(/Chỉ các điểm mua đủ thời gian/)).toBeVisible();
  await noOverflow(page);
  await region.screenshot({path:info.outputPath('tin-hieu-1440.png')});
 });

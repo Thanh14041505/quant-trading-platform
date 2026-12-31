@@ -1,3 +1,4 @@
+import Basket from './Basket.jsx';
 import Probe from './Probe';
 import {permissions,policies} from './selection.mjs';
 import {vnDateFromUnix} from '../quant/dates';
@@ -27,6 +28,7 @@ function Breakdown({r}){
 }
 
 export default function EdgeLab({index,quotes,history,feeds,demo,settings,parent,onOpen}){
+ const [view,setView]=useState('one');
  const [cfg,change]=useState({entry:'OPEN',exit:'BASE',duration:10,regime:'',industry:'',pit:false});
  const [state,set]=useState({}),[code,select]=useState(''),[filter,find]=useState(''),[fired,show]=useState(false);
  const ref=useRef(null);
@@ -52,7 +54,7 @@ export default function EdgeLab({index,quotes,history,feeds,demo,settings,parent
    {Object.entries(values).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>;
  const industries=[...new Set(quotes.map(q=>q.industry).filter(Boolean))].sort();
  const people=result?.people??[],p=people.find(r=>r.symbol===code)??people[0];
- const match=r=>(r.id+' '+labels[r.id]+' '+(r.role??'')).toLowerCase().includes(filter.toLowerCase());
+ const match=r=>catalog.some(m=>m.id===filter)?r.id===filter:(r.id+' '+labels[r.id]+' '+(r.role??'')).toLowerCase().includes(filter.toLowerCase());
  const rows=p?.rows.filter(r=>(!fired||r.today)&&match(r)).sort(sortRows)??[];
  const download=()=>{
   const a=document.createElement('a');
@@ -80,7 +82,8 @@ export default function EdgeLab({index,quotes,history,feeds,demo,settings,parent
   {result&&<>
    <p role="status">{people.length} mã đã tính · {result.day} · {REGIMES[result.current]??'Chưa rõ chế độ'} · {result.trials} phép so sánh dự phòng. <button onClick={download}>Xuất kết quả JSON</button></p>
    {!!result.failed.length&&<p role="alert">Mã lỗi · {result.failed.join(', ')}</p>}
-   {p&&<>
+   {p&&<Basket {...{people,view,setView}} pick={(symbol,id)=>{select(symbol);find(id);show(false);setView('one');}}/>}
+   {p&&view==='one'&&<>
    <div className="ql-line"><label>Hồ sơ mã<select value={p.symbol} onChange={e=>select(e.target.value)}>{people.map(x=><option key={x.symbol}>{x.symbol}</option>)}</select></label>
     <label>Lọc phương pháp hoặc vai trò<input value={filter} onChange={e=>find(e.target.value)}/></label>
     <label><input type="checkbox" checked={fired} onChange={e=>show(e.target.checked)}/> Có tín hiệu hôm nay</label>

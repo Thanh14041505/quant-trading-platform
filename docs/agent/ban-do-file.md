@@ -683,3 +683,5 @@ Mỗi file re-export một handler: `attention-news.mjs`, `corporate-disclosures
 ## Cơ bản tự động
 - `src/capital/AutoResearch.jsx` điều phối cập nhật lô API ở Tổng quan.
 - `src/capital/automatic.mjs` tính chỉ tiêu theo ngành và từ báo cáo quý, cấp số cho Radar và ValuePanel. Xem [cách đối chiếu](tu-dong-co-ban.md).
+- `src/edge/priorities.mjs`, `RadarStudy.jsx` và `regime-audit.mjs` lọc ưu tiên, nối kết quả chọn trước, kiểm tra cụm và cách bán. Xác minh 31/12/2026.
+- `src/edge/Basket.jsx` và `basket.mjs` xếp chéo rổ mã và nhiều phương pháp từ kết quả EdgeLab. Xem [cách dùng](tin-hieu.md).

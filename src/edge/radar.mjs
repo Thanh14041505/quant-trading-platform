@@ -1,6 +1,7 @@
 import {regimeSeries,REGIMES} from '../overview/regime-lab';
 import {vnDateFromUnix} from '../quant/dates';
 import {prepare,mean} from './signals.mjs';
+import {audit,pairedExits} from './regime-audit.mjs';
 import {simulator} from './replay.mjs';
 import {cutsFor} from './selection.mjs';
 import {sectorContext,radarRules} from './radar-rules.mjs';
@@ -31,14 +32,15 @@ export function replayTicker(q,index,settings,states,context){
   for(const id of ids)until.set(id,end);
   if(end>=cuts[fold])continue;
   const {net,excess,heavy,breach,r}=trade;
-  const t={fold,net,excess,heavy,breach,r,half:half.net,block:Math.floor(start/20)};
+  const pair=fold>0&&start+21<cuts[fold]?pairedExits(sim,i,cuts[fold]):null;
+  const t={fold,net,excess,heavy,breach,r,half:half.net,block:Math.floor(start/20),day:vnDateFromUnix(a[i].time),pair};
   for(const id of ids){
    const key=state+'|'+id;
    if(!tape.has(key))tape.set(key,[]);
    tape.get(key).push(t);
   }
  }
- return {symbol:q.symbol,industry:q.industry,bars:a.length,price:q.price,latest,tape};
+ return {symbol:q.symbol,industry:q.industry,avgValue20:q.avgValue20,valueBasis:q.valueBasis,bars:a.length,price:q.price,latest,tape};
 }
 
 export function stats(rows){
@@ -60,10 +62,11 @@ export function priorPick(tape,state,fold){
  return candidates.sort(rank)[0]?.id??null;
 }
 
-function collect(map,key,s,rows){
+function collect(map,key,s,rows,measure=false){
  if(!map.has(key))map.set(key,{list:[],blocks:new Set(),folds:new Set()});
  const cell=map.get(key);
  cell.list.push(s);
+ if(measure)(cell.rows??=[]).push(...rows);
  for(const t of rows){cell.blocks.add(t.block);cell.folds.add(t.fold);}
 }
 
@@ -120,16 +123,16 @@ export function summarize(people){
    const out=rows.filter(t=>t.fold>0);
    if(!out.length)continue;
    const s=stats(out);
-   cells[k]=s;
+   cells[k]={...s,audit:audit(out)};
    for(const [map,key] of [[pool,k],[sectors,p.industry&&p.industry+'|'+k]]){
     if(!key)continue;
-    collect(map,key,s,out);
+    collect(map,key,s,out,true);
    }
   }
   return {...p,cells,picks};
  });
  function aggregate(map){
-  return Object.fromEntries([...map].map(([k,cell])=>[k,grouped(cell)]));
+  return Object.fromEntries([...map].map(([k,cell])=>[k,{...grouped(cell),audit:audit(cell.rows)}]));
  }
  return {stocks,validation,sectorTest:sectorTest(people),sectors:aggregate(sectors),pool:aggregate(pool)};
 }
@@ -158,7 +161,7 @@ export function preview({index,quotes,settings}){
    const data=prepare(q,index,settings),sim=simulator(data,index,q.symbol,settings);
    const latest=current&&q.sessions[i].volume?
     {...radarRules(data,q.industry,context)(i),plan:sim.plan(i,'OPEN','HALF'),atr:data.f.atr14[i]}:{ids:[],warnings:[]};
-   stocks.push({latest,symbol:q.symbol,industry:q.industry,bars:i+1,price:q.price,cells:{},picks:{}});
+   stocks.push({latest,symbol:q.symbol,industry:q.industry,avgValue20:q.avgValue20,valueBasis:q.valueBasis,bars:i+1,price:q.price,cells:{},picks:{}});
   }catch(e){failed.push(q.symbol+' · '+String(e));}
  }
  return {day:vnDateFromUnix(index.at(-1).time),current,short,failed,stocks,sectors:{},pending:true};
