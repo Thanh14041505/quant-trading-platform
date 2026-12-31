@@ -1243,6 +1243,26 @@ test('tín hiệu desktop gộp theo mã, so ngành và năm trạng thái',asyn
  await expect(region.getByText(/Chỉ các điểm mua đủ thời gian/)).toBeVisible();
  await noOverflow(page);
  await region.screenshot({path:info.outputPath('tin-hieu-1440.png')});
+ await region.getByRole('button',{name:'Phương pháp từng mã'}).click();
+ await region.getByLabel('Tra mã',{exact:true}).fill('FPT');
+ await region.getByLabel('Pha VNINDEX').selectOption('BULL');
+ await region.getByRole('table',{name:'Chọn phương pháp theo mã'}).getByRole('button',{name:'FPT'}).click();
+ await expect(region.getByText(/Bull · quy tắc riêng kỳ tới/)).toBeVisible();
+ await region.getByRole('button',{name:'Kiểm định Top 5'}).click();
+ await expect(region.getByRole('table',{name:'Đối chứng theo trạng thái'}).locator('tbody tr')).toHaveCount(5);
+ await region.getByRole('combobox',{name:'Cách chọn',exact:true}).selectOption('adaptive');
+ await region.getByLabel('Kỳ kiểm tra').selectOption('1');
+ await region.screenshot({path:info.outputPath('kiem-dinh-1440.png')});
+ await region.getByRole('button',{name:'Bán theo họ'}).click();
+ await expect(region.getByText(/so 6 cách bán trên cùng điểm mua/)).toBeVisible();
+ await region.getByRole('button',{name:'Đặc tính giá'}).click();
+ await region.getByLabel('Tra đặc tính mã').fill('FPT');
+ await expect(region.getByText(/FPT · .* · ATR .* · ADX/)).toBeVisible();
+ await region.getByRole('button',{name:'Tích sản × tín hiệu'}).click();
+ await expect(region.getByText(/Chỉ xét hồ sơ thật cùng phiên/)).toBeVisible();
+ await region.getByRole('button',{name:'Hiệu quả suy giảm'}).click();
+ await expect(region.getByRole('table',{name:'Suy giảm theo mã'})).toBeVisible();
+ await noOverflow(page);
 });
 
 test('Tổng quan tự đọc chỉ tiêu, ngành và báo cáo của mã đang xem',async({page})=>{

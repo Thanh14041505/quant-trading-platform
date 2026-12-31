@@ -1,5 +1,7 @@
 import {useState,useMemo,useEffect,useRef} from 'react';
-import {sectorFacts} from '../capital/automatic.mjs';
+import {qualityFacts} from './quality-timing.mjs';
+import AdaptivePanel,{tabs} from './AdaptivePanel.jsx';
+import {compareDays} from './adaptive.mjs';
 import {REGIMES} from '../overview/regime-lab';
 import {verifiedQuotes} from '../overview/vault.mjs';
 import {methods} from './radar-rules.mjs';
@@ -52,11 +54,13 @@ function Fundamentals({fact}){
  </details>;
 }
 
-function Priorities({board,choose,book}){
+function Priorities({board,choose,book,report}){
+ const check=useMemo(()=>report.walk?compareDays(report.walk.days,'top'):null,[report]);
  const {ranked,shortlist,floor}=board;
  return <section className="rd-focus" aria-label="Ưu tiên theo dõi">
   <div className="rd-tools"><h3>Ưu tiên theo dõi <span>{shortlist.length} / {ranked.length} mã</span></h3>
   <span>{book?ranked.filter(r=>r.ticket).length+' mã có vé Scanner':'Chưa đối chiếu Scanner'}</span></div>
+  {check&&<p className="walk-note">Kiểm định cả rổ · {check.days} ngày khớp · ròng {pct(check.net)} · so nhóm qua lọc {pct(check.liquid.delta,' đpt')}. {check.net>0&&check.liquid.delta>0&&check.days>=30?'Cần kiểm tra độ bền.':'Chưa xác nhận lợi thế. Chỉ dùng để theo dõi.'}</p>}
   <p>Đúng tín hiệu phiên chốt · GTGD20 ≥ {floor/1e9} tỷ · qua ngưỡng giá · không kèm cảnh báo. Tối đa 5 mã, 2 mỗi ngành. Ưu tiên vé Scanner rồi bằng chứng riêng mã. Mẫu ít chỉ để quan sát.</p>
   {!!shortlist.length&&shortlist.every(t=>t.level===1)&&<p className="risk">Chưa có cặp phù hợp qua hết bộ lọc ưu tiên. Các mã dưới đây chỉ có bằng chứng sơ bộ.</p>}
   {!shortlist.length?<p className="risk">Chưa có mã đủ cơ sở ưu tiên. Các tín hiệu thô vẫn có trong bảng dưới.</p>:
@@ -84,7 +88,7 @@ function Stocks({report,state,mode,ids,industry,query,onOpen,book,ready,facts,ch
  const matchesNow=current?currentFits(list,mode==='active'):null;
  const rows=current?expand?(mode==='active'?matches(report,state,ids,industry,query,'live'):list):matchesNow:board?.ranked??list;
  return <>
- {board&&<Priorities {...{board,choose,book}}/>}
+ {board&&<Priorities {...{board,choose,book,report}}/>}
  {current&&<label><input type="checkbox" checked={expand} onChange={e=>more(e.target.checked)}/> Mở rộng cả mã chưa đạt · {matchesNow.length} mã phù hợp trong bộ lọc</label>}
  {current&&!expand&&<p>Chỉ xét {REGIMES[state]} · {report.day}. Mã đạt bộ lọc riêng hoặc được chọn kỳ tới với ≥3 lệnh ngoài mẫu trên ≥2 cụm, còn lãi khi bỏ lệnh tốt nhất, chịu phí đôi và hơn chỉ số. {mode==='active'?'Chỉ giữ quy tắc phù hợp đang báo.':'● đánh dấu quy tắc đang báo.'}</p>}
  <p>{rows.length} mã khớp · {fit?'Chọn một dòng để đối chiếu mã và ngành bên dưới.':mode==='risk'?'Rà soát vị thế nếu đang giữ. Cảnh báo độc lập với bộ lọc quy tắc vào.':'Mỗi mã một dòng. Mở lý do để xem mọi quy tắc cùng báo.'}</p>
@@ -115,11 +119,14 @@ function Stocks({report,state,mode,ids,industry,query,onOpen,book,ready,facts,ch
 function Board({report,book,ready,onOpen,facts,settings,stale}){
  const [selected,pin]=useState(null),[measure,change]=useState('net');
  const anchor=useRef(null);
- function choose(stock){
+ const [pinnedState,focus]=useState(null);
+ function choose(stock,phase){
+  focus(phase);
   pin(stock);
   requestAnimationFrame(()=>anchor.current?.scrollIntoView({block:'start'}));
  }
  const [mode,tab]=useState('live'),[state,select]=useState(report.current),[industry,group]=useState(''),[family,set]=useState(''),[query,search]=useState(''),[rule,filter]=useState('');
+ const study=Object.hasOwn(tabs,mode);
  const live=['live','risk','current','active'].includes(mode);
  const rows=report.stocks,triggered=rows.filter(s=>s.latest.ids.length);
  const sectors=[...new Set(rows.map(s=>s.industry).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
@@ -134,6 +141,9 @@ function Board({report,book,ready,onOpen,facts,settings,stale}){
  </div>
  <div className="hz-switch">{Object.entries({live:'Tín hiệu vào',current:'Mã phù hợp hiện tại',active:'Phù hợp và đang báo',risk:'Cảnh báo vị thế',fit:'Lịch sử từng mã',compare:'So mã, ngành và thị trường',sectors:'Dẫn đầu từng ngành'}).map(([k,label])=>
   <button key={k} aria-pressed={mode===k} disabled={report.pending&&!['live','risk'].includes(k)} onClick={()=>{pin(null);if(k==='compare'&&query.trim())group('');tab(k);}}>{label}</button>)}</div>
+ <div className="hz-switch rd-deep"><b>Kiểm định</b>{Object.entries(tabs).map(([k,label])=>
+  <button key={k} aria-pressed={mode===k} disabled={!!report.pending} onClick={()=>{pin(null);tab(k);}}>{label}</button>)}</div>
+ {study?<AdaptivePanel key={mode} {...{report,facts,settings,mode,choose}} reset={()=>pin(null)}/>:<>
  <div className="ql-line" onChange={()=>pin(null)}>
   {!live&&<label>Trạng thái<select value={state} onChange={e=>select(e.target.value)}>{phases.map(k=><option key={k} value={k}>{REGIMES[k]}</option>)}</select></label>}
   {mode!=='sectors'&&<label>Ngành<select value={industry} onChange={e=>{group(e.target.value);search('');}}><option value="">Toàn rổ</option>{sectors.map(s=><option key={s}>{s}</option>)}</select></label>}
@@ -145,7 +155,8 @@ function Board({report,book,ready,onOpen,facts,settings,stale}){
  {mode==='sectors'?<Industries {...{sectors,ids,state,report}} inspect={(name,k,id)=>{group(name);select(k);filter(id);search('');tab('compare');}}
   pick={(stock,k,id)=>{search(stock.symbol);group(stock.industry||'');select(k);filter(id);tab('fit');choose(stock);}}/>:
  mode==='compare'?<Comparison {...basic} {...{select,measure,change}}/>:<Stocks key={mode} {...basic} {...{mode,book,ready,onOpen,facts,choose,selected,settings,stale}}/>}
- {!report.pending&&<div ref={anchor}><Selection report={report} stock={selected} state={basic.state} clear={()=>pin(null)}/></div>}
+ </>}
+ {!report.pending&&<div ref={anchor}><Selection report={report} stock={selected} state={study?pinnedState||report.current:basic.state} clear={()=>pin(null)}/></div>}
  <details><summary>Đọc kết quả và giới hạn</summary>
  <p>Ba đoạn kiểm tra liên tiếp ở nửa sau lịch. Cột ròng dùng giá mở cửa kế tiếp, SL 2 ATR, bán sớm nhất T+3, thoát sau 10 phiên hoặc hoãn khi khóa sàn. Chốt nửa là phương án đối chứng cùng điểm vào. Có tính bước giá, phí, thuế và trượt giá theo cấu hình.</p>
  <p>Quan sát mẫu mỏng cần ít nhất 3 lệnh ở 3 cụm, ròng dương cả khi phí gấp đôi và ít nhất hai điều kiện trong ba điều kiện sau. Vượt chỉ số, ngành trừ mã dương, bỏ lệnh tốt nhất vẫn lãi. Không tính số quy tắc cùng báo thành điểm.</p>
@@ -171,7 +182,7 @@ export default function Radar({index,quotes,feeds,settings,demo,report,ready,onO
  const result=current&&(job.result??job.preview);
  const day=result?.day;
  const facts=useMemo(()=>day&&!demo&&!stale&&research.scope===research.hydrated?
-  sectorFacts(input.included,research.companies,feeds,day):null,[day,demo,stale,research.scope,research.hydrated,research.companies,input,feeds]);
+  qualityFacts(input.included,research.companies,feeds,day):null,[day,demo,stale,research.scope,research.hydrated,research.companies,input,feeds]);
  const book=!stale&&report?.investment?.day===result?.day?report?.investment:null;
  return <section className="ov-card hz ql-lab radar" aria-label="Tín hiệu theo thị trường">
  <h2>Tín hiệu theo thị trường · {methods.length} quy tắc</h2>
@@ -180,7 +191,7 @@ export default function Radar({index,quotes,feeds,settings,demo,report,ready,onO
  {!input.included.length||index.length<205?<p>Cần ít nhất 205 phiên VNINDEX và giá điều chỉnh đã xác minh.</p>:
  current&&job.error?<p role="alert">{job.error} <button onClick={()=>restart(run+1)}>Thử lại</button></p>:
  !result?<p role="status">Đang đọc tín hiệu mới nhất…</p>:<>
-  {result.pending&&<p role="status">Đang kiểm định lịch sử · {job.progress?.done??0}/{input.included.length} mã</p>}
+  {result.pending&&<p role="status">{job.progress?.done===input.included.length?'Đang so cách bán và kiểm định danh sách theo từng đoạn…':<>Đang kiểm định lịch sử · {job.progress?.done??0}/{input.included.length} mã</>}</p>}
   {!!result.short.length&&<p>Chưa có 61 nến liên tục · {result.short.join(', ')}</p>}
   {!!result.failed.length&&<p role="alert">Lỗi · {result.failed.join(' · ')}</p>}
   {!result.current?<p>Chưa đủ dữ liệu phân loại thị trường.</p>:<Board key={result.day} report={result} {...{book,ready,onOpen,facts,settings,stale}}/>}

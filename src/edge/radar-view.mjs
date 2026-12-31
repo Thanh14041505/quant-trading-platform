@@ -1,10 +1,12 @@
 // Dùng cùng điều kiện xếp hạng cho dashboard và báo cáo kiểm tra bằng dòng lệnh.
-export function evidence(report,stock,state,id){
- const key=state+'|'+id,s=stock.cells[key];
+export function evidence(report,stock,state,id,withDrift=true){
+ const key=state+'|'+id,cell=stock.cells[key];
+ const s=!withDrift&&cell?.drift?{...cell,drift:null}:cell;
  const group=stock.industry&&report.sectors[stock.industry+'|'+key];
  const n=group?group.count-Number(!!s):0;
  const peer=n>=3?(group.net*group.count-(s?.net??0))/n:null;
  const reasons=[];
+ if(s?.drift?.weak)reasons.push('Hiệu quả giảm ở 5 lệnh cuối');
  if(!s||s.n<10||s.blocks<5||s.folds<2)reasons.push('Thiếu mẫu riêng mã');
  if(s){
   if(s.net<=0)reasons.push('Ròng không dương');
@@ -20,7 +22,7 @@ export function evidence(report,stock,state,id){
  return {id,s,n,peer,scope,reasons,pass:!reasons.length,picked:stock.picks[state]===id};
 }
 export function orderEvidence(a,b){
- return Number(b.pass)-Number(a.pass)||Number(b.picked)-Number(a.picked)||Number(!!b.scope)-Number(!!a.scope)||
+ return Number(!!a.s?.drift?.weak)-Number(!!b.s?.drift?.weak)||Number(b.pass)-Number(a.pass)||Number(b.picked)-Number(a.picked)||Number(!!b.scope)-Number(!!a.scope)||
   (b.s?.n??0)-(a.s?.n??0)||(b.s?.net??0)-(a.s?.net??0)||a.id.localeCompare(b.id);
 }
 export function matches(report,state,ids,industry,search,mode){

@@ -6,6 +6,7 @@ export const hasTicket=p=>p?.short?.tier==='BUY'&&!!p.decision?.finalTicket;
 export const fitLabel=['Chưa đủ cơ sở','Quan sát · mẫu mỏng','Ứng viên riêng mã','Đạt bộ lọc mã'];
 export function support(row){
  const s=row.s;
+ if(s?.drift?.weak)return 0;
  if(row.pass)return 3;
  if(!(s?.net>0&&s.heavy>0))return 0;
  if(row.picked&&s.n>=3&&s.excess>0&&s.trimmed>0&&s.blocks>=2)return 2;
@@ -28,7 +29,7 @@ export function watchlist(list,settings,book){
  const ranked=list.map(({stock,rows})=>{
   const choices=[...rows].sort(order),top=choices[0],profile=book?.profiles.get(stock.symbol);
   const reason=stock.latest.warnings.length?'Kèm cảnh báo':!(stock.price>=settings.minPrice)?'Dưới ngưỡng giá':
-   !(stock.avgValue20>=floor)?'Thiếu thanh khoản':!support(top)?'Thiếu xác nhận':null;
+   !(stock.avgValue20>=floor)?'Thiếu thanh khoản':top.s?.drift?.weak?'Hiệu quả giảm':!support(top)?'Thiếu xác nhận':null;
   return {stock,rows:choices,reason,ticket:hasTicket(profile),level:support(top)};
  }).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||Number(b.ticket)-Number(a.ticket)||
   order(a.rows[0],b.rows[0])||a.stock.symbol.localeCompare(b.stock.symbol));

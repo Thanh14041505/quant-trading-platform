@@ -2,6 +2,9 @@ import {regimeSeries,REGIMES} from '../overview/regime-lab';
 import {vnDateFromUnix} from '../quant/dates';
 import {prepare,mean} from './signals.mjs';
 import {audit,pairedExits} from './regime-audit.mjs';
+import {deterioration,evaluateFold} from './adaptive.mjs';
+import {familyResearch} from './family-exits.mjs';
+import {priceStyle} from './price-style.mjs';
 import {simulator} from './replay.mjs';
 import {cutsFor} from './selection.mjs';
 import {sectorContext,radarRules} from './radar-rules.mjs';
@@ -12,7 +15,7 @@ const avg=(rows,key)=>mean(rows.map(t=>t[key]));
 export function replayTicker(q,index,settings,states,context){
  const data=prepare(q,index,settings),{a,off}=data,read=radarRules(data,q.industry,context);
  const sim=simulator(data,index,q.symbol,settings),tape=new Map(),until=new Map();
- const cuts=cutsFor(index.length);
+ const cuts=cutsFor(index.length),events=[];
  let latest={ids:[],warnings:[]};
  for(let i=60;i<a.length;i++){
   const start=i+off,state=states[start];
@@ -24,23 +27,30 @@ export function replayTicker(q,index,settings,states,context){
    break;
   }
   if(start+11>=cuts[fold])continue;
-  const ids=read(i).ids.filter(id=>!(until.get(id)>=start));
-  if(!ids.length)continue;
+  const signal=read(i);
+  if(!signal.ids.length)continue;
   const trade=sim.trade(i),half=sim.trade(i,'OPEN','HALF',10);
-  if(trade.state==='miss'||half.state==='miss')continue;
+  // Ghi cả lần không khớp để việc mua được ở phiên sau không ảnh hưởng xếp hạng hôm nay.
+  const base=trade.state==='done'&&trade.end<cuts[fold]?trade.net:null;
+  const pair=base!=null&&half.end<cuts[fold]&&start+21<cuts[fold]?pairedExits(sim,i,cuts[fold],true):null;
+  const avgValue20=mean(a.slice(i-19,i+1).map(b=>b.close*b.volume));
+  events.push({start,fold,state,ids:signal.ids,warning:signal.warnings.length>0,avgValue20,
+   price:a[i].close,style:priceStyle(data.f,i)?.kind,base,half:half.net,halfExcess:half.excess,halfHeavy:half.heavy,pair,miss:trade.state==='miss',
+   excess:trade.excess,heavy:trade.heavy});
+  const ids=signal.ids.filter(id=>!(until.get(id)>=start));
+  if(!ids.length||trade.state==='miss'||half.state==='miss')continue;
   const end=Math.max(trade.end??Infinity,half.end??Infinity);
   for(const id of ids)until.set(id,end);
   if(end>=cuts[fold])continue;
   const {net,excess,heavy,breach,r}=trade;
-  const pair=fold>0&&start+21<cuts[fold]?pairedExits(sim,i,cuts[fold]):null;
-  const t={fold,net,excess,heavy,breach,r,half:half.net,block:Math.floor(start/20),day:vnDateFromUnix(a[i].time),pair};
+  const t={start,end,fold,net,excess,heavy,breach,r,half:half.net,block:Math.floor(start/20),day:vnDateFromUnix(a[i].time),pair};
   for(const id of ids){
    const key=state+'|'+id;
    if(!tape.has(key))tape.set(key,[]);
    tape.get(key).push(t);
   }
  }
- return {symbol:q.symbol,industry:q.industry,avgValue20:q.avgValue20,valueBasis:q.valueBasis,bars:a.length,price:q.price,latest,tape};
+ return {symbol:q.symbol,industry:q.industry,avgValue20:q.avgValue20,valueBasis:q.valueBasis,bars:a.length,price:q.price,latest,tape,events,style:priceStyle(data.f,a.length-1)};
 }
 
 export function stats(rows){
@@ -106,12 +116,12 @@ function sectorTest(people){
  return tests;
 }
 
-export function summarize(people){
+export function summarize(people,training=false){
  const validation=[],sectors=new Map(),pool=new Map();
- const stocks=people.map(({tape,...p})=>{
+ const stocks=people.map(({tape,events,...p})=>{
   const cells={},picks={};
   for(const state of regimes){
-   for(let fold=1;fold<=3;fold++){
+   if(!training)for(let fold=1;fold<=3;fold++){
     const id=priorPick(tape,state,fold);
     if(!id)continue;
     const s=stats(tape.get(state+'|'+id).filter(t=>t.fold===fold));
@@ -123,7 +133,7 @@ export function summarize(people){
    const out=rows.filter(t=>t.fold>0);
    if(!out.length)continue;
    const s=stats(out);
-   cells[k]={...s,audit:audit(out)};
+   cells[k]={...s,drift:deterioration(out),audit:audit(out)};
    for(const [map,key] of [[pool,k],[sectors,p.industry&&p.industry+'|'+k]]){
     if(!key)continue;
     collect(map,key,s,out,true);
@@ -134,7 +144,32 @@ export function summarize(people){
  function aggregate(map){
   return Object.fromEntries([...map].map(([k,cell])=>[k,{...grouped(cell),audit:audit(cell.rows)}]));
  }
- return {stocks,validation,sectorTest:sectorTest(people),sectors:aggregate(sectors),pool:aggregate(pool)};
+ return {stocks,validation,sectorTest:training?[]:sectorTest(people),sectors:aggregate(sectors),pool:aggregate(pool)};
+}
+
+// Rút ngắn lịch tại từng mốc. Phần đầu vẫn dùng để chọn ứng viên, nửa sau
+// chia ba đoạn mô tả bằng chứng. Lệnh qua ranh giới ngoài đã bị loại ở replayTicker.
+export function priorSnapshot(people,cut,fold){
+ const cuts=cutsFor(cut);
+ const before=people.map(({symbol,industry,tape})=>{
+  const history=new Map();
+  for(const [key,trades] of tape){
+   const past=trades.filter(t=>t.fold<fold&&t.start<cut&&t.end<cut)
+    .map(t=>({...t,fold:cuts.findIndex(c=>t.start<c)}));
+   if(past.length)history.set(key,past);
+  }
+  return {symbol,industry,tape:history};
+ });
+ return {...summarize(before,true),failed:[]};
+}
+
+export function walkForward(people,index,settings){
+ const days=[],cuts=cutsFor(index.length),families=familyResearch(people);
+ for(let fold=1;fold<=3;fold++){
+  const prior=priorSnapshot(people,cuts[fold-1],fold);
+  days.push(...evaluateFold(prior,people,settings,fold,index,families));
+ }
+ return {days,families};
 }
 
 export async function radar({index,quotes,settings},progress=()=>{}){
@@ -146,7 +181,8 @@ export async function radar({index,quotes,settings},progress=()=>{}){
   catch(e){failed.push(q.symbol+' · '+String(e));}
   progress({done:people.length+failed.length+short.length,total:quotes.length});
  }
- return {...summarize(people),failed,short,current:states.at(-1),day:vnDateFromUnix(index.at(-1).time),
+ const walk=failed.length?null:walkForward(people,index,settings);
+ return {...summarize(people),walk,failed,short,current:states.at(-1),day:vnDateFromUnix(index.at(-1).time),
   dates:cutsFor(index.length).slice(0,3).map(i=>vnDateFromUnix(index[i].time))};
 }
 

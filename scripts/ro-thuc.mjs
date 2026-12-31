@@ -50,6 +50,10 @@ if(process.argv.includes('--radar')){
  const {shortlist}=watchlist(signals,defaults,null);
  const describe=({stock,rows:[r]})=>({symbol:stock.symbol,id:r.id,n:r.s?.n,net:r.s?.net,peer:r.peer});
  if(!result.failed.length&&!Object.keys(failures).length)console.log({uuTienChuaCoScanner:shortlist.map(describe),phuHopDangBao:currentFits(signals,true).map(describe)});
+ if(result.walk&&!Object.keys(failures).length){
+  const {compareDays}=await import('../src/edge/adaptive.mjs');
+  for(const method of ['original','top','adaptive'])console.log(method,compareDays(result.walk.days,method));
+ }
  const excluded=FULL_WATCHLIST.filter(s=>!quotes.some(q=>q.symbol===s));
  writeFileSync(dir+'/radar.json',JSON.stringify({...result,unverified,excluded,failures}));
  console.log({asOf,current:result.current,processed:result.stocks.length,triggers:result.stocks.filter(p=>p.latest.ids.length).length,
