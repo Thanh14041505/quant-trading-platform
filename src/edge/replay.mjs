@@ -42,17 +42,17 @@ export function simulator({a,f,off},index,symbol,settings){
    return {net,excess:net-100*(index[k+off].close/index[j+off].open-1)};
   });
  }
- function trade(i,entry='OPEN',mode='BASE',duration=10){
+ function trade(i,entry='OPEN',mode='BASE',duration=10,retestPrice=a[i].close){
   const j=i+(entry==='LATE'?2:1),b=a[j];
   if(!b)return {state:'pending'};
   const trigger=a[i].high+tickSize(a[i].high,boards[j]);
-  if(blocked(j,'BUY')||entry==='BREAK'&&b.high<trigger||entry==='RETEST'&&b.low>a[i].close)return {state:'miss'};
+  if(blocked(j,'BUY')||entry==='BREAK'&&b.high<trigger||entry==='RETEST'&&b.low>retestPrice)return {state:'miss'};
   if(entry==='GAP'&&b.open>a[i].close+f.atr14[i])return {state:'miss'};
   const limit=support(i),retest=entry==='SUPPORT'||entry==='SPLIT';
   if(retest&&!(limit>0))return {state:'miss'};
   if(entry==='SUPPORT'&&b.low>limit)return {state:'miss'};
   const second=b.low<=limit?Math.min(b.open,limit):null;
-  const p=entry==='SUPPORT'?second:entry==='SPLIT'&&second?(b.open+second)/2:entry==='BREAK'?Math.max(b.open,trigger):entry==='RETEST'?Math.min(b.open,a[i].close):b.open;
+  const p=entry==='SUPPORT'?second:entry==='SPLIT'&&second?(b.open+second)/2:entry==='BREAK'?Math.max(b.open,trigger):entry==='RETEST'?Math.min(b.open,retestPrice):b.open;
   const l=levels(i,p,mode);
   if(!l)return {state:'miss'};
   let {stop,target}=l;

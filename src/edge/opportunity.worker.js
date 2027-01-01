@@ -4,7 +4,7 @@ import {readRecord,writeRecord} from '../hold/storage.mjs';
 
 self.onmessage=async({data})=>{
  try{
-  const key='opportunities:3:'+(data.demo?'demo':'live')+(data.quick?'-raw':'-comparison');
+  const key='opportunities:4:'+(data.demo?'demo':'live')+(data.quick?'-raw':'-comparison');
   const hash=fingerprint(data);
   const saved=await readRecord(key);
   if(saved?.hash===hash){self.postMessage({result:saved.result,saved:true});return;}

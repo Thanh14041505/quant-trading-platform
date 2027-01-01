@@ -2,6 +2,8 @@
 
 Xác minh lần cuối 01/01/2027. Ưu tiên đầu tiên trong [nhu cầu](nhu-cau.md). Câu hỏi gốc là một cổ phiếu vừa báo hồi trong Bear mạnh còn thiếu gì, kể cả khi cuối phiên không có vé.
 
+Xem thêm [Kế hoạch đảo chiều](ke-hoach-dao-chieu.md) trong cùng mục để thử vùng mua, SL và TP riêng cho 5 họ.
+
 ## Dùng trên desktop
 
 1. Quét giá D1 sau khi đóng cửa. Vào **Tổng quan → Cơ hội mọi pha**. Đường dẫn từ T+ Scanner, Khuyến nghị, Radar và hồ sơ mã cùng mở bảng này. Hồ sơ giữ bộ lọc mã vừa xem.
@@ -27,5 +29,5 @@ Các phương án thử không đi vào Settings, worker phân tích thật, s�
 
 ## Cần kiểm tra tiếp
 
-- Đánh giá các phương án trên giai đoạn mới, nhiều nhịp hồi và các pha tăng. So cả các lệnh tránh lỗ. Đối chứng triển khai tín hiệu đảo chiều thành kế hoạch có vùng mua riêng nếu bộ thiết lập hiện hành vẫn không nhận diện được.
+- Đánh giá các phương án trên giai đoạn mới, nhiều nhịp hồi và các pha tăng. So cả các lệnh tránh lỗ. Đo tiếp rủi ro chạm SL trước T+3 và kiểm tra hai cách khớp trên dữ liệu mới.
 - Phân biệt kết quả mô tả T+10 với hiệu quả danh mục, kiểm định theo cụm và rủi ro trước ngày bán. Chưa tự đổi luật cấp vé thật. Chạy `tests/opportunities.test.ts`, `tests/radar.test.ts`, `tests/policy-series.test.ts`, kiểm tra quyết định và Playwright desktop khi sửa.

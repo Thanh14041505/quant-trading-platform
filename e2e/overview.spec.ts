@@ -1444,3 +1444,26 @@ test('cơ hội mọi pha tách tín hiệu Demo khỏi cấp vé và tra mọi 
  await panel.scrollIntoViewIfNeeded();
  await page.screenshot({path:info.outputPath('co-hoi.png')});
 });
+
+test('kế hoạch đảo chiều so cách khớp, tra tín hiệu và đọc lại kiểm định Demo',async({page})=>{
+ await demo(page,false);
+ await page.getByRole('button',{name:'Cơ hội mọi pha',exact:true}).click();
+ const open=page.getByRole('button',{name:'Kế hoạch đảo chiều',exact:true});
+ await open.click();
+ const panel=page.getByRole('region',{name:'Kế hoạch đảo chiều'});
+ await panel.getByRole('button',{name:'Kiểm định cả rổ'}).click();
+ const tab=panel.getByRole('button',{name:'Hiệu quả ngoài mẫu'});
+ await tab.click();
+ await panel.getByRole('button',{name:/Mở cao thì chờ về vùng/}).click();
+ const table=panel.getByRole('table',{name:'Đảo chiều ngoài mẫu'});
+ await expect(table).toBeVisible();
+ await panel.getByRole('button',{name:'Theo mã',exact:true}).click();
+ await table.locator('tbody button').first().click();
+ await expect(panel.getByRole('button',{name:'Lịch tín hiệu'})).toHaveAttribute('aria-pressed','true');
+ await expect(panel.getByRole('table',{name:'Kế hoạch hồi theo mã'})).toBeVisible();
+ await expect(panel.getByText('Đã lưu trên máy.',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Tín hiệu và cổng mua'}).click();
+ await open.click();
+ await expect(panel.getByText('Đã đọc bản lưu trên máy.',{exact:true})).toBeVisible();
+ await noOverflow(page);
+});

@@ -4,6 +4,7 @@ import {regimeSeries} from '../overview/regime-lab';
 import {liquidityFloor} from '../liquidity';
 import {prepare,mean} from './signals.mjs';
 import {opportunityAt,radarRules,sectorContext} from './radar-rules.mjs';
+import {reversalPlans} from './reversal-model.mjs';
 import {simulator} from './replay.mjs';
 
 export const reversalIds=new Set(('WYCKOFF_SPRING_TEST WYCKOFF_DRYUP BASE_WYCKOFF BOTTOM_REVERSAL DIV_WATCH DIV_RECLAIM FLOW_DIVERGENCE_RECLAIM '+
@@ -45,6 +46,7 @@ export function observe({quotes,index,scope,settings,from,to}){
    try{
     const {ids,warnings}=opportunityAt(read,data,i);
     row.ids=ids;row.warnings=warnings;
+    row.reversals=reversalPlans(data,i,symbol,ids,settings);
     row.avgValue=mean(q.sessions.slice(i-19,i+1).map(b=>b.close*b.volume));
     row.liquid=bar.close>=settings.minPrice&&row.avgValue>=liquidityFloor('entry',settings.minValue*1e6);
     if(ids.length){

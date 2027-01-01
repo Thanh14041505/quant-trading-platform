@@ -44,3 +44,4 @@
 .op-close {float:right}
 .op-details {border:1px solid #3f627f;background:#102237;padding:16px;border-radius:10px;font-size:13px;line-height:1.65}
 .op-help,.op-comparison {margin:16px 0;border-top:1px solid #2e435a;padding-top:12px}
+.op-nav {display:flex;gap:8px;margin:0 0 12px}

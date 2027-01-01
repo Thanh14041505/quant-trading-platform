@@ -46,7 +46,9 @@ export function volumeLevels(a){
  return {anchor:v?sum/v:null,poc:Math.max(...bins)>0?l+(h-l)*(bins.indexOf(Math.max(...bins))+.5)/20:null};
 }
 
-export function prepare(q,index,settings){
+export function prepare(q,index,settings,requested){
+ // Các phần nghiên cứu chỉ cần một số quy tắc vẫn dùng cùng hàm xác nhận như Radar.
+ const ids=FAMILIES.flatMap(f=>f.ids).filter(id=>!requested||requested.has(id));
  const a=q.sessions,f=computeFeatures(a),c=f.close;
  const ctx=createRuleContext(a,index,settings),off=q.start??index.length-a.length;
  const mid=(i,n)=>(high(f.high,i,n)+low(f.low,i,n))/2;
@@ -57,7 +59,7 @@ export function prepare(q,index,settings){
  function triggers(i){
   const b=a[i],p=a[i-1],price=c[i],hits=[];
   if(i<60||!b.volume||q.active?.[i]===false)return hits;
-  for(const family of FAMILIES)for(const id of family.ids)if(smartExecutionAt(ctx,i,id,'D').buy)hits.push(id);
+  for(const id of ids)if(smartExecutionAt(ctx,i,id,'D').buy)hits.push(id);
   const hit=(k,yes)=>{if(yes)hits.push(k);};
   const rs=price/c[i-20]>index[i+off].close/index[i+off-20].close;
   for(const [id,v] of Object.entries(curves))hit(id,v[i-5]>0&&v[i]>v[i-5]&&b.low<=v[i]&&price>v[i]&&price>p.close);

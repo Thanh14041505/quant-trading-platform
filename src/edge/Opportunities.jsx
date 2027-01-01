@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowUpRight,Download,ScanLine} from 'lucide-react';
 import {verifiedQuotes} from '../overview/vault.mjs';
 import {REGIMES} from '../overview/regime-lab';
@@ -9,6 +9,8 @@ import {alternatives,outcomes,reversalIds,scenarios} from './opportunities.mjs';
 import './lab.css';
 import './opportunities.css';
 
+import {setups} from './reversal-model.mjs';
+const ReversalDesk=lazy(()=>import('./ReversalDesk.jsx'));
 const rules=Object.fromEntries(methods.map(m=>[m.id,m]));
 const num=x=>Number.isFinite(x)?Math.round(x).toLocaleString('vi-VN'):'—';
 const pct=(n,unit='%')=>Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2).replace('.',',')+unit:'—';
@@ -45,6 +47,8 @@ function Details({row:r}){
  return <div className="op-details">
   <h4>{r.symbol} · {r.day} · {r.bars} nến · GTGD20 ước tính {r.avgValue!=null?(r.avgValue/1e9).toFixed(2)+' tỷ':'—'}</h4>
   {r.ids.map(id=><div key={id}><b>{id}</b> · {rules[id]?.label}{rules[id]?.note!==rules[id]?.label&&' · '+rules[id]?.note}</div>)}
+  {r.reversals?.map(p=><p key={p.family}><b>{setups[p.family].title}</b> · {p.eligible?
+   'Vùng thử '+num(p.zone.low)+' – '+num(p.zone.high)+' đ · SL '+num(p.stop)+' · TP '+num(p.target)+' · R:R '+p.rr.toFixed(2):p.reasons.join(' · ')}</p>)}
   {r.warnings.length>0&&<p className="warn">{r.warnings.join(' · ')}</p>}
   {t&&<p>Thử mua mở cửa phiên kế · {t.entry??'chưa khớp'} · {t.exit?'bán '+t.exit+' · '+t.reason:'chưa có ngày bán'}
    {t.state==='done'&&<> · ròng {pct(t.net)} · so chỉ số {pct(t.excess,' đpt')} · bất lợi nhất {pct(t.mae)} · chi phí đôi {pct(t.heavy)}
@@ -164,7 +168,18 @@ function Table({result,book,ready,onOpen,target}){
  </>;
 }
 
-export default function Opportunities({index,quotes,settings,feeds,membership,report,stale,onOpen,ready,demo,target}){
+export default function Opportunities(props){
+ const [plans,show]=useState(false);
+ return <>
+  <div className="op op-nav" role="group" aria-label="Góc nhìn cơ hội">
+   <button aria-pressed={!plans} onClick={()=>show(false)}>Tín hiệu và cổng mua</button>
+   <button aria-pressed={plans} onClick={()=>show(true)}>Kế hoạch đảo chiều</button>
+  </div>
+  {plans?<Suspense fallback={<p>Đang mở kế hoạch…</p>}><ReversalDesk {...props}/></Suspense>:<GateStudy {...props}/>}
+ </>;
+}
+
+function GateStudy({index,quotes,settings,feeds,membership,report,stale,onOpen,ready,demo,target}){
  const valid=useMemo(()=>demo?{included:quotes,unverified:[]}:verifiedQuotes(quotes,feeds),[demo,quotes,feeds]);
  const input=useMemo(()=>({index,quotes:valid.included,settings,feeds,membership,demo}),[index,valid,settings,feeds,membership,demo]);
  const day=formatDate(index.at(-1)),first=formatDate(index[0]);
