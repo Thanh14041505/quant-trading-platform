@@ -1,5 +1,7 @@
 # Backtest, kiểm định, sổ tín hiệu
 
+Báo riêng tập cơ hội kỹ thuật, quyền mua theo chính sách và kết quả khớp. Xem [nhu cầu người dùng](nhu-cau.md) và [đối chiếu cơ hội trong pha giảm](doi-chieu-co-hoi.md).
+
 Liên quan: [tổng quan](tong-quan.md) · [quyết định T+](scanner.md) · [phòng thí nghiệm](phong-thi-nghiem.md)
 
 ## Các bộ mô phỏng

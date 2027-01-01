@@ -2,23 +2,23 @@
 
 ## Người mới đọc theo thứ tự
 
-1. `AGENT.md`.
+1. [AGENT.md](../../AGENT.md) và [nhu cầu người dùng](nhu-cau.md).
 2. [kiến trúc](kien-truc.md), [mô hình dữ liệu](mo-hinh-du-lieu.md).
 3. [quyết định T+](scanner.md).
 4. Tài liệu của mảng đang làm; [bản đồ file](ban-do-file.md) để định vị.
 
 ## "Vì sao hôm nay không có mã mua?"
 
-Kiểm theo thứ tự, dừng ở chỗ đầu tiên sai:
+Kiểm cả tín hiệu và quyết định cuối. Ghi đủ các điều kiện chưa đạt kể cả khi đã tìm được một lý do chặn.
 
 1. **Dữ liệu:** phiên của VNINDEX và của mã; `fetchedAt` sau 15:00; lỗi tải (`errors`).
-2. **Thị trường:** `detectRegime(VNINDEX)`. `BEAR`/`STRONG_BEAR` với cấu hình mặc định thì không có READY/PROBE; dừng ở đây. `decision/market-unlock.ts` cho biết còn thiếu gì.
+2. **Thị trường:** `detectRegime(VNINDEX)`. `BEAR`/`STRONG_BEAR` với cấu hình mặc định không có READY/PROBE. Vẫn tra tín hiệu của mã trong Radar, đối chiếu nhãn Scanner và kiểm tra những bước sau. Xem [ví dụ DGW, GEL và FTS](doi-chieu-co-hoi.md). `decision/market-unlock.ts` cho biết còn thiếu gì.
 3. **Thanh khoản:** GTGD20 so 0,5 / 3 / 5 tỷ.
 4. **Quyết định thô:** `analysis.decision`, `decisionReason`.
 5. **Quyết định cuối:** `DecisionRecord.finalStatus`, `group`, `gates`, `nextCondition`.
 6. **Gom cả rổ:** `decision/close-funnel.ts`, `blocker-summary.ts`, `funnel.ts`; trên UI là phễu ở Tổng quan và `BuyAudit`.
 
-Muốn nới luật: không sửa thẳng. Dùng `decision/research-policy.ts` và `policy-study.ts` để đo, trình chủ dự án, rồi mới đổi.
+Khi nghiên cứu thay đổi chính sách, dùng `decision/research-policy.ts` và `policy-study.ts`. Tắt riêng MARKET_FREEZE chưa tách hết điều kiện thị trường hay điểm. Đo các nhánh ghi ở [nhu cầu người dùng](nhu-cau.md) rồi đối chiếu trước khi đổi quyền mua.
 
 ## "Hai màn hình nói khác nhau"
 

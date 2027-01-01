@@ -1,5 +1,7 @@
 # Quyết định mua T+
 
+Khi phân tích một mã bị chặn, vẫn phải tìm tín hiệu và các điều kiện khác của mã đó. Xem [nhu cầu người dùng](nhu-cau.md) và [đối chiếu cơ hội trong pha giảm](doi-chieu-co-hoi.md).
+
 Đọc file này trước khi đụng bất cứ thứ gì liên quan tín hiệu mua. Nội dung dựa trên đọc trực tiếp `execution.ts`, `entry-pricing.ts`, `model.ts`, `focus.ts`, `recommend/engine.ts` (phần `prepareSignals`), `recommend/structure-confluence.ts` tại `deb8481`.
 
 Liên quan: [mô hình dữ liệu](mo-hinh-du-lieu.md) · [cấu hình](cau-hinh.md) · [thuật ngữ](thuat-ngu.md)

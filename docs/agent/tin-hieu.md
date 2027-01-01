@@ -1,5 +1,7 @@
 # Tín hiệu theo mã, ngành và thị trường
 
+So đúng ngày, đúng quy tắc và đúng định nghĩa pha khi đối chiếu với Scanner. Xem [nhu cầu người dùng](nhu-cau.md) và [đối chiếu cơ hội trong pha giảm](doi-chieu-co-hoi.md).
+
 Xác minh lần cuối 31/12/2026. Xem [ngành và mã theo pha](nganh-theo-pha.md) và [kiểm định Top 5, phương pháp từng mã, suy giảm, cách bán theo họ và tích sản](thich-ung.md). Vào **Tổng quan → Tín hiệu theo thị trường** hoặc mở từ khu Nghiên cứu gần Family Lab. Đổi tab góc nhìn sẽ dừng worker. Lần đầu có thể mất vài phút. Xem nhanh trả mã trước, đợi xong để đọc hiệu quả. Lưu một lượt trong IndexedDB cho từng chế độ, so dấu vân tay của toàn bộ chuỗi, ngành, cấu hình và chế độ. Tăng khóa radar khi sửa phương pháp. Không dùng cache khác rổ hoặc khác phiên.
 
 - Tín hiệu vào gom các quy tắc thành một dòng mỗi mã, dù chưa đủ mẫu. Mở lý do để thấy từng quy tắc. Cảnh báo nếu đang giữ gồm mất EMA20, thủng đáy 10 phiên, RSI14 từ ≥70 xuống dưới 70, thủng biên Keltner dưới. Đây là sự kiện kỹ thuật độc lập, chưa kiểm định như lệnh bán. Một mã có thể vừa báo vào vừa có cảnh báo.
