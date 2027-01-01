@@ -1,5 +1,7 @@
 # QuantLens giúp người dùng quyết định điều gì?
 
+Xác minh lần cuối 01/01/2027 · [Điểm vào cuối phiên](diem-vao-cuoi-phien.md). Sau mỗi lần quét, cần chỉ thẳng mã chạm vùng T+ hoặc tích sản ở cả Tổng quan và Khuyến nghị tổng hợp. Loại mô phỏng danh mục chung khỏi đợt phát triển này.
+
 Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Đã có [kế hoạch đảo chiều](ke-hoach-dao-chieu.md) với 5 họ, 2 cách khớp và 3 đoạn kiểm tra. Cả hai cách còn âm sau phí. Cần đo rủi ro trước khi hàng về và kiểm chứng trên đợt mới.
 
 Cập nhật 01/01/2027, đối chiếu nền [PR 137](https://github.com/Thanh14041505/quant-trading-platform/pull/137). Đọc cùng [AGENT.md](../../AGENT.md). Đây là nơi giữ nhu cầu qua các cuộc trò chuyện. Khi sửa một tính năng, cập nhật cả hành vi hiện tại, phần còn thiếu và cách kiểm tra. Đừng xóa lý do ban đầu khi đã làm xong một phần.
@@ -93,6 +95,9 @@ Các số trong ảnh như 94/355 hay 89/355 là ví dụ từ các phiên khác
 | **28. Nhiều mã và nhiều phương pháp khiến người dùng chờ lâu.** | Worker, kết quả phiên cuối trả trước, cache nghiên cứu và lưu theo phiên. | Có tiến độ, lỗi và khả năng chạy lại. Không để kết quả của rổ, cấu hình, phiên hoặc chế độ Demo trước lẫn với lần hiện tại. Chỉ dùng lại dữ liệu trùng đầu vào. |
 | **29. Cần thao tác cuối phiên đơn giản và tránh mất dữ liệu.** | [Lịch chạy desktop, cảnh báo, sao lưu và chuyển máy](roadmap-desktop.md), nhật ký và Bàn giao dịch. | Ghi rõ cái gì lưu trên trình duyệt, lúc nào cần mở máy, ngày nào bị thiếu. Không ghi đè lần quan sát đầu. Người dùng đã hoãn mở rộng hiệu quả cá nhân và đồng bộ nhiều máy. |
 | **30. Chạy được ở môi trường phát triển nhưng build Windows từng lỗi.** | Đã xử lý trường hợp import `Coach.jsx` nhầm `coach.mjs`. | Ghi rõ phần mở rộng khi đường dẫn dễ trùng trên Windows. Kiểm tra build sản xuất, luồng desktop, kích thước tải và phần hành vi được tác động. Hướng dẫn chạy bằng PowerShell nếu giao bản đóng gói. |
+| **31. Phải đọc quá nhiều thẻ mới biết mã nào chạm vùng.** | Điểm vào cuối phiên trên Tổng quan và Khuyến nghị tổng hợp, bản gọn trong Scanner. | Tách vé trong vùng, vùng thử, kiểm định đạt và điều kiện phải chờ. |
+| **32. Khó biết T+ nên giữ bao lâu và dễ bán non.** | Đo 3/5/10/20, rủi ro trước T+3 và so giữ 3 tháng đến 3 năm trên cùng lần mua. | Không hứa kỳ tối ưu nếu chưa qua kiểm định chọn trước. |
+| **33. Hold thiên về mã ở cao, dễ bỏ qua doanh nghiệp tốt đang giảm.** | Đo vị trí 2–3 năm, tách chất lượng gần đáy khỏi chạm vùng. Mã neo cao xét cả theo đà lẫn định giá và xu hướng dài. | MSB, ABB, AAS là ví dụ, không lập danh sách ưu ái hay loại cứng. |
 
 ## Thứ tự làm tiếp đã thống nhất
 

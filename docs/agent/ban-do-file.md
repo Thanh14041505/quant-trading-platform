@@ -1,5 +1,7 @@
 # Bản đồ file
 
+Xác minh lần cuối 01/01/2027 · [Điểm vào cuối phiên](diem-vao-cuoi-phien.md). Trong src/edge, DailyDesk.jsx và daily-desk.css hiển thị ở ba màn hình. daily.worker.js giữ kết quả gần nhất. daily-study.mjs kiểm định kỳ hạn, rủi ro và so giữ dài. daily-board.mjs ghép vé Scanner, giá và cơ bản hiện tại. reversal-model.mjs chia sẻ cách khớp. Kiểm tra tests/daily-entry.test.ts và e2e/overview.spec.ts.
+
 Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Đã có [kế hoạch đảo chiều](ke-hoach-dao-chieu.md) với 5 họ, 2 cách khớp và 3 đoạn kiểm tra. Cả hai cách còn âm sau phí. Cần đo rủi ro trước khi hàng về và kiểm chứng trên đợt mới. Xem `src/edge/Opportunities.jsx`, `opportunities.mjs`, `opportunity.worker.js` và `opportunity-study.mjs`. Kế hoạch riêng ở `src/edge/ReversalDesk.jsx`, `reversal-model.mjs`, `reversal-study.mjs` và `reversal.worker.js`.
 
 Mỗi file một dòng ngắn để tìm đúng chỗ. Mô tả được lập từ tên, comment đầu và export; **chưa đọc kỹ từng file**, nên mở file ra xác nhận trước khi dựa vào. `tests/<tên>.test.ts` thường ứng với module cùng tên.

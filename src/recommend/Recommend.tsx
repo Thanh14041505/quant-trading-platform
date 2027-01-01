@@ -335,7 +335,7 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
       </div>
       <p className="rc-headline">{s.headline}</p>
       <a href="#opportunities">Cơ hội mọi pha · rà soát mã ngoài danh sách được cấp vé ↗</a>
-      {s.strongBear && <p className="rc-warn">⚠ Thị trường STRONG BEAR: danh sách vẫn hiển thị để theo dõi, nhưng ưu tiên nhóm <b>Vùng mua gom</b> / <b>Hold</b> có kỷ luật thay vì lướt T+.</p>}
+      {s.strongBear && <p className="rc-warn">Bear mạnh · Xem <b>Điểm vào cuối phiên</b> để đối chiếu nhịp hồi T+ và vùng tích sản. Scanner vẫn xét vé theo chính sách hiện hành.</p>}
       <details className="ql-summary"><summary>Phân tích thị trường và độ phủ</summary><div className="rc-summary-grid">
         <div><span>Tỷ trọng gợi ý</span><p>{s.exposure}</p></div>
         <div><span>Sóng ngành và nhóm vốn hóa{sectorContext.wave.asOf && <> · <time dateTime={sectorContext.wave.asOf}>{sectorContext.wave.asOf.split('-').reverse().join('/')}</time></>}</span><p>{confirmedWaves.length ? confirmedWaves.slice(0,3).map(sector=>sector.name).join(' · ') :

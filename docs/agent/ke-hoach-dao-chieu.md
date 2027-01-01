@@ -1,5 +1,7 @@
 # Kế hoạch đảo chiều trong mọi pha
 
+Xác minh lần cuối 01/01/2027 · [Điểm vào cuối phiên](diem-vao-cuoi-phien.md). DIEM-1 dùng lại năm họ và hai cách vào của HOI-1, bổ sung hai họ theo đà, cách chờ một nến, đo SL trước T+3 và so kỳ bán. Bảng HOI-1 vẫn giữ giả thuyết cũ để đối chiếu.
+
 Xác minh lần cuối 01/01/2027 trên nền PR 139. Thanh cần thấy cơ hội hồi ngay trong Bear mạnh, kể cả khi Scanner không có vé. [Bốn cách xét vé](co-hoi-moi-pha.md) cho biết điều gì chặn một thiết lập có sẵn. Một tín hiệu chưa có thiết lập riêng vẫn có thể không có vùng mua khi bỏ cả hai cổng. Vì vậy HOI-1 thử lập kế hoạch trực tiếp từ tín hiệu, độc lập với VNINDEX và Focus. Pha chỉ dùng để chia kết quả và tra bằng chứng.
 
 ## Dùng trên desktop
