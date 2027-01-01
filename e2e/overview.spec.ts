@@ -497,7 +497,9 @@ test('recommendation cards label price, score and scenarios with no demo forward
   await leaders.getByRole('button',{name:'Sau ›'}).click();
   await expect(leaders.locator('.ql-page')).toContainText('6–8');
   await nav.getByText('Wyckoff').click();
-  await page.getByText('Mọi pha',{exact:false}).first().click();
+  const allPhases=page.locator('[aria-label="Nhóm theo dõi Wyckoff"]').getByRole('button',{name:/^Mọi pha/});
+  await allPhases.click();
+  await expect(allPhases).toHaveAttribute('aria-pressed','true');
   await nav.getByText('Dòng tiền ngành').click();
   await expect(page.locator('.sw-board')).toBeVisible();
   await expect(page.getByText(/Sổ forward ·/)).toHaveCount(0);
