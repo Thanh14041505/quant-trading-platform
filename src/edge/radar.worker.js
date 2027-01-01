@@ -5,7 +5,7 @@ import {readRecord,writeRecord} from '../hold/storage.mjs';
 
 self.onmessage=async({data})=>{
  try{
-  const key='radar:5:'+(data.demo?'demo':'live'),hash=fingerprint(data);
+  const key='radar:6:'+(data.demo?'demo':'live'),hash=fingerprint(data);
   const saved=await readRecord(key);
   if(saved?.hash===hash){self.postMessage({result:saved.result});return;}
   const quick=preview(data);

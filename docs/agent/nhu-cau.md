@@ -1,6 +1,8 @@
 # QuantLens giúp người dùng quyết định điều gì?
 
-Cập nhật 01/01/2027, đối chiếu đến [PR 137](https://github.com/Thanh14041505/quant-trading-platform/pull/137). Đọc cùng [AGENT.md](../../AGENT.md). Đây là nơi giữ nhu cầu qua các cuộc trò chuyện. Khi sửa một tính năng, cập nhật cả hành vi hiện tại, phần còn thiếu và cách kiểm tra. Đừng xóa lý do ban đầu khi đã làm xong một phần.
+Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Còn kiểm định ngoài mẫu và kế hoạch vào riêng cho các tín hiệu hồi.
+
+Cập nhật 01/01/2027, đối chiếu nền [PR 137](https://github.com/Thanh14041505/quant-trading-platform/pull/137). Đọc cùng [AGENT.md](../../AGENT.md). Đây là nơi giữ nhu cầu qua các cuộc trò chuyện. Khi sửa một tính năng, cập nhật cả hành vi hiện tại, phần còn thiếu và cách kiểm tra. Đừng xóa lý do ban đầu khi đã làm xong một phần.
 
 ## Người dùng và một phiên sử dụng tốt
 
@@ -18,7 +20,7 @@ Sau khi quét cuối ngày, người dùng muốn đọc được ngay năm câu
 
 ## Ưu tiên cao nhất · Đừng để pha thị trường hoặc điểm số làm biến mất cơ hội
 
-**Yêu cầu cho lần phát triển tiếp.** Tìm cơ hội mở mua ở mọi pha, gồm cả Bear và Bear mạnh. Tính tín hiệu của mã trước khi xét điểm tổng hoặc quyền mua. Cùng bộ quy tắc phải tạo cùng tập cơ hội khi quét phiên thật và khi phát lại đúng dữ liệu đã biết tại phiên ấy. Dùng pha và điểm để giải thích, phân nhóm, đo hiệu quả và so chính sách riêng. Không dùng chúng làm điều kiện ẩn loại cơ hội trước khi đo. Không ép mỗi phiên phải có lệnh.
+**Nguyên tắc cần giữ khi phát triển tiếp.** Tìm cơ hội mở mua ở mọi pha, gồm cả Bear và Bear mạnh. Tính tín hiệu của mã trước khi xét điểm tổng hoặc quyền mua. Cùng bộ quy tắc phải tạo cùng tập cơ hội khi quét phiên thật và khi phát lại đúng dữ liệu đã biết tại phiên ấy. Dùng pha và điểm để giải thích, phân nhóm, đo hiệu quả và so chính sách riêng. Không dùng chúng làm điều kiện ẩn loại cơ hội trước khi đo. Không ép mỗi phiên phải có lệnh.
 
 **Tình huống cần nhớ.** Người dùng nhớ nhịp bán tháo tháng 7 rồi hồi mạnh, đặc biệt DGW và GEL. Người dùng cũng nêu FTS, NKG, nhóm ngân hàng NVB, ABB, MSB và các ví dụ trước đó như MSR, PVT. Đây là danh sách kiểm tra, chưa phải danh sách các lệnh chắc chắn có thể mua. Không mặc định cả chín mã cùng tăng trong một tuần, hoặc mọi cú giảm đều do giải chấp. Dữ liệu giá và khối lượng không đủ xác nhận nguyên nhân bán. Cần tìm cả những mã cùng báo rồi giảm, kể cả mã không có trong danh sách người dùng nhớ.
 

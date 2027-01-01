@@ -334,6 +334,7 @@ export function Recommend({ history=[], analyses, feeds, settings, mode, apiKey 
         <span className={'rc-regime ' + (s.strongBear ? 'neg' : '')}>{mode === 'demo' && 'DEMO · '}{report.regime.replaceAll('_', ' ')} · {report.asOf}{report.provisional && ' · có nến ngày chưa chốt'}</span>
       </div>
       <p className="rc-headline">{s.headline}</p>
+      <a href="#opportunities">Cơ hội mọi pha · rà soát mã ngoài danh sách được cấp vé ↗</a>
       {s.strongBear && <p className="rc-warn">⚠ Thị trường STRONG BEAR: danh sách vẫn hiển thị để theo dõi, nhưng ưu tiên nhóm <b>Vùng mua gom</b> / <b>Hold</b> có kỷ luật thay vì lướt T+.</p>}
       <details className="ql-summary"><summary>Phân tích thị trường và độ phủ</summary><div className="rc-summary-grid">
         <div><span>Tỷ trọng gợi ý</span><p>{s.exposure}</p></div>

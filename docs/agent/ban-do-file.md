@@ -1,5 +1,7 @@
 # Bản đồ file
 
+Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Còn kiểm định ngoài mẫu và kế hoạch vào riêng cho các tín hiệu hồi. Xem `src/edge/Opportunities.jsx`, `opportunities.mjs`, `opportunity.worker.js` và `opportunity-study.mjs`.
+
 Mỗi file một dòng ngắn để tìm đúng chỗ. Mô tả được lập từ tên, comment đầu và export; **chưa đọc kỹ từng file**, nên mở file ra xác nhận trước khi dựa vào. `tests/<tên>.test.ts` thường ứng với module cùng tên.
 
 ## Khung desktop trong `src/workspace/`

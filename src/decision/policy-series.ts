@@ -29,6 +29,7 @@ export interface PolicyArchive {
  catalogSource?:string;
 }
 export interface PolicySeriesInput {
+ comparison?:'OPPORTUNITIES';
  archive:PolicyArchive; settings:Settings; range:PolicyRange;
 }
 const boards=['HOSE','HNX','UPCOM'];
@@ -112,9 +113,13 @@ function summarizeAccount(p:PortfolioResult,settings:Settings){
    profitFactor:losing>0?sum(closed.filter(v=>v.pnl>0).map(v=>v.pnl))/losing:null}};
 }
 
-export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:number,total:number)=>void,checkpoint?:Checkpoint){
+export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:number,total:number)=>void,checkpoint?:Checkpoint,
+ onAnalyze?:(date:string,name:string,done:number,total:number)=>void){
+ const opportunity=input.comparison==='OPPORTUNITIES';
+ if(opportunity&&checkpoint)throw Error('Đối chiếu cơ hội không dùng lại checkpoint của chính sách khác.');
+ const reference=opportunity?'CURRENT':'A_BASELINE';
  const {archive,range:{from,to,capital,economics}}=input;
- if(!date(from)||!date(to)||from>=to)throw Error('Cần khoảng ngày phiên hợp lệ.');
+ if(!date(from)||!date(to)||from>to||(!opportunity&&from===to))throw Error('Cần khoảng ngày phiên hợp lệ.');
  if(!Number.isFinite(capital)||capital<100000||capital>1e14)throw Error('Cần nhập vốn mô phỏng từ 100.000 VNĐ.');
  if(!['SIGNALS_ONLY','ADJUSTED_RECONSTRUCTED'].includes(economics))throw Error('Cơ sở mô phỏng không hợp lệ.');
  const settings={...input.settings,capital};
@@ -128,7 +133,8 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
  const benchmark=archivedBars(feeds.VNINDEX);
  if(!benchmark)throw Error('Thiếu lịch VNINDEX hợp lệ, tăng theo ngày và không trùng.');
  const calendar=benchmark.filter(b=>day(b.time)>=from&&day(b.time)<=to);
- if(calendar.length<2)throw Error('Cần ít nhất hai phiên VNINDEX đã đóng trong khoảng.');
+ if(!calendar.length)throw Error('Chưa có phiên VNINDEX đã đóng.');
+ if(!opportunity&&calendar.length<2)throw Error('Cần ít nhất hai phiên VNINDEX đã đóng trong khoảng.');
  const days=calendar.map(b=>day(b.time));
  const bars=new Map([['VNINDEX',benchmark],...scope.map(s=>[s,archivedBars(feeds[s])] as const)]);
  const exchanges=Object.fromEntries(scope.flatMap(s=>{
@@ -147,7 +153,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
   jumps.set(s,new Set(f?.jumps??[]));
  }
  const benchmarkVerified=feeds.VNINDEX.priceBasis==='INDEX_RAW'&&feeds.VNINDEX.unit==='INDEX_POINTS'&&feeds.VNINDEX.frequency==='D1';
- const canSimulate=economics==='ADJUSTED_RECONSTRUCTED'&&benchmarkVerified&&exclusions.size<scope.length;
+ const canSimulate=days.length>1&&economics==='ADJUSTED_RECONSTRUCTED'&&benchmarkVerified&&exclusions.size<scope.length;
  const portfolioOptions={...portfolioDefaults(settings),capital,start:days[0],end:days.at(-1)!,exchanges,sectors};
  const grossByDate=new Map<string,number|null>();
  const sessions:ReplaySession[]=[];
@@ -171,12 +177,12 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
    if(prefix)prefixes[s]=prefix;
   }
   const coverage=scope.filter(s=>prefixes[s]).length;
-  const report=prefixes.VNINDEX&&coverage?studyPolicy({feeds:prefixes,scope,settings,clock,membership:{},participants:[],mode:'live'},
+  const report=prefixes.VNINDEX&&coverage?studyPolicy({comparison:input.comparison,feeds:prefixes,scope,settings,clock,membership:opportunity?membership:{},participants:[],mode:'live'},
    undefined,(name,run,regime)=>{
     if(name==='CURRENT')marketRegime=regime;
     const summary=run.records.map((r):TicketProjection=>{
      const selected=r.candidates.find(c=>c.id===r.selectedId),t=r.finalTicket;
-     const decisionId=fingerprint(['policy-series-1',name,r.id]);
+     const decisionId=fingerprint([opportunity?'opportunity-1':'policy-series-1',name,r.id]);
      const zone=ticketEntry(t),ready=r.finalStatus==='READY',probe=r.finalStatus==='PROBE';
      let order:PortfolioSignal|undefined;
      if(canSimulate&&t&&zone&&(ready||probe)&&Number.isFinite(t.shares)&&t.shares>=100){
@@ -194,7 +200,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
     });
     // Store only the research projection, with variant-scoped IDs.
     ticketDetails.set(name,{funnel:decisionFunnel(run.records),rows:summary});
-   }):null;
+   },onAnalyze?(name,done,total)=>onAnalyze(on,name,done,total):undefined):null;
   grossByDate.set(on,report?.regime?.level??null);
   const session:ReplaySession={date:on,coverage,reason:report?null:prefixes.VNINDEX?'Không có mã đủ lịch sử cùng phiên':'Thiếu 250 phiên VNINDEX',
    marketRegime,regime:report?.regime??null,revision:report?.snapshot??null,comparisons:report?.comparisons??[],
@@ -217,7 +223,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
   }
   return {name,ready:sum(perSession.map(v=>v.ready)),probe:sum(perSession.map(v=>v.probe)),
    zeroTicketDays:perSession.filter(v=>v.ready+v.probe===0).length,observedDays:perSession.length,
-   accounts:series?[false,true].map(grossCap=>{
+   accounts:series?(opportunity?[false]:[false,true]).map(grossCap=>{
     const levels=grossCap?grossByDate:new Map(days.map(d=>[d,100]));
     return {grossCap,...summarizeAccount(simulatePortfolio([...series.values()],calendar,settings,
      portfolioOptions,undefined,{grossByDate:levels,exclusions,jumps}),settings)};
@@ -237,7 +243,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
   return {date:days[i],indexPriceReturnPct:benchmarkVerified?100*(b.close/calendar[0].close-1):null,
    equalWeightPct:basket===null?null:100*(basket-1),equalWeightDailyPct:avg===null?null:100*avg,matchedSymbols:i?returns.length:null};
  });
- const baseline=variants.find(v=>v.name==='A_BASELINE');
+ const baseline=variants.find(v=>v.name===reference);
  const comparisons=variants.flatMap(v=>v.accounts.map(a=>{
   const prior=baseline?.accounts.find(x=>x.grossCap===a.grossCap);
   const pair=a.curve.map((point,i)=>{
@@ -248,7 +254,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
    const dailyDifferencePct=comparable&&prev&&benchmark?100*(point.equity!/prev-reference.equity!/benchmark):null;
    return {date:point.date,navDifference:comparable?point.equity!-reference.equity!:null,dailyDifferencePct};
   });
-  return {name:v.name,grossCap:a.grossCap,reference:'A_BASELINE',pairedNav:pair,
+  return {name:v.name,grossCap:a.grossCap,reference,pairedNav:pair,
    matchedDays:pair.filter(d=>d.navDifference!==null).length,
    finalNavDifference:a.navComplete&&prior?.navComplete?pair.at(-1)?.navDifference??null:null};
  }));
@@ -265,7 +271,7 @@ export function studyPolicySeries(input:PolicySeriesInput,onProgress?:(done:numb
    first:history?.length?day(history[0].time):null,last:history?.length?day(history.at(-1)!.time):null,bars:history?.length??0}];
  }));
  return {schema:1,kind:'RECONSTRUCTED_POLICY_PORTFOLIO' as const,
-  id:fingerprint(['policy-series-1',input.range,settingsKey(settings),sessions.map(s=>s.revision?.runId),observations,exchanges,sectors]),
+  id:fingerprint([opportunity?'opportunity-1':'policy-series-1',input.range,settingsKey(settings),sessions.map(s=>s.revision?.runId),observations,exchanges,sectors]),
   manifest:{version,range:input.range,settings,settingsKey:settingsKey(settings),scope,calendar:days,
    observedAt:archive.observedAt??null,catalogSource:archive.catalogSource??null,observations,exchanges,sectors,
    execution:portfolioOptions,costVersion:COST_VERSION,signalCutoffICT:'15:15',membershipVersion:null,corporateActionVersion:null,limits},

@@ -77,3 +77,10 @@ export function radarRules(data,industry,context){
   return {ids,peer,warnings};
  };
 }
+
+// Chỉ xét thông tin của mã, chỉ báo và ngành. Không nhận pha, vé hay điểm Focus.
+// Dùng chung cho phiên chốt, lịch sử Radar và đối chứng chính sách.
+export function opportunityAt(read,data,i){
+ if(i<60||!data.a[i]?.volume)return {ids:[],warnings:[]};
+ return read(i);
+}

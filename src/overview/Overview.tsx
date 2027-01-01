@@ -27,6 +27,7 @@ const HorizonBoard=lazy(()=>import('./HorizonBoard'));
 const PersonalDesk=lazy(()=>import('../capital/PersonalDesk'));
 const AutoResearch=lazy(()=>import('../capital/AutoResearch.jsx'));
 const LongDesk=lazy(()=>import('../capital/LongDesk'));
+const Opportunities=lazy(()=>import('../edge/Opportunities.jsx'));
 const Radar=lazy(()=>import('../edge/Radar.jsx'));
 const EdgeLab=lazy(()=>import('../edge/EdgeLab'));
 const FamilyLab=lazy(()=>import('./FamilyLab'));
@@ -128,6 +129,19 @@ function Watch({filter,onFilter,quotes,ready,working,onOpen,sector,relative,rese
 
 export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyses,execution,daily,scanHistory,relative,feeds,scope,membership,demo,ready,working,onOpen,onSettings,focus,finals}:Props) {
   const [section,switchTo]=useState('today');
+  const [target,setTarget]=useState('');
+  useLayoutEffect(()=>{
+    const go=()=>{
+      if(!/^#opportunities(?:\?|$)/.test(location.hash))return;
+      const symbol=new URLSearchParams(location.hash.split('?')[1]).get('symbol')??'';
+      setTarget(symbol);
+      switchTo('opportunities');
+      requestAnimationFrame(()=>document.querySelector('.daily-tabs')?.scrollIntoView({block:'center'}));
+    };
+    go();
+    window.addEventListener('hashchange',go);
+    return ()=>window.removeEventListener('hashchange',go);
+  },[]);
   const today=section==='today'||section==='all',charts=section==='market'||section==='all',studies=section==='research'||section==='all';
   const [liquidity,onFilter]=useState({enabled:true,billions:'5'});
   const watchRef=useRef<HTMLDivElement>(null);
@@ -225,7 +239,10 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
       </div>
     </section>
     <div className="tabs daily-tabs" role="group" aria-label="Góc nhìn cuối phiên">
-      {Object.entries({today:'Hôm nay làm gì',market:'Thị trường',radar:'Tín hiệu theo thị trường',research:'Nghiên cứu',all:'Xem toàn bộ'}).map(([k,label])=><button key={k} aria-pressed={section===k} onClick={()=>switchTo(k)}>{label}</button>)}
+      {Object.entries({today:'Hôm nay làm gì',market:'Thị trường',opportunities:'Cơ hội mọi pha',radar:'Tín hiệu theo thị trường',research:'Nghiên cứu',all:'Xem toàn bộ'}).map(([k,label])=><button key={k} aria-pressed={section===k} onClick={()=>{
+        if(location.hash.startsWith('#opportunities'))window.history.replaceState(history.state,'','#overview');
+        setTarget('');switchTo(k);
+      }}>{label}</button>)}
     </div>
     {!demo&&!working&&<ScreenBoundary><Suspense fallback={null}><PickRecorder index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} {...{report,feeds,settings,demo}}/></Suspense></ScreenBoundary>}
     {section==='today'&&!working&&<ScreenBoundary><Suspense fallback={null}><HorizonBoard brief stale={stale} index={benchmark} quotes={quotes} breadth50={market.breadth50} floor={minimum(liquidity)} actionable={data.actionable} onOpen={onOpen} report={report} participants={daily.participants} demo={demo} analyses={finals??analyses} final={!!finals}/></Suspense></ScreenBoundary>}
@@ -241,6 +258,9 @@ export function Overview({onFamilyBacktest,settings,report,apiKey,active,analyse
     </Suspense></ScreenBoundary>}
     {today&&!demo&&!working&&<ScreenBoundary><Suspense fallback={null}>
       <SessionDigest run={daily.run} report={report} analyses={analyses} participants={daily.participants} onOpen={onOpen}/>
+    </Suspense></ScreenBoundary>}
+    {section==='opportunities'&&!working&&<ScreenBoundary><Suspense fallback={<p>Đang mở bảng cơ hội…</p>}>
+      <Opportunities key={market.asOf+target} index={benchmark} {...{target,quotes,feeds,settings,membership,demo,report,ready,onOpen,stale}}/>
     </Suspense></ScreenBoundary>}
     {section==='radar'&&!working&&<ScreenBoundary><Suspense fallback={null}>
       <Radar research={daily.research} index={benchmark} {...{quotes,feeds,settings,demo,report,ready,onOpen,stale}}/>

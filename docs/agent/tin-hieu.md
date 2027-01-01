@@ -1,5 +1,7 @@
 # Tín hiệu theo mã, ngành và thị trường
 
+Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Còn kiểm định ngoài mẫu và kế hoạch vào riêng cho các tín hiệu hồi.
+
 So đúng ngày, đúng quy tắc và đúng định nghĩa pha khi đối chiếu với Scanner. Xem [nhu cầu người dùng](nhu-cau.md) và [đối chiếu cơ hội trong pha giảm](doi-chieu-co-hoi.md).
 
 Xác minh lần cuối 31/12/2026. Xem [ngành và mã theo pha](nganh-theo-pha.md) và [kiểm định Top 5, phương pháp từng mã, suy giảm, cách bán theo họ và tích sản](thich-ung.md). Vào **Tổng quan → Tín hiệu theo thị trường** hoặc mở từ khu Nghiên cứu gần Family Lab. Đổi tab góc nhìn sẽ dừng worker. Lần đầu có thể mất vài phút. Xem nhanh trả mã trước, đợi xong để đọc hiệu quả. Lưu một lượt trong IndexedDB cho từng chế độ, so dấu vân tay của toàn bộ chuỗi, ngành, cấu hình và chế độ. Tăng khóa radar khi sửa phương pháp. Không dùng cache khác rổ hoặc khác phiên.
