@@ -6,6 +6,8 @@ Cây lập tự động từ các lệnh `import` (cả nạp lười), chỉ g�
 
 ## Khung chung trên desktop
 
+Từ 01/01/2027, App nạp `CycleDesk.jsx` cho Tổng quan và Khuyến nghị tổng hợp khi đã phân tích xong. **Chu kỳ và kế hoạch giữ** có hai nút mở đối chiếu và so cách bán. Từ bảng ngành và mã, sự kiện `ql-cycle` mở bảng đổi pha theo pha và kỳ đang chọn (tối thiểu 60 phiên). [Hướng dẫn và giới hạn](nganh-theo-pha.md).
+
 - `workspace/DesktopFrame.tsx` dùng chung danh sách trang cho thanh bên, đường dẫn và hộp tìm kiếm. `App.tsx` vẫn quản lý hash, màn hình đang mở, dữ liệu, bản lưu và đường về từ biểu đồ. Giữ nguyên `WorkspaceSlot` để bộ lọc và tác vụ nền tồn tại khi đổi trang.
 - Nút kính lúp hoặc **Ctrl K** (macOS dùng **⌘ K**) mở `workspace/Jump.tsx` theo nhu cầu. Tìm không dấu theo trang, mã đã phân tích có feed khớp, hoặc tiêu đề h2/h3 đang hiển thị lúc mở. Nút Mục lục trang mở thẳng nhóm tiêu đề. Gõ thêm khi có hơn 80 kết quả. Dùng ↑ ↓, Enter, Esc. Đóng hộp trước khi điều hướng. Không quét lại, không tạo lệnh.
 - Nút thu gọn bên trái và nút bảng gọn cạnh cài đặt lưu riêng `tplus.ui.rail`, `tplus.ui.dense` qua ui-state. Không đổi cấu hình phân tích. Màu nhấn xanh ngọc cho phiên và danh mục, xanh lam cho thị trường, tím cho nghiên cứu. Chỉ số lãi/lỗ giữ màu riêng. Chỉnh lớp chung ở `workspace/desktop.css`, CSS hộp tìm ở `workspace/jump.css`.

@@ -106,6 +106,7 @@ const ScanRelativeCell = lazy(() =>
 const StrengthCell = lazy(() =>
   import('./workspace/ScannerWidgets').then((m) => ({ default: m.StrengthCell })),
 );
+const CycleDesk = lazy(() => import('./edge/CycleDesk.jsx'));
 const Overview = lazy(() => import('./overview/Overview').then((m) => ({ default: m.Overview })));
 const FocusPanel = lazy(() => import('./FocusPanel').then((m) => ({ default: m.FocusPanel })));
 const ConfirmedDivergenceCell = lazy(() =>
@@ -1359,6 +1360,13 @@ export function App() {
                 </details>
               )}
             </>
+          )}
+          {(overview || screen === 'recommend') && !scanWorking && analyses.length > 0 && (
+            <ScreenBoundary>
+              <CycleDesk feeds={feeds} scope={scanScope} membership={sectorContext.membership}
+                settings={settings} demo={mode === 'demo'} research={research} ready={availableCharts}
+                onOpen={overview ? openOverviewChart : openRecommended} />
+            </ScreenBoundary>
           )}
           <WorkspaceSlot name="overview" active={overview}>
             <Overview

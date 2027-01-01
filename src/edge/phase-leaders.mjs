@@ -7,7 +7,8 @@ import {tradingCosts} from '../trading-costs';
 import {liquidityFloor} from '../liquidity';
 import {cutsFor} from './selection.mjs';
 
-export const windows=[5,10,20,60];
+export const windows=[5,10,20,60,126,189,252,504,756];
+export const durations={60:'≈ 3 tháng',126:'≈ 6 tháng',189:'≈ 9 tháng',252:'≈ 1 năm',504:'≈ 2 năm',756:'≈ 3 năm'};
 const phases=Object.keys(REGIMES);
 const average=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const minimum=3;
@@ -70,7 +71,7 @@ function groupDay(rows){
 
 // Một đợt là một chuỗi nhãn liên tiếp trên VNINDEX, kể cả khi một mã không giao dịch.
 // Mỗi ngày một quan sát, lấy bình quân từng đợt trước để tránh ưu ái pha dài.
-export function phaseStats(rows,episodes){
+export function phaseStats(rows,episodes,h=0){
  if(!rows.length)return null;
  const groups=new Map();
  for(const r of rows){
@@ -86,9 +87,16 @@ export function phaseStats(rows,episodes){
  const median=(returns[mid]+returns[Math.floor((n-1)/2)])/2;
  const without=n>1?(net*n-returns[n-1])/(n-1):null;
  const prob=100*avg('up'),excess=avg('excess'),heavy=avg('heavy');
- const enough=n>=5&&rows.length>=20;
- const pass=enough&&prob>50&&median>0&&excess>0&&without>0&&heavy>0;
- return {days:rows.length,episodes:n,members:avg('members'),net,prob,excess,heavy,median,without,worst:returns[0],enough,pass};
+ // Quét từ cũ tới mới. Không đếm lại phần vốn còn đang giữ ở lượt trước.
+ let last=-1,separate=0,total=0,relative=0;
+ for(const r of rows){
+  if(r.start<last)continue;
+  last=r.end;separate++;total+=r.net;relative+=r.excess;
+ }
+ const independent={n:separate,net:total/separate,excess:relative/separate};
+ const enough=n>=5&&rows.length>=20&&(h<60||separate>=5);
+ const pass=enough&&(h<60||independent.net>0&&independent.excess>0)&&prob>50&&median>0&&excess>0&&without>0&&heavy>0;
+ return {independent,days:rows.length,episodes:n,members:avg('members'),net,prob,excess,heavy,median,without,worst:returns[0],enough,pass};
 }
 
 export function ranking(a,b,key='robust'){
@@ -99,9 +107,9 @@ export function ranking(a,b,key='robust'){
   y.excess-x.excess||y.days-x.days||a.name.localeCompare(b.name,'vi');
 }
 
-function rankAll(groups,episodes,cut){
+function rankAll(groups,episodes,h,cut){
  return groups.map(({name,industry,rows})=>{
-  const stats=phaseStats(cut?rows.filter(r=>r.end<cut):rows,episodes);
+  const stats=phaseStats(cut?rows.filter(r=>r.end<cut):rows,episodes,h);
   // Nhãn sau ngày vào chỉ để lý giải kết quả, tuyệt đối không dùng khi xếp hạng.
   if(!cut&&stats){
    const stays=r=>episodes[r.start]===episodes[r.end-1];
@@ -115,16 +123,17 @@ function rankAll(groups,episodes,cut){
 
 // Chỉ dùng mẫu đã đóng trước mốc. Khóa danh sách trong suốt đoạn, không thế mã trượt mua.
 // Đối chứng cùng ngày, cùng cấp (ngành với ngành, mã với mã).
-export function checkSelection(groups,episodes,cuts,limit){
+export function checkSelection(groups,episodes,cuts,limit,h=0){
  const all=[],folds=[];
  for(let i=0;i<3;i++){
   const from=cuts[i],to=cuts[i+1];
-  const picks=rankAll(groups,episodes,from).filter(r=>r.stats?.pass).slice(0,limit).map(r=>r.name);
+  const picks=rankAll(groups,episodes,h,from).filter(r=>r.stats?.pass).slice(0,limit).map(r=>r.name);
   const days=new Map();
   if(picks.length)for(const g of groups){
    const chosen=picks.includes(g.name);
    for(const row of g.rows){
-    if(row.start<from||row.end>=to)continue;
+    // Kỳ dài có thể vượt đoạn. Khóa theo ngày vào, chỉ học lại từ lượt đã đóng.
+    if(row.start<from||row.start>=to||row.end>=(h>=60?cuts[3]:to))continue;
     if(!days.has(row.start))days.set(row.start,{held:[],basket:[]});
     const d=days.get(row.start);
     d.basket.push(row);
@@ -137,10 +146,10 @@ export function checkSelection(groups,episodes,cuts,limit){
    const p=groupDay(held),base=groupDay(basket);
    sample.push({...p,excess:p.net-base.net});
   }
-  folds.push({picks,stats:phaseStats(sample,episodes)});
+  folds.push({picks,stats:phaseStats(sample,episodes,h)});
   all.push(...sample);
  }
- return {folds,stats:phaseStats(all,episodes)};
+ return {folds,stats:phaseStats(all,episodes,h)};
 }
 
 function study(prepared,states,index,h,cuts,episodes){
@@ -164,8 +173,8 @@ function study(prepared,states,index,h,cuts,episodes){
   const same=r=>states[r.start]===state;
   const stockRows=prepared.map(p=>({name:p.symbol,industry:p.industry,rows:stocks.get(p.symbol).filter(same)}));
   const industryRows=names.map(name=>({name,rows:sectors.get(name).filter(same)}));
-  return [state,{stocks:rankAll(stockRows,episodes),sectors:rankAll(industryRows,episodes),
-   stockCheck:checkSelection(stockRows,episodes,cuts,5),sectorCheck:checkSelection(industryRows,episodes,cuts,3)}];
+  return [state,{stocks:rankAll(stockRows,episodes,h),sectors:rankAll(industryRows,episodes,h),
+   stockCheck:checkSelection(stockRows,episodes,cuts,5,h),sectorCheck:checkSelection(industryRows,episodes,cuts,3,h)}];
  }));
 }
 

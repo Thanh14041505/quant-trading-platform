@@ -684,6 +684,7 @@ Mỗi file re-export một handler: `attention-news.mjs`, `corporate-disclosures
 
 ## Tín hiệu theo thị trường · desktop
 - `src/edge/Radar.jsx` và `radar.css` hiển thị tín hiệu, bộ lọc, kết quả và vé Scanner.
+- `src/edge/CycleDesk.jsx`, `cycle.css`, `cycle.worker.js` nối hai màn Tổng quan và Khuyến nghị. `cycle.mjs` đo cách thoát cùng ngày vào sau chuyển pha. `cycle-watch.mjs` đối chiếu bản lưu, `phase-cache.mjs` dùng lại kết quả theo dữ liệu. Xem [cách kiểm tra](nganh-theo-pha.md).
 - `src/edge/PhaseBoard.jsx`, `phase.css`, `phase-leaders.mjs` đo [ngành và mã theo 5 pha](nganh-theo-pha.md), độc lập với quy tắc kỹ thuật.
 - `src/edge/AdaptivePanel.jsx`, `WalkStudy.jsx`, `adaptive.mjs`, `family-exits.mjs`, `price-style.mjs` và `quality-timing.mjs` kiểm định theo đoạn, chọn quy tắc, cảnh báo suy giảm, đo cách bán và lọc tích sản. Xem [kiểm định](thich-ung.md).
 - `src/edge/radar-rules.mjs` mở rộng 80 quy tắc bằng 8 biến thể và tính độ rộng ngành trừ mã.

@@ -55,13 +55,13 @@ test('chốt nhóm trước khi có kết quả, không đưa lệnh qua mốc v
  assert.deepEqual(checkSelection([cross],episodes,[24,36,50,70],1).folds[0].picks,[]);
 });
 
-test('đủ 5 pha và 4 kỳ giữ, không tính ngành ít hơn 3 mã, không nhân ngày theo số mã',()=>{
+test('đủ 5 pha và 9 kỳ giữ, không tính ngành ít hơn 3 mã, không nhân ngày theo số mã',()=>{
  const now=Date.parse('2026-12-11T16:00:00+07:00');
  const index=demoSeries('VNINDEX',420,now);
  const quotes=['VCB','ACB','MBB','BID','CTG'].map((symbol,i)=>({symbol,industry:i<3?'NH':'Ít mã',
   sessions:index.map(b=>({...b,open:20000,close:20000,low:19900,high:20100,volume:2e6}))}));
  const result=phaseLeaders({index,quotes,settings:defaults});
- assert.equal(Object.keys(result.horizons).length,4);
+ assert.equal(Object.keys(result.horizons).length,9);
  const data=result.horizons[10];
  assert.equal(Object.keys(data).length,5);
  const valid=Object.values(data).flatMap(d=>d.sectors.filter((s:{stats:unknown})=>s.stats));
@@ -77,4 +77,23 @@ test('chỉ đưa mã đạt cùng pha, cùng ngày, đang báo và không vư�
  assert.deepEqual(phaseWatch(phase,report,10).map((r:{name:string})=>r.name),['ACB']);
  assert.deepEqual(phaseWatch(phase,{...report,current:'BEAR'},10),[]);
  assert.deepEqual(phaseWatch(phase,{...report,day:'2026-12-30'},10),[]);
+});
+
+test('lợi nhuận dương trên nhiều ngày chồng nhau không đủ để chọn giữ dài',()=>{
+ const episodes=Array.from({length:400},(_,i)=>Math.floor(i/12));
+ const rows=episodes.map((_,i)=>({...row(i,2),end:i+61}));
+ const few=phaseStats(rows.slice(0,200),episodes,60)!;
+ assert.equal(few.independent.n,4);assert.equal(few.pass,false);
+ assert.equal(phaseStats(rows,episodes,60)?.pass,true);
+ const biased=rows.map(r=>r.start%61? r : {...r,excess:-1});
+ assert.equal(phaseStats(biased,episodes,60)?.pass,false);
+});
+
+test('kỳ dài chọn theo ngày vào, không lấy mẫu chưa đóng để chọn đoạn sau',()=>{
+ const episodes=Array.from({length:700},(_,i)=>Math.floor(i/10));
+ const rows=episodes.map((_,i)=>({...row(i,2),end:i+61}));
+ const result=checkSelection([{name:'A',rows}],episodes,[350,400,450,700],1,60);
+ assert.equal(result.folds[0].stats?.days,50);
+ assert.equal(result.stats?.days,289);
+ assert.equal(result.folds[2].stats?.days,189);
 });
