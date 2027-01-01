@@ -1,6 +1,6 @@
 # QuantLens giúp người dùng quyết định điều gì?
 
-Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Còn kiểm định ngoài mẫu và kế hoạch vào riêng cho các tín hiệu hồi.
+Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Đã có [kế hoạch đảo chiều](ke-hoach-dao-chieu.md) với 5 họ, 2 cách khớp và 3 đoạn kiểm tra. Cả hai cách còn âm sau phí. Cần đo rủi ro trước khi hàng về và kiểm chứng trên đợt mới.
 
 Cập nhật 01/01/2027, đối chiếu nền [PR 137](https://github.com/Thanh14041505/quant-trading-platform/pull/137). Đọc cùng [AGENT.md](../../AGENT.md). Đây là nơi giữ nhu cầu qua các cuộc trò chuyện. Khi sửa một tính năng, cập nhật cả hành vi hiện tại, phần còn thiếu và cách kiểm tra. Đừng xóa lý do ban đầu khi đã làm xong một phần.
 
@@ -53,7 +53,7 @@ Các số trong ảnh như 94/355 hay 89/355 là ví dụ từ các phiên khác
 
 | Vướng mắc thực tế | Đã có trên desktop | Phần cần bảo toàn hoặc làm tiếp |
 | --- | --- | --- |
-| **06. Nhiều chiến thuật backtest yếu.** Người dùng muốn đào sâu phương pháp cũ và nghiên cứu phương pháp mới có căn cứ. | [Radar 88 quy tắc](tin-hieu.md), Backtest Lab, các họ chiến thuật và biến thể đối chứng. | Ghi nguồn, giả thuyết, công thức, tín hiệu xác nhận, điểm sai và chi phí. So với quy tắc đơn giản, thêm từng yếu tố rồi kiểm tra ngoài mẫu. Ưu tiên cải thiện hiệu quả thay vì tăng số lượng. |
+| **06. Nhiều chiến thuật backtest yếu.** Người dùng muốn đào sâu phương pháp cũ và nghiên cứu phương pháp mới có căn cứ. | [Radar 88 quy tắc](tin-hieu.md), Backtest Lab, các họ chiến thuật và biến thể đối chứng. [Kế hoạch đảo chiều](ke-hoach-dao-chieu.md) giữ cả lần trượt vùng và lần chạm SL trước khi hàng về. | Ghi nguồn, giả thuyết, công thức, tín hiệu xác nhận, điểm sai và chi phí. So với quy tắc đơn giản, thêm từng yếu tố rồi kiểm tra ngoài mẫu. Ưu tiên cải thiện hiệu quả thay vì tăng số lượng. |
 | **07. Không biết nên tin chỉ báo nào trên một mã.** Ví dụ ACB có thể hợp MA/EMA, Ichimoku chỉ tham khảo. | Phương pháp từng mã, hồ sơ chiến thuật, phân vai chính thử nghiệm, bổ trợ, tham khảo, thiếu mẫu hoặc loại. | ACB là ví dụ về cách đọc, không mặc định MA/EMA thắng. Chỉ gợi ý vùng vào và SL/TP theo phương pháp khi đủ bằng chứng. Nêu rõ nếu không có phương pháp đạt. |
 | **08. Tra từng mã quá chậm.** Cần so nhiều phương pháp trong một mã và cả rổ theo phạm vi đã chọn. | Tổng quan → Nghiên cứu → Chiến thuật theo mã và ngành. Có bảng cả rổ, theo phương pháp và so nhiều phương pháp. | Hỗ trợ hai chiều “mã nào hợp cách này” và “mã này hợp cách nào”. Giữ bộ lọc ngành, họ, quy tắc, pha, kỳ giữ, tín hiệu hiện tại. Cho biết rổ và số mã đủ dữ liệu. |
 | **09. Chọn một dòng mà phần kiểm chứng vẫn tính cả rổ.** | Lịch sử từng mã → Đối chiếu → Chọn trước rồi mới đo. | Hiện rõ mã và ngành đang chọn, đối chiếu ngành loại chính mã khi cần. Tách kết quả từng mã, ngành và toàn rổ. Có cách quay lại xem cả rổ. |

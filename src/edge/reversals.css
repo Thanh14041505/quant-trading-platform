@@ -1,0 +1,19 @@
+.rv .rv-tabs button {font-weight:600;padding:10px 14px}
+.rv-tabs button:last-child:nth-child(4) {margin-left:auto}
+.rv-filters {background:#0b1726;border:1px solid #2c445d;border-radius:10px;padding:12px}
+.rv-filters :is(input:not([type=checkbox]),select) {max-width:210px}
+.rv .rd-summary span {border-left:3px solid #79baff;padding:14px;background:linear-gradient(110deg,#162b41,#0e1b2d)}
+.rv .rd-summary span:nth-child(2) {border-color:#61e4bf}
+.rv .rd-summary span:nth-child(3) {border-color:#bf9dfe}
+.rv .rd-summary span:nth-child(4) {border-color:#fbc777}
+.rv .rd-summary b {font-size:18px;margin-top:4px}
+.rv-segment {display:inline-block;padding:6px 12px;margin-right:8px;border:1px solid #365370;border-radius:8px}
+.rv-code {color:#93e6ff;background:#163448;padding:3px 6px;border-radius:5px;display:inline-block}
+.rv .op-scroll th:nth-child(2) {width:22%}
+.rv .op-scroll th:nth-child(5) {width:18%}
+.rv .op-scroll th:nth-child(6) {width:16%}
+.rv .op-scroll tr:nth-child(even):not(:hover) {background:#0e1b2c}
+.rv .op-scroll details {padding:0}
+.rv-entries {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rv .rv-entries button {text-align:left;font-size:14px;padding:12px 15px}
+.rv-entries span {font-size:13px;color:#d2e3f6}
