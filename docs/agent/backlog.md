@@ -1,5 +1,7 @@
 # Backlog và vấn đề mở
 
+Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Còn kiểm định ngoài mẫu và kế hoạch vào riêng cho các tín hiệu hồi.
+
 ## Thứ tự hiện tại · 01/01/2027
 
 Đọc [nhu cầu và tiêu chí nghiệm thu](nhu-cau.md) trước khi chọn việc. Ưu tiên dưới đây thay cho thứ tự cũ P0.2.

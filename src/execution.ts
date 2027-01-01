@@ -234,7 +234,9 @@ export function decide(p:Playbook,price:number,s:Settings):{decision:DecisionCod
 export type DailyTriggers=Partial<Record<import('./smart-filters').SmartId,
  Pick<SmartReadResult,'trigger'|'ready'|'anchor'|'stop'|'knownAt'|'reason'|'next'|'projectedTarget'>>>;
 export function buildPlaybooks(ctx:StrategyContext,pivots:Pivot[],s:Settings,dataBlockers:string[],technical:TechnicalMap=buildTechnicalMap(ctx.candles,s,s.dgTolerance),smart?:{reads:{D:DailyTriggers}},clock=Date.now(),methodVariants?:Playbook[],experiment?:ResearchPolicy):Playbook[] {
- const {snap:c,ichi,divergence:d,smc,regime}=ctx, candles=ctx.candles,n=candles.length,last=candles.at(-1)!,prev=candles.at(-2) ?? last,price=c.close,atr=c.atr14 ?? price*.025,buffer=Math.max(atr*.25,price*.003);
+ // Chỉ rút nhãn khỏi điều kiện cấp vé thử. Giữ nguyên bối cảnh, chỉ báo và RS thực.
+ const regime=experiment?.ignoreMarketGates?undefined:ctx.regime;
+ const {snap:c,ichi,divergence:d,smc}=ctx, candles=ctx.candles,n=candles.length,last=candles.at(-1)!,prev=candles.at(-2) ?? last,price=c.close,atr=c.atr14 ?? price*.025,buffer=Math.max(atr*.25,price*.003);
  const before=candles.slice(-21,-1), high20=Math.max(...before.map(x=>x.high)),low20=Math.min(...before.map(x=>x.low));
  const baseSpan=high20-low20,baseWidth=baseSpan/Math.max(low20,1),volBefore=before.reduce((sum,x)=>sum+x.volume,0)/before.length,rvol=volBefore>0?last.volume/volBefore:0;
  const loc=last.high>last.low?(price-last.low)/(last.high-last.low):.5;

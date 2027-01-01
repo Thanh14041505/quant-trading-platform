@@ -7,7 +7,7 @@ import {familyResearch} from './family-exits.mjs';
 import {priceStyle} from './price-style.mjs';
 import {simulator} from './replay.mjs';
 import {cutsFor} from './selection.mjs';
-import {sectorContext,radarRules} from './radar-rules.mjs';
+import {sectorContext,radarRules,opportunityAt} from './radar-rules.mjs';
 
 const regimes=Object.keys(REGIMES);
 const avg=(rows,key)=>mean(rows.map(t=>t[key]));
@@ -19,15 +19,15 @@ export function replayTicker(q,index,settings,states,context){
  let latest={ids:[],warnings:[]};
  for(let i=60;i<a.length;i++){
   const start=i+off,state=states[start];
-  if(!state||!a[i].volume)continue;
+  if(!a[i].volume)continue;
   const fold=cuts.findIndex(c=>start<c);
   // Chừa 10 phiên sau khi vào. Tín hiệu cuối kỳ vẫn hiện riêng, chưa tính vào mẫu.
   if(start===index.length-1){
-   latest={...read(i),plan:sim.plan(i,'OPEN','HALF'),atr:data.f.atr14[i]};
+   latest={...opportunityAt(read,data,i),plan:sim.plan(i,'OPEN','HALF'),atr:data.f.atr14[i]};
    break;
   }
-  if(start+11>=cuts[fold])continue;
-  const signal=read(i);
+  if(!state||start+11>=cuts[fold])continue;
+  const signal=opportunityAt(read,data,i);
   if(!signal.ids.length)continue;
   const trade=sim.trade(i),half=sim.trade(i,'OPEN','HALF',10);
   // Ghi cả lần không khớp để việc mua được ở phiên sau không ảnh hưởng xếp hạng hôm nay.
@@ -195,8 +195,8 @@ export function preview({index,quotes,settings}){
   if(i<60){short.push(q.symbol);continue;}
   try{
    const data=prepare(q,index,settings),sim=simulator(data,index,q.symbol,settings);
-   const latest=current&&q.sessions[i].volume?
-    {...radarRules(data,q.industry,context)(i),plan:sim.plan(i,'OPEN','HALF'),atr:data.f.atr14[i]}:{ids:[],warnings:[]};
+   const latest=q.sessions[i].volume?
+    {...opportunityAt(radarRules(data,q.industry,context),data,i),plan:sim.plan(i,'OPEN','HALF'),atr:data.f.atr14[i]}:{ids:[],warnings:[]};
    stocks.push({latest,symbol:q.symbol,industry:q.industry,avgValue20:q.avgValue20,valueBasis:q.valueBasis,bars:i+1,price:q.price,cells:{},picks:{}});
   }catch(e){failed.push(q.symbol+' · '+String(e));}
  }

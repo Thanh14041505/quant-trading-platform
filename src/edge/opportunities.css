@@ -1,0 +1,46 @@
+.op {font-variant-numeric:tabular-nums; color:#c4d5e9}
+.op :is(h2,h3,h4) {color:#eef6ff;margin:4px 0}
+.op p {font-size:14px;line-height:1.6;color:#b4c9e1}
+.op :is(.op-head,.op-context,.op-filters,.op-input) {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.op-head svg,.op .op-context b,.op summary {color:#72e1d3}
+.op-head span,.op-label {color:#9eceff;font-size:13px}
+.op-head span {margin-left:auto;border:1px solid #315373;border-radius:6px;padding:6px 10px}
+.op-context button {margin-left:auto}
+.op .op-input {padding:13px;background:#0b1726;border:1px solid #2c445d;border-radius:10px;align-items:flex-end}
+.op-input label {font-size:13px;flex:1;min-width:135px}
+.op-input label:nth-child(3) {flex:2}
+.op :is(input,select) {font:inherit;min-width:0;color:#dbeafd;background:#122237;border:1px solid #354c64;border-radius:7px;padding:9px}
+.op input[type=date] {color-scheme:dark}
+.op-input input {width:100%;display:block;margin-top:5px}
+.op-filters select {max-width:340px}
+.op .op-filters {font-size:13px}
+.op button:not(.primary) {color:#c8dcf2;background:#122033;border:1px solid #30455e;border-radius:7px;padding:8px;cursor:pointer}
+.op button:not(.primary):is(:hover,[aria-pressed=true],[aria-expanded=true]) {color:#81f4d9;background:#143c40;border-color:#54d8bf}
+.op button:disabled {opacity:.5;cursor:default}
+.op button svg {vertical-align:middle}
+.op-top,.op-four {display:grid;gap:9px;grid-template-columns:repeat(5,minmax(0,1fr));margin:10px 0}
+.op .op-top button {text-align:left;align-self:stretch;padding:12px;font-size:13px;line-height:1.45;border-top:2px solid #4dcbba}
+.op strong {display:block;color:#80e3ff;font-size:18px}
+.op small {display:block;color:#aec6dd;font-size:12px;margin:4px 0;line-height:1.5}
+.op-four {grid-template-columns:repeat(4,minmax(0,1fr))}
+.op-four article {background:#0d1929;padding:12px;border-radius:9px;border-left:3px solid #81baff;overflow-wrap:anywhere}
+.op-four article:nth-child(2) {border-color:#edc478}
+.op-four article:nth-child(3) {border-color:#bb9bff}
+.op-four article:nth-child(4) {border-color:#68d7bd}
+.op .pos {color:#62e0bb}
+.op .neg {color:#ff95a5}
+.op .warn {color:#fdcd86}
+.op-scroll {overflow:auto;max-height:580px;border:1px solid #2a4059;border-radius:9px}
+.op-scroll table {width:100%;min-width:940px;table-layout:fixed;border-collapse:collapse;font-size:13px}
+.op-scroll :is(th,td) {text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #263b51;padding:12px;line-height:1.45}
+.op-scroll th {position:sticky;top:0;background:#0a1728;z-index:1;font-weight:600;color:#cbdff5}
+.op-scroll th:nth-child(1) {width:13%}
+.op-scroll th:nth-child(2) {width:23%}
+.op-scroll th:nth-child(3) {width:14%}
+.op-scroll th:nth-child(5) {width:22%}
+.op-scroll th:nth-child(6) {width:12%}
+.op-scroll tr:is(:hover,.op-active) {background:#172e43}
+.op .op-scroll td button {padding:6px;color:#89ddff}
+.op-close {float:right}
+.op-details {border:1px solid #3f627f;background:#102237;padding:16px;border-radius:10px;font-size:13px;line-height:1.65}
+.op-help,.op-comparison {margin:16px 0;border-top:1px solid #2e435a;padding-top:12px}

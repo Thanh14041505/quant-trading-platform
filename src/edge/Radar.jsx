@@ -188,6 +188,7 @@ export default function Radar({index,quotes,feeds,settings,demo,report,ready,onO
  const book=!stale&&report?.investment?.day===result?.day?report?.investment:null;
  return <section className="ov-card hz ql-lab radar" aria-label="Tín hiệu theo thị trường">
  <h2>Tín hiệu theo thị trường · {methods.length} quy tắc</h2>
+ <a href="#opportunities">Cơ hội mọi pha · so tín hiệu với 4 cách xét vé ↗</a>
  <p>{demo?'Dữ liệu Demo. ':stale?'Phiên đã cũ, chỉ xem lại. ':''}Tín hiệu để theo dõi. Chỉ Scanner cấp vé mua. Nhãn thị trường theo độ rộng và VNINDEX của Family Lab.</p>
  {!!input.unverified.length&&<details><summary>{input.unverified.length} mã chưa xác minh giá điều chỉnh</summary>{input.unverified.join(', ')}</details>}
  {!input.included.length||index.length<205?<p>Cần ít nhất 205 phiên VNINDEX và giá điều chỉnh đã xác minh.</p>:

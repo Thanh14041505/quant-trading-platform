@@ -1,5 +1,7 @@
 # Quyết định mua T+
 
+Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Còn kiểm định ngoài mẫu và kế hoạch vào riêng cho các tín hiệu hồi.
+
 Khi phân tích một mã bị chặn, vẫn phải tìm tín hiệu và các điều kiện khác của mã đó. Xem [nhu cầu người dùng](nhu-cau.md) và [đối chiếu cơ hội trong pha giảm](doi-chieu-co-hoi.md).
 
 Đọc file này trước khi đụng bất cứ thứ gì liên quan tín hiệu mua. Nội dung dựa trên đọc trực tiếp `execution.ts`, `entry-pricing.ts`, `model.ts`, `focus.ts`, `recommend/engine.ts` (phần `prepareSignals`), `recommend/structure-confluence.ts` tại `deb8481`.

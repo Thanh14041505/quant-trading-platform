@@ -635,7 +635,7 @@ export function prepareSignals(analyses:Analysis[],feeds:Record<string,Feed>,set
     if (incomplete) gates.unshift({id:'data',detail:'Chờ nến ngày của mã và VNINDEX chốt phiên.'});
     const standard = !incomplete && (f?.buy === 'READY' || f?.buy === 'PROBE') ? f.buy : 'WAIT';
     const structureRows = !incomplete ? structureConfluence(a,settings,{clock,marketSession:benchmark?.sessionDate,
-      marketRegime:benchmarkClosed.length>=200 ? regime : 'UNKNOWN',ignoreMarketFreeze:experiment?.ignoreMarketFreeze}) : [];
+      marketRegime:benchmarkClosed.length>=200 ? regime : 'UNKNOWN',ignoreMarketFreeze:experiment?.ignoreMarketFreeze,ignoreMarketGates:experiment?.ignoreMarketGates}) : [];
     const checkedStructures = structureRows.map(row=>applyStructurePolicy(row,a,gates,settings,mode));
     const structure = checkedStructures.find(row=>row.status==='READY') ?? checkedStructures.find(isStructureWatch) ?? checkedStructures[0];
     const useStructure = standard==='WAIT' && structure?.status==='READY' && !!structure.ticket;

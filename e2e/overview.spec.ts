@@ -1417,3 +1417,28 @@ test('desktop nối bảng giữ dài với lịch đổi pha và đối chiếu
  await desk.screenshot({path:info.outputPath('doi-pha-1440.png')});
  await noOverflow(page);
 });
+
+test('cơ hội mọi pha tách tín hiệu Demo khỏi cấp vé và tra mọi mã trong rổ',async({page},info)=>{
+ await demo(page,false);
+ await page.getByRole('button',{name:'Cơ hội mọi pha',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Cơ hội mọi pha'});
+ await expect(panel.locator('.op-label')).toContainText('8 mã');
+ await expect(panel.getByRole('button',{name:'So 4 cách xét vé'})).toBeDisabled();
+ await panel.getByRole('button',{name:'Tất cả mã',exact:true}).click();
+ await expect(panel.locator('tbody tr')).toHaveCount(8);
+ const first=panel.locator('tbody button').first(),symbol=await first.innerText();
+ await first.click();
+ await expect(panel.locator('.op-details')).toContainText(symbol);
+ await panel.getByLabel('Tìm trong kết quả').fill('ZZZZ');
+ await expect(panel.getByText(/Không có dòng khớp/)).toBeVisible();
+ await panel.getByRole('button',{name:'Xóa bộ lọc'}).click();
+ await panel.getByRole('button',{name:'20 phiên',exact:true}).click();
+ await panel.getByLabel('Rổ phát lại').fill(symbol);
+ await panel.getByRole('button',{name:'Đo tín hiệu'}).click();
+ await expect(panel.locator('.op-label')).toContainText('1 mã');
+ await panel.getByRole("button",{name:"Tất cả mã",exact:true}).click();
+ await expect(panel.locator('tbody tr')).toHaveCount(20);
+ await noOverflow(page);
+ await panel.scrollIntoViewIfNeeded();
+ await page.screenshot({path:info.outputPath('co-hoi.png')});
+});
