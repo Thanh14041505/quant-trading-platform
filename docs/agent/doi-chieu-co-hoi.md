@@ -19,7 +19,7 @@ Trên rổ hiện tại, 357/358 mã có giá điều chỉnh đã xác minh, 35
 | Bear | 31 | 167 | 290 | 81 | −3,29% | −2,07 đpt |
 | Bear mạnh | 72 | 193 | 650 | 267 | −0,79% | −1,76 đpt |
 | ↳ Trong tháng 7 | 10 | 135 | 146 | 95 | **+1,93%** | −1,81 đpt |
-| ↳ Ngoài tháng 7 | 62 | 187 | 504 | 172 | **−1,58%** | −1,75 đpt |
+| ↳ Ngoài tháng 7 | 62 | 187 | 504 | 172 | **−1,57%** | −1,75 đpt |
 
 Các dòng con nằm trong Bear mạnh. Mỗi lệnh một trọng số. 58/146 lượt trong tháng 7 xuất phát cùng ngày 23/7. 22/146 lượt chạm SL trước lúc được phép bán. Nhiều mã hưởng cùng một nhịp hồi, không thể coi 146 lượt là 146 lần đảo chiều độc lập. Tháng 7 có lãi tuyệt đối nhưng bình quân vẫn kém VNINDEX. Không suy ra chỉ cần bỏ chặn là có lợi thế.
 
