@@ -27,7 +27,8 @@ for(let i=0;i<codes.length;i+=3){
  if(i%15===0)console.error(i,Object.keys(failures).length);
  if(!process.argv.includes('--offline'))await new Promise(r=>setTimeout(r,450));
 }
-const byPhase=process.argv.includes('--phase');
+const cycle=process.argv.includes('--cycle');
+const byPhase=cycle||process.argv.includes('--phase');
 let groups={};
 if(byPhase||process.argv.includes('--industry')||process.argv.includes('--radar')){
  const path=dir+'/industries.json';
@@ -45,6 +46,18 @@ if(byPhase){
  const {phaseLeaders}=await import('../src/edge/phase-leaders.mjs');
  const result=phaseLeaders({index,quotes,settings:defaults});
  writeFileSync(dir+'/phase.json',JSON.stringify(result));
+ if(cycle){
+  const {cycleStudy}=await import('../src/edge/cycle.mjs');
+  const {longWindows,baseline}=await import('../src/edge/cycle-watch.mjs');
+  const {preview}=await import('../src/edge/radar.mjs');
+  const input={index,quotes,settings:defaults};
+  const plan=baseline(result,preview(input));
+  if(!plan)throw Error('Không tạo được bản đối chiếu chu kỳ');
+  writeFileSync(dir+'/cycle-'+asOf+'.json',JSON.stringify(plan));
+  for(const h of longWindows){
+   writeFileSync(dir+'/turns-'+h+'.json',JSON.stringify(cycleStudy(input,h)));
+  }
+ }
  console.log({asOf,current:result.current,since:result.since,unverified,failures});
  for(const [state,r] of Object.entries(result.horizons[10])){
   console.log(state,r.sectors.filter(s=>s.stats?.pass).slice(0,3).map(t=>t.name),r.stocks.filter(s=>s.stats?.pass).slice(0,5).map(t=>t.name));

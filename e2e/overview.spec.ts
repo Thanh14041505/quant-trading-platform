@@ -1389,3 +1389,31 @@ test('Khung desktop giữ tùy chọn, đi nhanh tới mục, trang và biểu �
   await expect(page.getByRole('heading',{name:/Rủi ro & chi phí/})).toBeFocused();
   await noOverflow(page);
 });
+
+test('desktop nối bảng giữ dài với lịch đổi pha và đối chiếu Scanner',async({page},info)=>{
+ await demo(page,false);
+ const desk=page.getByRole('region',{name:'Chu kỳ và kế hoạch giữ'});
+ await expect(desk).toContainText('Demo · không lưu');
+ await desk.getByRole('button',{name:'Đối chiếu tín hiệu'}).click();
+ await expect(desk.getByText(/Chỉ Scanner cấp vé/)).toBeVisible();
+ await page.getByRole('button',{name:'Tín hiệu theo thị trường',exact:true}).click();
+ await page.getByRole('button',{name:'Ngành và mã theo pha',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Ngành và mã theo pha',exact:true});
+ await panel.getByRole('button',{name:/Giữ 756 phiên/}).click();
+ await expect(panel).toContainText('Chưa đủ mẫu');
+ await panel.getByRole('button',{name:/Giữ 126 phiên/}).click();
+ await panel.locator('[data-phase="BULL"]').click();
+ await panel.getByRole('button',{name:/So cách thoát/}).click();
+ await expect(desk.getByLabel('Thời gian giữ')).toHaveValue('126');
+ await expect(desk.getByLabel('Đến pha')).toHaveValue('BULL');
+ await desk.getByRole('button',{name:'Bear mạnh → Bull',exact:true}).click();
+ await expect(desk.getByLabel('Qua pha trung gian')).toBeChecked();
+ await desk.getByLabel('Thời gian giữ').selectOption('60');
+ await desk.getByLabel('Từ pha').selectOption('');
+ await expect(desk.getByRole('table',{name:'Thoát sau khi đổi pha'})).toBeVisible();
+ await desk.getByRole('button',{name:'Mọi mã'}).click();
+ await desk.getByLabel('Lọc bảng đổi pha').fill('FPT');
+ await expect(desk.locator('tbody tr')).toHaveCount(2);
+ await desk.screenshot({path:info.outputPath('doi-pha-1440.png')});
+ await noOverflow(page);
+});

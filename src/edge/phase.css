@@ -24,3 +24,9 @@
 .ph-board .ph-compare .ph-pass {background:rgba(39,173,132,.14);box-shadow:inset 3px 0 #4cb799}
 .ph-board .ph-compare .ph-loss {background:rgba(202,77,91,.08)}
 .ph-board .ph-compare th:last-child,.ph-board .ph-compare th:nth-child(2) {width:16%}
+.radar .ph-board .ph-hold {margin:12px 0}
+.ph-hold button {flex:1;min-width:99px;line-height:1.6}
+.ph-hold small {display:block;font-size:12px;opacity:.85}
+.ph-board .ph-jump {color:#c4afff;background:#281f48;border-color:#6b5499}
+.ph-limit {padding:10px 14px;border-left:3px solid #b498f3;background:#1a2440}
+.ph-limit b {color:#ffd086}

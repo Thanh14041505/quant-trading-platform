@@ -1,0 +1,30 @@
+.cy-desk {margin:14px 0;scroll-margin-top:86px;padding:14px 18px;border:1px solid #2d4861;border-radius:14px;background:linear-gradient(115deg,#102a35,#111e32 45%,#151d34);color:#dbe7fa;font-size:13px;line-height:1.6;min-width:0}
+.cy-line,.cy-fields {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cy-line>div:first-child {margin-right:auto;font-size:15px}
+.cy-brief {padding:0 16px;border-left:2px solid #4fbfae;color:#71ecd1}
+.cy-desk small {display:block;color:#adc1da;font-size:12px}
+.cy-fields {margin:15px 0 10px;align-items:end}
+.cy-fields label {display:grid;gap:3px}
+.cy-fields label:has(input) {display:block;padding:6px 0}
+.cy-desk :is(button,select,input:not([type=checkbox])) {border:1px solid #364a66;background:#112338;border-radius:7px;color:#d1e3f8;padding:7px 10px;font:inherit}
+.cy-desk button {cursor:pointer}
+.cy-desk button:is(:hover,[aria-pressed=true],[aria-expanded=true]) {background:#124043;border-color:#58d3be;color:#73ffdb}
+.cy-line button:last-child {color:#d6c4ff;border-color:#7357a4;background:#30244a}
+.cy-desk summary {cursor:pointer;color:#86e3eb}
+.cy-desk p,.cy-fields span {color:#b8cbe3}
+.cy-desk .good {color:#62e7c4}
+.cy-desk .bad {color:#ff92a0}
+.cy-desk :is(strong,.cy-warn) {color:#ffcc78}
+.cy-metrics {display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cy-metrics>div {border-radius:9px;padding:12px;background:#0c1829;border-top:2px solid #5187c9}
+.cy-metrics>div:first-child {border-color:#50ddbf}
+.cy-metrics>div:last-child {border-color:#ee9667}
+.cy-metrics b {font-size:20px;display:block;font-variant-numeric:tabular-nums}
+.cy-scroll {overflow:auto;max-height:440px;margin:14px 0;border-radius:9px;border:1px solid #2e4059}
+.cy-scroll table {width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:13px}
+.cy-scroll :is(th,td) {background:#0d1929;padding:10px;text-align:left;border-bottom:1px solid #23334b}
+.cy-scroll th {position:sticky;top:0;background:#1b3048;z-index:1;white-space:nowrap}
+.cy-scroll td {min-width:78px;max-width:270px;vertical-align:top}
+.cy-scroll td:first-child {min-width:140px}
+.cy-scroll tr:hover td {background:#16263d}
+.cy-scroll td button {padding:2px 7px;color:#88d7ff}
