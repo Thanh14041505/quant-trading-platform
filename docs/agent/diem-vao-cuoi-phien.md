@@ -29,10 +29,16 @@ Vị trí bằng khoảng cách từ đáy đến giá đóng chia cho toàn bi�
 
 ## Dữ liệu và vận hành
 
-Worker tính trước phiên chốt, sau đó kiểm tra lịch sử. IndexedDB giữ kết quả gần nhất theo phiên bản DIEM-1, tách thật và Demo. Đối chiếu dấu vân tay đầu vào khi mở lại, tính lại khi giá, rổ, ngành hay cấu hình đổi. Ghép cơ bản và vé từ báo cáo hiện có sau khi đọc. Không ghi sổ giao dịch mới. Khi đang quét, thiếu dữ liệu, xem lại, Demo hoặc chưa chốt thì không dùng làm tín hiệu mới. Chỉ dùng rổ và ngành hiện tại. Các kỳ dài và lệnh ở các mã có thể chồng nhau. Chưa hiệu chỉnh hết thiên lệch chọn nhiều quy tắc, chưa kiểm định trên chu kỳ độc lập mới. Theo yêu cầu, bỏ mô phỏng danh mục chung.
+Worker tính trước phiên chốt, sau đó kiểm tra lịch sử. IndexedDB giữ kết quả gần nhất theo phiên bản DIEM-1.1, tách thật và Demo. Đối chiếu dấu vân tay đầu vào khi mở lại, tính lại khi giá, rổ, ngành hay cấu hình đổi. Ghép cơ bản và vé từ báo cáo hiện có sau khi đọc. Không ghi sổ giao dịch mới. Khi đang quét, thiếu dữ liệu, xem lại, Demo hoặc chưa chốt thì không dùng làm tín hiệu mới. Chỉ dùng rổ và ngành hiện tại. Các kỳ dài và lệnh ở các mã có thể chồng nhau. Chưa hiệu chỉnh hết thiên lệch chọn nhiều quy tắc, chưa kiểm định trên chu kỳ độc lập mới. Theo yêu cầu, bỏ mô phỏng danh mục chung.
 
 ## Kiểm tra với phiên 31/12/2026
 
 Giá VNDirect và cơ bản lưu cục bộ, cấu hình mặc định, không bổ sung giao dịch khối ngoại, tự doanh hoặc lịch cổ tức riêng. Quét 358 mã, 357 mã qua xác minh chuỗi giá, 3 thiếu nến và 13 không có khối lượng phiên chốt. Bảng có 341 mã, 247 mã có định giá khớp, 21 qua chất lượng ngành và ở vùng thấp. Chưa có mã chạm đủ điều kiện tích sản. VRE, MBS, CTR còn phải kiểm tra lại đáy và nến xác nhận.
 
 Có 52 mã xuất hiện mẫu hình, 3 lập được kế hoạch thử. GVR và PET vượt vùng. MST chạm vùng nhưng nhóm hồi về trung bình cùng pha trên cả rổ với cách mở trong vùng có 207 lệnh, trung bình ròng lần lượt −1,33%, −0,96%, −0,70%, −0,86% theo bốn kỳ. Không có kỳ đủ kiểm định để gợi ý cho MST. MSB có đà vượt đỉnh ngắn nhưng thiếu biên lãi/lỗ ròng, ABB còn đà, AAS thiếu ROE và ROA. Không dùng tên mã làm điều kiện. Không có vé trong vùng hay tín hiệu khớp kiểm định ở lần chạy này.
+
+## Đọc kiểm định cả rổ
+
+Mở **Kiểm định cả rổ** để chọn từng pha, kể cả khi không có mã chạm vùng. Trong 35 tổ hợp họ và pha trên cả rổ, chưa tổ hợp nào qua toàn bộ tiêu chí chọn trước ở lần đo trên. Hồi giữ EMA21 hoặc MA20 trong Bear có 125 lệnh, lãi ròng 0,51% nhưng kém chỉ số 0,15 điểm phần trăm và âm 0,06% khi nhân đôi chi phí. Rũ bỏ lấy lại hỗ trợ trong Bear mạnh lãi 3,26% trên 7 lệnh, chỉ có một đoạn dương.
+
+Trong bảng vị trí giá, chọn kỳ để đối chiếu trung bình, trung vị, tỷ lệ lãi, số cụm 20 phiên và ảnh hưởng của lệnh tốt nhất. Ví dụ với Bull mạnh, 56 lần hồi ở vùng thấp có đủ kết quả 252 phiên, trung bình 18,86% nhưng trung vị −3,42%. Một lệnh tăng gần 690% kéo trung bình lên. Điều này có thể xuất hiện cả khi xu hướng chung tốt, cần xem phân phối trước khi dùng kết quả.

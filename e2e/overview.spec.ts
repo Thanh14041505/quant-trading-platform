@@ -1473,6 +1473,10 @@ test('điểm vào cuối phiên dùng chung Tổng quan, Khuyến nghị và Sc
  const board=page.getByRole('region',{name:'Điểm vào cuối phiên'});
  await expect(board).toContainText('8 mã');
  await expect(board).toContainText('Chỉ xem lại');
+ await board.getByText(/Kiểm định cả rổ · 7 họ T/).click();
+ await board.getByRole('button',{name:'2 năm',exact:true}).click();
+ await expect(board.getByRole('columnheader',{name:'Bỏ lệnh tốt nhất'})).toBeVisible();
+ await board.getByText(/Kiểm định cả rổ · 7 họ T/).click();
  await board.getByRole('button',{name:'Tra cả rổ',exact:true}).click();
  const table=board.getByRole('table',{name:'Đối chiếu T+ và tích sản'});
  await expect(table.locator('tbody tr')).toHaveCount(8);

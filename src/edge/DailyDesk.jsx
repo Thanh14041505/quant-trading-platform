@@ -23,14 +23,46 @@ const filterNames={t:'T+ và đà tăng',hold:'Tích sản',low:'Chất lượng
 const viewRows=(rows,key)=>rows.filter(r=>key==='all'||(key==='t'&&r.tier<7)||(key==='hold'&&r.hold.quality)||
  (key==='low'&&r.location.nearLow&&r.hold.quality)||(key==='high'&&r.location.high)||(key==='signal'&&r.trigger)||
  (key==='ticket'&&r.ticket)||(key==='touch'&&r.best?.touch)||(key==='accumulate'&&r.holdNow));
+const thin=t=>t.n<12||t.blocks<4;
+const horizons={60:'3 tháng',126:'6 tháng',252:'1 năm',504:'2 năm',756:'3 năm',trend:'Theo MA50'};
+function PhaseReview({result}){
+ const [phase,set]=useState(result.phase),[term,hold]=useState('252');
+ const active=result.review.find(x=>x.phase===phase)??result.review[0];
+ return <details className="ed-help">
+  <summary>Kiểm định cả rổ · 7 họ T+ và 3 vị trí giá trong 5 pha</summary>
+  <div className="ed-controls">{result.review.map(x=><button key={x.phase} aria-pressed={active.phase===x.phase}
+   onClick={()=>set(x.phase)}>{phaseNames[x.phase]}{result.phase===x.phase?' · phiên chốt':''}</button>)}</div>
+  <h4>T+ · Chọn cách mua và hạn bán trước từng đoạn</h4>
+  <p>Chỉ tính lệnh ở đoạn tiếp sau khi chọn được cách vào và kỳ bán. “Bỏ qua” nghĩa là không có lệnh kiểm tra. Mỗi họ được đo trên cả rổ, chưa xét giá của mã hôm nay.</p>
+  <table><thead><tr><th>Họ chiến thuật</th><th>Lệnh / cụm</th><th>Ròng</th><th>Phí ×2</th><th>Hơn chỉ số</th><th>Đoạn lãi</th><th>Qua kiểm định</th></tr></thead>
+   <tbody>{active.families.map(t=><tr key={t.family}>
+    <td>{t.title}</td><td>{t.fit.n} / {t.fit.blocks}</td><td className={sign(t.fit.net)}>{pct(t.fit.net)}</td>
+    <td className={sign(t.fit.stress)}>{pct(t.fit.stress)}</td><td className={sign(t.fit.excess)}>{pct(t.fit.excess).replace('%',' đpt')}</td>
+    <td>{t.positive}/3</td><td className={t.passed?'up':''}>{t.passed?styles[t.style]+' · T+'+t.h:!t.fit.n?'Bỏ qua':thin(t.fit)?'Mẫu mỏng':'Chưa đạt'}</td>
+   </tr>)}</tbody></table>
+  <h4>Hồi tại hỗ trợ · T+10 hay giữ dài?</h4>
+  <div className="ed-controls">{Object.entries(horizons).map(([key,label])=><button key={key} aria-pressed={term===key} onClick={()=>hold(key)}>{label}</button>)}</div>
+  <p>Tính riêng các lần hồi có cùng pha và vị trí trong biên dài hạn. Chỉ xét giá và thanh khoản, mua ở mở cửa kế tiếp. Hai cột ròng dùng cùng lần mua. Ba cột cuối chỉ tính cho cách giữ dài.</p>
+  <table><thead><tr><th>Vị trí</th><th>Cặp / cụm</th><th>Ròng T+10</th><th>Ròng giữ</th><th>Trung vị</th><th>Bỏ lệnh tốt nhất</th><th>Tỷ lệ lãi</th></tr></thead>
+   <tbody>{active.structure.map(({family,pairs})=>{
+    const t=pairs.find(v=>String(v.term)===term);
+    return <tr key={family}>
+     <td>{{low:'Gần đáy',mid:'Giữa biên',high:'Neo cao'}[family]}</td>
+     <td>{t.n} / {t.blocks}{thin(t)&&<small className="amber">Mẫu mỏng</small>}</td>
+     {[t.short,t.long,t.median,t.trimmed].map((v,i)=><td key={i} className={sign(v)}>{pct(v)}</td>)}<td>{pct(t.won)}</td>
+    </tr>;
+   })}</tbody></table>
+  <p>Mỗi cụm dài 20 phiên. Kỳ giữ có thể chồng nhau, nhiều mã cùng tăng trong một nhịp. Nếu trung bình cao nhưng trung vị thấp, hãy kiểm tra ảnh hưởng của lệnh tốt nhất. Chưa kiểm tra chất lượng doanh nghiệp tại ngày mua trong quá khứ.</p>
+ </details>;
+}
 function PairTable({items,h,source}){
  return <div className="ed-pairs">
   <h4>So trên cùng lần mua · {sources[source]}</h4>
-  <table><thead><tr><th>Giữ tiếp</th><th>Cặp</th><th>T+{h}</th><th>Giữ</th></tr></thead>
+  <table><thead><tr><th>Giữ tiếp</th><th>Cặp / cụm</th><th>T+{h}</th><th>Giữ</th><th>Trung vị giữ</th></tr></thead>
    <tbody>{items.map(t=><tr key={t.term}><td>{t.term==='trend'?'Theo MA50':t.term+' phiên'}</td>
-    <td>{t.n}</td><td className={sign(t.short)}>{pct(t.short)}</td><td className={sign(t.long)}>{pct(t.long)}</td></tr>)}</tbody>
+    <td className={thin(t)?'amber':''}>{t.n} / {t.blocks}</td><td className={sign(t.short)}>{pct(t.short)}</td><td className={sign(t.long)}>{pct(t.long)}</td><td className={sign(t.median)}>{pct(t.median)}</td></tr>)}</tbody>
   </table>
-  <small>Giữ đến hạn, hoặc bán sau hai lần đóng dưới MA50, tối đa 252 phiên. Mỗi dòng chỉ tính các cặp đã đủ thời gian.</small>
+  <small>Giữ đến hạn, hoặc bán sau hai lần đóng dưới MA50, tối đa 252 phiên. Mỗi dòng chỉ tính các cặp đã đủ thời gian. Màu vàng khi dưới 12 cặp hoặc 4 cụm 20 phiên.</small>
  </div>;
 }
 function Proof({plan:p}){
@@ -170,6 +202,7 @@ export function EntryBoard({rows,result,ready,onOpen,demo,stale,status,compact=f
    </div>
    {opened&&<Detail key={opened.symbol} r={opened} ready={ready} onOpen={onOpen}/>}
   </>}
+  {!compact&&result.review&&<PhaseReview result={result}/>}
   <details className="ed-help"><summary>Đọc tín hiệu, điều kiện và giới hạn</summary>
    <p>Đơn vị đồng. Dùng nến ngày đã chốt. Vị trí từ 0 đến 100% trong biên 756 phiên, dùng 504 khi thiếu. Gần đáy ≤25%, neo cao ≥80%. Đạt chất lượng theo ngành vẫn cần dư địa định giá, động lượng kinh doanh, nền và tín hiệu xác nhận. Hỗ trợ thấp dùng đáy 20 phiên trước. Vùng theo xu hướng dùng MA20, cần giữ MA20 tuần và tháng.</p>
    <p>Mua thử ở phiên kế trong vùng, hoặc mở cao rồi lùi qua biên trên một bước giá. Cách thứ ba chờ xác nhận thêm một phiên rồi vào mở cửa sau đó. Không đuổi giá. Cùng nến chạm SL và TP thì tính SL trước. Chạm SL trước T+3 phải chờ lần mở cửa bán được, hoãn khi khóa sàn.</p>

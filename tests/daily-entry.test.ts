@@ -4,7 +4,7 @@ import {defaults as settings} from '../src/model';
 import {demoSeries} from '../src/quant/demo-data';
 import {computeFeatures} from '../src/quant/indicators';
 import {dailyRows,longRead} from '../src/edge/daily-board.mjs';
-import {collectTrades,confirms,dailyStudy,locationOf,terms,validate} from '../src/edge/daily-study.mjs';
+import {collectTrades,confirms,dailyStudy,locationOf,terms,validate,phaseReview} from '../src/edge/daily-study.mjs';
 
 const day='2026-12-31';
 const fact={day,ratioDate:day,quality:true,momentum:.12,roe:.18,ratio:.65,valueCeiling:30000,metric:'pe'};
@@ -109,4 +109,16 @@ test('vé dùng rủi ro của mã và kỳ theo vé, không lấy kỳ và SL c
  assert.ok(a.ticket.risk.rate>45&&a.ticket.risk.rate<55);
  assert.equal(a.best.risk.rate,25);
  assert.equal(dailyRows(data,input)[0].ticket.risk,null);
+});
+
+test('so vị trí giá trong từng pha dùng cùng cặp, nêu tác động của lệnh ngoại lệ',()=>{
+ const events=[-3,-2,80,99].map((net,i)=>({phase:'STRONG_BULL',symbol:'AAA',family:'low',start:i*21,
+  out:{10:{net:2+i},...(i<3?{252:{net}}:{})}}));
+ const report=phaseReview([],events,[10,20,30,40]);
+ assert.equal(report.length,5);
+ assert.equal(report[0].families.length,7);
+ const pair=report[0].structure[0].pairs.find(t=>t.term===252)!;
+ assert.deepEqual([pair.n,pair.blocks,pair.short,pair.long,pair.median,pair.trimmed],[3,3,3,25,-2,-2.5]);
+ assert.equal(report[4].structure[0].pairs[2].n,0);
+ assert.equal(report[0].structure[2].pairs[2].n,0);
 });

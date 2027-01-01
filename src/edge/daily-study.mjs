@@ -8,9 +8,10 @@ import {boardFor} from '../entry-pricing';
 import {prepare,mean} from './signals.mjs';
 import {dailySetups,reversalPlans,playReversal} from './reversal-model.mjs';
 import {preparePhase,holding} from './phase-leaders.mjs';
+import {median} from '../research/market.mjs';
 import {cutsFor} from './selection.mjs';
 
-export const edition='DIEM-1';
+export const edition='DIEM-1.1';
 export const terms=[3,5,10,20],longTerms=[60,126,252,504,756,'trend'];
 export const styles={open:'Mở trong vùng',pullback:'Chờ lùi trong phiên',confirm:'Xác nhận thêm 1 phiên'};
 const wanted=new Set(Object.values(dailySetups).flatMap(s=>s.ids));
@@ -114,7 +115,10 @@ function paired(rows,style,h){
  const own=rows.filter(r=>r.style===style);
  return longTerms.map(term=>{
   const both=own.filter(t=>t.out[term]);
-  return {term,n:both.length,short:mean(both.map(t=>t.out[h].net)),long:mean(both.map(t=>t.out[term].net))};
+  const values=both.map(t=>t.out[term].net),n=values.length,avg=mean(values);
+  return {term,n,blocks:new Set(both.map(t=>Math.floor(t.start/20))).size,
+   short:mean(both.map(t=>t.out[h].net)),long:avg,median:median(values),
+   trimmed:n>1?(n*avg-Math.max(...values))/(n-1):null,won:n?100*values.filter(v=>v>0).length/n:null};
  });
 }
 
@@ -210,6 +214,7 @@ export function dailyStudy({index,quotes,settings,quick=false},progress=()=>{}){
  }
  if(!quick){enrich(current,events,cuts);compareStructure(current,history);}
  return {day,phase:phases.at(-1),current,issues,quick,version:edition,total:quotes.length,
+  review:quick?null:phaseReview(events,history,cuts),
   validation:cuts.slice(0,3).map(i=>date(index[i])),events:events.length};
 }
 
@@ -257,4 +262,19 @@ export function compareStructure(rows,past){
   const level=samples.findIndex(t=>t.length>=12&&new Set(t.map(v=>Math.floor(v.start/20))).size>=4);
   r.structure={level:level<0?2:level,paired:paired(samples[level<0?2:level],undefined,10)};
  }
+}
+
+// Tóm tắt cả những họ chưa có tín hiệu hôm nay. Chỉ gửi số liệu gộp về giao diện.
+export function phaseReview(events,history,cuts){
+ const phases=['STRONG_BULL','BULL','SIDEWAYS','BEAR','STRONG_BEAR'];
+ const groups=indexByGroup(events),past=indexByGroup(history);
+ return phases.map(phase=>{
+  const basket=family=>groupKeys({phase,family})[2];
+  const families=Object.entries(dailySetups).map(([family,s])=>{
+   const {fit,passed,positive,next}=validate(groups.get(basket(family))??[],cuts);
+   return {family,title:s.title,fit,passed,positive,style:next?.style,h:next?.h};
+  });
+  const structure=['low','mid','high'].map(family=>({family,pairs:paired(past.get(basket(family))??[],undefined,10)}));
+  return {phase,families,structure};
+ });
 }
