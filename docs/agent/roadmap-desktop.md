@@ -1,5 +1,7 @@
 # QuantLens desktop · Hướng dẫn quy trình và kiểm định
 
+Phạm vi dưới đây là những mốc đã triển khai. Đọc thứ tự ưu tiên hiện tại trước khi làm tiếp. Xem [nhu cầu người dùng](nhu-cau.md) và [đối chiếu cơ hội trong pha giảm](doi-chieu-co-hoi.md).
+
 
 ## Lưu dữ liệu theo phiên và kiểm định cả rổ desktop
 

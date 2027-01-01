@@ -1,8 +1,8 @@
 # QuantLens: tài liệu cho AI agent
 
-> Xác minh lần cuối: 01/01/2027 ([kỳ giữ dài, đổi pha và đối chiếu vé](docs/agent/nganh-theo-pha.md)). Trước đó 31/12/2026 ([khung desktop, đi nhanh, tóm tắt phiên và bảng gọn](docs/agent/giao-dien.md)). Trước đó 31/12/2026 ([ngành và mã theo pha, tham chiếu định giá trễ](docs/agent/nganh-theo-pha.md)). Trước đó 31/12/2026 ([kiểm định Top 5, cách bán theo họ và tích sản](docs/agent/thich-ung.md)). Trước đó 31/12/2026 ([ưu tiên tín hiệu, ma trận cả rổ và kiểm tra theo cụm](docs/agent/tin-hieu.md)). Trước đó 31/12/2026 ([tự tải cơ bản và định giá](docs/agent/tu-dong-co-ban.md)). Trước đó 31/12/2026 ([tín hiệu 88 quy tắc theo mã, ngành và thị trường](docs/agent/tin-hieu.md)). Trước đó 30/12/2026 (sửa import Coach trên Windows, [lịch chạy nền, cảnh báo, chuyển máy](docs/agent/roadmap-desktop.md)). Trước đó 30/12/2026 ([hồ sơ và hiệu quả thực hiện](docs/agent/roadmap-desktop.md)). Trước đó 30/12/2026 ([luận điểm, định giá và phân bổ](docs/agent/roadmap-desktop.md)). Trước đó 30/12/2026 ([đối chứng T+](docs/agent/roadmap-desktop.md)). Trước đó 30/12/2026 ([kho phiên và kiểm định](docs/agent/roadmap-desktop.md)). Trước đó 30/12/2026 ([đối chứng chọn trước, ưu tiên và nhật ký cá nhân, tích sản và giải ngân, ma trận 80 chiến thuật, độ phủ, rổ đối chứng](docs/agent/kiem-chung.md)). Trước đó 30/12/2026 (hồ sơ T+ và tích sản theo phiên, lịch quyền và ngày định giá). Trước đó 30/12/2026 (cơ bản được trễ tối đa 2 phiên). Trước đó 30/12/2026 (mã lọc vì thanh khoản/giá không còn bị tính là thiếu dữ liệu). Trước đó 29/12/2026 (mốc D1 15:00, chuyển sàn theo QĐ 122, cách chấm mã không khớp của “Nên xem trước”; kết quả theo nguồn P0.1). Trước đó 28/12/2026, đối chiếu giao diện 7 workspace desktop trên nền `bd9247b`. Đã đối chiếu thêm cấu hình rổ 24/358 mã và rổ Backtest 204 mã khi bổ sung L14, THD, HTN và VCP.
+> Xác minh lần cuối: 01/01/2027 ([nhu cầu người dùng và đối chiếu cơ hội trong pha giảm](docs/agent/nhu-cau.md)). Trước đó 01/01/2027 ([kỳ giữ dài, đổi pha và đối chiếu vé](docs/agent/nganh-theo-pha.md)). Trước đó 31/12/2026 ([khung desktop, đi nhanh, tóm tắt phiên và bảng gọn](docs/agent/giao-dien.md)). Trước đó 31/12/2026 ([ngành và mã theo pha, tham chiếu định giá trễ](docs/agent/nganh-theo-pha.md)). Trước đó 31/12/2026 ([kiểm định Top 5, cách bán theo họ và tích sản](docs/agent/thich-ung.md)). Trước đó 31/12/2026 ([ưu tiên tín hiệu, ma trận cả rổ và kiểm tra theo cụm](docs/agent/tin-hieu.md)). Trước đó 31/12/2026 ([tự tải cơ bản và định giá](docs/agent/tu-dong-co-ban.md)). Trước đó 31/12/2026 ([tín hiệu 88 quy tắc theo mã, ngành và thị trường](docs/agent/tin-hieu.md)). Trước đó 30/12/2026 (sửa import Coach trên Windows, [lịch chạy nền, cảnh báo, chuyển máy](docs/agent/roadmap-desktop.md)). Trước đó 30/12/2026 ([hồ sơ và hiệu quả thực hiện](docs/agent/roadmap-desktop.md)). Trước đó 30/12/2026 ([luận điểm, định giá và phân bổ](docs/agent/roadmap-desktop.md)). Trước đó 30/12/2026 ([đối chứng T+](docs/agent/roadmap-desktop.md)). Trước đó 30/12/2026 ([kho phiên và kiểm định](docs/agent/roadmap-desktop.md)). Trước đó 30/12/2026 ([đối chứng chọn trước, ưu tiên và nhật ký cá nhân, tích sản và giải ngân, ma trận 80 chiến thuật, độ phủ, rổ đối chứng](docs/agent/kiem-chung.md)). Trước đó 30/12/2026 (hồ sơ T+ và tích sản theo phiên, lịch quyền và ngày định giá). Trước đó 30/12/2026 (cơ bản được trễ tối đa 2 phiên). Trước đó 30/12/2026 (mã lọc vì thanh khoản/giá không còn bị tính là thiếu dữ liệu). Trước đó 29/12/2026 (mốc D1 15:00, chuyển sàn theo QĐ 122, cách chấm mã không khớp của “Nên xem trước”; kết quả theo nguồn P0.1). Trước đó 28/12/2026, đối chiếu giao diện 7 workspace desktop trên nền `bd9247b`. Đã đối chiếu thêm cấu hình rổ 24/358 mã và rổ Backtest 204 mã khi bổ sung L14, THD, HTN và VCP.
 
-File này là cửa vào duy nhất. Đọc hết file này, rồi chỉ mở tài liệu trong `docs/agent/` đúng với việc đang làm.
+Đọc hết file này và [nhu cầu người dùng](docs/agent/nhu-cau.md) để hiểu mục tiêu, các vướng mắc và phần đã hoãn. Sau đó chỉ mở tài liệu liên quan đến việc đang làm.
 
 ## 0. Luật bắt buộc
 
@@ -26,7 +26,7 @@ QuantLens là app web để Thanh (developer, chủ dự án) tự nghiên cứu
 4. Trạng thái thị trường hiện tại hợp chiến thuật nào, mã nào.
 5. Mã đang giữ cần làm gì.
 
-**Pain point:** workspace chạy rời nhau, phải tự ghép; Tổng quan và Khuyến nghị cần nhiều thông tin hơn mà vẫn dễ đọc, đẹp; chiến thuật và tín hiệu trùng nhau, cần gom nhóm và chú thích; cái gì bỏ hay tinh gọn được thì đề xuất.
+**Nhu cầu cốt lõi.** Sau một lần quét, người dùng muốn biết mã nào đáng xem, tín hiệu nào vừa báo, hợp ngành và pha nào, vào và thoát ra sao, còn thiếu gì. Hỗ trợ cả T+ và tích sản. Ưu tiên mới nhất là tìm cơ hội kể cả trong Bear mạnh, tách điểm tổng và cổng chung khỏi phép tìm tín hiệu và backtest gốc. Cần giải thích được chênh lệch giữa cơ hội, vé Scanner và kết quả khớp. Xem [toàn bộ vướng mắc, màn hình, việc còn thiếu và tiêu chí nghiệm thu](docs/agent/nhu-cau.md).
 
 ## 2. Mô hình trong đầu
 
@@ -51,7 +51,7 @@ Ba "đường" độc lập, đừng trộn:
 
 ## 3. Vì sao hay "không có mã mua" (hiểu trước khi sửa)
 
-Với cấu hình mặc định, khi VNINDEX được chấm `BEAR` hoặc `STRONG_BEAR` thì **không có mã nào ra READY/PROBE**. Đây là thiết kế, không phải lỗi:
+Với cấu hình mặc định, khi VNINDEX được chấm `BEAR` hoặc `STRONG_BEAR` thì **không có mã nào ra READY/PROBE**. Đây là hành vi hiện tại của đường cấp vé. Người dùng muốn thay đổi cách tìm và đánh giá cơ hội. Không dừng phân tích cổ phiếu khi gặp pha yếu. Xem [đối chiếu tháng 7](docs/agent/doi-chieu-co-hoi.md).
 
 - Focus không cấp READY khi thị trường yếu; thăm dò sớm tại hỗ trợ bị tắt ở BEAR; thăm dò ngược xu hướng cần `allowCountertrend` (mặc định tắt).
 - Đường cấu trúc (mẫu hình) cũng bị gắn cổng `policy` ở BEAR.
@@ -79,6 +79,8 @@ Người mới: đọc [hướng dẫn](docs/agent/huong-dan.md) trước, nó c
 
 | Việc | Tài liệu |
 | --- | --- |
+| Mục đích, vướng mắc, ưu tiên và phần hoãn | [nhu-cau.md](docs/agent/nhu-cau.md) |
+| Đối chiếu tín hiệu hồi với quyết định Scanner | [doi-chieu-co-hoi.md](docs/agent/doi-chieu-co-hoi.md) |
 | Hướng dẫn theo tình huống, làm từng mục backlog | [huong-dan.md](docs/agent/huong-dan.md) |
 | Cấu trúc, state, worker, điều hướng | [kien-truc.md](docs/agent/kien-truc.md) |
 | Kiểu dữ liệu lõi | [mo-hinh-du-lieu.md](docs/agent/mo-hinh-du-lieu.md) |
@@ -107,7 +109,7 @@ Người mới: đọc [hướng dẫn](docs/agent/huong-dan.md) trước, nó c
 ## 6. Bất biến không được phá
 
 1. Nghiên cứu (backtest, Family Lab, thẻ mã, "Nên xem trước") **không đổi cổng mua, không đổi logic BÁN/GIỮ**.
-2. Gợi ý mua phải tôn trọng cổng thị trường.
+2. Tách phát hiện cơ hội và mô phỏng gốc khỏi quyết định cấp vé. Pha và điểm là thông tin để đối chiếu, không được âm thầm loại cơ hội gốc. Vé hiện hành vẫn theo chính sách Scanner tới khi thay đổi có đối chứng.
 3. Thiếu dữ liệu ghi là thiếu; không coi là xấu, không điền 0, không nội suy, không kéo giá phiên trước.
 4. Không nhìn trước tương lai: chỉ dùng nến đã chốt (15:00 giờ VN), pivot chỉ dùng sau nến xác nhận, tuần/tháng chỉ dùng kỳ đã đóng, tín hiệu khớp từ phiên sau.
 5. Có tính phí, thuế, trượt giá, bước giá, trần sàn và T+.

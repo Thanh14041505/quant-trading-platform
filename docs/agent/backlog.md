@@ -1,5 +1,18 @@
 # Backlog và vấn đề mở
 
+## Thứ tự hiện tại · 01/01/2027
+
+Đọc [nhu cầu và tiêu chí nghiệm thu](nhu-cau.md) trước khi chọn việc. Ưu tiên dưới đây thay cho thứ tự cũ P0.2.
+
+1. **P0.** Cùng một tập cơ hội cho phiên thật và backtest trước khi xét pha và điểm tổng. Đo riêng từng ảnh hưởng, kể cả trong Bear mạnh. [Đối chiếu tháng 7](doi-chieu-co-hoi.md) đã xác nhận tắt một cổng còn vướng các điều kiện khác. Chưa đổi quyền mua.
+2. **P0.** Kiểm định 88 quy tắc với kỳ giữ dài, cách thoát theo họ, chọn T+ hoặc Hold, so danh mục cùng vốn và tái đầu tư.
+3. **P1.** Ngành dẫn sau đảo pha, định giá và tín hiệu, điều kiện giữ, giảm và thoát vị thế.
+4. **P2.** Chấm dự báo đã phát bằng sổ có sẵn. Hoãn hiệu quả cá nhân và đồng bộ đa thiết bị. Không ưu tiên mobile, phục dựng rổ ngành và mã hủy niêm yết. Tiếp tục tự tải dữ liệu cơ bản và ngành qua API.
+
+## Đối chiếu cũ để tra cứu
+
+Các trạng thái bên dưới thuộc mốc 27/12. Khi chọn việc hãy đối chiếu thêm [kiểm định desktop](kiem-chung.md), [Radar 88 quy tắc](tin-hieu.md), [kiểm định thích ứng](thich-ung.md) và [kỳ giữ dài](nganh-theo-pha.md).
+
 Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa là đã có nền để tái dùng.
 
 | Mã | Việc | Trạng thái | Đã có | Còn thiếu | Xong khi |
@@ -29,11 +42,7 @@ Trạng thái đối chiếu với code ngày 27/12/2026. "Một phần" nghĩa 
 
 - 10 file trong `src/` app không chạy tới ([danh sách](giao-dien.md#code-app-không-chạy-tới)); ứng viên tinh gọn theo pain point của chủ dự án, cần hỏi trước khi xóa.
 
-## Đề xuất thứ tự
-
-1. P0.2.
-
-## Chưa xác minh
+## Chưa xác minh tại mốc 27/12/2026
 
 - Playwright (`npm run test:ui`) chưa chạy khi viết tài liệu này.
 - Nguồn dữ liệu thật (VNDirect, VPS, CafeF, CRQuant) chưa gọi thử.

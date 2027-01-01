@@ -1,5 +1,7 @@
 # Giao diện: màn nào dựng từ file nào
 
+Ưu tiên giao diện desktop dễ tra cứu từ cả rổ đến một mã, giữ điều kiện lọc khi xem bằng chứng. Xem [nhu cầu người dùng](nhu-cau.md) và [đối chiếu cơ hội trong pha giảm](doi-chieu-co-hoi.md).
+
 Liên quan: [workspace](workspace.md) · [kiến trúc](kien-truc.md) · [bản đồ file](ban-do-file.md)
 
 Cây lập tự động từ các lệnh `import` (cả nạp lười), chỉ gồm file `.tsx`/`.jsx`, sâu tối đa 3 tầng. Có import **không** đồng nghĩa luôn hiển thị: nhiều khối chỉ hiện theo tab hoặc điều kiện. `↑` là file đã liệt kê phía trên trong cùng cây.
