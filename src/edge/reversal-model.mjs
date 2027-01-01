@@ -19,6 +19,14 @@ export const setups={
  flow:{title:'Phân kỳ có dòng tiền',ids:['DIV_WATCH','FLOW_DIVERGENCE_RECLAIM','BASE_RSI','BASE_MACD','BASE_MFI','BASE_CMF'],low:5,buffer:.25,cap:30,days:15,
   confirm:'Đóng tăng và CMF20 cải thiện so với 5 phiên trước.',target:'Đỉnh 30 phiên trước'},
 };
+// Hai giả thuyết theo đà chỉ dùng ở bảng cuối phiên. Giữ nguyên phạm vi kiểm định HOI-1.
+export const dailySetups={
+ ...setups,
+ pull:{title:'Giữ EMA21 hoặc MA20',ids:['EMA21','SMA20'],low:5,buffer:.2,cap:60,days:10,
+  confirm:'Giá hồi trên đường đang tăng, giữ MA50 và tăng nhanh hơn VNINDEX trong 20 phiên.',target:'Đỉnh 60 phiên trước'},
+ drive:{title:'Đà tăng vượt đỉnh 5 phiên',ids:['DRIVE5'],low:3,buffer:.2,cap:120,days:10,
+  confirm:'Vượt đỉnh 5 phiên trên MA20 tăng, RS20 dương, khối lượng từ 1,2 lần bình quân 20 phiên trước.',target:'Đỉnh 120 phiên trước'},
+};
 const minimum=(x,i,n)=>Math.min(...x.slice(i-n+1,i+1));
 const maximum=(x,i,n)=>Math.max(...x.slice(i-n+1,i+1));
 const day=b=>vnDateFromUnix(b.time);
@@ -30,20 +38,24 @@ export function shockAt({a,f},i){
   b.low<=minimum(f.low,i-2,20)&&c.close>Math.max(c.open,b.close,(b.high+b.low)/2);
 }
 
-export function reversalPlans(data,i,symbol,ids,settings){
+export function reversalPlans(data,i,symbol,ids,settings,benchmark=null){
  const {a,f}=data,b=a[i];
  if(i<60||!(b?.volume>0))return [];
  const seen=new Set(ids);
  if(shockAt(data,i))seen.add('SHOCK_RECLAIM');
- const candidates=Object.entries(setups).filter(([,spec])=>spec.ids.some(id=>seen.has(id)));
+ const j=i+data.off,rs=benchmark&&b.close/a[i-20].close>benchmark[j].close/benchmark[j-20].close;
+ const pivot=benchmark?maximum(f.high,i-1,5):null;
+ if(benchmark&&i>=120&&rs&&b.close>pivot&&b.close>f.ma20[i]&&f.ma20[i]>f.ma20[i-5]&&b.volume>=1.2*f.volMa20[i-1])seen.add('DRIVE5');
+ const candidates=Object.entries(benchmark?dailySetups:setups).filter(([,spec])=>spec.ids.some(id=>seen.has(id)));
  if(!candidates.length)return [];
  const atr=f.atr14[i],price=b.close,prev=a[i-1],support=minimum(f.low,i-1,10);
  const confirmed={
+  pull:!!rs&&price>f.ma50[i],drive:seen.has('DRIVE5'),
   shock:shockAt(data,i),spring:price>support&&price>=(b.high+b.low)/2,
   demand:price>prev.high,mean:price>prev.close&&Number.isFinite(f.bbLower[i])&&price>=f.bbLower[i],
   flow:price>prev.close&&Number.isFinite(f.cmf20[i])&&Number.isFinite(f.cmf20[i-5])&&f.cmf20[i]>f.cmf20[i-5],
  };
- const anchors={shock:(prev.high+prev.low)/2,spring:support,demand:prev.high,mean:f.bbLower[i],flow:prev.close};
+ const anchors={pull:seen.has('SMA20')?f.ma20[i]:data.ema21?.[i],drive:pivot,shock:(prev.high+prev.low)/2,spring:support,demand:prev.high,mean:f.bbLower[i],flow:prev.close};
  const board=boardFor(settings,symbol,day(b)),rules=limitsFor('PROBE',settings,board);
  const value=a.slice(i-19,i+1).reduce((t,bar)=>t+bar.close*bar.volume,0)/20;
  const floor=liquidityFloor('entry',settings.minValue*1e6);
@@ -68,7 +80,7 @@ export function reversalPlans(data,i,symbol,ids,settings){
  });
 }
 
-export function playReversal(plan,data,i,index,symbol,settings,retest=false){
+export function playReversal(plan,data,i,index,symbol,settings,retest=false,horizon=dailySetups[plan.family]?.days){
  if(!plan.eligible)return {state:'blocked'};
  const {a,off}=data,j=i+1,b=a[j],{zone,stop,target,shares}=plan;
  if(!b)return {state:'new'};
@@ -92,7 +104,7 @@ export function playReversal(plan,data,i,index,symbol,settings,retest=false){
   const hit=firstTouch(bar,stop,target);
   if(elapsed<3&&hit?.barrier==='SL'){breach=true;queued=true;}
   // Nếu vi phạm khi hàng chưa về thì thoát ở lần mở cửa bán được, kể cả đã hồi.
-  const expired=elapsed>=setups[plan.family].days;
+  const expired=elapsed>=horizon;
   const reason=queued?'Chờ bán SL':expired?'Hết hạn':hit?.barrier;
   const price=queued||expired?bar.open:hit?.price;
   if(elapsed>=3&&reason&&!lockedSide(bar,a[k-1].close,venue,'SELL')){

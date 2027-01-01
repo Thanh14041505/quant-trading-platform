@@ -106,6 +106,7 @@ const ScanRelativeCell = lazy(() =>
 const StrengthCell = lazy(() =>
   import('./workspace/ScannerWidgets').then((m) => ({ default: m.StrengthCell })),
 );
+const DailyDesk = lazy(() => import('./edge/DailyDesk.jsx'));
 const CycleDesk = lazy(() => import('./edge/CycleDesk.jsx'));
 const Overview = lazy(() => import('./overview/Overview').then((m) => ({ default: m.Overview })));
 const FocusPanel = lazy(() => import('./FocusPanel').then((m) => ({ default: m.FocusPanel })));
@@ -1360,6 +1361,15 @@ export function App() {
                 </details>
               )}
             </>
+          )}
+          {!scanWorking && analyses.length > 0 && (
+            <ScreenBoundary>
+              <DailyDesk feeds={feeds} scope={scanScope} membership={sectorContext.membership}
+                settings={settings} demo={mode === 'demo'} research={research} ready={availableCharts}
+                visible={overview || screen === 'recommend' || (screen === 'scanner' && !selected)}
+                compact={screen === 'scanner'} paused={!!scanIssue}
+                onOpen={overview ? openOverviewChart : screen === 'scanner' ? select : openRecommended} />
+            </ScreenBoundary>
           )}
           {(overview || screen === 'recommend') && !scanWorking && analyses.length > 0 && (
             <ScreenBoundary>

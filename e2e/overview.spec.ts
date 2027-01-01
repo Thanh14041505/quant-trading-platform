@@ -1467,3 +1467,24 @@ test('kế hoạch đảo chiều so cách khớp, tra tín hiệu và đọc l�
  await expect(panel.getByText('Đã đọc bản lưu trên máy.',{exact:true})).toBeVisible();
  await noOverflow(page);
 });
+
+test('điểm vào cuối phiên dùng chung Tổng quan, Khuyến nghị và Scanner, không phát vé từ Demo',async({page})=>{
+ await demo(page,false);
+ const board=page.getByRole('region',{name:'Điểm vào cuối phiên'});
+ await expect(board).toContainText('8 mã');
+ await expect(board).toContainText('Chỉ xem lại');
+ await board.getByRole('button',{name:'Tra cả rổ',exact:true}).click();
+ const table=board.getByRole('table',{name:'Đối chiếu T+ và tích sản'});
+ await expect(table.locator('tbody tr')).toHaveCount(8);
+ await board.getByLabel('Mã cần xem').fill('FPT, SSI');
+ await expect(table.locator('tbody tr')).toHaveCount(2);
+ await board.getByRole('button',{name:'Xem điểm vào FPT'}).click();
+ await expect(board.getByRole('region',{name:'Luận điểm FPT'})).toContainText('Demo không dùng báo cáo thật');
+ await page.goto('/#recommend');
+ await expect(board.getByRole('region',{name:'Luận điểm FPT'})).toBeVisible();
+ await board.getByRole('button',{name:/Chất lượng gần đáy ·/}).click();
+ await expect(board).toContainText('Chưa có mã thỏa bộ lọc');
+ await page.goto('/#scanner-list');
+ await expect(board).toContainText('Vé Scanner trong vùng 0');
+ await noOverflow(page);
+});
