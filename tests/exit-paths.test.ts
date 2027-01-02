@@ -136,3 +136,13 @@ test('đối chứng cổng yếu dùng đúng pha Scanner và tách chờ khỏ
  assert.deepEqual([wait.pending,wait.added,wait.watch.closed,wait.watch.avg],[2,0,1,2]);
  assert.deepEqual([extra.added,extra.pending,extra.extra.closed],[2,0,1]);
 });
+
+test('lưu riêng nhịp hồi một lần cùng mã cùng ngày, không đè sổ T+ và Hold',()=>{
+ const candidate={normal:plan,origin:session,key:'reclaim'};
+ const saved=captureRoutes({...input,rows:[{...row,rebound:[candidate,{...candidate,key:'early'}]}]},now);
+ assert.equal(saved.length,3);
+ const last=saved.find(t=>t.id.endsWith('|Hồi'))!;
+ assert.equal(last.rows[0].kind,'Hồi');
+ assert.equal(new Set(saved.map(t=>t.id)).size,3);
+ assert.equal(settleRoute(last,input.quotes[0],input.index).state,'new');
+});

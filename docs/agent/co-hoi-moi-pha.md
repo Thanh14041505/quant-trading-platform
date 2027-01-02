@@ -1,5 +1,7 @@
 # Cơ hội mọi pha
 
+Xác minh lần cuối 02/01/2027 · [Hồi sau bán tháo và 88 quy tắc](hoi-va-88-quy-tac.md). Mở lý do từ chặn sang chờ, lọc theo mã và từng cổng trên cùng tập mã và phiên.
+
 Xác minh lần cuối 02/01/2027 · [Kỳ thoát và chuyển giữ](ky-thoat-va-chuyen-giu.md). Phát lại đủ bốn cách có thêm bảng chuyển từ chặn sang chờ, thêm vé và kết quả tín hiệu Radar của nhóm đó theo từng pha yếu.
 
 Xác minh lần cuối 01/01/2027. Ưu tiên đầu tiên trong [nhu cầu](nhu-cau.md). Câu hỏi gốc là một cổ phiếu vừa báo hồi trong Bear mạnh còn thiếu gì, kể cả khi cuối phiên không có vé.

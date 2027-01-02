@@ -1,3 +1,4 @@
+import {RuleWindow,Recovery} from './WindowPanels';
 import {useState} from 'react';
 import {stages,exitLabel,exits,phaseList} from './exit-paths.mjs';
 import {phaseNames} from './reversal-study.mjs';
@@ -109,22 +110,25 @@ function Decisions({routes,current}){
 }
 function Quality({items}){
  const [h,set]=useState('60'),[phase,change]=useState(''),[band,position]=useState(''),[strict,toggle]=useState(false),[sector,industry]=useState('');
- const study=qualityComparison(items,h,phase,band,sector,strict);
+ const [valuation,filter]=useState('');
+ const study=qualityComparison(items,h,phase,band,sector,strict,valuation);
  return <>
   <div className="ed-controls">
    <Filter title="Pha tích sản" value={phase} set={change} options={{'':'Mọi pha',...Object.fromEntries(phaseList.map(k=>[k,phaseNames[k]]))}}/>
    <Filter title="Vị trí tích sản" value={band} set={position} options={{'':'Cả biên',low:'Gần đáy',mid:'Giữa biên',high:'Neo cao'}}/>
    <Filter title="Ngành tích sản" value={sector} set={industry} options={{'':'Mọi ngành',...Object.fromEntries(industries(items).map(k=>[k,k]))}}/>
+   <Filter title="Định giá trước ngày báo" value={valuation} set={filter} options={{'':'Mọi mức định giá',discount:'Chiết khấu ≥15%',other:'Chiết khấu dưới 15% hoặc cao',missing:'Thiếu định giá'}}/>
    <Filter title="Kỳ tích sản" value={h} set={set} options={{60:'3 tháng',126:'6 tháng',252:'1 năm',504:'2 năm',756:'3 năm',trend:'Theo MA50'}}/>
    <label><input type="checkbox" checked={strict} onChange={e=>toggle(e.target.checked)}/> Chỉ ngày công bố rõ ràng</label>
   </div>
   <table><thead><tr><th>Chất lượng ngành</th><th>Cặp / cụm</th><th>Ngày ước tính</th><th>T+10</th><th>Giữ</th><th>Trung vị giữ</th><th>Bỏ lệnh tốt nhất</th></tr></thead>
    <tbody>{study.map(s=><tr key={s.key}><td>{names[s.key]}</td><td>{s.n} / {s.blocks}</td><td>{s.estimated}</td>
     {[s.short,s.avg,s.median,s.trimmed].map((v,i)=><td key={i}><Value v={v}/></td>)}</tr>)}</tbody></table>
-  <p>Chỉ dùng chỉ tiêu quý đã công bố trước ngày tín hiệu, tối đa 200 ngày kể từ cuối kỳ. Khi thiếu ngày, ước tính sau 60 ngày. Chế độ nghiêm ngặt chuyển các ca này sang thiếu dữ liệu. Yêu cầu đủ tiêu chí ngành và động lượng kinh doanh dương. Chưa xét định giá lịch sử hay toàn bộ điều kiện cấp vùng tích sản. Báo cáo có thể đã điều chỉnh.</p>
+  <p>Chỉ dùng chỉ tiêu quý đã công bố trước ngày tín hiệu, tối đa 200 ngày kể từ cuối kỳ. Khi thiếu ngày, ước tính sau 60 ngày. Chế độ nghiêm ngặt chuyển các ca này sang thiếu dữ liệu. Yêu cầu đủ tiêu chí ngành và động lượng kinh doanh dương. Bộ lọc định giá so P/E hoặc P/B theo ngành với trung vị một năm trước đó. Chỉ lấy ngày trước khi báo, trễ tối đa 7 ngày. Lịch sử có sau lần tải hệ số từ API hoặc từ biểu đồ đã lưu. Mức chiết khấu 15% là giả thuyết nghiên cứu. Báo cáo có thể đã điều chỉnh.</p>
   {study.filter(s=>s.n>0).map(s=><details key={s.key}><summary>{names[s.key]} · {s.n} lần hồi tại hỗ trợ</summary>
-   <div className="ed-scroll"><table><thead><tr><th>Mã</th><th>Ngày báo</th><th>Kỳ báo cáo</th><th>Có thể dùng từ</th><th>Đối chiếu</th><th>Ròng giữ</th></tr></thead>
+   <div className="ed-scroll"><table><thead><tr><th>Mã</th><th>Ngày báo</th><th>Kỳ báo cáo</th><th>Có thể dùng từ</th><th>Hệ số / trung vị</th><th>Đối chiếu</th><th>Ròng giữ</th></tr></thead>
     <tbody>{s.items.map(t=><tr key={t.symbol+t.start}><td>{t.symbol}</td><td>{t.day}</td><td>{t.quality.date??'—'}</td><td>{t.quality.available??'—'}{t.quality.estimated?' · ước tính':''}</td>
+    <td>{t.multiple?.date?<>{t.multiple.metric.toUpperCase()} · {fmt(t.multiple.ratio,'×')}<small>{t.multiple.date} · {t.multiple.n} mẫu</small></>:'Thiếu'}</td>
     <td>{strict&&t.quality.estimated?'Thiếu ngày công bố':t.quality.reason}</td><td><Value v={t.net[h]}/></td></tr>)}</tbody></table></div>
   </details>)}
  </>;
@@ -137,7 +141,7 @@ function Forward({book}){
  return <>
   <p>{book.message}</p>
   <div className="ed-controls">
-   <Filter title="Loại quan sát" value={kind} set={set} options={{'':'Tất cả', 'T+':'T+ thử',Hold:'Tích sản'}}/>
+   <Filter title="Loại quan sát" value={kind} set={set} options={{'':'Tất cả', 'T+':'T+ thử',Hold:'Tích sản','Hồi':'Hồi sau bán tháo'}}/>
    <input aria-label="Mã đã quan sát" value={query} onChange={e=>find(e.target.value)} placeholder="Tra mã đã lưu"/>
    {Object.entries(states).map(([key,label])=><span key={key}>{label} · {list.filter(t=>t.result.state===key).length}</span>)}
    {kind&&finished.length>0&&<b>Ròng đã bán · {fmt(finished.reduce((n,t)=>n+t.result.net,0)/finished.length)}</b>}
@@ -145,7 +149,7 @@ function Forward({book}){
   {list.length>0&&<div className="ed-scroll"><table><thead><tr><th>Mã / ngày</th><th>Khi báo</th><th>Kỳ / cổng</th><th>Trạng thái</th><th>Ngày mua / bán</th><th>Ròng</th><th>Chuyển kỳ so T+10</th></tr></thead>
    <tbody>{list.map(t=>{
     const r=t.result;
-    return <tr key={t.id}><td>{t.symbol} · {t.kind}<small>{t.day}</small></td><td>{stages[t.stage]}<small>{t.tested?'Khớp kiểm định':t.kind==='Hold'?'Đạt vùng tích sản':t.touch?'Chạm vùng thử':'Chờ về vùng'}</small></td>
+    return <tr key={t.id}><td>{t.symbol} · {t.kind}<small>{t.day}</small>{t.kind==='Hồi'&&<small>Đợt {t.origin}</small>}</td><td>{stages[t.stage]}<small>{t.tested?'Khớp kiểm định':t.kind==='Hold'?'Đạt vùng tích sản':t.touch?'Chạm vùng thử':'Chờ về vùng'}</small></td>
      <td>{t.term} phiên<small>{t.status}</small></td><td>{states[r.state]}<small>{r.reason}</small></td>
      <td>{r.entry??'—'}<small>{r.exit??'—'}</small></td><td><Value v={r.net}/></td>
      <td>{r.next?<b className="amber">Rà soát chuyển kỳ</b>:r.ride?.switched?<Value v={r.delta} unit=" đpt"/>:'—'}</td></tr>;
@@ -153,15 +157,17 @@ function Forward({book}){
   <p>Ghi nhận tự động lần đầu trong ngày sau khi đóng cửa trên dữ liệu thật. Theo dõi kế hoạch thử bằng giá phiên sau. Khi chưa chọn được hạn, dùng T+10 để đối chứng. Tích sản cần mở trong vùng, bán sau khi đóng dưới mốc vô hiệu hoặc đủ 60 phiên. Đây là kết quả giả lập sau ngày ghi nhận.</p>
  </>;
 }
-export function RoutePanels({rows,result,open,quality,book}){
+export function RoutePanels({rows,result,open,quality,book,input,offline}){
  const [page,set]=useState('');
- const tabs={rank:'Kỳ thoát theo mã',switch:'T+ sang Hold và pha yếu',quality:'Chất lượng lúc mua',forward:'Theo dõi sau phiên'};
+ const tabs={shock:'Hồi sau bán tháo',rules:'Kỳ thoát 88 quy tắc',rank:'Kỳ thoát theo mã',switch:'T+ sang Hold và pha yếu',quality:'Chất lượng lúc mua',forward:'Theo dõi sau phiên'};
  const pending=book.items.filter(t=>t.result.next).length;
  return <section className="ed-routes" aria-label="Kiểm tra cách thoát">
   <div className="ed-controls"><strong>Kiểm tra cách thoát</strong>
-   {Object.entries(tabs).map(([key,title])=><button key={key} aria-pressed={page===key} onClick={()=>set(page===key?'':key)}>{title}{key==='forward'&&pending?' · '+pending+' cần rà soát':''}</button>)}
+   {Object.entries(tabs).map(([key,title])=><button key={key} aria-pressed={page===key} onClick={()=>set(page===key?'':key)}>{title}{key==='shock'&&result.recovery?' · '+new Set(result.recovery.events.filter(e=>e.signal===result.recovery.limit).map(t=>t.symbol)).size+' mã':''}{key==='forward'&&pending?' · '+pending+' cần rà soát':''}</button>)}
   </div>
-  {page==='forward'?<Forward book={book}/>:page&&!result.routes?<p>Đang kiểm định trên toàn lịch…</p>:<>
+  <RuleWindow input={input} offline={offline} visible={page==='rules'} open={s=>{set('');open(s);}}/>
+  {page==='shock'&&result.recovery&&<Recovery result={result} rows={rows} open={s=>{set('');open(s);}}/>}
+  {page==='rules'||page==='shock'?null:page==='forward'?<Forward book={book}/>:page&&!result.routes?<p>Đang kiểm định trên toàn lịch…</p>:<>
    {page==='rank'&&<Ranking rows={rows} routes={result.routes} open={s=>{set('');open(s);}}/>}
    {page==='switch'&&<Decisions routes={result.routes} current={result.phase}/>}
    {page==='quality'&&<Quality items={quality}/>}

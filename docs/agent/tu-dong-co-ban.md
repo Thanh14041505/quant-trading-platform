@@ -1,5 +1,7 @@
 # Tự động lấy chỉ tiêu và định giá
 
+Xác minh lần cuối 02/01/2027 · [Hồi sau bán tháo và 88 quy tắc](hoi-va-88-quy-tac.md). Giữ thêm chuỗi hệ số theo ngành đã tải để đối chiếu định giá trước tín hiệu. Không gọi thêm API. Bản lưu cũ có thể thiếu chuỗi đến lần làm mới.
+
 Xác minh lần cuối 31/12/2026. Tại Tổng quan Live, sau khi quét xong, có phiên chốt còn hiệu lực và đã đọc kho, AutoResearch cập nhật mã thiếu hoặc cần làm mới từ VNDirect Finfo. Chạy trên các mã khớp phiên, không chạy trong Demo, khi đang quét hoặc khi tác vụ chốt chủ động đang làm việc. Đổi workspace sẽ dừng phần tải nền. Có nút dừng và kiểm tra phần thiếu. Khi API lỗi, tải nền dừng ngay. Nếu HTTP 200 thiếu báo cáo, hệ số đã có hoặc lùi ngày giá thì giữ bản cũ của mã đó. Lô đã ghi giữ trong kho, không cần nhập số để xem. Chỉ gọi proxy và cơ chế xác thực sẵn có, không thêm đồng bộ tài khoản hay dữ liệu lịch sử thành phần.
 
 - Khi P/E hoặc P/B về chậm, tải lịch sử tham chiếu nếu có một giá gốc duy nhất đúng ngày hệ số trên chuỗi VNDirect và còn hạn như Hold. Giữ nguyên giá mới nhất của hồ sơ. Không thay bằng giá điều chỉnh.

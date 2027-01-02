@@ -54,8 +54,11 @@ export function quarterlyPeriods(rows){
     });
 }
 
-// Only retain the prior distribution, not thousands of raw daily rows in every
-// worker message. Full chart history remains an explicit, separate operation.
+// Giữ dãy ngày và hệ số gọn để kiểm tra các lần hồi cũ, không thay lịch sử biểu đồ.
+export function referenceSeries(rows,symbol,metric){
+ const own=rows.filter(r=>r.code===symbol&&r.ratioCode===METRICS[metric][0]&&isIsoDay(r.reportDate)&&Number.isFinite(r.value));
+ return {symbol,metric,series:{dates:own.map(r=>r.reportDate),values:own.map(r=>r.value)}};
+}
 async function references(bundles,membership,asOf,options){
   for(const metric of ['pe','pb']){
     const group=bundles.filter(b=>{
@@ -83,6 +86,7 @@ async function references(bundles,membership,asOf,options){
         if(result.error){bundle.warnings.push(metric+' · '+result.error);continue;}
         const own=result.rows.filter(r=>r.code===bundle.symbol);
         const stats=historyStats(own,bundle.symbol,metric,current.value,3,current.date);
+        bundle.entryReference=referenceSeries(own,bundle.symbol,metric);
         bundle.referenceStats={[metric]:{...stats,current:current.value,sourceUrl:result.responses[0]?.sourceUrl,
           fetchedAt:result.responses[0]?.fetchedAt}};
       }

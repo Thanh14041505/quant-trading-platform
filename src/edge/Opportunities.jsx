@@ -5,7 +5,7 @@ import {REGIMES} from '../overview/regime-lab';
 import {vnDateFromUnix} from '../quant/dates';
 import {liquidityFloor} from '../liquidity';
 import {methods} from './radar-rules.mjs';
-import {alternatives,outcomes,reversalIds,scenarios,weakPolicies} from './opportunities.mjs';
+import {alternatives,outcomes,reversalIds,scenarios,weakPolicies,waitReview} from './opportunities.mjs';
 import './lab.css';
 import './opportunities.css';
 
@@ -59,6 +59,32 @@ function Details({row:r}){
  </div>;
 }
 
+const gateNames={confirmation:'Xác nhận',focus:'Focus',policy:'Chính sách',setup:'Thiết lập',plan:'Kế hoạch',price:'Giá',
+ reward:'Dư địa',volume:'Khối lượng',rr:'R:R',veto:'Chặn mua'};
+export function WaitReview({rows,phase}){
+ const [policy,change]=useState('NO_MARKET'),[query,find]=useState(''),[gate,select]=useState('');
+ const {counts,n,list}=waitReview(rows,phase,policy,query,gate);
+ return <details>
+  <summary>Vì sao còn phải chờ khi bỏ cổng pha?</summary>
+  <p>Giữ cùng các lượt từ chặn sang chờ khi bỏ cổng pha. Chọn cách xét vé để xem từng điều kiện còn thiếu. Một lượt có thể vướng nhiều điều kiện.</p>
+  <div className="op-filters">
+   {scenarios.map(k=><button key={k} aria-pressed={policy===k} onClick={()=>{change(k);select('');}}>{alternatives[k]}</button>)}
+   <input aria-label="Tra mã chuyển sang chờ" value={query} onChange={e=>{find(e.target.value);select('');}} placeholder="MSB, ABB"/>
+   <select aria-label="Điều kiện còn thiếu" value={gate} onChange={e=>select(e.target.value)}>
+    <option value="">Mọi điều kiện · {n}</option>
+    {Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=><option key={k} value={k}>{gateNames[k]??k} · {v}</option>)}
+   </select>
+  </div>
+  <div className="op-scroll"><table aria-label="Từ chặn sang chờ"><thead><tr><th>Mã</th><th>Trạng thái</th><th>Focus</th><th>Điều kiện</th></tr></thead>
+   <tbody>{list.map(t=>{
+    const p=t.policies[policy];
+    return <tr key={stamp(t)}><td>{t.symbol}<small>{t.day}</small></td><td className={colors[p.status]}>{status[p.status]}<small>{p.setup}</small></td>
+     <td>{p.focus??'—'}</td><td>{p.gates?.length?p.gates.map((g,i)=><div key={i}><b className={gate===g.id?'warn':''}>{gateNames[g.id]??g.id}</b> · {g.reason}</div>):p.reason}</td></tr>;
+   })}</tbody>
+  </table>{!list.length&&<p>Không có lượt khớp.</p>}</div>
+ </details>;
+}
+
 function WeakGates({result}){
  const groups=useMemo(()=>weakPolicies(result.rows),[result]);
  return groups.map(g=><details key={g.phase}>
@@ -70,6 +96,7 @@ function WeakGates({result}){
    <small>Vé thêm · Radar {c.extra.closed} lệnh · {pct(c.extra.avg)}</small>
    <small>Chuyển sang chờ · Radar {c.watch.closed} lệnh · {pct(c.watch.avg)}</small>
   </article>)}</div>
+  {g.comparisons.some(c=>c.key==='NO_MARKET'&&c.pending>0)&&<WaitReview rows={result.rows} phase={g.phase}/>}
  </details>);
 }
 function Portfolio({result}){

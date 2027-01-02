@@ -40,6 +40,10 @@ export function captureRoutes({data,rows,run,quotes,index,feeds,settings,stale,d
    add('T+',{plan:{family,zone,stop,target,shares,board,eligible},method:p.method,term:p.term??10,
     tested:!!r.trigger,touch:p.touch,origin:p.origin??session});
   }
+  // Gộp các xác nhận của một đợt khi chúng trùng phiên và cùng mức giá.
+  const signals=r.rebound??[],shock=signals[0]?.normal;
+  if(shock?.eligible)add('Hồi',{plan:shock,method:'pullback',term:10,signals:signals.map(t=>t.key),
+   origin:signals[0].origin,touch:r.price>=shock.zone.low&&r.price<=shock.zone.high});
   if(r.holdNow)add('Hold',{zone:r.hold.zone,stop:r.hold.stop,term:60});
  }
  return frames;

@@ -1,5 +1,7 @@
 # Tín hiệu theo mã, ngành và thị trường
 
+Xác minh lần cuối 02/01/2027 · [Hồi sau bán tháo và 88 quy tắc](hoi-va-88-quy-tac.md). Trong Điểm vào cuối phiên, chạy so tám cách bán cùng tín hiệu gốc của Radar. Nhãn pha theo VNINDEX của Scanner. Không thay đổi Radar hoặc vé.
+
 Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Còn kiểm định ngoài mẫu và kế hoạch vào riêng cho các tín hiệu hồi.
 
 So đúng ngày, đúng quy tắc và đúng định nghĩa pha khi đối chiếu với Scanner. Xem [nhu cầu người dùng](nhu-cau.md) và [đối chiếu cơ hội trong pha giảm](doi-chieu-co-hoi.md).

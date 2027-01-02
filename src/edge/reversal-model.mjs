@@ -32,10 +32,13 @@ const maximum=(x,i,n)=>Math.max(...x.slice(i-n+1,i+1));
 const day=b=>vnDateFromUnix(b.time);
 
 // Giá và khối lượng chỉ mô tả bán mạnh, không đủ kết luận nguyên nhân giải chấp.
-export function shockAt({a,f},i){
- const b=a[i-1],c=a[i],vol=f.volMa20[i-2];
- return i>=21&&vol>0&&b.volume>=1.6*vol&&b.close<=.92*a[i-6].close&&
-  b.low<=minimum(f.low,i-2,20)&&c.close>Math.max(c.open,b.close,(b.high+b.low)/2);
+export function shockBar({a,f},i){
+ const b=a[i],vol=f.volMa20[i-1];
+ return i>=20&&vol>0&&b.volume>=1.6*vol&&b.close<=.92*a[i-5].close&&b.low<=minimum(f.low,i-1,20);
+}
+export function shockAt(data,i){
+ const b=data.a[i-1],c=data.a[i];
+ return shockBar(data,i-1)&&c.close>Math.max(c.open,b.close,(b.high+b.low)/2);
 }
 
 export function reversalPlans(data,i,symbol,ids,settings,benchmark=null){
