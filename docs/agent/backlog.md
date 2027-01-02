@@ -1,5 +1,7 @@
 # Backlog và vấn đề mở
 
+Xác minh lần cuối 02/01/2027 · [Kỳ thoát và chuyển giữ](ky-thoat-va-chuyen-giu.md). Đã nối kiểm tra chuyển kỳ, chất lượng theo quý, đối chứng pha yếu và chấm quan sát mới. Theo dõi thêm các phiên sau khi đưa vào sử dụng. Chưa đủ bằng chứng thay quyền mua hoặc kỳ bán thật.
+
 Xác minh lần cuối 01/01/2027 · [Điểm vào cuối phiên](diem-vao-cuoi-phien.md). Đã làm hai họ theo đà, xác nhận thêm một phiên, đo xuyên SL trước T+3 và đối chứng giữ dài trên cùng lần mua. Tiếp tục thu mẫu độc lập ở phiên mới, đo độ ổn định theo pha và kiểm tra chi phí thực tế trước khi cân nhắc thay cổng vé. Bỏ mô phỏng danh mục chung theo yêu cầu.
 
 Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Đã có [kế hoạch đảo chiều](ke-hoach-dao-chieu.md) với 5 họ, 2 cách khớp và 3 đoạn kiểm tra. Cả hai cách còn âm sau phí. Cần đo rủi ro trước khi hàng về và kiểm chứng trên đợt mới.

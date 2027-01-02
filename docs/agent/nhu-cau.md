@@ -1,5 +1,7 @@
 # QuantLens giúp người dùng quyết định điều gì?
 
+Xác minh lần cuối 02/01/2027 · [Kỳ thoát và chuyển giữ](ky-thoat-va-chuyen-giu.md). Thanh cần biết khi nào có thể chuyển từ T+ sang giữ thêm, liệu lợi thế còn sau chi phí, nhịp hồi nào đủ xác nhận và cơ bản tại ngày báo có quan sát được hay chỉ ước tính.
+
 Xác minh lần cuối 01/01/2027 · [Điểm vào cuối phiên](diem-vao-cuoi-phien.md). Sau mỗi lần quét, cần chỉ thẳng mã chạm vùng T+ hoặc tích sản ở cả Tổng quan và Khuyến nghị tổng hợp. Loại mô phỏng danh mục chung khỏi đợt phát triển này.
 
 Xác minh lần cuối 01/01/2027 · [Tổng quan → Cơ hội mọi pha](co-hoi-moi-pha.md) đã tách tín hiệu gốc khỏi pha và điểm Focus, có phát lại bốn cách xét vé và mô phỏng tài khoản. Quyền mua thật vẫn theo chính sách Scanner. Đã có [kế hoạch đảo chiều](ke-hoach-dao-chieu.md) với 5 họ, 2 cách khớp và 3 đoạn kiểm tra. Cả hai cách còn âm sau phí. Cần đo rủi ro trước khi hàng về và kiểm chứng trên đợt mới.

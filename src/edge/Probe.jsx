@@ -17,7 +17,7 @@ export default function Probe(props){
     say(await appendRecords(warehouse,[frame])?'Đã lưu đối chứng.':'Giữ lần đầu của mã trong ngày.');
    }
    const q=quotes.find(v=>v.symbol===p.symbol);
-   const frames=(await loadRecords(warehouse)).filter(f=>f.id.startsWith('paper|')&&f.rows[0].symbol===p.symbol);
+   const frames=(await loadRecords(warehouse)).filter(f=>f.id.startsWith('paper|')&&!f.id.startsWith('paper|diem2|')&&f.rows[0].symbol===p.symbol);
    set(frames.reverse().map(f=>({...f,study:q&&settle(f,q,index,settings)})));
    if(!save)say(frames.length+' cặp trong kho.');
   }catch(e){say(String(e));}

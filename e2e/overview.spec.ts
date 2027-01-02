@@ -1492,3 +1492,27 @@ test('điểm vào cuối phiên dùng chung Tổng quan, Khuyến nghị và Sc
  await expect(board).toContainText('Vé Scanner trong vùng 0');
  await noOverflow(page);
 });
+
+test('so kỳ thoát, xem pha yếu, kiểm tra cơ bản và tách quan sát khỏi Demo',async({page})=>{
+ await demo(page,false);
+ const board=page.getByRole('region',{name:'Điểm vào cuối phiên'});
+ const routes=board.getByRole('region',{name:'Kiểm tra cách thoát'});
+ await routes.getByRole('button',{name:'Kỳ thoát theo mã'}).click();
+ const list=routes.getByRole('table',{name:'Kỳ thoát theo mã và ngành'});
+ await expect(list.locator('tbody tr')).toHaveCount(8);
+ await routes.getByLabel('Mã so cách thoát').fill('FPT, SSI');
+ await expect(list.locator('tbody tr')).toHaveCount(2);
+ await list.getByRole('button',{name:/FPT/}).click();
+ const detail=board.getByRole('region',{name:'Luận điểm FPT'});
+ await detail.getByText(/So 5 cách thoát/).click();
+ await expect(detail.getByRole('button',{name:'Riêng FPT'})).toBeVisible();
+ await routes.getByRole('button',{name:'T+ sang Hold và pha yếu'}).click();
+ await routes.getByRole('button',{name:'Bear mạnh',exact:true}).click();
+ await expect(routes).toContainText('So chính sách mở cơ hội trong Bear mạnh');
+ await routes.getByRole('button',{name:'Chất lượng lúc mua'}).click();
+ await routes.getByLabel('Chỉ ngày công bố rõ ràng').check();
+ await routes.getByLabel('Kỳ tích sản').selectOption('252');
+ await routes.getByRole('button',{name:'Theo dõi sau phiên'}).click();
+ await expect(routes).toContainText('Demo không ghi nhận');
+ await noOverflow(page);
+});

@@ -47,3 +47,9 @@
 .ed-compare :is(th,td),.ed-pairs :is(th,td) {padding:7px}
 .entry-desk details {border-top:1px solid #2b4059;margin-top:9px;padding-top:9px}
 .entry-desk .ed-help {font-size:13px}
+.ed-routes {margin:10px 0;padding:4px 12px;border:1px solid #324960;background:#0c192980;border-radius:10px}
+.ed-routes strong,.entry-desk .ed-stage {color:#8bd8ff}
+.ed-routes .ed-controls {margin:9px 0}
+.ed-routes .ed-ranges b {display:block;font-size:18px;margin-top:4px}
+.entry-desk .ed-stage {display:inline-block;background:#143148;padding:3px 7px;border-radius:5px;font-size:12px}
+.ed-route-detail {border-top:1px solid #314861;border-bottom:1px solid #314861;padding-bottom:9px}

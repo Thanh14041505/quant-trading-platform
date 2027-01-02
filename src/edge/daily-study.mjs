@@ -8,10 +8,11 @@ import {boardFor} from '../entry-pricing';
 import {prepare,mean} from './signals.mjs';
 import {dailySetups,reversalPlans,playReversal} from './reversal-model.mjs';
 import {preparePhase,holding} from './phase-leaders.mjs';
+import {readStage,routeReport,exitTrial} from './exit-paths.mjs';
 import {median} from '../research/market.mjs';
 import {cutsFor} from './selection.mjs';
 
-export const edition='DIEM-1.1';
+export const edition='DIEM-2';
 export const terms=[3,5,10,20],longTerms=[60,126,252,504,756,'trend'];
 export const styles={open:'Mở trong vùng',pullback:'Chờ lùi trong phiên',confirm:'Xác nhận thêm 1 phiên'};
 const wanted=new Set(Object.values(dailySetups).flatMap(s=>s.ids));
@@ -186,7 +187,7 @@ export function dailyStudy({index,quotes,settings,quick=false},progress=()=>{}){
  if(settings.bars<index.length)for(let j=quick?Math.max(settings.bars,index.length-2):settings.bars;j<index.length;j++){
   phases[j]=detectRegime(index.slice(j+1-settings.bars,j+1)).regime;
  }
- const current=[],events=[],issues=[],history=[],dates=index.map(date);
+ const current=[],events=[],issues=[],history=[],trials=[],dates=index.map(date);
  for(const [pos,q] of quotes.entries()){
   try{
    const a=q.sessions,i=a.length-1;
@@ -199,13 +200,19 @@ export function dailyStudy({index,quotes,settings,quick=false},progress=()=>{}){
    for(const p of yesterday){
     if(p.eligible&&confirms(a[i],p))plans.push({...p,delayed:true,origin:date(a[i-1]),signalPhase:phases.at(-2)});
    }
-   const row={symbol:q.symbol,industry:q.industry,price:q.price,phase:phases.at(-1),location:locationOf(d),plans};
+   const row={symbol:q.symbol,industry:q.industry,price:q.price,phase:phases.at(-1),stage:readStage(d,i,index),location:locationOf(d),plans};
    if(a[i].volume>0)current.push(row);else issues.push(q.symbol+' · phiên chốt không có khối lượng');
    if(!quick){
     history.push(...structureEvents(q,d,index,dates,settings,phases));
     const until={};
+    let free=60;
     for(let k=60;k+22<i;k++){
-     for(const p of plansAt(k))if(p.eligible)
+     const daily=plansAt(k);
+     if(k>=free&&k+61<i&&daily.length){
+      const trial=exitTrial(daily,d,k,index,q.symbol,q.industry,phases[k+d.off],settings);
+      if(trial){trials.push(trial);free=k+21;}
+     }
+     for(const p of daily)if(p.eligible)
       events.push(...collectTrades(p,d,k,index,q.symbol,settings,until,phases[k+d.off],q.industry));
     }
    }
@@ -214,6 +221,9 @@ export function dailyStudy({index,quotes,settings,quick=false},progress=()=>{}){
  }
  if(!quick){enrich(current,events,cuts);compareStructure(current,history);}
  return {day,phase:phases.at(-1),current,issues,quick,version:edition,total:quotes.length,
+  routes:quick?null:routeReport(trials,cuts,current),
+  recoveries:history.map(t=>({symbol:t.symbol,industry:t.industry,phase:t.phase,family:t.family,start:t.start,day:dates[t.start],
+   net:Object.fromEntries(Object.entries(t.out).map(([key,value])=>[key,value.net]))})),
   review:quick?null:phaseReview(events,history,cuts),
   validation:cuts.slice(0,3).map(i=>date(index[i])),events:events.length};
 }

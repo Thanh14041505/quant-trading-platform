@@ -5,7 +5,7 @@ import {REGIMES} from '../overview/regime-lab';
 import {vnDateFromUnix} from '../quant/dates';
 import {liquidityFloor} from '../liquidity';
 import {methods} from './radar-rules.mjs';
-import {alternatives,outcomes,reversalIds,scenarios} from './opportunities.mjs';
+import {alternatives,outcomes,reversalIds,scenarios,weakPolicies} from './opportunities.mjs';
 import './lab.css';
 import './opportunities.css';
 
@@ -59,6 +59,19 @@ function Details({row:r}){
  </div>;
 }
 
+function WeakGates({result}){
+ const groups=useMemo(()=>weakPolicies(result.rows),[result]);
+ return groups.map(g=><details key={g.phase}>
+  <summary>{g.phase==='STRONG_BEAR'?'Bear mạnh':'Bear'} · ảnh hưởng của cổng mua trên {g.n} lượt mã và phiên</summary>
+  <p>Chỉ so khi có đủ cả bốn lần phát lại Scanner. Thiếu {g.missing} lượt. Cột ròng dùng các tín hiệu Radar đủ thời gian và đã khớp trên cùng mã, ngày. Giá vé Scanner có thể khác.</p>
+  <div className="op-four">{g.comparisons.map(c=><article key={c.key}>
+   <h4>{alternatives[c.key]}</h4><strong>{c.tickets} vé</strong>
+   <small>Thêm {c.added} · Mất {c.lost} · Từ chặn sang chờ {c.pending}</small>
+   <small>Vé thêm · Radar {c.extra.closed} lệnh · {pct(c.extra.avg)}</small>
+   <small>Chuyển sang chờ · Radar {c.watch.closed} lệnh · {pct(c.watch.avg)}</small>
+  </article>)}</div>
+ </details>);
+}
 function Portfolio({result}){
  const {portfolios,dates,manifest,excluded}=result;
  if(!portfolios)return null;
@@ -66,6 +79,7 @@ function Portfolio({result}){
  return <section aria-label="Bốn cách xét vé" className="op-comparison">
   <h3>Bốn cách xét vé · toàn phạm vi đã chạy</h3>
   <p>{dates.length} phiên · {manifest.scope.length} mã · {num(manifest.range.capital)} đ mỗi phương án. Cùng lịch, ngân sách, quy tắc khớp và bán. Xét mọi kế hoạch Scanner trong rổ, kể cả mã không báo Radar.</p>
+  <WeakGates result={result}/>
   {!portfolios.length&&<p>Chưa đủ 250 nến cùng phiên để phát lại Scanner.</p>}
   <div className="op-four">{portfolios.map(v=>{
    const m=v.metrics;
