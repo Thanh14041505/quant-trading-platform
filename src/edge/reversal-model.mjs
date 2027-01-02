@@ -80,7 +80,7 @@ export function reversalPlans(data,i,symbol,ids,settings,benchmark=null){
  });
 }
 
-export function playReversal(plan,data,i,index,symbol,settings,retest=false,horizon=dailySetups[plan.family]?.days){
+export function playReversal(plan,data,i,index,symbol,settings,retest=false,horizon=dailySetups[plan.family]?.days,policy=null){
  if(!plan.eligible)return {state:'blocked'};
  const {a,off}=data,j=i+1,b=a[j],{zone,stop,target,shares}=plan;
  if(!b)return {state:'new'};
@@ -98,25 +98,27 @@ export function playReversal(plan,data,i,index,symbol,settings,retest=false,hori
  const entry={open:b.open,priceIn,pullback,entry:day(b),fill:buy.fill};
  const stress=tradingCosts(Object.fromEntries(['buyFee','sellFee','sellTax','slippage'].map(k=>[k,settings[k]*2])));
  const heavyBuy=fillPrice(priceIn,'BUY',stress.slip,board)*(1+stress.buyFeeRate),cost=tradingCosts(settings);
- let queued=false,breach=false,mae=0;
+ let queued=false,breach=false,mae=0,switched=false,trendStop=false;
  for(let k=j;k<a.length;k++){
   const bar=a[k],venue=boardFor(settings,symbol,day(bar)),elapsed=k-j;
   const hit=firstTouch(bar,stop,target);
   if(elapsed<3&&hit?.barrier==='SL'){breach=true;queued=true;}
   // Nếu vi phạm khi hàng chưa về thì thoát ở lần mở cửa bán được, kể cả đã hồi.
-  const expired=elapsed>=horizon;
-  const reason=queued?'Chờ bán SL':expired?'Hết hạn':hit?.barrier;
+  if(policy&&elapsed===horizon&&!queued)switched=policy.extend(data,k-1,index,priceIn);
+  if(switched&&a[k-1].close<data.f.ma20[k-1]&&a[k-2].close<data.f.ma20[k-2])trendStop=true;
+  const expired=trendStop||elapsed>=(switched?policy.limit:horizon);
+  const reason=queued?'Chờ bán SL':trendStop?'Mất MA20':expired?'Hết hạn':hit?.barrier;
   const price=queued||expired?bar.open:hit?.price;
   if(elapsed>=3&&reason&&!lockedSide(bar,a[k-1].close,venue,'SELL')){
    const credit=fillPrice(price,'SELL',cost.slip,venue)*(1-cost.sellFeeRate);
    const heavy=fillPrice(price,'SELL',stress.slip,venue)*(1-stress.sellFeeRate);
    const net=100*(credit/buy.buy-1);
-   return {...entry,state:'done',exit:day(bar),end:k+off,reason,net,stress:100*(heavy/heavyBuy-1),
+   return {...entry,...(policy?{switched}:{}),state:'done',exit:day(bar),end:k+off,reason,net,stress:100*(heavy/heavyBuy-1),
     pnl:(credit-buy.buy)*shares,breach,mae:Math.min(mae,100*(price/priceIn-1)),
     excess:net-100*(index[k+off].open/index[j+off].open-1)};
   }
   if(elapsed>=3&&hit?.barrier==='SL')queued=true;
   mae=Math.min(mae,100*(bar.low/priceIn-1));
  }
- return {...entry,state:'open',breach,mae};
+ return {...entry,...(policy?{switched}:{}),state:'open',breach,mae};
 }

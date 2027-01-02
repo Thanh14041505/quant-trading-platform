@@ -1,7 +1,12 @@
 import {useEffect,useMemo,useState} from 'react';
 import {ArrowUpRight,ChevronDown,ChevronUp,Clock3,Layers3,ScanLine} from 'lucide-react';
 import {overviewMarket} from '../overview/market';
-import {verifiedQuotes} from '../overview/vault.mjs';
+import {RoutePanels,RouteDetail} from './RoutePanels';
+import {stages} from './exit-paths.mjs';
+import {tagQuality} from './quality-history.mjs';
+import {captureRoutes,reviewFrames} from './route-observations.mjs';
+import {appendRecords,loadRecords} from '../desk/storage';
+import {verifiedQuotes,warehouse} from '../overview/vault.mjs';
 import {isStaleSession,vnDateFromUnix} from '../quant/dates';
 import {sessionClose} from '../session-clock.mjs';
 import {dailyRows,byHold,byShort} from './daily-board.mjs';
@@ -89,7 +94,7 @@ function Proof({plan:p}){
   </div>
  </>;
 }
-function Detail({r,ready,onOpen}){
+function Detail({r,ready,onOpen,routes}){
  const {hold:h,location:L}=r;
  return <section className="ed-detail" aria-label={'Luận điểm '+r.symbol}>
   <div className="ed-line"><h3>{r.symbol} · {r.industry||'Thiếu ngành'} · {num(r.price)} đ</h3>
@@ -102,6 +107,7 @@ function Detail({r,ready,onOpen}){
     <small>{num(range.low)} – {num(range.high)} đ · cách đỉnh {pct(100*(r.price/range.high-1))}</small></>}
   </div>)}</div>
   <p>20 phiên {pct(L.change20)} · GTGD20 ước tính {(L.value/1e9).toFixed(2)} tỷ · {L.momentum?'Còn đà trên MA20 tăng':'Chưa xác nhận đà tăng'}.</p>
+  <RouteDetail r={r} routes={routes}/>
   <h4>T+ · {r.shortLabel}</h4>
   <p>Scanner · {r.ticket?'Vùng '+zone(r.ticket.zone)+' đ · SL '+num(r.ticket.stop)+' · TP1 '+num(r.ticket.target)+' · '+r.ticket.shares+' cp':
    r.scan||'Chưa đối chiếu được vé cùng phiên.'}</p>
@@ -142,7 +148,7 @@ function Shelf({items,hold,select}){
  </div>;
 }
 
-export function EntryBoard({rows,result,ready,onOpen,demo,stale,status,compact=false}){
+export function EntryBoard({rows,result,ready,onOpen,demo,stale,status,compact=false,quality=[],book={items:[],message:'Bản ngoại tuyến không đọc sổ quan sát trên máy.'}}){
  const [view,show]=useState(''),[query,find]=useState(''),[industry,sector]=useState(''),[selected,focus]=useState(''),[only,touch]=useState(false);
  const short=[...rows].sort(byShort),long=[...rows].sort(byHold);
  const low=long.filter(r=>r.hold.quality&&r.location.nearLow);
@@ -175,6 +181,7 @@ export function EntryBoard({rows,result,ready,onOpen,demo,stale,status,compact=f
   </div>}
   {!view&&!compact&&<div className="ed-picks"><Shelf items={shortlist} select={peek}/><Shelf items={holdings} select={peek} hold/></div>}
   <div className="ed-foot">{status} · {rows.filter(r=>r.trigger).length} mã khớp kiểm định và chạm vùng. {demo||stale?'Chỉ xem lại, không kích hoạt.':'Kế hoạch thử độc lập với vé Scanner.'}</div>
+  {!compact&&<RoutePanels rows={rows} result={result} quality={quality} book={book} open={peek}/>}
   {view&&<>
    <div className="ed-controls">
     {Object.entries(filterNames).map(([k,label])=><button key={k} aria-pressed={view===k} onClick={()=>choose(k)}>{label} · {countOf(k)}</button>)}
@@ -189,7 +196,7 @@ export function EntryBoard({rows,result,ready,onOpen,demo,stale,status,compact=f
     </tr></thead><tbody>{filtered.map(r=>{
      const p=first(r),h=r.hold;
      return <tr key={r.symbol} className={r===opened?'ed-selected':''}>
-      <td><button aria-label={'Xem điểm vào '+r.symbol} onClick={()=>focus(r.symbol)}>{r.symbol}</button> {num(r.price)}<small>{interval(r)}</small></td>
+      <td><button aria-label={'Xem điểm vào '+r.symbol} onClick={()=>focus(r.symbol)}>{r.symbol}</button> {num(r.price)}<small>{interval(r)}</small><small className="ed-stage">{stages[r.stage?.key]}</small></td>
       <td><b className={r.ticket||r.trigger?'up':''}>{r.shortLabel}</b><small>{r.ticket?'Theo vé Scanner':r.best?.title}</small>
        <small>{p?.term?'Tối đa T+'+p.term:'Chưa chọn kỳ giữ'}</small></td>
       <td>{zone(p?.zone)}<small>SL {num(p?.stop)} · TP {num(p?.target)}</small></td>
@@ -200,7 +207,7 @@ export function EntryBoard({rows,result,ready,onOpen,demo,stale,status,compact=f
     })}</tbody></table>
     {!filtered.length&&<p>Chưa có mã thỏa bộ lọc. Có thể xem cả rổ để kiểm tra từng mã.</p>}
    </div>
-   {opened&&<Detail key={opened.symbol} r={opened} ready={ready} onOpen={onOpen}/>}
+   {opened&&<Detail key={opened.symbol} r={opened} routes={result.routes} ready={ready} onOpen={onOpen}/>}
   </>}
   {!compact&&result.review&&<PhaseReview result={result}/>}
   <details className="ed-help"><summary>Đọc tín hiệu, điều kiện và giới hạn</summary>
@@ -238,11 +245,37 @@ export default function DailyDesk({feeds,scope,membership,settings,demo,research
  const loaded=companyScope===hydrated;
  const rows=useMemo(()=>data?dailyRows(data,{settings,demo,stale,quotes:input.quotes,run:report?.decisionRun,horizons:report?.horizonRecords,
   financials:loaded?financials:{},missing:loaded?missing:{}}):[],[data,input,settings,demo,stale,report,financials,missing,loaded]);
+ const quality=useMemo(()=>data&&!data.quick?tagQuality(data.recoveries,loaded&&!demo?research.companies:{}):[],
+  [demo,data,research.companies,loaded]);
+ const [history,record]=useState({});
+ const run=report?.decisionRun;
+ useEffect(()=>{
+  if(!input||!data||data.quick||demo)return;
+  let active=true;
+  async function refresh(){
+   let message='Xem lại các lần quét đã lưu.';
+   try{
+    if(!stale&&loaded){
+     const entries=captureRoutes({data,rows,run,quotes:input.quotes,index:input.index,feeds,settings,stale,demo});
+     if(entries.length){
+      const n=await appendRecords(warehouse,entries);
+      message=n?'Đã ghi '+n+' quan sát mới.':'Đã có quan sát, giữ nguyên lần đầu.';
+     }else message='Chưa có điểm mới đủ điều kiện lưu trong ngày.';
+    }
+    const frames=await loadRecords(warehouse);
+    if(active)record({input,message,items:reviewFrames(frames,input.quotes,input.index)});
+   }catch(e){if(active)record({input,message:'Chưa đọc hoặc lưu được quan sát · '+String(e),items:[]});}
+  }
+  void refresh();
+  return ()=>{active=false;};
+ },[input,rows,data,run,settings,feeds,demo,loaded,stale]);
+ const book=demo?{items:[],message:'Demo không ghi nhận hoặc đọc dữ liệu thật.'}:
+   history.input===input?history:{items:[],message:'Chờ kiểm định và đọc kho cuối phiên.'};
  if(!visible)return null;
  if(!input)return <p className="ed-message">Điểm vào cần giá điều chỉnh và lịch VNINDEX đã chốt.</p>;
  if(fresh&&state.error)return <p className="ed-message">{state.error} <button onClick={()=>again(retry+1)}>Thử lại</button></p>;
  if(!data)return <p className="ed-message" role="status">Đang tìm điểm vào T+ và tích sản trên {input.quotes.length} mã…</p>;
  const status=(data.quick?'Kiểm định '+(state.done??0)+'/'+data.total+' mã':state.cached?'Đã đọc kiểm định':state.saved===false?'Không lưu được trên máy':
   state.saved?'Đã lưu kiểm định':'Đã tính kiểm định')+' · '+(demo?'Demo':loaded?rows.filter(r=>r.hold.kind!=='missing').length+' mã có định giá':'Đang đọc cơ bản');
- return <EntryBoard key={data.day+String(demo)} {...{rows,ready,onOpen,demo,stale,status,compact}} result={data}/>;
+ return <EntryBoard key={data.day+String(demo)} {...{rows,ready,onOpen,demo,stale,status,compact,quality,book}} result={data}/>;
 }

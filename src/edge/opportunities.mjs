@@ -99,3 +99,21 @@ export function outcomes(rows){
   avg:mean(done.map(r=>r.result.net)),excess:mean(done.map(r=>r.result.excess)),breach:done.filter(r=>r.result.breach).length,
   pending:signals.filter(r=>r.result?.state==='pending'||r.mature===false&&r.result?.state==='done').length,miss:signals.filter(r=>r.result?.state==='miss').length};
 }
+
+// Chỉ so trên những dòng có đủ bốn lần phát lại và dùng nhãn VNINDEX của Scanner.
+// Ròng là đối chứng Radar của cùng mã/ngày, không thay cho giá khớp của vé.
+export function weakPolicies(rows){
+ return ['STRONG_BEAR','BEAR'].map(phase=>{
+  const weak=rows.filter(t=>t.scanner===phase);
+  const valid=weak.filter(t=>scenarios.every(k=>t.policies?.[k]&&t.policies[k].status!=='UNKNOWN'));
+  const waiting=valid.filter(t=>!t.policies.CURRENT.issued);
+  const comparisons=scenarios.map(key=>{
+   const extra=waiting.filter(t=>t.policies[key].issued);
+   const pending=waiting.filter(t=>t.policies.CURRENT.status==='BLOCKED'&&t.policies[key].status==='WAIT');
+   return {key,tickets:valid.filter(t=>t.policies[key].issued).length,added:extra.length,
+    lost:valid.filter(t=>t.policies.CURRENT.issued&&!t.policies[key].issued).length,
+    pending:pending.length,extra:outcomes(extra),watch:outcomes(pending)};
+  });
+  return {phase,n:valid.length,missing:weak.length-valid.length,comparisons};
+ }).filter(x=>x.n+x.missing>0);
+}

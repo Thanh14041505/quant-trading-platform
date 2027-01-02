@@ -1,5 +1,7 @@
 # Điểm vào cuối phiên
 
+Xác minh lần cuối 02/01/2027 · [Kỳ thoát và chuyển giữ](ky-thoat-va-chuyen-giu.md). DIEM-2 bổ sung bốn chế độ kiểm tra bên dưới vùng thử và giữ tiêu chí của bảng DIEM-1.1.
+
 Xác minh lần cuối 01/01/2027 trên nền PR 140. Thanh muốn xem ngay sau mỗi lần quét mã nào chạm vùng thăm dò T+, nên kiểm tra bán ở kỳ nào và mã nào chạm vùng tích sản. Phải tìm được cả cơ hội hồi trong Bear mạnh lẫn mã còn đà gần đỉnh. Hai luận điểm của cùng một mã có thể cùng đúng hoặc cùng sai.
 
 ## Dùng sau khi chốt phiên
