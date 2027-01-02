@@ -1,5 +1,7 @@
 # QuantLens giúp người dùng quyết định điều gì?
 
+Xác minh lần cuối 02/01/2027 · [Hồi sau bán tháo và 88 quy tắc](hoi-va-88-quy-tac.md). Cần phân biệt cơ hội bị mất do chờ hồi, thiếu dư địa, giới hạn lỗ, R:R hay cổng chung. Đã có ba cách xác nhận, ba cách khớp và kiểm tra từng quy tắc theo mã, ngành và pha. Không tự mua vì mã từng tăng mạnh.
+
 Xác minh lần cuối 02/01/2027 · [Kỳ thoát và chuyển giữ](ky-thoat-va-chuyen-giu.md). Thanh cần biết khi nào có thể chuyển từ T+ sang giữ thêm, liệu lợi thế còn sau chi phí, nhịp hồi nào đủ xác nhận và cơ bản tại ngày báo có quan sát được hay chỉ ước tính.
 
 Xác minh lần cuối 01/01/2027 · [Điểm vào cuối phiên](diem-vao-cuoi-phien.md). Sau mỗi lần quét, cần chỉ thẳng mã chạm vùng T+ hoặc tích sản ở cả Tổng quan và Khuyến nghị tổng hợp. Loại mô phỏng danh mục chung khỏi đợt phát triển này.

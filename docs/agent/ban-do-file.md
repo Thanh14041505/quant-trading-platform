@@ -1,5 +1,7 @@
 # Bản đồ file
 
+Xác minh lần cuối 02/01/2027 · [Hồi sau bán tháo và 88 quy tắc](hoi-va-88-quy-tac.md). Trong src/edge, recovery.mjs dựng tín hiệu và đối chứng. rule-window.mjs và rule-window.worker.js so cách bán, ghi bản nén. WindowPanels.jsx nối hai bảng vào RoutePanels.jsx. quality-history.mjs dùng dãy ngày và hệ số từ hold/fundamental-batch.mjs.
+
 Xác minh lần cuối 02/01/2027 · [Kỳ thoát và chuyển giữ](ky-thoat-va-chuyen-giu.md). Trong src/edge, exit-paths.mjs phân loại và chọn trước cách thoát, RoutePanels.jsx hiển thị kết quả, quality-history.mjs đối chiếu báo cáo, route-observations.mjs ghi và chấm trên kho cuối phiên. weakPolicies trong opportunities.mjs đo chuyển trạng thái vé. Xem tests/exit-paths.test.ts.
 
 Xác minh lần cuối 01/01/2027 · [Điểm vào cuối phiên](diem-vao-cuoi-phien.md). Trong src/edge, DailyDesk.jsx và daily-desk.css hiển thị ở ba màn hình. daily.worker.js giữ kết quả gần nhất. daily-study.mjs kiểm định kỳ hạn, rủi ro và so giữ dài. daily-board.mjs ghép vé Scanner, giá và cơ bản hiện tại. reversal-model.mjs chia sẻ cách khớp. Kiểm tra tests/daily-entry.test.ts và e2e/overview.spec.ts.

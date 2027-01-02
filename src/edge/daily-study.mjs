@@ -12,7 +12,9 @@ import {readStage,routeReport,exitTrial} from './exit-paths.mjs';
 import {median} from '../research/market.mjs';
 import {cutsFor} from './selection.mjs';
 
-export const edition='DIEM-2';
+import {recoveryTape} from './recovery.mjs';
+
+export const edition='DIEM-3';
 export const terms=[3,5,10,20],longTerms=[60,126,252,504,756,'trend'];
 export const styles={open:'Mở trong vùng',pullback:'Chờ lùi trong phiên',confirm:'Xác nhận thêm 1 phiên'};
 const wanted=new Set(Object.values(dailySetups).flatMap(s=>s.ids));
@@ -182,12 +184,18 @@ export function enrich(current,events,cuts){
  }
 }
 
-export function dailyStudy({index,quotes,settings,quick=false},progress=()=>{}){
- const phases=regimeHistory(index),cuts=cutsFor(index.length),day=date(index.at(-1));
+export function scannerPhases(index,settings,quick=false){
+ const phases=regimeHistory(index);
  if(settings.bars<index.length)for(let j=quick?Math.max(settings.bars,index.length-2):settings.bars;j<index.length;j++){
   phases[j]=detectRegime(index.slice(j+1-settings.bars,j+1)).regime;
  }
+ return phases;
+}
+
+export function dailyStudy({index,quotes,settings,quick=false},progress=()=>{}){
+ const phases=scannerPhases(index,settings,quick),cuts=cutsFor(index.length),day=date(index.at(-1));
  const current=[],events=[],issues=[],history=[],trials=[],dates=index.map(date);
+ const recovery={windows:[],events:[],limit:index.length-1,cut:cuts[0]};
  for(const [pos,q] of quotes.entries()){
   try{
    const a=q.sessions,i=a.length-1;
@@ -200,7 +208,11 @@ export function dailyStudy({index,quotes,settings,quick=false},progress=()=>{}){
    for(const p of yesterday){
     if(p.eligible&&confirms(a[i],p))plans.push({...p,delayed:true,origin:date(a[i-1]),signalPhase:phases.at(-2)});
    }
-   const row={symbol:q.symbol,industry:q.industry,price:q.price,phase:phases.at(-1),stage:readStage(d,i,index),location:locationOf(d),plans};
+   const tape=recoveryTape(q,d,index,phases,settings,quick);
+   recovery.windows.push(...tape.windows);
+   recovery.events.push(...tape.events);
+   const rebound=tape.events.filter(e=>e.signal===recovery.limit);
+   const row={symbol:q.symbol,industry:q.industry,price:q.price,rebound,phase:phases.at(-1),stage:readStage(d,i,index),location:locationOf(d),plans};
    if(a[i].volume>0)current.push(row);else issues.push(q.symbol+' · phiên chốt không có khối lượng');
    if(!quick){
     history.push(...structureEvents(q,d,index,dates,settings,phases));
@@ -220,7 +232,7 @@ export function dailyStudy({index,quotes,settings,quick=false},progress=()=>{}){
   if((pos+1)%15===0)progress(pos+1,quotes.length);
  }
  if(!quick){enrich(current,events,cuts);compareStructure(current,history);}
- return {day,phase:phases.at(-1),current,issues,quick,version:edition,total:quotes.length,
+ return {day,phase:phases.at(-1),current,issues,recovery,quick,version:edition,total:quotes.length,
   routes:quick?null:routeReport(trials,cuts,current),
   recoveries:history.map(t=>({symbol:t.symbol,industry:t.industry,phase:t.phase,family:t.family,start:t.start,day:dates[t.start],
    net:Object.fromEntries(Object.entries(t.out).map(([key,value])=>[key,value.net]))})),

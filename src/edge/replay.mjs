@@ -42,7 +42,7 @@ export function simulator({a,f,off},index,symbol,settings){
    return {net,excess:net-100*(index[k+off].close/index[j+off].open-1)};
   });
  }
- function trade(i,entry='OPEN',mode='BASE',duration=10,retestPrice=a[i].close){
+ function trade(i,entry='OPEN',mode='BASE',duration=10,retestPrice=a[i].close,queueEarlyStop=false){
   const j=i+(entry==='LATE'?2:1),b=a[j];
   if(!b)return {state:'pending'};
   const trigger=a[i].high+tickSize(a[i].high,boards[j]);
@@ -68,7 +68,11 @@ export function simulator({a,f,off},index,symbol,settings){
    const hit=stop==null?null:firstTouch(bar,stop,target);
    const locked=blocked(k,'SELL');
    const time=k>=j+duration,ma=mode==='MA'&&a[k-1].close<f.ma20[k-1];
-   if(!eligible&&hit?.barrier==='SL')breach=true;
+   if(!eligible&&hit?.barrier==='SL'){
+    breach=true;
+    // Nghiên cứu kỳ thoát đặt trước lệnh bán khi hàng về. Giữ nguyên phép đo Radar cũ.
+    if(queueEarlyStop)queued=true;
+   }
    const openExit=eligible&&(queued||time||ma);
    const exit=openExit?bar.open:hit?.price;
    const partial=mode==='HALF'&&hit?.barrier==='TP1'&&!openExit;

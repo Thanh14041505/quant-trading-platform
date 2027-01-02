@@ -1,5 +1,7 @@
 # Kỳ thoát, chuyển từ T+ sang giữ dài và kiểm tra sau phiên
 
+Xác minh lần cuối 02/01/2027 · [Hồi sau bán tháo và 88 quy tắc](hoi-va-88-quy-tac.md). Bản mới DIEM-3 mở rộng bảng nghiên cứu. Sổ quan sát DIEM-2 vẫn đọc được và nhận thêm loại Hồi. Bảng bảy họ và bảng 88 quy tắc dùng hai cách vào khác nhau.
+
 Xác minh lần cuối 02/01/2027. DIEM-2 nối tiếp [Điểm vào cuối phiên](diem-vao-cuoi-phien.md) trên nền PR 141. Mục tiêu là giúp Thanh phân biệt một nến hồi với xu hướng có thể giữ thêm, biết khi nào kết quả từng mã còn quá ít và kiểm tra được các cơ hội ở pha yếu. Chỉ áp dụng cho nghiên cứu desktop. Giữ luật cấp vé, SL/TP trên vé và quản lý vị thế hiện hành.
 
 ## Dùng sau khi quét

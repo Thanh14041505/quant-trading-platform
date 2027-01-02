@@ -148,7 +148,7 @@ function Shelf({items,hold,select}){
  </div>;
 }
 
-export function EntryBoard({rows,result,ready,onOpen,demo,stale,status,compact=false,quality=[],book={items:[],message:'Bản ngoại tuyến không đọc sổ quan sát trên máy.'}}){
+export function EntryBoard({rows,result,input,offline,ready,onOpen,demo,stale,status,compact=false,quality=[],book={items:[],message:'Bản ngoại tuyến không đọc sổ quan sát trên máy.'}}){
  const [view,show]=useState(''),[query,find]=useState(''),[industry,sector]=useState(''),[selected,focus]=useState(''),[only,touch]=useState(false);
  const short=[...rows].sort(byShort),long=[...rows].sort(byHold);
  const low=long.filter(r=>r.hold.quality&&r.location.nearLow);
@@ -181,7 +181,7 @@ export function EntryBoard({rows,result,ready,onOpen,demo,stale,status,compact=f
   </div>}
   {!view&&!compact&&<div className="ed-picks"><Shelf items={shortlist} select={peek}/><Shelf items={holdings} select={peek} hold/></div>}
   <div className="ed-foot">{status} · {rows.filter(r=>r.trigger).length} mã khớp kiểm định và chạm vùng. {demo||stale?'Chỉ xem lại, không kích hoạt.':'Kế hoạch thử độc lập với vé Scanner.'}</div>
-  {!compact&&<RoutePanels rows={rows} result={result} quality={quality} book={book} open={peek}/>}
+  {!compact&&<RoutePanels input={input} offline={offline} rows={rows} result={result} quality={quality} book={book} open={peek}/>}
   {view&&<>
    <div className="ed-controls">
     {Object.entries(filterNames).map(([k,label])=><button key={k} aria-pressed={view===k} onClick={()=>choose(k)}>{label} · {countOf(k)}</button>)}
@@ -277,5 +277,5 @@ export default function DailyDesk({feeds,scope,membership,settings,demo,research
  if(!data)return <p className="ed-message" role="status">Đang tìm điểm vào T+ và tích sản trên {input.quotes.length} mã…</p>;
  const status=(data.quick?'Kiểm định '+(state.done??0)+'/'+data.total+' mã':state.cached?'Đã đọc kiểm định':state.saved===false?'Không lưu được trên máy':
   state.saved?'Đã lưu kiểm định':'Đã tính kiểm định')+' · '+(demo?'Demo':loaded?rows.filter(r=>r.hold.kind!=='missing').length+' mã có định giá':'Đang đọc cơ bản');
- return <EntryBoard key={data.day+String(demo)} {...{rows,ready,onOpen,demo,stale,status,compact,quality,book}} result={data}/>;
+ return <EntryBoard key={data.day+String(demo)} {...{input,rows,ready,onOpen,demo,stale,status,compact,quality,book}} result={data}/>;
 }

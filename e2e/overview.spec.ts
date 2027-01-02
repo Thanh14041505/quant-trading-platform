@@ -1516,3 +1516,28 @@ test('so kỳ thoát, xem pha yếu, kiểm tra cơ bản và tách quan sát kh
  await expect(routes).toContainText('Demo không ghi nhận');
  await noOverflow(page);
 });
+
+test('xem tín hiệu sau bán tháo và chạy riêng 88 quy tắc trên desktop',async({page})=>{
+ await demo(page,false);
+ const board=page.getByRole('region',{name:'Điểm vào cuối phiên'});
+ const box=board.getByRole('region',{name:'Kiểm tra cách thoát'});
+ await box.getByRole('button',{name:/Hồi sau bán tháo/}).click();
+ await expect(box.getByRole('table',{name:'So cách khớp khi hồi'}).locator('tbody tr')).toHaveCount(9);
+ await box.getByLabel('Pha hồi').selectOption('STRONG_BEAR');
+ await box.getByLabel('Cách khớp khi hồi',{exact:true}).selectOption('support');
+ await box.getByLabel('Mã hồi').fill('MSB, ABB');
+ await expect(box).toContainText('Đợi sát hỗ trợ');
+ await box.getByRole('button',{name:'Kỳ thoát 88 quy tắc'}).click();
+ await box.getByRole('button',{name:'Kiểm định 88 quy tắc'}).click();
+ const list=box.getByRole('table',{name:'Toàn bộ phương pháp và kỳ thoát'});
+ await expect(list.locator('tbody tr')).toHaveCount(88,{timeout:60000});
+ await box.getByLabel('Mã so quy tắc').fill('FPT');
+ await list.getByRole('button',{name:'EMA21',exact:true}).click();
+ const detail=box.getByRole('region',{name:'Chi tiết kỳ thoát theo quy tắc'});
+ await expect(detail.getByRole('table',{name:'Tám cách bán cùng điểm vào'}).locator('tbody tr')).toHaveCount(8);
+ await detail.getByText(/Giữ từ 6 tháng tới 3 năm/).click();
+ await detail.getByRole('button',{name:'Theo ngành'}).click();
+ await box.getByRole('button',{name:'Chất lượng lúc mua'}).click();
+ await box.getByLabel('Định giá trước ngày báo').selectOption('discount');
+ await noOverflow(page);
+});

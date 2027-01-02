@@ -117,3 +117,17 @@ export function weakPolicies(rows){
   return {phase,n:valid.length,missing:weak.length-valid.length,comparisons};
  }).filter(x=>x.n+x.missing>0);
 }
+
+// Giữ cố định cùng mã × ngày khi đổi cách xét vé. Không đếm hai lần cùng một điều kiện trên một dòng.
+export function waitReview(rows,phase,policy,query='',gate=''){
+ const names=query.trim().toUpperCase().split(/[,\s]+/).filter(Boolean);
+ const all=rows.filter(t=>t.scanner===phase&&scenarios.every(k=>t.policies?.[k]&&t.policies[k].status!=='UNKNOWN')&&
+  t.policies.CURRENT.status==='BLOCKED'&&t.policies.NO_MARKET.status==='WAIT'&&(!names.length||names.includes(t.symbol)));
+ const counts={};
+ for(const t of all){
+  const keys=new Set(t.policies[policy].gates?.map(g=>g.id));
+  for(const key of keys)counts[key]=(counts[key]??0)+1;
+ }
+ const list=all.filter(t=>!gate||t.policies[policy].gates?.some(g=>gate===g.id));
+ return {counts,n:all.length,list};
+}
